@@ -41,9 +41,11 @@ export function alignArtwork(el,box,g){
 function dimensions(){
  const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(6,Math.min(18,window.innerWidth*.012));
  // Match the central width of the justified exhibition layout.
- const introWidth=Math.min(g.w*(g.w<600?.60:.44),520);
+ const introWidth=Math.min(g.w*.61,g.h*.59,430);
+ const veil=document.getElementById('canvas-veil'),cut=document.getElementById('canvas-cutout');
+ if(veil&&cut){const w=g.w,h=g.h,cx=w/2,cy=h/2,r=Math.hypot(cx,cy)*1.12;veil.setAttribute('viewBox',`0 0 ${w} ${h}`);for(const n of veil.querySelectorAll('rect,mask')){n.setAttribute('width',w);n.setAttribute('height',h);}cut.setAttribute('d',`M ${cx} ${cy-r} a ${r} ${r} 0 1 1 0 ${2*r} a ${r} ${r} 0 1 1 0 ${-2*r} Z`);}
  root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');
- root.style.setProperty('--preview-identity-h',Math.max(1,Math.min(g.h*.37,g.w*.72)-pad*2)+'px');
+ root.style.setProperty('--preview-identity-h',Math.max(1,introWidth-pad*2)+'px');
 }
 export function finishPreview(){
  if(!previewEnabled()||finished)return;
@@ -60,7 +62,7 @@ export function installMotionPreview({onFinish,reduced}){
  for(const [name,phase] of Object.entries(INTRO)){if(typeof phase==='object'){root.style.setProperty('--intro-'+name+'-start',phase.start+'ms');root.style.setProperty('--intro-'+name+'-duration',phase.duration+'ms');}}
  preparePreviewIdentity(document.getElementById('initial-identity'));
  if(reduced.matches||timelineStart===null||!Element.prototype.animate||!CSS.supports('clip-path','polygon(0% 0%,100% 0%,100% 100%,0% 100%)')){finishPreview();return;}
- organicFront=CSS.supports('clip-path','path("M 0 0 L 10 0 L 10 10 Z")');
+ organicFront=false; // One truly circular expanding radius in world pixels.
  if(CSS.supports('clip-path','circle(1px at 0px 0px)'))root.classList.add('title-front');
  root.classList.add('canvas-running');
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true,once:true});

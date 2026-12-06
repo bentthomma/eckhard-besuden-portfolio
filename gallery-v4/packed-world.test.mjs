@@ -30,3 +30,5 @@ test('opening is exclusively artwork and the title, including the periodic seam'
 test('small catalogues remain full of artworks without invented module anchors',()=>{
  for(const n of [1,2,7,24,48]){const world=packWorld(works.slice(0,n),geometry(390,844));assert.equal(world.items.filter(i=>i.cell.kind==='work').length,n);assert.ok(packedWindow(world,{x:0,y:0},0,1000).every(i=>i.cell.kind==='work'||i.cell.id==='intro'));}
 });
+
+test('round identity overlays a complete artwork layout, no reserved rectangular hole',()=>{for(const g of [geometry(390,844),geometry(1440,900)]){const a=packWorld(works,g),b=packWorld(works,g,{identity:false});assert.equal(a.intro.box.width,a.intro.box.height);assert.deepEqual(a.items.filter(i=>i.cell.kind==='work').map(i=>i.box),b.items.filter(i=>i.cell.kind==='work').map(i=>i.box));assert.ok(a.rows.every(r=>r.items.every(i=>i.cell.id!=='intro')));}});

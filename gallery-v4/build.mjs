@@ -1,14 +1,16 @@
 import {readFile,writeFile,mkdir,cp,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {noticeScore} from './components/notice-probe.mjs';
 import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
 import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances} from './components/packed-world.mjs';
 const root=process.cwd(), out=path.join(root,'dist');
 const source=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(source)||!source.length)throw new Error('No artwork metadata');
 function jpegSize(b){if(b[0]!==255||b[1]!==216)return null;let p=2;while(p+3<b.length){while(b[p]===255)p++;const mark=b[p++];if(mark===217||mark===218)break;if(mark===1||(mark>=208&&mark<=215))continue;const length=b.readUInt16BE(p);if(length<2||p+length>b.length)break;if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(mark)&&length>=7)return {height:b.readUInt16BE(p+3),width:b.readUInt16BE(p+5)};p+=length;}return null;}
-const records=[];const errors=[];const keys=new Set();
-for(const w of source){if(typeof w.path!=='string'||!w.path.startsWith('assets/bilder/')||w.path.split('/').includes('..'))throw new Error('Invalid artwork path');if(keys.has(w.category+'/'+w.file))throw new Error('Duplicate artwork '+w.file);keys.add(w.category+'/'+w.file);try{const size=jpegSize(await readFile(w.path));if(!size||!size.width||!size.height)throw new Error('Unknown image dimensions');records.push({...w,...size});}catch(e){errors.push(w.path+': '+e.message);}}
+const records=[];const errors=[];const keys=new Set(),noticeCandidates=[];
+for(const w of source){if(typeof w.path!=='string'||!w.path.startsWith('assets/bilder/')||w.path.split('/').includes('..'))throw new Error('Invalid artwork path');if(keys.has(w.category+'/'+w.file))throw new Error('Duplicate artwork '+w.file);keys.add(w.category+'/'+w.file);try{const bytes=await readFile(w.path),size=jpegSize(bytes);const score=noticeScore(bytes);if(score)noticeCandidates.push({path:w.path,...score});if(!size||!size.width||!size.height)throw new Error('Unknown image dimensions');records.push({...w,...size});}catch(e){errors.push(w.path+': '+e.message);}}
+console.log('NOTICE_PROBE '+JSON.stringify(noticeCandidates.sort((a,b)=>a.error-b.error).slice(0,12)));
 if(errors.length)console.warn('Excluded inaccessible images:',errors.join('\n'));
 if(records.length!==source.length)throw new Error('Artwork assets missing or invalid');
 const cats=['abstrakt','seebilder','frauen','blumen','sonstige','tiere'];

@@ -5,12 +5,12 @@ import {MODULES,screenBox,intersects} from './world-layout.mjs';
 export function packWorld(works,g,{identity=true}={}){
  const gap=clamp(Math.min(g.w,g.h)*.012,5,11),naturalH=clamp(Math.min(g.h*.37,g.w*.72),112,420);
  const periodX=Math.max(g.w*3.25,naturalH*10.5);
- const introWidth=Math.min(g.w*(g.w<600?.60:.44),520);
+ const introWidth=Math.min(g.w*.61,g.h*.59,430);
  const cells=[];
  // Keep the opening art-first. The contact island is deliberately rare.
  const editorial=MODULES.filter(id=>id!=='contact');
  const contactAfter=Math.floor(works.length/2);
- if(identity)cells.push({kind:'module',id:'intro',ratio:introWidth/naturalH});
+
  for(let i=0;i<works.length;i++){
   const work=works[i],ratio=Number(work.width)/Number(work.height);
   cells.push({kind:'work',work,index:i,ratio:Number.isFinite(ratio)&&ratio>0?ratio:1});
@@ -76,7 +76,9 @@ export function packWorld(works,g,{identity=true}={}){
   band.end=y+band.height;y+=band.height+gap;
  }
  const periodY=y-bands[0].y;
- return {rows:bands,periodX,periodY,items,anchors,gap,g};
+ const intro=identity?{serial:serial++,cell:{kind:'module',id:'intro',ratio:1},box:{x:-introWidth/2,y:-introWidth/2,width:introWidth,height:introWidth},row:0,col:0}:null;
+ if(intro){items.push(intro);anchors.set('intro',[{x:0,y:0}]);}
+ return {rows:bands,periodX,periodY,items,anchors,gap,g,intro};
 }
 function firstBand(rows,y){let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].end<=y)lo=m+1;else hi=m;}return lo;}
 export const packedId=(serial,rx,ry)=>serial+':'+rx+':'+ry;
@@ -97,6 +99,14 @@ export function packedWindow(world,camera,margin,maxNodes,velocity={x:0,y:0}){
     out.push({...entry,box,rx,ry,id:packedId(entry.serial,rx,ry),col:Math.round((box.x+box.width/2)/g.cw),row:Math.round((box.y+box.height/2)/g.ch),visible,score});
    }
   }
+ }
+ // The identity overlays complete artworks; its corners no longer reserve an empty rectangle.
+ if(world.intro){
+  for(let ry=Math.floor((top-world.intro.box.y)/py)-1;ry<=Math.ceil((bottom-world.intro.box.y)/py);ry++)
+   for(let rx=Math.floor((left-world.intro.box.x)/px)-1;rx<=Math.ceil((right-world.intro.box.x)/px);rx++){
+    const e=world.intro,box={...e.box,x:e.box.x+rx*px,y:e.box.y+ry*py},s=screenBox(box,camera,g);
+    if(intersects(s,g.w,g.h,margin))out.push({...e,box,rx,ry,id:packedId(e.serial,rx,ry),visible:intersects(s,g.w,g.h),score:-1,col:0,row:0});
+   }
  }
  return out.sort((a,b)=>Number(b.visible)-Number(a.visible)||a.score-b.score).slice(0,maxNodes);
 }
