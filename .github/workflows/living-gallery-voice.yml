@@ -1,0 +1,34 @@
+name: Generate Besuden original system voice
+on:
+  push:
+    branches:
+      - qa/living-gallery-signal
+    paths:
+      - 'walk-v2/build-voice.sh'
+      - '.github/workflows/living-gallery-voice.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install open-source voice renderer
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends espeak ffmpeg
+      - name: Render voice clips
+        run: bash walk-v2/build-voice.sh /tmp/besuden-voice
+      - name: Emit encoded non-sensitive audio assets
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, pathlib
+          for file in sorted(pathlib.Path('/tmp/besuden-voice').glob('*.mp3')):
+              data = file.read_bytes()
+              print('VOICE_META:' + file.stem + ':' + str(len(data)) + ':' + hashlib.sha256(data).hexdigest())
+              s = base64.b64encode(data).decode()
+              for i in range(0, len(s), 1800):
+                  print('VOICE_CHUNK:' + file.stem + ':' + str(i//1800) + ':' + s[i:i+1800])
+          PY
