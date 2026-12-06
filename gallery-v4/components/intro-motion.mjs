@@ -28,8 +28,8 @@ export function alignWordmark(el){
 }
 function dimensions(){
  const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(4,Math.min(22,window.innerWidth*.013));
- root.style.setProperty('--preview-identity-w',Math.max(1,g.cw-g.gap*2-pad*2)+'px');
- root.style.setProperty('--preview-identity-h',Math.max(1,g.ch-g.gap*2-pad*2)+'px');
+ root.style.setProperty('--preview-identity-w',Math.max(1,g.cw-g.identityGap*2-pad*2)+'px');
+ root.style.setProperty('--preview-identity-h',Math.max(1,g.ch-g.identityGap*2-pad*2)+'px');
 }
 export function finishPreview(){
  if(!previewEnabled()||finished)return;

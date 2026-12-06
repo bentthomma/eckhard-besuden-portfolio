@@ -59,3 +59,6 @@ Der erste Motion-Lab-Deploymentversuch scheiterte vor dem Build an Vercels 256-Z
 
 ## Browser- und Geometrieprotokoll
 [Prüfprotokoll](MOTION-QA.md) enthält die 7 lokalen Chromium-Fixture-Prüfungen, die 44 Node-Prüfungen und die Grenzen. Der Build prüft zusätzlich die tatsächlichen acht Einstiegsgemälde auf sechs Viewports und veröffentlicht die Rechendaten im Lab.
+
+## Dichtekorrektur der Bilderwand
+Nutzerwunsch: Gemälde etwas näher zusammen. Der Artwork-Zellenrand sinkt von 2,8 auf 1,7 % der kürzeren Viewportkante (Clamp 7–22 → 4–13 px; Abstand bei gleich ausfüllenden Nachbarzellen 8–26 statt 14–44 px). Die Informationsinseln und der Identitätsbereich behalten den bisherigen Innenabstand. Keine Streckung, kein Beschnitt, keine Änderung am Ladefenster oder an der Kamera. Prüfung der Originalproportionen, Zellgrenzen und sechs Startformate bleibt aktiv. Bei stark unterschiedlichen Seitenverhältnissen bleibt unvermeidbarer Freiraum.

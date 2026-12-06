@@ -1,7 +1,7 @@
 import {clamp,contain,mod} from '../gallery-core.mjs';
 export const MODULES=['about','exhibitions','partner','contact'];
 export const LIMITS=Object.freeze({preload:5,lowPreload:3,maxNodes:48,lowMaxNodes:30,margin:280,lowMargin:140});
-export function geometry(w,h){const width=Math.max(1,w),height=Math.max(1,h);return {w:width,h:height,cw:width*(width<600?.66:width>1900?.50:.57),ch:height*(height<500?.60:.54),gap:clamp(Math.min(width,height)*.028,7,22)};}
+export function geometry(w,h){const width=Math.max(1,w),height=Math.max(1,h);return {w:width,h:height,cw:width*(width<600?.66:width>1900?.50:.57),ch:height*(height<500?.60:.54),gap:clamp(Math.min(width,height)*.017,4,13),identityGap:clamp(Math.min(width,height)*.028,7,22)};}
 const at=(col,row,cols,rows)=>mod(row,rows)*cols+mod(col,cols);
 export function catalogue(works,withModules=true){
  if(!withModules){const cols=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(works.length||1))));return {cols,rows:Math.max(1,Math.ceil(works.length/cols)),cells:works.map((w,i)=>({kind:'work',work:w,index:i})),repeat:false,anchors:{}};}
@@ -20,7 +20,7 @@ export function catalogue(works,withModules=true){
 export function cellAt(cat,col,row){if(!cat.repeat&&(col<0||row<0||col>=cat.cols||row>=cat.rows))return null;return cat.cells[at(col,row,cat.cols,cat.rows)]||null;}
 export function tileBox(cell,col,row,g,cat){
  const cx=col*g.cw,cy=row*g.ch,maxW=Math.max(1,g.cw-g.gap*2),maxH=Math.max(1,g.ch-g.gap*2);
- if(cell.kind==='module')return {x:cx-maxW/2,y:cy-maxH/2,width:maxW,height:maxH};
+ if(cell.kind==='module'){const inset=g.identityGap??g.gap,w=Math.max(1,g.cw-inset*2),h=Math.max(1,g.ch-inset*2);return {x:cx-w/2,y:cy-h/2,width:w,height:h};}
  const fit=contain(maxW,maxH,cell.work.width/cell.work.height||1);let x=cx-fit.width/2,y=cy-fit.height/2;
  if(cat.repeat){const c=mod(col,cat.cols),r=mod(row,cat.rows),dx=c===1?1:c===cat.cols-1?-1:0,dy=r===1?1:r===cat.rows-1?-1:0;if(dx&&(!r||dy))x=cx-dx*(maxW-fit.width)/2-fit.width/2;if(dy&&(!c||dx))y=cy-dy*(maxH-fit.height)/2-fit.height/2;}
  return {x,y,width:fit.width,height:fit.height};
