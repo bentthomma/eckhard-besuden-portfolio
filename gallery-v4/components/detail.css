@@ -40,3 +40,20 @@
 }
 @media(max-height:440px) and (orientation:landscape){#detail{--detail-pad:8px;--detail-gap:14px;--side-width:268px}#detail .detail-info h2{font-size:25px}#detail .detail-nav{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#detail .detail-nav button{transition:none!important}#detail .detail-nav button:active{transform:none}}
+
+/* Keep the direct image gesture surface and the navigation stable. */
+#detail .zoom-frame{touch-action:none;cursor:zoom-in}
+#detail .zoom-frame.zoomed{cursor:grab}
+#detail .zoom-frame.zoomed:active{cursor:grabbing}
+#detail .detail-caption{min-width:0;transform-origin:50% 50%}
+#detail .detail-nav{position:relative;flex-shrink:0}
+#detail .detail-nav #position{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+#detail .detail-ghost{position:fixed;z-index:2;pointer-events:none!important;overflow:hidden;box-sizing:border-box;margin:0;user-select:none}
+#detail .detail-image-ghost img{position:absolute;display:block;object-fit:contain;max-width:none;max-height:none;pointer-events:none}
+#detail .detail-ghost.detail-caption{color:var(--ink);text-align:left}
+#detail .detail-caption h2{font:400 clamp(25px,2.2vw,38px)/1.12 var(--serif);margin:8px 0 5px;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
+#detail .detail-caption .eyebrow{font:12px/1.4 var(--sans);letter-spacing:.10em;color:var(--muted)}
+#detail .detail-caption .year{font:14px/1.4 var(--sans);margin:0 0 12px}
+#detail .detail-caption details{margin:2px 0 8px}
+@media(max-width:800px) and (orientation:portrait){#detail .detail-ghost.detail-caption{text-align:center}#detail .detail-caption h2{font-size:clamp(23px,6vw,30px);margin:3px 0}#detail .detail-caption .year{font-size:13px;margin:0 0 4px}}
+@media(prefers-reduced-motion:reduce){#detail .detail-ghost{display:none}}
