@@ -12,6 +12,7 @@ on:
       - qa/v3-8-architecture
       - qa/v3-9-genesis
       - qa/v3-10-architecture
+      - qa/living-gallery-atrium
   workflow_dispatch:
 permissions:
   contents: read
