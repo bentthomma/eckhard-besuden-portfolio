@@ -65,21 +65,32 @@ export function patchFeatureShader(shader,uniforms){
  #include <opaque_fragment>`);
  return true;
 }
-export function createFeatureLighting({T,manifest,room}){
+export function createFeatureLighting({T,manifest,room,featureMaterial}){
  const fields=manifest?.ranges?.find(r=>r.room===room)?.featureFields||{},range=manifest?.range||LIGHT_RANGE;
  const entries=[],compiled=new Set();let disposed=false;
  function attach(mesh,box){
   if(disposed||!mesh?.material?.isMeshStandardMaterial||!box||entries.some(e=>e.id===box.id))return false;
+  const source=mesh.material;
+  // Prefer the lighting owner's verified shared 16-bit atlas. Its texture is
+  // owned by the museum loader, not by this room. The original bridge remains
+  // a compatibility fallback for older manifests, never a second light pass.
+  const native=featureMaterial?.(box.id,source);
+  if(native&&native!==source){
+   const compile=native.onBeforeCompile;
+   native.onBeforeCompile=function(shader,renderer){compile.call(this,shader,renderer);compiled.add(box.id)};
+   mesh.material=native;mesh.userData.featureLight=box.id;
+   entries.push({id:box.id,mesh,source,material:native,texture:null,native:true});return true;
+  }
   const atlas=encodeFeatureAtlas(fields,box,range);if(!atlas)return false;
   const texture=new T.DataTexture(atlas.data,atlas.width,atlas.height,T.RGBAFormat,T.UnsignedByteType);
   texture.colorSpace=T.NoColorSpace;texture.minFilter=texture.magFilter=T.LinearFilter;texture.generateMipmaps=false;texture.needsUpdate=true;
-  const source=mesh.material,material=source.clone();
+  const material=source.clone();
   const uniforms={v44FeatureAtlas:{value:texture},v44FeatureMin:{value:new T.Vector3(box.minX,box.minY,box.minZ)},v44FeatureMax:{value:new T.Vector3(box.maxX,box.maxY,box.maxZ)},v44FeatureRange:{value:range}};
   material.onBeforeCompile=function(shader,renderer){source.onBeforeCompile.call(this,shader,renderer);if(patchFeatureShader(shader,uniforms))compiled.add(box.id)};
   material.customProgramCacheKey=()=>source.customProgramCacheKey()+'|v44-neutral-feature-v1';
   mesh.material=material;mesh.userData.featureLight=box.id;
   entries.push({id:box.id,mesh,source,material,texture});return true;
  }
- function dispose(){if(disposed)return;disposed=true;for(const e of entries){if(e.mesh.material===e.material)e.mesh.material=e.source;e.material.dispose();e.texture.dispose()}entries.length=0;compiled.clear()}
- return{attach,dispose,get count(){return entries.length},get compiled(){return compiled.size}};
+ function dispose(){if(disposed)return;disposed=true;for(const e of entries){if(e.mesh.material===e.material)e.mesh.material=e.source;e.material.dispose();e.texture?.dispose()}entries.length=0;compiled.clear()}
+ return{attach,dispose,get count(){return entries.length},get compiled(){return compiled.size},get nativeCount(){return entries.filter(e=>e.native).length}};
 }
