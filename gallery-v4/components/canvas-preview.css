@@ -90,7 +90,7 @@
 .dark-intro{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;color:#fff;mix-blend-mode:difference;font-family:var(--sans);text-align:center}
 .dark-intro .module-copy{background:none}
 .dark-intro :is(.module-eyebrow,.module-line){visibility:hidden!important}
-.dark-intro .temporary-wordmark{color:#fff}
+.canvas-preview .dark-intro .temporary-wordmark{color:#fff}
 .dark-intro .preview-wordmark img{filter:invert(1);mix-blend-mode:normal}
 .dark-intro-wordmark span,.dark-intro .preview-wordmark img{display:block;white-space:nowrap;opacity:0;transform:translateY(5px)}
 .canvas-running .dark-intro-wordmark span,.canvas-running .dark-intro .preview-wordmark img{animation:dark-wordmark var(--intro-dark-duration,1500ms) var(--motion-ease) var(--intro-dark-start,100ms) both}
