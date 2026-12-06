@@ -4,7 +4,7 @@
     "name": "Eckhard Besuden",
     "subtitle": "Individuelle Website · digitale Ausstellung · zentrale Werkverwaltung",
     "date": "2026-12-06",
-    "summary": "Ein neuer digitaler Auftritt für Ihre Kunst."
+    "summary": "Website und Werkverwaltung"
   },
   "archive": {
     "count": 758,
@@ -49,7 +49,7 @@
       "label": "V1",
       "title": "Freie Bilderwand",
       "subtitle": "",
-      "description": "Eine eigenständige, frei erkundbare Bilderwelt. Das Werk steht im Zentrum, nicht die Navigation.",
+      "description": "Freie, interaktive Bilderwand.",
       "review": "Anordnung, Typografie und Bedienung gemeinsam abstimmen.",
       "preview": "https://eckhard-besuden-v1.vercel.app/",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
@@ -68,7 +68,7 @@
       "label": "V2",
       "title": "Begehbare Galerie",
       "subtitle": "",
-      "description": "Eine virtuelle Ausstellung in drei Räumen. Besucher entdecken die Kunst räumlich und intuitiv.",
+      "description": "Virtuelle Ausstellung in drei Räumen.",
       "review": "Raumwirkung und Navigation gemeinsam beurteilen.",
       "preview": "https://eckhard-besuden-v3.vercel.app/?utm_source=chatgpt.com",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
@@ -225,7 +225,7 @@
       "status": "demo",
       "label": "Admin-Panel",
       "title": "Besuden Studio",
-      "description": "Werke im Mittelpunkt, direkt bearbeiten und Website- sowie Instagram-Vorschauen vorbereiten. Designvorschau mit lokalem Testbestand.",
+      "description": "Designvorschau · lokale Testdaten.",
       "review": "Designvorschau mit lokalen Testdaten; produktive Anbindung folgt separat.",
       "preview": "https://eckhard-besuden-studio.vercel.app/",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/admin-design-preview/studio",
@@ -333,8 +333,8 @@
       "id": "concept",
       "label": "Entwurf",
       "status": "Verfügbar",
-      "title": "Zwei Richtungen",
-      "description": "Beide Website-Entwürfe sind als Vorschau verfügbar.",
+      "title": "Zwei Entwürfe verfügbar",
+      "description": "Galerie und virtueller Rundgang.",
       "tasks": [
         "Freie Bilderwand",
         "Begehbare Galerie"
@@ -350,8 +350,8 @@
       "id": "decision",
       "label": "Abstimmung",
       "status": "Aktuell",
-      "title": "Die Website-Richtung festlegen.",
-      "description": "V1 und V2 vergleichen. Danach die gewählte Gestaltung gezielt weiterentwickeln.",
+      "title": "Website-Richtung wählen",
+      "description": "V1 und V2 vergleichen, dann die Gestaltung abstimmen.",
       "tasks": [
         "Website-Richtung auswählen",
         "Bedienung und Gestaltung abstimmen"
@@ -369,8 +369,8 @@
       "id": "system",
       "label": "Umsetzung",
       "status": "In Vorbereitung",
-      "title": "Eine Werkverwaltung für alles.",
-      "description": "Das Studio testen. Gemeinsame Datenbank, Rechte und echte Veröffentlichungen folgen separat.",
+      "title": "Studio weiterentwickeln",
+      "description": "Werkverwaltung testen und Datenanbindung vorbereiten.",
       "tasks": [
         "Studio testen",
         "Backend und Veröffentlichung anbinden"
@@ -382,15 +382,15 @@
         "exhibitions",
         "image-quality"
       ],
-      "action": "Studio ausprobieren",
+      "action": "Studio öffnen",
       "target": "admin-demo"
     },
     {
       "id": "release",
       "label": "Übergabe",
       "status": "Offen",
-      "title": "Bereit für die Veröffentlichung.",
-      "description": "Website und Studio verbinden, Inhalte und Bedienung abnehmen, Betrieb vorbereiten.",
+      "title": "Veröffentlichung vorbereiten",
+      "description": "Integration, Abnahme und Übergabe.",
       "tasks": [
         "Integration abnehmen",
         "Betrieb und Übergabe"
@@ -502,7 +502,7 @@
       "id": "admin-demo",
       "label": "Studio",
       "title": "Werkverwaltung weiterentwickelt",
-      "summary": "Bildorientierte Werkübersicht, direkte Bearbeitung und getrennte Veröffentlichungsvorschauen für die Kanäle.",
+      "summary": "Werkbearbeitung und Kanalvorschauen überarbeitet.",
       "time": "2026-12-06T18:24:49Z",
       "sha": "7dd333571b0d81ee8cd804ddebc71228aa501519",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/7dd333571b0d81ee8cd804ddebc71228aa501519",
@@ -512,7 +512,7 @@
       "id": "v1",
       "label": "V1",
       "title": "Ruhigerer Einstieg",
-      "summary": "Der Leinwand-Übergang wurde auf 2,8 Sekunden abgestimmt. Das Layout und der Werkbestand wurden im Build geprüft.",
+      "summary": "Leinwand-Reveal verlangsamt.",
       "time": "2026-12-06T18:22:29Z",
       "sha": "3fd6dc3ddcbb594368316a58de802a39a254c6dd",
       "tests": 59,
@@ -523,7 +523,7 @@
       "id": "v2",
       "label": "V2",
       "title": "Navigation verfeinert",
-      "summary": "Bedienelemente bleiben erreichbar; optionale Diagnoseanzeigen stören die räumliche Navigation nicht.",
+      "summary": "Räumliche Navigation verfeinert.",
       "time": "2026-12-06T18:12:32Z",
       "sha": "5b141a4c03f2cafc358694500191694e5d998c8b",
       "tests": 28,
@@ -533,7 +533,7 @@
   ],
   "typography": {
     "title": "Eine eigene typografische Identität.",
-    "description": "Die Schriftgestaltung wurde aus der Auseinandersetzung mit Besudens Werk und dem ausgewählten Schriftzug entwickelt. Kontrastreiche Formen, gezielte Freiheiten und ruhige Lesbarkeit statt einer beliebigen Standardschrift.",
+    "description": "Eine eigens entwickelte Wortmarke und Schriftstudien für Besuden.",
     "wordmark": {
       "asset": "media/besuden-wordmark-selected.png",
       "label": "Ausgewählte Wortmarke · Studie 03",
