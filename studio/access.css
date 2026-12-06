@@ -36,3 +36,23 @@
 @media(hover:hover) and (pointer:fine){.access-primary:hover:not(:disabled){background:#3e4b34}.access-small:hover:not(:disabled),.access-quiet:hover:not(:disabled),.access-modal-close:hover{background:#e1ddd5}}
 @media(max-width:480px){.access-page .access-shell{padding:24px 0 38px}.access-shell .access-brand{margin-bottom:28px}.access-shell h1{font-size:29px}#access-enrol-dialog{padding:30px 16px 22px}.pin-control{width:min(100%,268px)}.pin-slots span{height:58px}.pin-control{min-height:58px}.pin-control input{min-height:58px}}
 @media(prefers-reduced-motion:reduce){.access-shell *{transition:none!important}.access-shell button:active{transform:none}}
+
+/* A short, one-time invitation receipt. Raw links are shown only if copying fails. */
+#owner-panel{width:100%;min-width:0}
+#owner-panel>.owner-heading{gap:12px}
+#issued-invite{background:transparent;border:1px solid var(--access-line);border-radius:16px;padding:15px 17px 14px}
+.issued-title{display:flex;align-items:center;gap:11px;min-width:0}
+.issued-title>svg{width:21px;height:21px;flex:none;color:#627247}
+.issued-title div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.issued-title strong{font-weight:500;font-size:16px}
+.issued-title span{font-size:12px;color:var(--access-muted)}
+#issued-invite #close-issued{min-width:48px;padding:8px}
+.issued-pin-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 12px}
+#issued-invite #issued-pin{width:130px;letter-spacing:.28em;background:transparent;border-color:var(--access-line)}
+#issued-invite #copy-issued-link{width:100%;max-width:none;margin:0;min-height:48px}
+#issued-invite .access-note{margin-top:9px}
+.issued-feedback{color:var(--access-accent)!important}
+.issued-feedback:empty,.owner-feedback:empty{display:none!important}
+#owner-error:not(:empty),#owner-status:not(:empty){padding:10px 0}
+#issued-link-fallback{margin-top:8px}
+@media(max-width:480px){#issued-invite{padding:12px}.issued-pin-row{gap:8px}}

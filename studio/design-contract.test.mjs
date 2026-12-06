@@ -110,3 +110,14 @@ test('native V1 tools row has equal controls and collapsed extra filters',()=>{a
 test('search reveal is the V1 200ms lift without height morphing',()=>{assert.match(js,/dockSearchAnimation\?\.cancel\(\)/);assert.match(js,/translateX\(-50%\) translateY\(9px\)/);assert.match(css,/font:14px StudioV1Search,Arial,sans-serif/)});
 
 test('device onboarding requires invitation PIN followed by a personal device PIN',()=>{const h=readFileSync('studio/access-invite.html','utf8'),ui=readFileSync('studio/access-ui.mjs','utf8');assert.match(h,/id="device-setup"/);assert.match(h,/id="device-confirm"/);assert.match(ui,/accessRequest\('enrol-start'/);assert.match(ui,/accessRequest\('enrol-finish'/);assert.match(ui,/accessRequest\('device-unlock'/);assert.match(ui,/V1\+'\/#einladung='/)});
+
+test('invitation creation clears errors without displaying fallback error and preserves credentials before refresh',()=>{
+ const u=readFileSync('studio/access-ui.mjs','utf8'),h=readFileSync('studio/access-owner.html','utf8');
+ assert.match(u,/e==null\?'':e.message\|\|'Bitte erneut versuchen\.'/);
+ assert.match(u,/error\(id,null\)/);
+ assert.match(u,/if\(result.linkKey\)revealReceipt\(result\);\s*try\{await loadOwner/);
+ assert.match(u,/if\(stage!=='owner-panel'\)show\('owner-panel'/);
+ assert.match(h,/id="issued-link-fallback" hidden/);
+ assert.match(u,/if\(id==='issued-link'\)\$\('issued-link-fallback'\).hidden=false/);
+ assert.match(h,/id="issued-status"[^>]*role="status"/);
+});
