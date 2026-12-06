@@ -46,7 +46,7 @@ console.log('Exhibition walls: New Creations '+latest.basis+' '+latest.works.map
 await bakeMuseum();
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
-for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs','streaming.mjs','gallery-textures.mjs','museum-light.mjs','museum-materials.mjs','wall-model.mjs','random-wall.mjs','atrium.mjs','collection-cycle.mjs'])await cp('walk-v2/'+f,'dist/'+f);
+for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs','streaming.mjs','gallery-textures.mjs','museum-light.mjs','museum-materials.mjs','wall-model.mjs','random-wall.mjs','atrium.mjs','collection-cycle.mjs','simulation-audio.mjs','manual-motion.mjs','simulation-compass.mjs'])await cp('walk-v2/'+f,'dist/'+f);
 await cp('walk-v2/intro-linen.svg','dist/assets/intro-linen.svg');
 await access('dist/assets/fonts/collletttivo/OrticaLinear-Light.woff2');
 await mkdir('dist/vendor',{recursive:true});
