@@ -2,7 +2,7 @@ import {neon} from '@neondatabase/serverless';
 import {readExhibitions,writeExhibition} from './event-service.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {COOKIE,CODE,UUID,digest,newCode,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
+import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
 const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
 const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END";
@@ -27,22 +27,32 @@ async function session(sql,hash,info){
  return row;
 }
 async function login(req,res,sql,b,info){
- if(!allowedRole(b.role)||typeof b.code!=='string'||!CODE.test(b.code))return error(res,401,'Zugangscode ungültig oder Einladung deaktiviert.');
+ const invalid='PIN oder persönlicher Link ungültig. Die Einladung kann auch deaktiviert sein.';
+ const recovery=b.role==='owner'&&b.recovery===true&&typeof b.code==='string'&&CODE.test(b.code);
+ const pinMode=allowedRole(b.role)&&typeof b.linkKey==='string'&&CODE.test(b.linkKey)&&typeof b.code==='string'&&PIN.test(b.code)&&!b.recovery;
+ if(!recovery&&!pinMode)return error(res,401,invalid);
  const subject=digest(info.network||'unknown');
  const rate=await sql.query("INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) VALUES($1,$2,floor(extract(epoch from now())/600)::bigint,1) ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<15 RETURNING attempts",[b.role,subject]);
  if(!rate.length){res.setHeader('Retry-After','600');return error(res,429,'Zu viele Versuche. Bitte später erneut versuchen.')}
  const token=newToken(),maxAge=b.role==='owner'?8*3600:365*DAY;
- // Config row locking serializes enrolment with disabling or rotating the code.
- const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $3,$1,$4,$5,$6,now(),now()+($7::bigint * interval '1 second') FROM cfg WHERE (($1='owner' AND owner_hash=$2) OR ($1='artist' AND enabled AND artist_hash=$2)) RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[b.role,digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);
- if(!rows.length)return error(res,401,'Zugangscode ungültig oder Einladung deaktiviert.');
- res.setHeader('Set-Cookie',cookie(token,maxAge));
- return reply(res,200,publicSession(rows[0]));
+ let row;
+ if(recovery){
+  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $2,'owner',$3,$4,$5,now(),now()+($6::bigint * interval '1 second') FROM cfg WHERE owner_hash=$1 RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);row=rows[0]
+ }else{
+  // A private high-entropy link is required before consuming the shared PIN budget.
+  // Config lock serializes attempts with link rotation and invitation disabling.
+  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), candidate AS MATERIALIZED (SELECT CASE WHEN $1='owner' THEN owner_pin_hash ELSE artist_pin_hash END AS pin_hash FROM cfg WHERE (($1='owner' AND owner_link_hash=$2 AND owner_pin_hash IS NOT NULL) OR ($1='artist' AND enabled AND artist_hash=$2 AND artist_pin_hash IS NOT NULL))), attempts AS (INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) SELECT 'pin-'||$1,$2,floor(extract(epoch from now())/86400)::bigint,1 FROM candidate ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<5 RETURNING attempts), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $4,$1,$5,$6,$7,now(),now()+($8::bigint * interval '1 second') FROM candidate WHERE pin_hash=$3 AND EXISTS(SELECT 1 FROM attempts) RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT (SELECT jsonb_build_object('role',role,'expires_at',expires_at) FROM issued) AS session,EXISTS(SELECT 1 FROM candidate) AS valid_link,EXISTS(SELECT 1 FROM attempts) AS allowed",[b.role,digest(b.linkKey),pinDigest(b.role,b.linkKey,b.code),digest(token),info.device,info.browser,info.network,maxAge]);
+  const result=rows[0];if(result?.valid_link&&!result.allowed)return error(res,429,'Zu viele PIN-Versuche. Bitte morgen erneut versuchen.');
+  row=result?.session;
+ }
+ if(!row)return error(res,401,invalid);
+ res.setHeader('Set-Cookie',cookie(token,maxAge));return reply(res,200,publicSession(row));
 }
 async function ownerState(sql,hash,origin){
  // Only owner sessions can read device metadata.
  const valid=await sql.query('SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role=\'owner\' AND '+sessionCondition,[hash]);
  if(!valid.length)return null;
- const rows=await sql.query('SELECT enabled,artist_hash IS NOT NULL AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
+ const rows=await sql.query('SELECT enabled,(artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
  const devices=await sql.query("SELECT id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
  return {...rows[0],devices,invite:origin+'/einladung/'};
 }
@@ -50,10 +60,10 @@ async function ownerChange(sql,hash,op,b,res){
  if(!hash)return error(res,401,'Bitte anmelden.');
  if(op==='issue'||op==='enabled'){
   if(typeof b.revision!=='string'||!/^\d{1,18}$/.test(b.revision)||op==='enabled'&&typeof b.enabled!=='boolean')return error(res,400,'Bitte Status neu laden.');
-  const code=op==='issue'?newCode():null;
-  const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.config SET enabled=$3,artist_hash=CASE WHEN $4::text IS NULL THEN artist_hash ELSE $4 END,revision=revision+1,updated_at=now() WHERE singleton AND revision=$2::bigint AND EXISTS(SELECT 1 FROM actor) AND ($3=false OR artist_hash IS NOT NULL OR $4 IS NOT NULL) RETURNING enabled,revision::text), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT $5,id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.revision,op==='issue'?true:b.enabled,code?digest(code):null,op==='issue'?'invite_rotated':b.enabled?'invite_enabled':'invite_disabled']);
+  const key=op==='issue'?newCode():null,pin=key?newPin():null;
+  const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.config SET enabled=$3,artist_hash=CASE WHEN $4::text IS NULL THEN artist_hash ELSE $4 END,artist_pin_hash=CASE WHEN $6::text IS NULL THEN artist_pin_hash ELSE $6 END,revision=revision+1,updated_at=now() WHERE singleton AND revision=$2::bigint AND EXISTS(SELECT 1 FROM actor) AND ($3=false OR (artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) OR ($4 IS NOT NULL AND $6 IS NOT NULL)) RETURNING enabled,revision::text), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT $5,id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.revision,op==='issue'?true:b.enabled,key?digest(key):null,op==='issue'?'invite_rotated':b.enabled?'invite_enabled':'invite_disabled',key?pinDigest('artist',key,pin):null]);
   if(!rows.length)return error(res,409,'Zugang oder Status geändert. Bitte neu laden.');
-  return reply(res,200,{...rows[0],...(code?{code}:{})});
+  return reply(res,200,{...rows[0],...(key?{pin,linkKey:key}:{})});
  }
  if(op==='revoke'||op==='revoke_all'){
   if(op==='revoke'&&(typeof b.id!=='string'||!UUID.test(b.id)))return error(res,400,'Ungültiges Gerät.');

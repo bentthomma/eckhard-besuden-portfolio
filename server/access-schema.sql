@@ -9,3 +9,8 @@ CREATE TABLE IF NOT EXISTS studio_access.audit(id bigint GENERATED ALWAYS AS IDE
 REVOKE ALL ON SCHEMA studio_access FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA studio_access FROM PUBLIC;
 -- Runtime role besuden_access_runtime has read_write access to this schema only.
+
+-- PIN migration: private link hashes, never plaintext credentials.
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_link_hash text CHECK(owner_link_hash IS NULL OR length(owner_link_hash)=64);
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_hash text CHECK(owner_pin_hash IS NULL OR length(owner_pin_hash)=64);
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS artist_pin_hash text CHECK(artist_pin_hash IS NULL OR length(artist_pin_hash)=64);
