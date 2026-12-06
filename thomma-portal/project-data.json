@@ -1,0 +1,241 @@
+{
+  "schema": 2,
+  "project": {
+    "name": "Eckhard Besuden",
+    "subtitle": "Website & digitale Ausstellung",
+    "date": "2026-12-06",
+    "summary": "Zwei unterschiedliche Wege, die Kunst digital erlebbar zu machen. Die Website-Entwürfe lassen sich direkt öffnen und vergleichen. Weitere Studien zeigen, wie sich die Galerie und ihre Gestaltung entwickeln können."
+  },
+  "archive": {
+    "count": 758,
+    "uniquePaths": 758,
+    "years": [
+      1977,
+      2025
+    ],
+    "categories": [
+      [
+        "Abstrakt",
+        409
+      ],
+      [
+        "Blumen",
+        44
+      ],
+      [
+        "Frauen",
+        65
+      ],
+      [
+        "Seebilder",
+        59
+      ],
+      [
+        "Sonstige",
+        44
+      ],
+      [
+        "Tiere",
+        137
+      ]
+    ],
+    "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/master/bilder-metadaten.json"
+  },
+  "items": [
+    {
+      "id": "v1",
+      "kind": "version",
+      "status": "preview",
+      "label": "V1",
+      "title": "Die Galerie",
+      "subtitle": "Das Werk im Mittelpunkt",
+      "description": "Ein ruhiges, zeitgemässes Portfolio. Die Bilder lassen sich entdecken, nach Kategorien filtern, vergrössern und einzeln betrachten. Die Website stellt die Kunst vor die Bedienoberfläche.",
+      "benefit": "Ein direkter, unkomplizierter Zugang zum Werkbestand – auch auf kleineren Bildschirmen.",
+      "review": "Wir möchten beurteilen, wie intuitiv die Bilderwand und die einzelnen Werkansichten wirken.",
+      "preview": "https://eckhard-besuden.vercel.app/?utm_source=chatgpt.com",
+      "cover": "https://raw.githubusercontent.com/bentthomma/eckhard-besuden-portfolio/master/assets/bilder/abstrakt/1981-komplementaer.jpg",
+      "coverAlt": "Komplementär, Werk aus dem Archiv",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/master",
+      "branch": "master",
+      "sha": "521a3cb893ea37a764d91de8870815e0abfc4a5d",
+      "deployment": "dpl_6GiG5mpXCVeRSsAeQbBn8CS5EULm",
+      "build": "READY",
+      "target": "production",
+      "date": "2026-12-06",
+      "featured": true
+    },
+    {
+      "id": "v2",
+      "kind": "version",
+      "status": "preview",
+      "label": "V2",
+      "title": "Das digitale Atelier",
+      "subtitle": "Kunst als räumliches Erlebnis",
+      "description": "Ein dreidimensionaler Ausstellungsraum. Man kann die Perspektive wechseln, sich durch einen virtuellen Raum bewegen und die Gemälde in ihrem räumlichen Zusammenhang betrachten.",
+      "benefit": "Eine persönlichere, erlebnisorientierte Form des digitalen Portfolios.",
+      "review": "Die Raumgestaltung, Bewegungsabläufe und Wirkung auf verschiedenen Geräten sind noch zu verfeinern.",
+      "preview": "https://eckhard-besuden-v2.vercel.app/?utm_source=chatgpt.com#works",
+      "cover": "https://raw.githubusercontent.com/bentthomma/eckhard-besuden-portfolio/master/assets/bilder/abstrakt/1983-fazit.jpg",
+      "coverAlt": "Fazit, Werk aus dem Archiv",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
+      "branch": "website-v2",
+      "sha": "488c9a282f99a66e55f99aa887e871f0dc3b5f47",
+      "deployment": "dpl_6msTN14mzkGckPUHuVewHbHeHk4k",
+      "build": "READY",
+      "target": "production",
+      "date": "2026-12-06",
+      "featured": true
+    },
+    {
+      "id": "gallery-v3",
+      "kind": "study",
+      "status": "preview",
+      "label": "Galerie-Studie",
+      "title": "Die frei bewegliche Bilderwand",
+      "subtitle": "Entdecken statt durchblättern",
+      "description": "Die Bilderwand lässt sich in beide Richtungen verschieben. Einzelne Bilder öffnen sich aus ihrer tatsächlichen Position und können vergrössert werden.",
+      "benefit": "Freies Erkunden ohne klassische Seitenwechsel.",
+      "review": "Die Bedienung per Touch und die Bewegung auf unterschiedlichen Geräten sind zu prüfen.",
+      "preview": "https://eckhard-besuden-88ik5enkl-benedikt-thomma.vercel.app",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/gallery-v3-spatial",
+      "branch": "gallery-v3-spatial",
+      "sha": "ae98f4bff1bd809b17aa2e395b630c70c055119c",
+      "deployment": "dpl_AiwqTwKVV7QBreyv7igo54SyVrZ6",
+      "build": "READY",
+      "target": "preview",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "exhibition-v4",
+      "kind": "study",
+      "status": "preview",
+      "label": "V4 · Raumstudie",
+      "title": "Die grenzenlose Ausstellung",
+      "subtitle": "Eine gemeinsame Welt für Kunst und Informationen",
+      "description": "Die Gemälde, der Name des Künstlers und die Informationen bilden eine zusammenhängende Ausstellungsfläche. Die Navigation bleibt dezent, das Bild steht im Vordergrund.",
+      "benefit": "Ein eigenständiger, weniger konventioneller Auftritt.",
+      "review": "Wortmarke und Leinwand-Intro sind als Richtung dokumentiert, die übrige Gestaltung ist noch nicht abschliessend festgelegt.",
+      "preview": "https://eckhard-besuden-16sz85257-benedikt-thomma.vercel.app",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
+      "branch": "v4-exhibition-space",
+      "sha": "620b7c96d4e519b72290818af04171e077f1e80b",
+      "deployment": "dpl_6ipAb6nZ5AUdB45xNgKZ43s7kBzU",
+      "build": "READY",
+      "target": "preview",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "v2-earlier",
+      "kind": "history",
+      "status": "preview",
+      "label": "V2 · Früher Entwurf",
+      "title": "Atelier – erster Raumversuch",
+      "description": "Der frühere, zweidimensional simulierte Raum zeigt die Entwicklung zur aktuellen echten 3D-Variante. Er dient als Vergleich, nicht als aktuelle Empfehlung.",
+      "preview": "https://eckhard-besuden-v2-q46x615ac-benedikt-thomma.vercel.app",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/f5c36971a1cb5be66b9a45e7a013ca5c0e814fde",
+      "branch": "website-v2",
+      "sha": "f5c36971a1cb5be66b9a45e7a013ca5c0e814fde",
+      "deployment": "dpl_2sj52X2r4KobZKJEwqFEXJ5vPd79",
+      "build": "READY",
+      "target": "historical",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "david-lee",
+      "kind": "inspiration",
+      "status": "reference",
+      "label": "Raum & Perspektive",
+      "title": "David Lee – Künstleratelier",
+      "description": "Inspirationsquelle für das räumliche Erleben einer Künstlerwebsite. Für Besuden entsteht eine eigene Umsetzung, kein Nachbau fremder Werke oder 3D-Modelle.",
+      "url": "https://www.davidlee.studio/",
+      "source": "https://www.itsoffbrand.com/our-work/david-lee-artist",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "spatial-inspo",
+      "kind": "inspiration",
+      "status": "reference",
+      "label": "Bewegung & Entdeckung",
+      "title": "Eine frei verschiebbare Galerie",
+      "description": "Referenz für eine Bilderwand, auf der man sich frei bewegen kann. Die eigene Galerie übersetzt dieses Prinzip in eine ruhige Bedienung mit Originalproportionen.",
+      "url": "https://codepen.io/filipz/pen/dPPyJZX",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/master/gallery-v2/NATURAL-INTERACTION.md",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "art-focus",
+      "kind": "decision",
+      "status": "direction",
+      "label": "Werkansicht",
+      "title": "Die Kunst bekommt den Raum",
+      "description": "Das einzelne Werk soll möglichst gross sichtbar sein. Titel, Kategorie, Entstehungsjahr und vorhandene Informationen bleiben kompakt; Zoom, Pfeile und Schliessen bleiben verfügbar. In der V4-Richtung ist kein Anfrage-Button in der Werkansicht vorgesehen.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "identity",
+      "kind": "decision",
+      "status": "direction",
+      "label": "Identität",
+      "title": "Ein eigener Schriftzug für Eckhard Besuden",
+      "description": "Die ausgewählte zweizeilige Wortmarken-Richtung ist individuell, kontrastreich und an der künstlerischen Persönlichkeit orientiert. Sie ist eine gestalterische Auswahl, noch keine fertige Schriftfamilie oder finale Logo-Datei.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "canvas-intro",
+      "kind": "decision",
+      "status": "direction",
+      "label": "Einstieg",
+      "title": "Von Schwarz zur Leinwand",
+      "description": "Ein weisser Tropfen entfaltet sich zur Leinwand. Der Name erscheint ruhig; danach werden die Bilder organisch sichtbar. Das ist die beschlossene Intro-Richtung für die V4-Studie, nicht das Intro dieses Kundenportals.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "archive",
+      "kind": "info",
+      "status": "verified",
+      "label": "Werkbestand",
+      "title": "758 katalogisierte Werke",
+      "description": "Der vorhandene digitale Werkbestand umfasst sechs Kategorien und datierte Werke von 1977 bis 2025. Nicht vorhandene Angaben zu Technik oder Grösse werden nicht erfunden.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/master/bilder-metadaten.json",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "image-quality",
+      "kind": "decision",
+      "status": "open",
+      "label": "Bildqualität",
+      "title": "Bilder sorgfältig aufbereiten",
+      "description": "Die vorhandenen Originaldateien bleiben erhalten. Höher aufgelöste Webvarianten sollen zunächst an ausgewählten Werken verglichen werden. KI darf keine Bilddetails unbemerkt verfälschen. Die technische Vorbereitung ist dokumentiert, die KI-Aufbereitung noch nicht ausgeführt.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/IMAGE-PIPELINE.md",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "review",
+      "kind": "decision",
+      "status": "open",
+      "label": "Nächster Schritt",
+      "title": "Die Gestaltungsrichtung auswählen",
+      "description": "V1 und V2 direkt vergleichen: Soll die Website einen möglichst unmittelbaren Zugang zum Werkbestand bieten oder stärker als räumliche Ausstellung wirken? Danach werden Typografie, Galerie, Bildqualität und Bewegung aufeinander abgestimmt.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "original",
+      "kind": "info",
+      "status": "reference",
+      "label": "Bestehender Auftritt",
+      "title": "Die ursprüngliche Künstlerwebsite",
+      "description": "Der bestehende Auftritt bleibt eine Quelle für Werk- und Ausstellungsinformationen. Neue Inhalte werden nicht ohne verlässliche Grundlage ergänzt.",
+      "url": "https://www.eckhard-besuden.de/",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/master/gallery-v2/README.md",
+      "date": "2026-12-06"
+    }
+  ],
+  "notes": {
+    "source": "Abgleich aus GitHub-Branch- und Dateibestand, Vercel-Deploymentstatus und Projektunterlagen vom 06.12.2026. Technischer Buildstatus ist keine gestalterische Abnahme. Vercel-Vorschauen können eine Anmeldung erfordern. Keine private Kundeninformation im öffentlichen Portal.",
+    "dedup": "archive/v3.3 und master haben denselben Commit; website-v2-gallery-test und website-v2 ebenfalls. Daher keine doppelt gezählten Entwürfe."
+  }
+}
