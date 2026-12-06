@@ -13,9 +13,11 @@ export async function loadMuseumMaterials(renderer){const response=await fetch('
   const tints=floor?[0xf1efeb,0xebedef,0xeeeae4]:[0xfffefa,0xf9fbff,0xfffcf6];
   const m=new T.MeshBasicMaterial({color:tints[room],map:pack.map,toneMapped:true,side:T.FrontSide});
   const panels=lightPanels(room),ceiling=ROOM_HEIGHTS[room]-LIGHT_Y;
-  const uniforms={irradiance:{value:light},normal:{value:pack.normalMap},rough:{value:pack.roughnessMap},range:{value:data.range},ceiling:{value:ceiling},panelA:{value:new T.Vector4(...panels[0])},panelB:{value:new T.Vector4(...(panels[1]||[0,0,0,0]))}};
+  const origin=facePoint(room,face,0,0),alongU=facePoint(room,face,1,0),alongV=facePoint(room,face,0,1);
+  const axis=p=>new T.Vector3(p.x-origin.x,p.y-origin.y,p.z-origin.z).normalize();
+  const uniforms={irradiance:{value:light},normal:{value:pack.normalMap},rough:{value:pack.roughnessMap},range:{value:data.range},ceiling:{value:ceiling},panelA:{value:new T.Vector4(...panels[0])},panelB:{value:new T.Vector4(...(panels[1]||[0,0,0,0]))},geometricNormal:{value:new T.Vector3(...origin.n)},tangent:{value:axis(alongU)},bitangent:{value:axis(alongV)}};
   m.onBeforeCompile=shader=>{
-   shader.uniforms.museumIrradiance=uniforms.irradiance;shader.uniforms.museumNormal=uniforms.normal;shader.uniforms.museumRough=uniforms.rough;shader.uniforms.museumRange=uniforms.range;shader.uniforms.museumCeiling=uniforms.ceiling;shader.uniforms.museumPanelA=uniforms.panelA;shader.uniforms.museumPanelB=uniforms.panelB;
+   shader.uniforms.museumIrradiance=uniforms.irradiance;shader.uniforms.museumNormal=uniforms.normal;shader.uniforms.museumRough=uniforms.rough;shader.uniforms.museumRange=uniforms.range;shader.uniforms.museumCeiling=uniforms.ceiling;shader.uniforms.museumPanelA=uniforms.panelA;shader.uniforms.museumPanelB=uniforms.panelB;shader.uniforms.museumGeometricNormal=uniforms.geometricNormal;shader.uniforms.museumTangent=uniforms.tangent;shader.uniforms.museumBitangent=uniforms.bitangent;
    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 museumUV;\nvarying vec2 vMuseumUV;\nvarying vec3 vMuseumWorld;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMuseumUV=museumUV;\nvMuseumWorld=(modelMatrix*vec4(position,1.0)).xyz;');
    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D museumIrradiance;
@@ -25,21 +27,37 @@ uniform float museumRange;
 uniform float museumCeiling;
 uniform vec4 museumPanelA;
 uniform vec4 museumPanelB;
+uniform vec3 museumGeometricNormal;
+uniform vec3 museumTangent;
+uniform vec3 museumBitangent;
 varying vec2 vMuseumUV;
 varying vec3 vMuseumWorld;
 float panelReflect(vec2 p,vec4 panel,float feather){
  if(panel.z<0.01)return 0.0;
  vec2 d=abs(p-panel.xy)-panel.zw*.5;
  return 1.0-smoothstep(-feather,feather,max(d.x,d.y));
+}
+vec2 reliefResponse(vec4 panel,vec3 n){
+ if(panel.z<.01)return vec2(0.0);
+ vec3 delta=vec3(panel.x,museumCeiling,panel.y)-vMuseumWorld;
+ float d2=max(dot(delta,delta),.25);
+ vec3 l=delta*inversesqrt(d2);
+ float geom=max(dot(museumGeometricNormal,l),0.0);
+ float weight=panel.z*panel.w/d2*geom;
+ float change=clamp((dot(n,l)-geom)*.75,-.18,.18);
+ return vec2(change*weight,weight);
 }`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 vec3 energy=texture2D(museumIrradiance,vMuseumUV).rgb*museumRange;
 vec3 grain=texture2D(museumNormal,vMapUv).rgb*2.0-1.0;
 float rough=texture2D(museumRough,vMapUv).g;
-float micro=1.0+grain.y*${floor?'.055':'.045'}+grain.x*.025;
-diffuseColor.rgb*=energy*${floor?'1.32':'1.46'}*micro;
+// The tangent frame follows the material UVs, including the -Z
+// floor bitangent. Normal channels are not treated as arbitrary AO.
+vec3 surfaceNormal=normalize(museumGeometricNormal+(${floor?'.52':'.36'})*(grain.x*museumTangent+grain.y*museumBitangent));
+vec2 relief=reliefResponse(museumPanelA,surfaceNormal)+reliefResponse(museumPanelB,surfaceNormal);
+float micro=1.0+relief.x/max(relief.y,.35);
+diffuseColor.rgb*=energy*${floor?'1.25':face==='ceiling'?'1.10':'1.28'}*micro;
 ${floor?`vec3 viewDir=normalize(cameraPosition-vMuseumWorld);
-vec3 surfaceNormal=normalize(vec3(grain.x*.095,1.0,grain.y*.095));
 vec3 reflection=reflect(-viewDir,surfaceNormal);
 if(reflection.y>.04){
  float travel=(museumCeiling-vMuseumWorld.y)/reflection.y;
@@ -50,10 +68,11 @@ if(reflection.y>.04){
  float b=min(panelReflect(at,museumPanelB,feather),panelReflect(apertureAt,museumPanelB,feather));
  float reflected=max(a,b);
  float fresnel=.025+.06*pow(1.0-max(dot(viewDir,surfaceNormal),0.0),5.0);
- diffuseColor.rgb+=vec3(1.0)*reflected*fresnel*(1.0-rough*.68);
+ // Suppress analytic highlights in deeply shadowed receivers.
+ diffuseColor.rgb+=vec3(1.0)*reflected*fresnel*(1.0-rough*.68)*smoothstep(.14,.70,energy.r);
 }`:'diffuseColor.rgb*=1.0+(rough-.85)*.055;'}`);
   };
-  m.customProgramCacheKey=()=>floor?'museum-v44-floor':'museum-v44-plaster';
+  m.customProgramCacheKey=()=>floor?'museum-v44b-floor':face==='ceiling'?'museum-v44b-ceiling':'museum-v44b-wall';
   materials.set(key,m);return m
  }
  // The visible surface uses actual full-world UVs; partition slabs sample their
