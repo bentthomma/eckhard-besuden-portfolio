@@ -98,6 +98,8 @@ test('seated composition preserves physical eye and bounded lens, reporting impo
    const v=seatedComposition(bench,base,a);
    assert.deepEqual(v.eye,{x:bench.x,z:bench.z,y:EYE_HEIGHT-.50});
    assert(v.fov>=base&&v.fov<=SEATED_FOV_MAX);
+   assert.equal(v.fullyVisible,inside(v.bounds));
+   assert(v.bounds.width<=v.baseBounds.width+1e-8&&v.bounds.height<=v.baseBounds.height+1e-8);
    assert(v.fits=== (Math.max(0,-.90-v.bounds.minX,v.bounds.maxX-.90)+Math.max(0,v.bounds.maxY-.70,-.57-v.bounds.minY)<1e-7));
    if(a>=.75)assert(v.fits);
    assert.deepEqual(seatView(bench,base,a).point,benchApproach(bench));
@@ -110,7 +112,12 @@ test('seated composition preserves physical eye and bounded lens, reporting impo
  assert(desktop.bounds.maxY<=.700001&&desktop.bounds.minY>=-.570001);
  const extreme=seatedComposition(ATRIUM.benches[0],77,.40);
  assert.equal(extreme.fov,SEATED_FOV_MAX);
- assert(!extreme.fits&&extreme.requiredFov>SEATED_FOV_MAX);
+ assert(!extreme.fits&&!extreme.fullyVisible&&extreme.requiredFov>SEATED_FOV_MAX);
+ const normalPhone=seatedComposition(ATRIUM.benches[0],76.6,.50);
+ assert(normalPhone.fullyVisible&&!normalPhone.fits);
+ const narrow=seatedComposition(ATRIUM.benches[0],76.6,.50,{w:2.45,h:2.82});
+ const seat=seatView(ATRIUM.benches[0],76.6,.50,{w:2.45,h:2.82});
+ assert(near(Math.atan2(seat.slot.y-EYE_HEIGHT,dist(seat.point,seat.slot)),narrow.pitch));
  assert(extreme.bounds.maxX>1);
 });
 
