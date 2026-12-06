@@ -76,3 +76,8 @@ export function eventsFor(state){return Object.values({[initialEvent.id]:initial
 export function visibleEvents(state){return eventsFor(state).filter(e=>e.visible)}
 export function captionFor(w){return [w.title_de,w.year,w.technique_de,w.dimensions,w.description_de].filter(Boolean).join("\n")}
 export function dateRange(e){const f=x=>x.split("-").reverse().join(".");return f(e.startDate)+(e.startDate===e.endDate?"":" – "+f(e.endDate))}
+
+// Quick capture only: deliberately neutral defaults, never generated facts.
+export function quickWorkDefaults(w){return {...w,title_de:w.title_de?.trim()||"Ohne Titel",category:Object.hasOwn(categories,w.category)?w.category:"sonstige",year:w.year??null}}
+export function quickChannelDefaults(record){return {web:true,ig:!record?.published&&!record?.ig}}
+export function quickPublicationLabel(web,ig){return web&&ig?"Website & Instagram testen":web?"Auf Website testen":ig?"Instagram-Test erstellen":"Kanäle auswählen"}
