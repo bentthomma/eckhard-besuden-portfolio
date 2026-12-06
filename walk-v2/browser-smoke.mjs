@@ -24,6 +24,8 @@ try{
  console.log('VISUAL_LEGACY:'+previous.jpeg.toString('base64'));console.log('VISUAL_BAKED:'+modern.jpeg.toString('base64'));
  console.log('PASS identical viewpoint graphics comparison; '+modern.actual.patches+' diffuse-light patches');
  for(const [key,room] of [['new',0],['random',0]]){await capture.locator('#home').click();await capture.locator('[data-wall="'+key+'"]').click();await capture.waitForFunction(r=>document.querySelector('#stage').dataset.motion==='idle'&&document.querySelector('#room-name').textContent.startsWith('0'+(r+1)),room);await capture.waitForTimeout(350);const shot=await capture.screenshot();await sharp(shot).toFile('v310-'+key+'.png');console.log('VISUAL_ARCHITECTURE_'+key.toUpperCase()+':'+(await sharp(shot).resize(700).jpeg({quality:72}).toBuffer()).toString('base64'))}
+ await capture.locator('#home').click();await capture.locator('[data-wall="water"]').click();await capture.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle'&&Math.abs(Number(document.querySelector('#stage').dataset.x)-1.95)<.05);await capture.waitForTimeout(300);
+ const waterShot=await capture.screenshot();await sharp(waterShot).toFile('v41-waterfall.png');console.log('VISUAL_ARCHITECTURE_WATER:'+(await sharp(waterShot).resize(700).jpeg({quality:72}).toBuffer()).toString('base64'));console.log('PASS waterfall viewpoint reachable');
  await visual.close();
  // Genesis must be an actual sampled 3D scene, not a separate generated asset.
  const genesisContext=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1});
