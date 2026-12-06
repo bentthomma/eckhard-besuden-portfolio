@@ -8,9 +8,10 @@ await cp('studio-v2/index.html','dist/index.html');
 await cp('studio-v2/studio.css','dist/studio.css');
 await cp('studio-v2/studio.js','dist/studio.js');
 await cp('studio-v2/atelier.mjs','dist/atelier.mjs');
+await cp('studio-v2/scene-core.mjs','dist/scene-core.mjs');
 await mkdir('dist/vendor',{recursive:true});
 for(const f of ['three.module.min.js','three.core.min.js'])await cp('node_modules/three/build/'+f,'dist/vendor/'+f);
 await cp('node_modules/three/LICENSE','dist/vendor/THREE-LICENSE.txt');
-await access('dist/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2');
+// Inter is the neutral interim typeface; no dependency on the rejected display font.
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 console.log('Studio V2: '+works.length+' artworks; existing asset validation passed.');

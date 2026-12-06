@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cameraFov,dragThreshold,pinchRadius,projectedBounds} from './scene-core.mjs';
+test('desktop camera has a restrained field of view',()=>assert.equal(cameraFov(1440,900),42));
+test('portrait camera preserves a wider horizontal composition',()=>{assert.ok(cameraFov(390,844)>cameraFov(900,600));assert.ok(cameraFov(320,900)<=86)});
+test('empty host uses desktop fallback',()=>assert.equal(cameraFov(0,0),42));
+test('small movement is a tap, real drag is not',()=>{assert.equal(dragThreshold(3,4),false);assert.equal(dragThreshold(6,6),true)});
+test('pinch spread zooms in; pinch close zooms out',()=>{assert.equal(pinchRadius(8,100,200),4);assert.equal(pinchRadius(8,100,50),14)});
+test('pinch handles zero and clamps range',()=>{assert.equal(pinchRadius(8,100,0),8);assert.equal(pinchRadius(8,100,1000),3.5)});
+test('world projection maps screen bounds and clips offscreen',()=>assert.deepEqual(projectedBounds([{x:-2,y:.5},{x:.5,y:-.5}],{left:10,top:20,width:200,height:100}),{left:10,top:45,width:150,height:50}));
+test('world projection rejects invalid points',()=>assert.equal(projectedBounds([{x:NaN,y:1}],{left:0,top:0,width:1,height:1}),null));

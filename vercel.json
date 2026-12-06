@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node --check studio-v2/studio.js && node --check studio-v2/atelier.mjs && node --test gallery-v2/gallery-core.test.mjs && node studio-v2/build.mjs",
+  "buildCommand": "node --check studio-v2/studio.js && node --check studio-v2/atelier.mjs && node --test gallery-v2/gallery-core.test.mjs studio-v2/scene-core.test.mjs && node studio-v2/build.mjs",
   "outputDirectory": "dist",
   "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
   "headers": [

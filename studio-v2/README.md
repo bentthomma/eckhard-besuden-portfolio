@@ -6,3 +6,11 @@ Studio 0.2 implements a genuine self-hosted Three.js WebGL room, with original a
 Build: `npm install --ignore-scripts --no-audit --no-fund` followed by `node --check studio-v2/studio.js && node --check studio-v2/atelier.mjs && node --test gallery-v2/gallery-core.test.mjs && node studio-v2/build.mjs`. Three.js 0.180.0 is copied locally with its MIT license. Existing gallery build validates all archive assets. Vercel serves `dist/`. Preview is noindex. Do not merge into master without approval.
  
 Known limitations: room is an original procedural interpretation, not the original reference model or Besuden's real studio. No live browser screenshot comparison, no collision-based first-person walking. A WebGL failure leaves the earlier functional 2D gallery. The reference's complete interaction choreography and photorealistic baked assets remain to be refined.
+
+## V2.2 — art-led refinement (2026-12-06)
+- Preserve the independent orbiting digital atelier, not V3's walkable gallery.
+- Lower camera to near eye level, closer framing, portrait-aware field of view, four named views; reduce parallax and respect reduced-motion preference.
+- Use warm neutral materials and larger canvas, simplify controls, hide clock, provide explicit explore mode and touch pinch zoom. Keep original artwork texture proportions and preserve the non-WebGL fallback until the hero texture is ready.
+- Open clicked paintings with a projected-screen-origin animation when source dimensions are known; keep previous/next, zoom and keyboard controls; return focus to the actual canvas/card. Keep the archive and bilingual interface intact.
+- Neutral Inter is a temporary typeface until the Besuden family is finalized; no invented artist wordmark. No changes to V1, V3 or the admin branch. No claim that this is the artist's actual physical studio.
+- Added eight unit tests for camera and gesture geometry. Real browser WebGL and mobile visual acceptance still required.
