@@ -42,6 +42,8 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 
 <link rel="stylesheet" href="/components/canvas-preview.css">
 <script type="module" src="/gallery.js"></script>
+<link rel="stylesheet" href="/studio/access.css">
+<link rel="stylesheet" href="/components/studio-entry.css">
 </head>
 <body>
 <div id="canvas-veil" aria-hidden="true"><div id="canvas-cutout" class="white-wave"></div><div class="dark-intro world-module world-intro"><div class="module-copy"><h1 class="preview-wordmark temporary-wordmark dark-intro-wordmark" aria-label="Eckhard Besuden"><span>Eckhard</span><span>Besuden</span></h1><p class="module-eyebrow">Malerei</p><p class="module-line">Abstrakte und konkrete Malerei.</p><p class="module-line">Allensbach am Bodensee.</p></div></div></div>
@@ -55,6 +57,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
   <a href="#exhibitions" data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</a>
   <a href="#about" data-de="Über" data-en="About">Über</a>
   <a href="#contact" data-de="Kontakt" data-en="Contact">Kontakt</a>
+  <a id="pilot-studio-link" href="/atelier/" hidden aria-label="Studio öffnen">Studio</a>
   <span class="nav-marker" aria-hidden="true"></span>
  </nav>
 </header>
@@ -178,4 +181,5 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
  </div>
  <p id="detail-status" class="sr-only" role="status" aria-live="polite"></p>
 </dialog>
+<script type="module" src="/components/studio-entry.mjs"></script>
 </body></html>

@@ -1,0 +1,2 @@
+import {onChange} from './data.mjs';
+const bar=document.createElement('button');bar.type='button';bar.hidden=false;bar.textContent='Lokale Werkvorschau · zurück zum Studio';bar.style.cssText='position:fixed;z-index:10000;top:12px;left:50%;transform:translateX(-50%);font:13px system-ui,sans-serif;padding:10px 14px;border:1px solid #ded9d1;border-radius:999px;background:#f9f8f5;color:#282522';bar.onclick=()=>location.assign('/atelier/');document.body.append(bar);onChange(()=>{bar.textContent='Werkvorschau aktualisieren';bar.onclick=()=>location.reload()});

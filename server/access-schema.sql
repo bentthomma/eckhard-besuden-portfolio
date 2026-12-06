@@ -1,0 +1,74 @@
+-- Applied to dedicated Neon database besuden, project dawn-brook-49862628.
+-- No credentials or invitation code stored here.
+CREATE SCHEMA IF NOT EXISTS studio_access;
+CREATE TABLE IF NOT EXISTS studio_access.config(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),owner_hash text NOT NULL CHECK(length(owner_hash)=64),artist_hash text CHECK(artist_hash IS NULL OR length(artist_hash)=64),enabled boolean NOT NULL DEFAULT false,revision bigint NOT NULL DEFAULT 0,updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS studio_access.sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),token_hash text NOT NULL UNIQUE CHECK(length(token_hash)=64),role text NOT NULL CHECK(role IN ('owner','artist')),device text NOT NULL CHECK(length(device)<=100),browser text NOT NULL CHECK(length(browser)<=100),network_prefix text CHECK(network_prefix IS NULL OR length(network_prefix)<=80),network_seen_at timestamptz,created_at timestamptz NOT NULL DEFAULT now(),last_seen timestamptz NOT NULL DEFAULT now(),expires_at timestamptz NOT NULL,revoked_at timestamptz);
+CREATE INDEX IF NOT EXISTS sessions_active_idx ON studio_access.sessions(role,expires_at) WHERE revoked_at IS NULL;
+CREATE TABLE IF NOT EXISTS studio_access.rate_limits(scope text NOT NULL,subject text NOT NULL,window_no bigint NOT NULL,attempts integer NOT NULL CHECK(attempts>0),PRIMARY KEY(scope,subject,window_no));
+CREATE TABLE IF NOT EXISTS studio_access.audit(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,event text NOT NULL,actor_session uuid,target_session uuid,at timestamptz NOT NULL DEFAULT now());
+REVOKE ALL ON SCHEMA studio_access FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA studio_access FROM PUBLIC;
+-- Runtime role besuden_access_runtime has read_write access to this schema only.
+
+-- PIN migration: private link hashes, never plaintext credentials.
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_link_hash text CHECK(owner_link_hash IS NULL OR length(owner_link_hash)=64);
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_hash text CHECK(owner_pin_hash IS NULL OR length(owner_pin_hash)=64);
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS artist_pin_hash text CHECK(artist_pin_hash IS NULL OR length(artist_pin_hash)=64);
+
+-- Device enrollment, additive migration.
+CREATE TABLE IF NOT EXISTS studio_access.person_invites(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text NOT NULL CHECK(length(name) BETWEEN 1 AND 100),key_hash text NOT NULL UNIQUE CHECK(length(key_hash)=64),pin_hash text NOT NULL CHECK(length(pin_hash)=64),enabled boolean NOT NULL DEFAULT true,attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5),created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS studio_access.connected_devices(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),invite_id uuid NOT NULL REFERENCES studio_access.person_invites(id),key_hash text NOT NULL UNIQUE CHECK(length(key_hash)=64),pin_hash text NOT NULL CHECK(length(pin_hash)=64),device text NOT NULL CHECK(length(device)<=100),browser text NOT NULL CHECK(length(browser)<=100),network_prefix text,network_seen_at timestamptz,created_at timestamptz NOT NULL DEFAULT now(),last_seen timestamptz NOT NULL DEFAULT now(),expires_at timestamptz NOT NULL,revoked_at timestamptz,attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5));
+CREATE TABLE IF NOT EXISTS studio_access.enrollment_challenges(token_hash text PRIMARY KEY CHECK(length(token_hash)=64),invite_id uuid NOT NULL REFERENCES studio_access.person_invites(id),expires_at timestamptz NOT NULL,used_at timestamptz);
+ALTER TABLE studio_access.sessions ADD COLUMN IF NOT EXISTS device_id uuid REFERENCES studio_access.connected_devices(id);
+CREATE INDEX IF NOT EXISTS session_device_idx ON studio_access.sessions(device_id) WHERE revoked_at IS NULL;
+GRANT SELECT,INSERT,UPDATE ON studio_access.person_invites,studio_access.connected_devices,studio_access.enrollment_challenges TO besuden_access_runtime;
+
+-- Reproducible invitation keys; private HMAC secret lives only in server configuration.
+ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS link_seed text CHECK(link_seed IS NULL OR length(link_seed)=64);
+ALTER TABLE studio_access.enrollment_challenges ADD COLUMN IF NOT EXISTS invite_key_hash text CHECK(invite_key_hash IS NULL OR length(invite_key_hash)=64);
+
+-- Owner-confirmed removal, with narrow function privilege and transactional referential cleanup.
+CREATE OR REPLACE FUNCTION studio_access.remove_person_access(p_actor_hash text, p_invite_id uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'studio_access'
+AS $function$
+DECLARE
+  v_actor uuid;
+BEGIN
+  SELECT s.id INTO v_actor
+  FROM studio_access.sessions s
+  WHERE s.token_hash=p_actor_hash AND s.role='owner'
+    AND s.revoked_at IS NULL AND s.expires_at>now()
+    AND s.last_seen>now()-interval '2 hours'
+    AND (s.device_id IS NULL OR EXISTS (
+      SELECT 1 FROM studio_access.connected_devices d
+      WHERE d.id=s.device_id AND d.revoked_at IS NULL AND d.expires_at>now()
+    ))
+  FOR UPDATE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  PERFORM 1 FROM studio_access.person_invites WHERE id=p_invite_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  -- Block concurrent device unlocks and enrollment before removing credentials.
+  PERFORM d.id FROM studio_access.connected_devices d WHERE d.invite_id=p_invite_id ORDER BY d.id FOR UPDATE;
+  IF to_regclass('studio_access.exhibition_requests') IS NOT NULL THEN
+    DELETE FROM studio_access.exhibition_requests r
+    WHERE r.session_id IN (SELECT s.id FROM studio_access.sessions s JOIN studio_access.connected_devices d ON d.id=s.device_id WHERE d.invite_id=p_invite_id);
+  END IF;
+  DELETE FROM studio_access.sessions s WHERE s.device_id IN (SELECT d.id FROM studio_access.connected_devices d WHERE d.invite_id=p_invite_id);
+  DELETE FROM studio_access.enrollment_challenges WHERE invite_id=p_invite_id;
+  DELETE FROM studio_access.connected_devices WHERE invite_id=p_invite_id;
+  DELETE FROM studio_access.person_invites WHERE id=p_invite_id;
+  INSERT INTO studio_access.audit(event,actor_session) VALUES ('invitation_deleted',v_actor);
+  RETURN true;
+END
+$function$
+;
+REVOKE ALL ON FUNCTION studio_access.remove_person_access(text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION studio_access.remove_person_access(text,uuid) TO besuden_access_runtime;
+
+-- Versioned, peppered scrypt PIN verifiers; legacy upgraded on successful verification.
+ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
+ALTER TABLE studio_access.connected_devices ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_version smallint NOT NULL DEFAULT 1 CHECK(owner_pin_version IN (1,2));

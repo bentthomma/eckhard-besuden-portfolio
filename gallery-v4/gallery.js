@@ -61,7 +61,7 @@ function switchPage(next,{restore=true}={}){
  if(next==='works'&&mode==='wall'){layoutAll();checkMore();}
  if(changed&&restore)window.scrollTo(0,next==='works'?(mode==='space'?0:wallScroll):(next==='contact'||next==='simulation'?0:positions[next]||0));
 }
-nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const next=routeHash(a.hash).page;if(!shouldNavigate(currentDestination,next,pageJourney.pending())){setDockPanel(null);return;}history.pushState({galleryPage:next},'',a.hash);navigate(next);setDockPanel(null);});
+nav.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.id==='pilot-studio-link')return;if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const next=routeHash(a.hash).page;if(!shouldNavigate(currentDestination,next,pageJourney.pending())){setDockPanel(null);return;}history.pushState({galleryPage:next},'',a.hash);navigate(next);setDockPanel(null);});
 $('.wordmark').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');navigate('works');}else if(mode==='space')navigate('works');else window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});setDockPanel(null);});
 function syncDockSurface(){
  if(!dock.classList.contains('continuous-dock')||dock.hidden)return;

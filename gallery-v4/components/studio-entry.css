@@ -1,0 +1,5 @@
+/* Same editorial menu rhythm; protected entry does not alter primary pill geometry. */
+#pilot-studio-link[hidden]{display:none!important}
+.gallery-dock #dock-menu #navigation #pilot-studio-link{color:#84633e}
+.gallery-dock #dock-menu #navigation #pilot-studio-link::after{content:'↗'}
+#access-enrol-dialog{z-index:1000}

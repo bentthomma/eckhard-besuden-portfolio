@@ -1,0 +1,11 @@
+{
+  "name": "besuden-v1-studio",
+  "version": "1.1.0",
+  "private": true,
+  "dependencies": {
+    "parse5": "7.2.1",
+    "fullcalendar": "6.1.22",
+    "@fullcalendar/core": "6.1.22",
+    "@neondatabase/serverless": "1.2.2"
+  }
+}

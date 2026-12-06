@@ -1,0 +1,93 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cookie,getToken,digest,newToken,newCode,CODE,TOKEN,originOK,networkPrefix,clientInfo,publicSession} from './access-core.mjs';
+test('high entropy independent codes and opaque session tokens',()=>{const a=newCode(),b=newCode(),t=newToken();assert.match(a,CODE);assert.notEqual(a,b);assert.match(t,TOKEN);assert.equal(digest(a).length,64)});
+test('host-only session cookies and strict parsing',()=>{const t=newToken(),c=cookie(t,600);assert.match(c,/Path=\/; HttpOnly; Secure; SameSite=Lax/);assert.doesNotMatch(c,/Domain=/);assert.equal(getToken(c),t);assert.equal(getToken(c+'; '+c),'');assert.equal(getToken('__Host-besuden-session=bad'),'')});
+test('mutations require exact origin and JSON',()=>{const o='https://example.test';assert.equal(originOK({origin:o,'content-type':'application/json','sec-fetch-site':'same-origin'},o),true);assert.equal(originOK({origin:'https://evil.test','content-type':'application/json'},o),false);assert.equal(originOK({origin:o,'content-type':'text/plain'},o),false);assert.equal(originOK({origin:o,'content-type':'application/json','sec-fetch-site':'cross-site'},o),false)});
+test('network prefixes omit exact address and do not identify wifi',()=>{assert.equal(networkPrefix('192.0.2.135'),'192.0.2.0/24');assert.equal(networkPrefix('2001:db8:abcd:1234::7'),'2001:db8:abcd:1234::/64');assert.equal(networkPrefix('::ffff:192.0.2.5'),'192.0.2.0/24');assert.equal(networkPrefix('garbage'),null)});
+test('client details are coarse and untrusted strings normalized',()=>{const x=clientInfo({'user-agent':'Mozilla Windows Chrome/123','x-vercel-forwarded-for':'192.0.2.5'},'Laptop\u0000');assert.equal(x.device,'Laptop · Windows');assert.equal(x.browser,'Chrome');assert.equal(x.network,'192.0.2.0/24')});
+test('public session response contains no private device metadata or token',()=>{assert.deepEqual(publicSession(null),{authenticated:false});assert.deepEqual(publicSession({role:'artist',expires_at:'tomorrow',token_hash:'secret',device:'private'}),{authenticated:true,role:'artist',expiresAt:'tomorrow'})});
+
+test('PIN credentials bind four decimal digits to a private role-specific key',async()=>{const {PIN,newPin,pinDigest}=await import('./access-core.mjs');const key=newCode();assert.match(newPin(),PIN);assert.ok(PIN.test('0007'));assert.equal(PIN.test('12345'),false);assert.notEqual(pinDigest('owner',key,'0007'),pinDigest('artist',key,'0007'));assert.notEqual(pinDigest('owner',key,'0007'),pinDigest('owner',key,'0008'));assert.throws(()=>pinDigest('owner','abcd','1234'))});
+
+test('device and enrollment cookies are independent and bound to four digit PIN',async()=>{const {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,namedToken,devicePinHash}=await import('./access-core.mjs');const d=newToken(),e=newToken();assert.notEqual(devicePinHash(d,'0001'),devicePinHash(e,'0001'));assert.throws(()=>devicePinHash(d,'12345'));assert.equal(namedToken(namedCookie(DEVICE_COOKIE,d,100),DEVICE_COOKIE),d);assert.equal(namedToken(namedCookie(ENROL_COOKIE,e,100),DEVICE_COOKIE),'')});
+
+test('invitation derivation is stable, seed-specific and secret-specific',async()=>{const {deriveInvitationKey}=await import('./access-core.mjs');const seed=newCode(),secret=newCode(),key=deriveInvitationKey(seed,secret);assert.match(key,CODE);assert.equal(deriveInvitationKey(seed,secret),key);assert.notEqual(deriveInvitationKey(newCode(),secret),key);assert.notEqual(deriveInvitationKey(seed,newCode()),key);assert.throws(()=>deriveInvitationKey(seed,'bad'))});
+
+test('invitation rename and remove validate input and report the database result',async()=>{
+ const {ownerDeviceAction}=await import('./device-access.mjs');
+ const id='00000000-0000-4000-8000-000000000001',queries=[];
+ let result=[{id,name:'Eckhard'}];
+ const sql={query:async(q,params)=>{queries.push({q,params});return result}};
+ const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
+ const hash='a'.repeat(64),actor="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role='owner'";
+ assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-rename',{id,name:'  Eckhard  '},res)).code,200);
+ assert.deepEqual(queries[0].params,[hash,id,'Eckhard']);
+ assert.match(queries[0].q,/SET name=\$3/);
+ assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-rename',{id,name:' '},res)).code,400);
+ assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-delete',{id},res)).code,400);
+ assert.equal(queries.length,1);
+ result=[{removed:false}];assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-delete',{id,confirm:true},res)).code,409);
+ result=[{removed:true}];assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-delete',{id,confirm:true},res)).code,200);
+ assert.match(queries.at(-1).q,/studio_access.remove_person_access\(\$1,\$2::uuid\)/);
+ assert.deepEqual(queries.at(-1).params,[hash,id]);
+});
+
+test('explicit invitation always requires PIN even with an owner or artist session',async()=>{
+ const {artistStage}=await import('../studio/access-ui.mjs');
+ const key=newCode();
+ for(const role of ['owner','artist']){
+  assert.equal(artistStage({authenticated:true,role},key),'access-login');
+  assert.equal(artistStage({authenticated:true,role,enrolling:true},key),'access-login');
+ }
+ assert.equal(artistStage({authenticated:true},'invalid'),'access-missing');
+ assert.equal(artistStage({authenticated:true}),'access-connected');
+ assert.equal(artistStage({authenticated:true,enrolling:true}),'device-setup');
+ assert.equal(artistStage({registered:true}),'device-unlock');
+ assert.equal(artistStage({},key),'access-login');
+});
+test('PIN verifiers use independent secret and memory-hard version 2 derivation',async()=>{
+ const {hardenPin}=await import('./access-core.mjs');
+ const legacy=newCode(),secret=newCode();
+ const a=await hardenPin(legacy,secret);
+ assert.match(a,CODE);assert.notEqual(a,legacy);
+ assert.equal(await hardenPin(legacy,secret),a);
+ assert.notEqual(await hardenPin(legacy,newCode()),a);
+ await assert.rejects(hardenPin(legacy,'bad'));
+});
+test('device setup requires matching PINs and a server-issued challenge',async()=>{
+ const {deviceAction}=await import('./device-access.mjs'),{ENROL_COOKIE,namedCookie}=await import('./access-core.mjs');
+ const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
+ const queries=[],sql={query:async(q,p)=>{queries.push(q);return [{attempts:1}]}};
+ const info={network:null};
+ assert.equal((await deviceAction({headers:{}},res,sql,'enrol-finish',{pin:'0123',confirmPin:'0123'},info)).code,401);
+ assert.equal((await deviceAction({headers:{cookie:namedCookie(ENROL_COOKIE,newToken(),600)}},res,sql,'enrol-finish',{pin:'0123',confirmPin:'0124'},info)).code,400);
+ assert.ok(queries.every(q=>q.includes('rate_limits')));
+});
+
+test('owner and artist browser sessions remain independent and legacy owners migrate',async()=>{
+ const {getOwnerToken,getOwnerKey,ownerCookie,ownerKeyCookie,resolveBrowserSession,appendCookies}=await import('./access-core.mjs');
+ const a=newToken(),o=newToken(),k=newCode(),raw=ownerCookie(o,28800)+'; '+cookie(a,100)+'; '+ownerKeyCookie(k,100);
+ const map=new Map([[a,{role:'artist'}],[o,{role:'owner'}]]),lookup=async token=>map.get(token)||null;
+ assert.equal(getOwnerToken(raw),o);assert.equal(getOwnerKey(raw),k);
+ assert.equal((await resolveBrowserSession(raw,lookup)).row.role,'owner');
+ assert.equal((await resolveBrowserSession(raw,lookup,{ownerOnly:true})).token,o);
+ assert.equal((await resolveBrowserSession(cookie(a,100),lookup,{ownerOnly:true})).row,null);
+ assert.equal((await resolveBrowserSession(cookie(o,100),lookup,{ownerOnly:true})).migrate,true);
+ assert.equal((await resolveBrowserSession(ownerCookie(a,100)+'; '+cookie(a,100),lookup,{ownerOnly:true})).row,null);
+ map.delete(o);assert.equal((await resolveBrowserSession(raw,lookup)).row.role,'artist');
+ const headers={};const res={getHeader:k=>headers[k],setHeader:(k,v)=>{headers[k]=v}};
+ appendCookies(res,ownerCookie(o,100));appendCookies(res,cookie(a,100));assert.equal(headers['Set-Cookie'].length,2);
+ assert.match(ownerKeyCookie(k,100),/HttpOnly; Secure; SameSite=Lax/);
+});
+
+test('V1 server proxy requires its separate secret and exact origin, forwards only scoped credentials',async()=>{
+ const {trustedV1Proxy,proxyCookies,proxyClientHeaders,V1_ORIGIN}=await import('./v1-proxy-core.mjs');
+ const secret=newCode(),headers={host:'eckhard-besuden.vercel.app','x-studio-proxy-origin':V1_ORIGIN,'x-studio-proxy-secret':secret,'x-studio-proxy-client-ip':'192.0.2.7'};
+ assert.equal(trustedV1Proxy(headers,secret),true);
+ assert.equal(trustedV1Proxy({...headers,'x-studio-proxy-secret':newCode()},secret),false);
+ assert.equal(trustedV1Proxy({...headers,host:'other.example'},secret),false);
+ assert.equal(trustedV1Proxy({...headers,'x-studio-proxy-origin':'https://other.example'},secret),false);
+ assert.equal(proxyClientHeaders(headers)['x-vercel-forwarded-for'],'192.0.2.7');
+ assert.equal(proxyCookies('other=x; __Host-besuden-session='+newToken()).startsWith('__Host-besuden-session='),true);
+ assert.equal(proxyCookies('other=x'),'')
+});
