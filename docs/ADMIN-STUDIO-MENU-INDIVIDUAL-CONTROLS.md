@@ -1,0 +1,2 @@
+# Studio – individual menu controls
+06.12.2026. Each of the two V9 satellites now has an individual warm-paper background, fine V1 border, icon and legible label. These travel together in the existing reveal; the visual and input bounds share geometry. The common white veil and common menu panel remain absent. The original primary pill, search, gesture mapping and motion timings are unchanged. Non-Canvas fallback has equivalent individual controls. Real visual/device QA remains outstanding.

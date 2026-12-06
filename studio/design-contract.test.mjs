@@ -25,7 +25,7 @@ test('description is accessible without expanding advanced work details',()=>{as
 test('save indicator depends on actual acknowledgement and has reduced motion',()=>{assert.match(js,/const saved=msg==="Entwurf gespeichert"/);assert.match(js,/statusTimer=setTimeout\(show,180\)/);assert.match(js,/syncStatus\("Wird gespeichert …"\);\s*saving=/);assert.match(js,/state=saved;expectedUpdated=state.items\[id\]\.updated;\s*if\(activeId===id&&!dirty\)\{syncStatus\("Entwurf gespeichert"\)/);assert.match(css,/\.save-state\[data-state=saved\] svg path\{stroke-dasharray:1/)});
 
 test('Studio dock adopts the actual V1 warm paper palette and fixed native labels',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.match(p,/surface:'#f9f8f5'/);assert.match(p,/selection:'#eae5dc'/);assert.doesNotMatch(p,/outlineEnabled|function advanceOutline|TRACE=550|paintOutline\(/);assert.match(html,/data-skin="besuden-v1"/);assert.match(css,/width:min\(204px,100%\);height:66px/);assert.match(css,/#nav \.pill-primary \.pill-action span\{visibility:visible;display:block/);assert.match(css,/#nav \.pill-primary \.pill-action:hover:not\(:disabled\)\{background:var\(--dock-selection\)\}/)});
-test('hover cannot reveal labels or reposition primary controls',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.doesNotMatch(p,/listen\(b,'pointerenter'|listen\(b,'pointerleave'|Number\(opened\|\|item.name===activeTab/);assert.match(p,/item.labelAlpha=secondary\?0:1/);const nav=html.slice(html.indexOf('<div class="pill-primary">'),html.indexOf('</nav>'));assert.match(nav,/<span id="dock-left-label">Suche<\/span>/);for(const label of ['Menü','Neu'])assert.match(nav,new RegExp('<span>'+label+'</span>'));assert.doesNotMatch(nav,/\btitle=/);assert.match(p,/const aim=extra.includes\(target\)&&!!\(press\?\.moved\|\|directPress\)/)});
+test('hover cannot reveal labels or reposition primary controls',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.doesNotMatch(p,/listen\(b,'pointerenter'|listen\(b,'pointerleave'|Number\(opened\|\|item.name===activeTab/);assert.match(p,/item.labelAlpha=item.alpha/);const nav=html.slice(html.indexOf('<div class="pill-primary">'),html.indexOf('</nav>'));assert.match(nav,/<span id="dock-left-label">Suche<\/span>/);for(const label of ['Menü','Neu'])assert.match(nav,new RegExp('<span>'+label+'</span>'));assert.doesNotMatch(nav,/\btitle=/);assert.match(p,/const aim=extra.includes\(target\)&&!!\(press\?\.moved\|\|directPress\)/)});
 
 test('removed perimeter animation has no remaining callbacks',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.doesNotMatch(p,/\b(?:finishOutline|beginOutline|resetOutline|advanceOutline)\s*\(/)});
 
@@ -45,11 +45,11 @@ test('category picker is separate and registry manages stable IDs',()=>{assert.m
 
 test('SVG switch reflects real hidden attributes rather than an SVG property',()=>{assert.match(js,/by\("dock-left-search"\)\.toggleAttribute\("hidden",!inWorks\)/);assert.match(js,/by\("dock-left-gallery"\)\.toggleAttribute\("hidden",inWorks\)/)});
 
-test('open menu has no overlay node or backdrop and renders only secondary glyphs',()=>{
+test('open menu has no overlay or common panel and paints individual labelled controls',()=>{
  const p=readFileSync('studio/pill-v9.mjs','utf8');
  assert.doesNotMatch(html,/id="pill-shade"/);assert.doesNotMatch(p,/\bshade\b/);
- assert.match(p,/paintGlyph\(item,false,true,false\)/);
- assert.match(css,/#nav \.pill-secondary \.pill-action span\{display:none!important\}/);
+ assert.match(p,/paintSatellite\(item\)/);assert.match(p,/ctx.fill\(item.surfacePath\)/);assert.match(p,/paintGlyph\(item,false,true,true\)/);
+ assert.match(css,/#nav\.static-fallback \.pill-secondary \.pill-action\{background:#f9f8f5/);assert.match(css,/#nav\.static-fallback \.pill-secondary \.pill-action span\{visibility:visible;display:block/);
  assert.match(css,/#nav\.static-fallback \.pill-secondary\{background:none;border:0;box-shadow:none/);
 });
 test('search follows V1 compact rounded fields without removing Studio filters',()=>{
@@ -58,3 +58,5 @@ test('search follows V1 compact rounded fields without removing Studio filters',
  assert.match(h,/id="category"/);assert.match(h,/id="filter"/);assert.doesNotMatch(h,/dock-search-head/);
  assert.match(css,/border:1px solid #c9c2b7;border-radius:999px/);assert.match(js,/by\("clear-search"\)\.hidden=!by\("search"\)\.value/);
 });
+
+test('menu icon, label, background and hit target share the same satellite geometry',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.match(p,/item.surfacePath=roundedPath\(-g.w\/2,-g.h\/2,g.w,g.h,g.r\)/);assert.match(p,/ctx.translate\(item.x,item.centerY\);ctx.scale\(item.scale,item.scale\)/);assert.match(p,/b.style.width=g.w\+'px';b.style.height=g.h\+'px'/);assert.match(css,/transform:translate\(-50%,-50%\);pointer-events:none/);});

@@ -130,9 +130,11 @@ function measure(force=false){
     const {name,secondary,b,g}=item,i=extra.indexOf(name);
     g.x=secondary?clamp(width*[112,228][i]/340,29,width-29):cx+(name==='werke'?-1:name==='neu'?1:0)*((cw-12)/3);
     g.y=secondary?74:166;
-    g.w=g.h=secondary?54:48;g.r=g.w/2;
+    g.w=secondary?Math.min(80,Math.max(48,width*116/340-10)):48;
+    g.h=secondary?64:48;g.r=secondary?22:24;
+    if(secondary)item.surfacePath=roundedPath(-g.w/2,-g.h/2,g.w,g.h,g.r);
     ctx.font=item.font;item.halfLabel=item.label?ctx.measureText(item.label).width/2+3:0;
-    if(secondary){b.style.left=g.x+'px';b.style.top=g.y+'px';b.style.width=Math.min(64,Math.max(48,width*.21))+'px';}
+    if(secondary){b.style.left=g.x+'px';b.style.top=g.y+'px';b.style.width=g.w+'px';b.style.height=g.h+'px';}
   }
   arcSegments.length=0;
   for(let i=0;i<orbit.length-1;i++){
@@ -180,10 +182,11 @@ function setOpen(on){
 function prepare(item){
   const {g,secondary,p}=item,phase=secondary?clamp(p,0,1):1;
   item.alpha=secondary?clamp(phase/.65,0,1):1;
-  item.labelAlpha=secondary?0:1;
+  item.labelAlpha=item.alpha;
   if(item.alpha<=.001)return false;
-  const pose=itemPose(item);item.x=pose.x;item.y=pose.y;item.size=pose.size*(item.name==='home'?channels.press.p:1);
-  item.labelY=(secondary?pose.y:g.y)+(secondary?40*mix(.82,1,phase):16);
+  const pose=itemPose(item),scale=secondary?pose.size/23:1;
+  item.x=pose.x;item.centerY=pose.y;item.scale=scale;item.y=pose.y-(secondary?9*scale:0);item.size=pose.size*(item.name==='home'?channels.press.p:1);
+  item.labelY=secondary?pose.y+17*scale:g.y+16;
   return true;
 }
 function paintGlyph(item,dark,icon=true,label=true,ink=C.ink){
@@ -196,6 +199,18 @@ function paintGlyph(item,dark,icon=true,label=true,ink=C.ink){
   if(label&&item.label&&item.labelAlpha>.001){ctx.globalAlpha=item.labelAlpha;ctx.font=item.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=dark?ink:item.name===activeTab||item.secondary&&target===item.name?C.active:C.muted;ctx.fillText(item.label,x,item.labelY)}
   ctx.globalAlpha=1;
 }
+// Each satellite is a single paper-coloured control: the surface, icon and
+// caption travel together along the existing spring path. No page backdrop.
+function paintSatellite(item){
+  ctx.save();
+  ctx.globalAlpha=item.alpha;
+  ctx.translate(item.x,item.centerY);ctx.scale(item.scale,item.scale);
+  ctx.fillStyle=item.name===activeTab||(target===item.name&&(press?.moved||directPress))?C.selection:C.surface;
+  ctx.fill(item.surfacePath);
+  ctx.strokeStyle=C.outline;ctx.lineWidth=1;ctx.stroke(item.surfacePath);
+  ctx.restore();
+  paintGlyph(item,false,true,true);
+}
 function draw(now=performance.now()){
   if(hidden||disposed)return;
   const g=selectionGeometry(),bump=1;
@@ -204,7 +219,7 @@ function draw(now=performance.now()){
   // The fixed primary bar is native HTML/CSS, matching public V1.
   // Canvas only paints secondary modules and their intentional gesture selector.
   ctx.save();ctx.clip(satelliteClip,'evenodd');
-  for(const item of satellites)if(prepare(item))paintGlyph(item,false,true,false);
+  for(const item of satellites)if(prepare(item))paintSatellite(item);
   ctx.restore();
   // The selector exists ONLY while deliberately aiming at an expanded module.
   const aim=extra.includes(target)&&!!(press?.moved||directPress);

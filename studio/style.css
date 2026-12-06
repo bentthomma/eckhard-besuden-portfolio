@@ -28,8 +28,8 @@ dialog{max-width:min(100% - 24px,510px);width:100%;max-height:calc(100dvh - 36px
 .pill-action svg,.pill-action span{visibility:hidden;pointer-events:none}
 .pill-action:focus-visible{outline:2px solid #4C5841;outline-offset:-2px}
 .pill-center{width:48px;height:48px;border-radius:50%}
-.pill-secondary .pill-action{position:absolute;width:60px;height:72px;min-height:48px;transform:translate(-50%,-25px);pointer-events:none}
-.pill-secondary .pill-action:active:not(:disabled){transform:translate(-50%,-25px)}
+.pill-secondary .pill-action{position:absolute;width:80px;height:64px;min-height:48px;transform:translate(-50%,-50%);pointer-events:none}
+.pill-secondary .pill-action:active:not(:disabled){transform:translate(-50%,-50%)}
 .pill-primary .pill-center,.pill-primary .pill-action[data-ready=true],.studio-pill[data-interactive=true] .pill-secondary .pill-action[data-ready=true]{pointer-events:auto}
 .pill-primary .pill-action:not(.pill-center):not([data-ready=true]){pointer-events:none}
 .studio-pill[data-pressed=true] .pill-center{cursor:grabbing}
@@ -221,8 +221,9 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 
 .calendar-fallback-event{display:block;width:100%;min-height:48px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:var(--ink)}
 
-/* Menu reveal: floating glyphs only; no page veil, panel, fill or visual labels. */
-#nav .pill-secondary .pill-action span{display:none!important}
-#nav.static-fallback .pill-secondary{background:none;border:0;box-shadow:none;bottom:78px;left:50%;right:auto;top:auto;transform:translateX(-50%);width:164px;padding:0;gap:24px}
-#nav.static-fallback .pill-secondary .pill-action{background:none;color:#282522;border:0;box-shadow:none;min-width:48px;height:48px}
+/* Individual menu controls: paper backgrounds and labels, no common panel or veil. */
+#nav.static-fallback .pill-secondary{background:none;border:0;box-shadow:none;bottom:78px;left:50%;right:auto;top:auto;transform:translateX(-50%);width:184px;padding:0;gap:24px}
+#nav.static-fallback .pill-secondary .pill-action{background:#f9f8f5;color:#282522;border:1px solid #ded9d1;border-radius:22px;box-shadow:none;min-width:48px;height:64px;gap:5px}
 #nav.static-fallback .pill-secondary .pill-action svg{visibility:visible;width:23px;height:23px;stroke:#282522;stroke-width:1.65}
+#nav.static-fallback .pill-secondary .pill-action span{visibility:visible;display:block;font:11px/1.2 StudioInter,system-ui,sans-serif}
+#nav.static-fallback .pill-secondary .pill-action[aria-current=page]{background:#eae5dc}
