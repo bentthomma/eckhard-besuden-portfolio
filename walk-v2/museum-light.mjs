@@ -6,8 +6,25 @@ export const reflectance={floor:.48,ceiling:.80,left:.77,right:.77,front:.77,bac
 export function lightPanels(room){const {front,back}=bounds(room),mid=(front+back)/2;return room===0?[[-.65,mid+.40,4.05,10.8]]:room===1?[[-2.82,mid,1.78,7.6],[2.82,mid,1.78,7.6]]:[[0,mid-2.05,6.35,2.45],[0,mid+1.70,5.0,2.1]]}
 // Dimensionless diffuse source strength, not calibrated lux or luminance.
 const LIGHT_POWER=[4.75,4.30,4.35];
+// Rear transverse field favors the Search Wall; normalize by panel area to
+// conserve total emitted power in the room. Other rooms remain unchanged.
+const PANEL_BIAS=[[1],[1,1],[1.18,.82]];
+export function panelPowers(room){const panels=lightPanels(room),area=panels.map(p=>p[2]*p[3]),bias=PANEL_BIAS[room],norm=area.reduce((n,a)=>n+a,0)/area.reduce((n,a,i)=>n+a*bias[i],0);return bias.map(b=>LIGHT_POWER[room]*b*norm)}
 // Exact rectangular ceiling tessellation around the recessed apertures.
 export function ceilingCells(room){const r=ROOM_INTERIORS[room],panels=lightPanels(room),half=r.width/2,xs=[-half,half],zs=[r.back,r.front];for(const [x,z,w,d] of panels){xs.push(x-w/2,x+w/2);zs.push(z-d/2,z+d/2)}xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b);const out=[];for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const w=xs[i]-xs[i-1],d=zs[j]-zs[j-1],x=(xs[i]+xs[i-1])/2,z=(zs[j]+zs[j-1])/2;if(w<1e-7||d<1e-7||panels.some(p=>Math.abs(x-p[0])<p[2]/2&&Math.abs(z-p[1])<p[3]/2))continue;out.push({x,z,w,d})}return out}
+// Native, opt-in geometry specification for the integrator. Old reveal
+// inner faces coincide with the .14 m structural ceiling slab sides.
+// Move the finish 3 mm into the opening and butt-join the four pieces.
+// The 2.5 mm bottom lip is also distinct from the baked ceiling plane
+// (height - .0015). Dimensions of the source and collision shell stay intact.
+export const REVEAL_THICKNESS=.018,REVEAL_INSET=.003,REVEAL_LIP=.0025;
+export function ceilingRevealBoxes(room){
+ const height=ROOM_HEIGHTS[room],h=-LIGHT_Y+REVEAL_LIP,y=height+(-LIGHT_Y-REVEAL_LIP)/2,t=REVEAL_THICKNESS,k=REVEAL_INSET;
+ return lightPanels(room).flatMap(([x,z,w,d],panel)=>[
+  ...[-1,1].map(side=>({panel,face:side<0?'left':'right',x:x+side*(w/2+t/2-k),y,z,w:t,h,d:d-2*k})),
+  ...[-1,1].map(side=>({panel,face:side<0?'back':'front',x,y,z:z+side*(d/2+t/2-k),w:w+2*(t-k),h,d:t}))
+ ]);
+}
 export function faceDimensions(room,face){const r=ROOM_INTERIORS[room];return face==='floor'||face==='ceiling'?{w:r.width,h:r.length}:{w:face==='left'||face==='right'?r.length:r.width,h:r.height}}
 export function facePoint(room,face,u,v){const r=ROOM_INTERIORS[room],f=r.front,b=r.back,half=r.width/2,w=r.width,l=r.length,h=r.height;
  switch(face){case'floor':return{x:-half+w*u,y:0,z:f-l*v,n:[0,1,0]};case'ceiling':return{x:-half+w*u,y:h,z:b+l*v,n:[0,-1,0]};case'left':return{x:-half,y:h*v,z:f-l*u,n:[1,0,0]};case'right':return{x:half,y:h*v,z:b+l*u,n:[-1,0,0]};case'front':return{x:half-w*u,y:h*v,z:f,n:[0,0,-1]};case'back':return{x:-half+w*u,y:h*v,z:b,n:[0,0,1]};default:throw Error('Unknown surface')}}
@@ -42,11 +59,11 @@ export function segmentBlocked(a,b,boxes){
  return false;
 }
 export function emitters(room){
- const out=[],ceiling=ROOM_HEIGHTS[room],y=ceiling-LIGHT_Y;
- for(const panel of lightPanels(room)){const [cx,cz,w,d]=panel;
+ const out=[],ceiling=ROOM_HEIGHTS[room],y=ceiling-LIGHT_Y,powers=panelPowers(room);
+ for(const [index,panel] of lightPanels(room).entries()){const [cx,cz,w,d]=panel;
   // Equal-area midpoint quadrature, finer than the receiver grid.
   const nx=Math.ceil(w/.43),nz=Math.ceil(d/.43),area=w*d/(nx*nz);
-  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)out.push({x:cx+w*((i+.5)/nx-.5),y,z:cz+d*((j+.5)/nz-.5),area,power:LIGHT_POWER[room],panel,ceiling});
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)out.push({x:cx+w*((i+.5)/nx-.5),y,z:cz+d*((j+.5)/nz-.5),area,power:powers[index],panel,ceiling});
  }
  return out;
 }
@@ -253,6 +270,29 @@ export function packFeatureFields(fields,range=LIGHT_RANGE){
   y+=ny+2;
  }
  return{width,height,pixels,regions,range};
+}
+// The runtime floor extends to the partition center while faceUV describes
+// the interior. Vertices at the interior boundaries prevent stretching.
+export function floorSurfaceGrid(room,{x,z,w,h}){
+ const r=ROOM_INTERIORS[room],cuts=(a,b,lo,hi)=>[a,...[lo,hi].filter(q=>q>a+1e-7&&q<b-1e-7),b];
+ return{x:cuts(x-w/2,x+w/2,-r.width/2,r.width/2),z:cuts(z-h/2,z+h/2,r.back,r.front)};
+}
+// Meet at the same neutral irradiance on both inner jamb planes; the
+// extension to the partition center then has matching boundary values.
+// Local transition of the solved fields, not extra light transport.
+export function sampleBakedIrradiance(solutions,room,face,u,v){
+ const s=solutions[room],e=sampleIrradiance(s,face,u,v);
+ if(face!=='floor')return e;
+ const p=facePoint(room,face,u,v),r=ROOM_INTERIORS[room];
+ for(const [adj,door,d,otherV] of [[room-1,DOORS[room-1],v*r.length,1],[room+1,DOORS[room],(1-v)*r.length,0]]){
+  if(!door||d>=.85)continue;
+  const smooth=t=>t*t*(3-2*t),across=1-smooth(clamp((Math.abs(p.x-door.x)-HALF_DOOR)/.22,0,1));
+  if(across<=0)continue;
+  const toward=1-smooth(clamp(d/.85,0,1));
+  const here=sampleIrradiance(s,'floor',u,otherV===1?0:1),there=sampleIrradiance(solutions[adj],'floor',u,otherV);
+  return e+(.5*(here+there)-e)*across*toward;
+ }
+ return e;
 }
 export function atlasLayout(){const blockW=2*(TILE+2*PAD),blockH=TILE+2*PAD+2*(WALL_TILE+2*PAD),tiles={};for(let room=0;room<ROOMS;room++){const bx=room*blockW;for(const [i,face] of FACES.entries()){const w=TILE,h=i<2?TILE:WALL_TILE,row=i<2?0:i<4?1:2,x=bx+(i%2)*(TILE+2*PAD),y=row===0?0:TILE+2*PAD+(row-1)*(WALL_TILE+2*PAD);tiles[room+':'+face]={x:x+PAD,y:y+PAD,w,h,pad:PAD}}}return{width:blockW*ROOMS,height:blockH,tiles}}
 export function atlasUV(layout,room,face,u,v){const t=layout.tiles[room+':'+face];return[(t.x+.5+clamp(u,0,1)*(t.w-1))/layout.width,1-(t.y+.5+(1-clamp(v,0,1))*(t.h-1))/layout.height]}
