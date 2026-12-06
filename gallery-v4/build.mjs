@@ -1,6 +1,7 @@
 import {readFile,writeFile,mkdir,cp,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
 const root=process.cwd(), out=path.join(root,'dist');
 const source=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(source)||!source.length)throw new Error('No artwork metadata');
@@ -15,9 +16,30 @@ const used=new Set(),featured=[];
 for(let round=0;round<5;round++)for(const i of [0,0,1,2,3,0,5,4]){const pool=pools[i];const w=pool.find(x=>!used.has(x.path)&&!/(zertifikat|flanell|schirm|testbild|tragebeutel)/i.test(x.file));if(w){featured.push(w);used.add(w.path);}}
 const ordered=[...featured,...records.filter(w=>!used.has(w.path)).sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0)||a.file.localeCompare(b.file))];
 if(ordered.length!==records.length)throw new Error('Artwork ordering mismatch');
+// Validate the actual first-ring JPEGs, not only synthetic ratio fixtures.
+const world=catalogue(ordered),viewports=[[320,568],[390,844],[768,1024],[844,390],[1440,900],[2560,1080]];
+const checks=[];
+for(const [w,h] of viewports){
+ const g=geometry(w,h),camera={x:0,y:0};
+ const center=screenBox(tileBox(cellAt(world,0,0),0,0,g,world),camera,g);
+ if(center.x<0||center.y<0||center.x+center.width>w+1e-7||center.y+center.height>h+1e-7)throw Error('Identity outside viewport '+w+'x'+h);
+ const ring=[];
+ for(let row=-1;row<=1;row++)for(let col=-1;col<=1;col++){
+  if(!col&&!row)continue;const c=cellAt(world,col,row);if(c?.kind!=='work')throw Error('Missing art ring cell');
+  const r=screenBox(tileBox(c,col,row,g,world),camera,g);
+  if(!intersects(r,w,h))throw Error('Artwork outside opening viewport '+w+'x'+h+': '+c.work.path);
+  const visibleWidth=Math.max(0,Math.min(w,r.x+r.width)-Math.max(0,r.x)),visibleHeight=Math.max(0,Math.min(h,r.y+r.height)-Math.max(0,r.y));
+  ring.push({path:c.work.path,width:c.work.width,height:c.work.height,visibleWidth:Math.round(visibleWidth*10)/10,visibleHeight:Math.round(visibleHeight*10)/10});
+ }
+ const near=windowCells(world,camera,g,LIMITS.margin,LIMITS.maxNodes),lite=windowCells(world,camera,g,LIMITS.lowMargin,LIMITS.lowMaxNodes);
+ if(near.length>LIMITS.maxNodes||lite.length>LIMITS.lowMaxNodes)throw Error('Initial virtual window overflow');
+ checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length});
+}
+console.log('Real opening geometry: '+checks.length+'/'+viewports.length+' viewports, all 8 adjacent works intersect the viewport.');
+
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const first=ordered.slice(0,0).map((w,i)=>{const title=esc(w.title_de||w.file),key=esc(w.category+'/'+w.file),url='/'+w.path.split('/').map(encodeURIComponent).join('/');return '<button type="button" class="art" data-key="'+key+'" aria-label="'+title+'"><img src="'+esc(url)+'" alt="'+title+'" width="'+w.width+'" height="'+w.height+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async"><span class="art-label">'+title+'</span></button>';}).join('');
-await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
+await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});await mkdir(path.join(out,'lab'),{recursive:true});await writeFile(path.join(out,'lab/opening-geometry.json'),JSON.stringify({count:ordered.length,checks},null,2));
 const html=await readFile('gallery-v4/index.html','utf8');
 if(!html.includes('<!-- INITIAL_GALLERY -->'))throw new Error('Missing initial gallery marker');
 await writeFile(path.join(out,'index.html'),html.replace('<!-- INITIAL_GALLERY -->','<div class="wall">'+first+'</div>'));

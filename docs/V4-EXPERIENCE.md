@@ -56,3 +56,6 @@ Opt-in `/?motion=canvas` (Link im Komponenten-Lab). Regulärer V4-Einstieg und �
 
 ### Prüfverbesserungen
 Der erste Motion-Lab-Deploymentversuch scheiterte vor dem Build an Vercels 256-Zeichen-Limit für buildCommand. `verify.mjs` bündelt Syntax- und Rechentests. Die Wortmarke nutzt einen an `document.timeline` gebundenen Opacity-Verlauf beim Umhängen des Identitätsknotens, nicht einen neu startenden CSS-Delay. Sieben zusätzliche Queue-/Variantentests decken Priorität, logisches Parallelitätslimit, Abbruch, Pausieren, Fehler, Duplikate und Original-Fallback ab. Die Mock-Queue beweist keine physische Netzwerk-Abbruchgarantie oder echte Geräteperformance.
+
+## Browser- und Geometrieprotokoll
+[Prüfprotokoll](MOTION-QA.md) enthält die 7 lokalen Chromium-Fixture-Prüfungen, die 44 Node-Prüfungen und die Grenzen. Der Build prüft zusätzlich die tatsächlichen acht Einstiegsgemälde auf sechs Viewports und veröffentlicht die Rechendaten im Lab.

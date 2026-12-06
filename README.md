@@ -15,3 +15,6 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 - Neuer isolierter Motion-Entwurf: `/?motion=canvas` (im Komponenten-Lab). Die gewählte Wortmarken-Referenz ist eine vorläufige Grafik, nicht die finale Vektordatei. Regulärer V4-Einstieg bleibt unverändert.
 
 - Alle lokalen Syntax- und Rechentests: `node gallery-v4/verify.mjs`.
+
+- [Motion-Lab Prüfprotokoll](docs/MOTION-QA.md). Isolierte Browser-Reproduktion: `python tests/browser/motion-fixture.py`.
+- Reale Startgeometrie im Build: `/lab/opening-geometry.json`.

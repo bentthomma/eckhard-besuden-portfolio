@@ -1,0 +1,25 @@
+<!doctype html><html class="canvas-preview canvas-running" lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+:root{--paper:#f9f8f5;--motion-elapsed:0ms;--motion-offset:45ms}*{box-sizing:border-box}body{margin:0;background:var(--paper)}
+#canvas-veil{display:none;position:fixed;inset:0;z-index:50;width:100%;height:100%;pointer-events:none}
+.canvas-preview:not(.canvas-complete) #canvas-veil{display:block}
+.canvas-preview #canvas-cutout{transform-box:view-box;transform-origin:50% 50%;transform:scale(0)}
+.canvas-running:not(.canvas-complete) #canvas-cutout{animation:canvas-open 950ms cubic-bezier(.38,.03,.24,1) both}
+@keyframes canvas-open{0%{transform:scale(0)}13%{transform:scale(.035)}100%{transform:scale(1)}}
+.world-intro{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}.preview-wordmark{font:40px Georgia;margin:0;text-align:center;color:#191919}.canvas-preview:not(.canvas-complete) .preview-wordmark{opacity:0}
+.world-art{position:fixed;top:0;left:0;width:22vw;height:30vh;opacity:0}.world-art img{width:100%;height:100%;object-fit:contain}.world-art.loaded{opacity:1}.canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:none}
+.canvas-running:not(.canvas-complete) .world-art.loaded img{animation:canvas-art 570ms cubic-bezier(.4,.02,.22,1) calc(1700ms + var(--motion-offset) - var(--motion-elapsed)) both}
+@keyframes canvas-art{from{clip-path:polygon(48% 48%,51% 47%,53% 49%,54% 52%,51% 54%,48% 53%,46% 51%,47% 49%);opacity:0}16%{opacity:1}to{clip-path:polygon(0 0,50% 0,100% 0,100% 50%,100% 100%,50% 100%,0 100%,0 50%);opacity:1}}
+.gallery-dock{position:fixed;bottom:12px;left:50%;transform:translateX(-50%)}.dock-pill{background:var(--paper);border:1px solid #aaa;border-radius:33px;width:204px;height:66px;display:grid;place-items:center}.canvas-preview:not(.canvas-complete) .gallery-dock .dock-pill{opacity:0}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill 400ms cubic-bezier(.22,.78,.25,1) calc(2200ms - var(--motion-elapsed)) both}
+@keyframes canvas-pill{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}.canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}
+@media(prefers-reduced-motion:reduce){.canvas-preview #canvas-veil{display:none!important}.canvas-preview .preview-wordmark,.canvas-preview .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}.canvas-preview .world-art.loaded img{animation:none!important;clip-path:none}}
+</style></head><body><svg id="canvas-veil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><mask id="canvas-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="white"/><path id="canvas-cutout" fill="black" d="M49 -45 C90 -46 142 -9 145 51 C148 109 105 145 50 146 C-4 150 -44 113 -44 50 C-45 -6 -7 -48 49 -45Z"/></mask></defs><rect width="100" height="100" fill="#10100f" mask="url(#canvas-mask)"/></svg>
+<article class="world-intro" id="initial-identity"><div class="module-copy"><h1 class="preview-wordmark">Eckhard<br>Besuden</h1></div></article><div id="world"></div><div class="world-art loaded"><img alt="Fixture image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%239a442a'/%3E%3C/svg%3E"></div><div class="gallery-dock"><div class="dock-pill">Werke</div></div>
+<script>
+const start=performance.now(), timelineStart=document.timeline.currentTime, h=document.querySelector('.preview-wordmark');let anim;
+function align(){anim?.cancel();anim=h.animate([{opacity:0},{opacity:1}],{delay:800,duration:700,easing:'ease-in-out',fill:'both'});anim.startTime=timelineStart;}
+function finish(){document.documentElement.classList.add('canvas-complete');document.getElementById('canvas-veil')?.remove();anim?.cancel();}
+align();document.documentElement.classList.add('dock-ready');window.adopt=()=>{document.getElementById('world').append(document.getElementById('initial-identity'));align()};window.start=start;window.finish=finish;
+window.addEventListener('pointerdown',finish,{once:true,capture:true});if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+</script></body></html>
