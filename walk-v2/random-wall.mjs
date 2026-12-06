@@ -1,7 +1,7 @@
 import {AUTO_INTERVAL,SWITCH_DURATION,shuffleBag,canSwitch,dissolve,ease} from './wall-model.mjs';
 // One prepared candidate at most. A pending network/decode error cannot alter
 // the currently installed work or the wall's hit targets.
-export function createRandomWall({initial,loadPool,prepare,begin,applyFade,commit,discard,rollback,request,onStatus=()=>{},interval=AUTO_INTERVAL,reduced=()=>false,clock=()=>performance.now()}){
+export function createRandomWall({initial,loadPool,prepare,begin,applyFade,commit,discard,rollback,request,onStatus=()=>{},interval=AUTO_INTERVAL,prefetchLead=Infinity,reduced=()=>false,clock=()=>performance.now()}){
  let current=initial,bag=null,candidate=null,transition=null,job=null,due=0,retry=0,timer=0,manual=false,disposed=false,pauseAt=null,swaps=0,failures=0;
  function status(){onStatus({current:current.work.path,candidate:candidate?.work.path||'',phase:transition?'switching':candidate?'ready':job?'loading':'idle',swaps,failures,manual})}
  function wake(at){if(timer)clearTimeout(timer);timer=0;if(disposed||pauseAt!==null)return;timer=setTimeout(()=>{timer=0;request()},Math.max(30,at-clock()))}
@@ -27,13 +27,14 @@ export function createRandomWall({initial,loadPool,prepare,begin,applyFade,commi
   if(timer){clearTimeout(timer);timer=0}
   if(transition){if(reduced()){finish();return true}const t=transition;if(t.reverse){const r=t.reverse,f=ease((now-r.start)/r.duration);applyFade(t.old,t.next,r.incoming*(1-f),r.outgoing+(1-r.outgoing)*f);if(f>=1)finishReverse();return true}const value=dissolve(now,t.start);t.incoming=value.incoming;t.outgoing=value.outgoing;applyFade(t.old,t.next,t.incoming,t.outgoing);if(value.done)finish();return true}
   if(near){if(!due)due=now+interval}else if(!manual)due=0;
-  if((prefetch||manual)&&!candidate&&!job&&now>=retry)startPrepare();
+  const want=manual||(prefetch&&(!Number.isFinite(prefetchLead)||!!due&&now>=due-prefetchLead));if(want&&!candidate&&!job&&now>=retry)startPrepare();
   if(canSwitch({now,due:due||Infinity,near,held,ready:!!candidate,manual})){
    transition={old:current,next:candidate,start:now,incoming:0,outgoing:1,reverse:null};candidate=null;begin(transition.old,transition.next);status();
    if(reduced())finish();else applyFade(transition.old,transition.next,0,1);
    return true
   }
-  if((prefetch||manual)&&!job&&!candidate&&retry>now)wake(retry);
+  if(want&&!job&&!candidate&&retry>now)wake(retry);
+  else if(near&&prefetch&&!want&&!candidate&&!job&&due>now)wake(due-prefetchLead);
   else if(near&&!held&&candidate&&due>now)wake(due);
   return false
  }
