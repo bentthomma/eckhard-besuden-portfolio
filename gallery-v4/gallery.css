@@ -289,3 +289,7 @@ html.space-fullscreen body{height:100dvh;overflow:hidden;overscroll-behavior:non
 
 html{scrollbar-width:none;scrollbar-gutter:auto}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+
+/* Continuous paper transition across gallery and editorial destinations. */
+.site-journey-veil{position:fixed;inset:0;background:#fff;z-index:25;opacity:0;pointer-events:none;touch-action:none}
+.site-journey-veil[data-active=true]{pointer-events:auto;will-change:opacity}

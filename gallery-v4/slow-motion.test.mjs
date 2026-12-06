@@ -17,3 +17,9 @@ test('black and scrollbar guards are installed before external styles and the fi
  assert.match(css,/\.dark-intro-wordmark span\{[^}]*opacity:0/);
  assert.match(css,/span\+span\{animation-delay:calc\(var\(--intro-dark-start,100ms\) \+ 110ms\)/);
 });
+
+test('every named navigation destination uses one slow paper transition, not an immediate page swap',async()=>{
+ const js=await readFile(new URL('./gallery.js',import.meta.url),'utf8');
+ assert.ok(MOTION.journeyCover>=1000);assert.ok(MOTION.journeyReveal>=2600);
+ assert.match(html,/id="site-journey-veil"/);assert.match(js,/pageJourney.run\(next,\(\)=>commitNavigation\(next\)/);assert.match(js,/spatial.goTo\(next==='works'\?'intro':next,\{instant:true\}\)/);
+});

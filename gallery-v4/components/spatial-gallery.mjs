@@ -62,7 +62,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
    nodes.set(item.id,n);
    const transform=positionTransform(rect,destination);const resized=Math.abs(rect.width-destination.width)+Math.abs(rect.height-destination.height)>2;
    if(n.el.animate&&transform&&(!n.im||n.el.classList.contains('loaded'))&&(Math.abs(rect.left-destination.left)+Math.abs(rect.top-destination.top)+Math.abs(rect.width-destination.width)+Math.abs(rect.height-destination.height)>1||opacity<.99)){
-    const a=n.el.animate([{transform,opacity:resized&&n.im?0:opacity},{transform:'none',opacity:1}],{duration:1040,delay:Math.min(100,i*12),easing:MOTION.ease,fill:'backwards'});n.moveAnimation=a;a.finished.then(()=>{if(n.moveAnimation!==a)return;n.moveAnimation=null;if(!reconcileFrame)reconcileFrame=requestAnimationFrame(()=>{reconcileFrame=0;if(active&&!paused)render();});}).catch(()=>{});
+    const a=n.el.animate([{transform,opacity:resized&&n.im?0:opacity},{transform:'none',opacity:1}],{duration:1480,delay:Math.min(150,i*18),easing:MOTION.ease,fill:'backwards'});n.moveAnimation=a;a.finished.then(()=>{if(n.moveAnimation!==a)return;n.moveAnimation=null;if(!reconcileFrame)reconcileFrame=requestAnimationFrame(()=>{reconcileFrame=0;if(active&&!paused)render();});}).catch(()=>{});
    }
   });
   for(const n of old){if(retained.has(n))continue;const {rect,opacity}=snapshots.get(n);n.el.getAnimations?.().forEach(a=>a.cancel());queue.remove(n.request);
@@ -97,15 +97,15 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   if(reduced.matches||!journeyVeil.animate){jumpTo(dest);return;}
   if(distance<Math.min(g.w,g.h)*.32){target=dest;schedule();return;}
   const token=++journeyToken;stage.classList.add('navigating');journeyVeil.style.opacity='1';
-  const cover=journeyVeil.animate([{opacity:0},{opacity:1}],{duration:420,easing:MOTION.ease});journeyAnimation=cover;
+  const cover=journeyVeil.animate([{opacity:0},{opacity:1}],{duration:MOTION.journeyCover,easing:MOTION.ease});journeyAnimation=cover;
   try{await cover.finished;if(token!==journeyToken||!active||paused)return;
    jumpTo(dest);
    // Give the destination's visible image requests a short bounded head start.
-   await new Promise(resolve=>setTimeout(resolve,120));if(token!==journeyToken||!active||paused)return;
-   journeyVeil.style.opacity='0';const reveal=journeyVeil.animate([{opacity:1},{opacity:0}],{duration:780,easing:MOTION.ease});journeyAnimation=reveal;await reveal.finished;
+   await new Promise(resolve=>setTimeout(resolve,MOTION.journeyHold));if(token!==journeyToken||!active||paused)return;
+   journeyVeil.style.opacity='0';const reveal=journeyVeil.animate([{opacity:1},{opacity:0}],{duration:MOTION.journeyReveal,easing:MOTION.ease});journeyAnimation=reveal;await reveal.finished;
   }catch{}finally{if(token===journeyToken){journeyAnimation=null;journeyVeil.style.opacity='0';stage.classList.remove('navigating');}}
  }
- function goTo(id){if(!active)return false;finishIntro();const dest=packed?packedAnchor(packed,id,camera):nearestAnchor(cat,id,camera,g);if(!dest)return false;stage.classList.toggle('exploring-art',id!=='intro');travelTo(dest);return true;}
+ function goTo(id,{instant=false}={}){if(!active)return false;finishIntro();const dest=packed?packedAnchor(packed,id,camera):nearestAnchor(cat,id,camera,g);if(!dest)return false;stage.classList.toggle('exploring-art',id!=='intro');if(instant){stop();if(Math.hypot(dest.x-camera.x,dest.y-camera.y)>1)jumpTo(dest);else render();}else travelTo(dest);return true;}
  function reset(){if(!active)return;stage.classList.remove('exploring-art');const dest=(packed?packedAnchor(packed,'intro',camera):nearestAnchor(cat,'intro',camera,g))||{x:0,y:0};finishIntro();travelTo(dest);}
  function cancelDrag(){if(drag){const id=drag.id;drag=null;try{stage.releasePointerCapture(id);}catch{}}stage.classList.remove('is-dragging');}
  function freeze(){paused=true;finishIntro();cancelDrag();stop();}
