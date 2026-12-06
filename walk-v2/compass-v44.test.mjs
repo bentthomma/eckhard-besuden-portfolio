@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass,compassScale,rearBearing} from './simulation-compass.mjs';
-import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute} from './walk-core.mjs';
+import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass,compassScale,rearBearing,destinationSubject,subjectInView,guidanceCue} from './simulation-compass.mjs';
+import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute,cameraYaw} from './walk-core.mjs';
 
 test('all six targets retain safe, actual rounded walking distances at desktop and mobile optics',()=>{
   assert.deepEqual(DESTINATIONS.map(d=>d.id),['center','random','new','water','collection','search']);
@@ -133,7 +133,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
   assert(start>=0&&end>start,'existing header contract');
   const header=index.slice(start,end+9);
   const cssFiles=['walk.css','gallery-nav.css','identity-v44.css','compass-v44.css'];
-  const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs'];
+  const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs','manual-motion.mjs'];
   const fixtures=new Map();
   for(const name of [...cssFiles,...moduleFiles])fixtures.set('/'+name,await readFile(new URL(name,root),'utf8'));
   // The integration branch shares camera presets via view-v44. Serve its
@@ -144,11 +144,13 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
     const path='/assets/fonts/collletttivo/'+name;
     try{fixtures.set(path,await readFile(new URL('..'+path,root)))}catch{}
   }
+  const artPath='/assets/bilder/schluesselwerke/Bild2-2020Seehasgrossultramarinblau.jpg';
+  fixtures.set(artPath,await readFile(new URL('..'+artPath,root)));
   const background='linear-gradient(90deg,#ece9e0 0 50%,#232820 50% 100%)';
   const html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+cssFiles.map(x=>'<link rel="stylesheet" href="/'+x+'">').join('')+'</head><body><main id="museum"><div id="stage" style="background:'+background+'"></div>'+header+'</main></body></html>';
   const errors=[];
-  for(const width of [1100,390,320]){
-    const page=await browser.newPage({viewport:{width,height:width===1100?520:580},deviceScaleFactor:1,hasTouch:width<800,reducedMotion:'reduce'});
+  for(const width of [1100,820,412,390,320]){
+    const page=await browser.newPage({viewport:{width,height:width===1100?520:width===820?380:width===412?824:580},deviceScaleFactor:1,hasTouch:width<800,reducedMotion:'reduce'});
     try{
       page.on('pageerror',e=>errors.push(e.message));
       await page.route('**/*',async route=>{
@@ -158,17 +160,17 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         if(path==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
         const data=fixtures.get(path);
         if(data===undefined)return route.fulfill({status:404,body:'Not found'});
-        return route.fulfill({contentType:path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':'font/woff2',body:data});
+        return route.fulfill({contentType:path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':'font/woff2',body:data});
       });
       await page.goto('http://compass.test/');
       await page.evaluate(async()=>{
         const {mountCompass}=await import('/simulation-compass.mjs');
         const root=document.querySelector('#simulation-compass');
         await document.fonts.ready;
-        const state={yaw:0,navigations:[]};
-        const update=()=>compass.update({x:0,z:8.55},state.yaw,55,innerWidth/innerHeight,performance.now());
+        const state={yaw:0,navigations:[],position:{x:0,z:8.55},context:{}};
+        const update=()=>compass.update(state.position,state.yaw,55,innerWidth/innerHeight,performance.now(),state.context);
         const compass=mountCompass(root,{navigate:id=>state.navigations.push(id),request:()=>update()});
-        window.compassFixture={state,update};
+        window.compassFixture={state,update,compass};
         update();
       });
       await page.evaluate(()=>window.compassFixture.update());
@@ -242,7 +244,92 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       }
       await page.evaluate(()=>{document.activeElement?.blur();window.compassFixture.state.yaw=0;window.compassFixture.update()});
       console.log('VISUAL_COMPASS_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+      await page.evaluate(async()=>{
+        const {destinationSubject}=await import('/simulation-compass.mjs');
+        const {cameraYaw}=await import('/walk-core.mjs');
+        const fixture=window.compassFixture,subject=destinationSubject('random');
+        fixture.state.position={x:.4,z:6.2};
+        fixture.state.yaw=cameraYaw(fixture.state.position,subject);
+        fixture.state.context={pitch:0,target:{id:'random',point:{x:.4,z:7.1},subject}};
+        fixture.update();
+      });
+      assert.equal(await hud.getAttribute('data-guide-mode'),'exhibit');
+      assert(Math.abs(Number(await hud.getAttribute('data-bearing')))>150);
+      assert(Math.abs(Number(await hud.getAttribute('data-display-bearing')))<.01);
+      assert(Math.abs(Number(await hud.getAttribute('data-distance'))-.9)<.01);
+      assert.equal(await hud.locator('#compass-target').textContent(),'Random · Blickpunkt 1 m');
+      assert.equal(await hud.locator('[data-destination="random"] span').isVisible(),false);
+      if(width===1100||width===412){
+        // Actual original artwork, used only as a high-frequency contrast
+        // fixture. This is not a fake WebGL gallery screenshot.
+        await page.evaluate(async path=>{
+          const img=new Image();img.src=path;await img.decode();
+          const stage=document.querySelector('#stage');
+          stage.style.backgroundImage='url("'+path+'")';
+          stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
+        },artPath);
+        // GitHub truncates individual lines at 64 KiB. Crop the actual HUD area
+        // so the complete original-art contrast capture remains inspectable.
+        console.log('VISUAL_COMPASS_ART_'+width+':'+(await page.screenshot({type:'jpeg',quality:72,clip:{x:0,y:0,width,height:Math.min(220,width===1100?520:824)}})).toString('base64'));
+        await page.locator('#stage').evaluate((stage,bg)=>{stage.style.background=bg},background);
+      }
+      console.log('VISUAL_COMPASS_EXHIBIT_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+      await page.evaluate(()=>{const f=window.compassFixture;f.state.yaw+=Math.PI;f.update()});
+      assert.equal(await hud.getAttribute('data-guide-mode'),'route');
+      await page.evaluate(()=>{const f=window.compassFixture;f.state.position={x:0,z:8.55};f.state.context={};f.state.yaw=0;f.update()});
       if(width===1100){
+        // The same camera input path the gallery uses: actual collision-safe
+        // WASD integration plus the camera's critically damped angular step.
+        // The test injects camera samples; native pointer lock is tested by
+        // the shared integration harness, not acquired by this component.
+        const result=await page.evaluate(async()=>{
+          const {manualStep}=await import('/manual-motion.mjs');
+          const {angularStep,segmentClear,wrapAngle,walkable}=await import('/walk-core.mjs');
+          const f=window.compassFixture,root=document.querySelector('#simulation-compass');
+          const stage=document.querySelector('#stage'),target=document.querySelector('#compass-target');
+          stage.dataset.mouseLook='relative';target.focus();
+          const keys=new Set(['KeyW','KeyD']);
+          let v={x:0,z:0},yaw=0,velocity=0,goalYaw=0,maxError=0,minGap=Infinity,visible=0;
+          const counts={nav:f.state.navigations.length,selection:root.dataset.target};
+          target.click();document.querySelector('#compass-next').click();
+          if(f.state.navigations.length!==counts.nav||root.dataset.target!==counts.selection)throw Error('HUD activated during free look');
+          const arrow=new KeyboardEvent('keydown',{key:'ArrowRight',code:'ArrowRight',bubbles:true,cancelable:true});
+          target.dispatchEvent(arrow);if(arrow.defaultPrevented||root.dataset.target!==counts.selection)throw Error('HUD intercepted camera keys');
+          for(let i=0;i<360;i++){
+            goalYaw+=.045;
+            const a=angularStep(yaw,goalYaw,velocity,1/60,{response:.095,maxRate:6.4});
+            yaw=a.value;velocity=a.velocity;
+            const old=f.state.position,step=manualStep(old,v,keys,yaw,1/60);
+            if(!walkable(step.position)||!segmentClear(old,step.position))throw Error('movement fixture invalid');
+            v=step.velocity;f.state.position=step.position;f.state.yaw=yaw;
+            f.state.context={pitch:.12*Math.sin(i/25),lookActive:true};
+            f.update();
+            const active=root.querySelector('[data-active="true"]');
+            if(active.hidden||getComputedStyle(active).visibility!=='visible')throw Error('active target vanished at frame '+i);
+            visible++;
+            const marks=root.querySelector('#compass-marks'),rail=marks.getBoundingClientRect();
+            const pin=active.querySelector('i').getBoundingClientRect();
+            const expected=rail.left+rail.width*(50+Math.max(-95,Math.min(95,Number(root.dataset.displayBearing)))*94/190)/100;
+            maxError=Math.max(maxError,Math.abs(pin.left+pin.width/2-expected));
+            const boxes=[...marks.querySelectorAll('button:not([hidden])')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.x-b.x);
+            for(let j=1;j<boxes.length;j++)minGap=Math.min(minGap,boxes[j].x-boxes[j-1].right);
+          }
+          const observer=new MutationObserver(()=>{});
+          observer.observe(root,{subtree:true,attributes:true,childList:true,characterData:true});
+          for(let i=0;i<60;i++)f.update();
+          const idleWrites=observer.takeRecords().length;observer.disconnect();
+          stage.dataset.mouseLook='off';f.state.context={};f.update();
+          document.querySelector('#compass-next').click();
+          if(root.dataset.target===counts.selection)throw Error('HUD did not restore selection after free look');
+          f.compass.select('random');
+          return{visible,maxError,minGap,idleWrites,yaw};
+        });
+        assert.equal(result.visible,360);
+        assert(result.maxError<.2,JSON.stringify(result));
+        assert(result.minGap>=5.5,JSON.stringify(result));
+        assert.equal(result.idleWrites,0,JSON.stringify(result));
+        assert(result.yaw>Math.PI*4,JSON.stringify(result));
+        console.log('COMPASS_MOTION_METRICS:'+JSON.stringify(result));
         // Resize the same mounted HUD instead of relying on clean page loads.
         await page.setViewportSize({width:360,height:620});
         await page.waitForFunction(()=>document.querySelector('#simulation-compass').getBoundingClientRect().width<360);
@@ -254,4 +341,25 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
     }finally{await page.close()}
   }
   assert.deepEqual(errors,[]);
+});
+
+test('near an exhibit, frame the actual subject instead of a viewpoint behind the visitor',()=>{
+  const p={x:.4,z:6.2},subject=destinationSubject('random'),yaw=cameraYaw(p,subject);
+  const goal={x:.4,z:7.1},g=guideRoute(p,goal);
+  assert(g&&g.distance>.45&&g.distance<2.5);
+  assert(subjectInView(p,yaw,67,.5,subject));
+  const cue=guidanceCue(p,yaw,67,.5,g,subject);
+  assert.equal(cue.mode,'exhibit');
+  assert(Math.abs(cue.angle)<1e-6);
+  assert(Math.abs(cue.routeBearing)>150);
+  assert.equal(g.distance,routeLength(p,g.route));
+  assert.equal(guidanceCue(p,yaw+Math.PI,67,.5,g,subject).mode,'route');
+  assert.equal(guidanceCue(p,yaw,67,.5,g,subject,{pitch:1.2}).mode,'route');
+  assert.equal(guidanceCue(p,yaw,67,.5,g,{...subject,nz:-1}).mode,'route');
+  const behindWall={x:0,z:-.6,y:1.8};
+  assert(!subjectInView(p,cameraYaw(p,behindWall),67,.5,behindWall));
+  const arrived=guideRoute(p,p);
+  assert.equal(guidanceCue(p,yaw,67,.5,arrived,subject).mode,'exhibit');
+  assert.equal(guidanceCue(p,yaw+Math.PI,67,.5,arrived,subject).mode,'arrival');
+  assert.equal(guidanceCue(p,yaw,67,.5,null,subject).mode,'unavailable');
 });
