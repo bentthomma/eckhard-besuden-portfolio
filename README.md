@@ -11,3 +11,5 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 - [Offline Bildpipeline und KI-Upscaling](docs/IMAGE-PIPELINE.md)
 - [Ausführbares Pipeline-Skript](tools/image-pipeline.py)
 - Weitere Rechentests: node --test gallery-v4/gallery-core.test.mjs gallery-v4/world.test.mjs
+
+- Neuer isolierter Motion-Entwurf: `/?motion=canvas` (im Komponenten-Lab). Die gewählte Wortmarken-Referenz ist eine vorläufige Grafik, nicht die finale Vektordatei. Regulärer V4-Einstieg bleibt unverändert.

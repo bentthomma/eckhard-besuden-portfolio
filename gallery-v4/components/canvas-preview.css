@@ -1,0 +1,29 @@
+/* Optional isolated V4 motion candidate. Normal gallery is unchanged. */
+.canvas-preview{--canvas-ink:#151412;--motion-elapsed:0ms;--motion-offset:0ms;--preview-identity-w:53vw;--preview-identity-h:50vh}
+.canvas-preview body{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 .5H24M0 6.5H24M0 12.5H24M0 18.5H24M.5 0V24M6.5 0V24M12.5 0V24M18.5 0V24' stroke='%23938777' stroke-opacity='.035' stroke-width='.5'/%3E%3C/svg%3E")}
+#canvas-veil{display:none;position:fixed;inset:0;z-index:50;width:100%;height:100%;pointer-events:none}
+.canvas-preview:not(.canvas-complete) #canvas-veil{display:block}
+.canvas-preview #canvas-cutout{transform-box:view-box;transform-origin:50% 50%;transform:scale(0)}
+.canvas-running:not(.canvas-complete) #canvas-cutout{animation:canvas-open 950ms cubic-bezier(.38,.03,.24,1) both}
+@keyframes canvas-open{0%{transform:scale(0)}13%{transform:scale(.035)}100%{transform:scale(1)}}
+.canvas-preview #initial-identity{background:transparent}
+.canvas-preview #initial-identity .module-copy,.canvas-preview .spatial-stage .world-intro .module-copy{width:min(var(--preview-identity-w),100%);max-width:610px;display:flex;justify-content:center;align-items:center;animation:none!important;transform:none!important}
+.canvas-preview .world-intro .preview-wordmark{display:block;margin:0;width:min(100%,480px);font-size:inherit;line-height:0;letter-spacing:normal;transform:none}
+.canvas-preview .preview-wordmark img{width:100%;height:auto;max-height:min(calc(var(--preview-identity-h) * .75),220px);object-fit:contain;display:block;mix-blend-mode:multiply}
+.canvas-preview:not(.canvas-complete) .preview-wordmark{opacity:0}
+.canvas-running:not(.canvas-complete) .preview-wordmark{animation:canvas-wordmark 700ms ease-in-out calc(800ms - var(--motion-elapsed)) both}
+@keyframes canvas-wordmark{from{opacity:0}to{opacity:1}}
+.canvas-preview .world-art.loaded{animation:none!important;transform:none}
+.canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:none}
+.canvas-running:not(.canvas-complete) .world-art.loaded img{animation:canvas-art 570ms cubic-bezier(.4,.02,.22,1) calc(1700ms + var(--motion-offset) - var(--motion-elapsed)) both}
+@keyframes canvas-art{
+ from{clip-path:polygon(48% 48%,51% 47%,53% 49%,54% 52%,51% 54%,48% 53%,46% 51%,47% 49%);opacity:0}
+ 16%{opacity:1}
+ to{clip-path:polygon(0 0,50% 0,100% 0,100% 50%,100% 100%,50% 100%,0 100%,0 50%);opacity:1}
+}
+.canvas-preview:not(.canvas-complete) .gallery-dock .dock-pill{opacity:0}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill 400ms cubic-bezier(.22,.78,.25,1) calc(2200ms - var(--motion-elapsed)) both}
+@keyframes canvas-pill{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}
+.canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}
+@media(prefers-reduced-motion:reduce){.canvas-preview #canvas-veil{display:none!important}.canvas-preview .preview-wordmark,.canvas-preview .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}.canvas-preview .world-art.loaded img{animation:none!important;clip-path:none}}

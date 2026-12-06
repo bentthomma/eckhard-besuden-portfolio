@@ -1,6 +1,7 @@
 import {MOTION,columnCount,masonry,contain,clampView,zoomAt,routeHash,workKey,workHash,visibleRect} from './gallery-core.mjs';
 import {createSpatial} from './components/spatial-gallery.mjs';
 import {gallerySource,detailSource} from './components/image-loader.mjs';
+import {installMotionPreview,syncPreviewElement,finishPreview} from './components/intro-motion.mjs';
 'use strict';
 const $=s=>document.querySelector(s);
 const gallery=$('#gallery'),more=$('#more'),sentinel=$('#sentinel'),search=$('#search'),category=$('#category'),count=$('#count');
@@ -48,7 +49,7 @@ function setDockPanel(next,{focus=false}={}){
 function setupDock(){
  dockMenu.append($('.wordmark'),nav,$('#language'),$('#spatial-banner'));
  dockFilter.append($('.tools'),$('#view-tools'));
- dock.hidden=false;document.documentElement.classList.add('dock-ready');updateDockPage();
+ syncPreviewElement(dock);dock.hidden=false;document.documentElement.classList.add('dock-ready');updateDockPage();
 }
 dockHome.addEventListener('click',()=>{setDockPanel(null);if(location.hash!=='#works')history.pushState({galleryPage:'works'},'','#works');navigate('works');});
 dockSearch.addEventListener('click',e=>{if(dockPanel==='filter'){setDockPanel(null);return;}if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}setDockPanel('filter',{focus:e.detail===0});});
@@ -167,11 +168,11 @@ window.addEventListener('resize',queueLayout,{passive:true});
 if('ResizeObserver' in window){resize=new ResizeObserver(queueLayout);resize.observe(nav);resize.observe(zoom);}
 document.fonts?.ready.then(markerPosition);
 async function init(){
- document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
+ installMotionPreview({onFinish:()=>spatial.finishIntro(),reduced});document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();byKey=new Map(all.map(w=>[workKey(w),w]));view=all;wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;
  gallery.querySelectorAll('.art').forEach(b=>tileMap.set(b.dataset.key,b));if(wallA){resize?.observe(wallA);layoutWall(wallA);}updateCategories();
  if(shown)installBanner();updateCount();const banner=$('#partner-template').content.cloneNode(true);$('#spatial-banner').append(banner);spatial.setWorks(view);$('#view-tools').hidden=false;setupDock();setMode('space');document.getElementById('initial-identity')?.remove();if(reduced.matches)spatial.finishIntro();if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))checkMore();},{rootMargin:'400px'});observer.observe(sentinel);}
  route();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact'].includes(lab))navigate(lab);if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');
- }catch(e){console.error(e);document.getElementById('initial-identity')?.remove();text(count,t('Galerie konnte nicht geladen werden.','Gallery could not be loaded.'));more.hidden=true;}
+ }catch(e){console.error(e);finishPreview();document.getElementById('initial-identity')?.remove();text(count,t('Galerie konnte nicht geladen werden.','Gallery could not be loaded.'));more.hidden=true;}
 }
 init();

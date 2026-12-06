@@ -1,0 +1,45 @@
+import {INTRO,elapsedAt,entryOffset} from './intro-clock.mjs';
+import {geometry} from './world-layout.mjs';
+const root=document.documentElement;
+let started=null,finished=false,finishWorld=null,endTimer=null;
+export const previewEnabled=()=>root.classList.contains('canvas-preview');
+export function previewWordmark(){
+ const h=document.createElement('h1');h.className='preview-wordmark';
+ const img=document.createElement('img');img.src='/lab/wordmark-selected.png';img.alt='Eckhard Besuden';img.width=440;img.height=223;img.decoding='async';h.append(img);return h;
+}
+export function preparePreviewIdentity(el){
+ if(!previewEnabled()||!el)return;
+ const copy=el.querySelector('.module-copy');if(copy&&!copy.querySelector('.preview-wordmark'))copy.replaceChildren(previewWordmark());
+ el.setAttribute('aria-label','Eckhard Besuden');
+ syncPreviewElement(el);
+}
+export function syncPreviewElement(el,col=0,row=0){
+ if(!previewEnabled()||started===null||!el)return;
+ el.style.setProperty('--motion-elapsed',elapsedAt(started,performance.now())+'ms');
+ el.style.setProperty('--motion-offset',entryOffset(col,row)+'ms');
+}
+function dimensions(){
+ const g=geometry(window.innerWidth,window.innerHeight);
+ root.style.setProperty('--preview-identity-w',Math.max(1,g.cw-g.gap*2-2)+'px');
+ root.style.setProperty('--preview-identity-h',Math.max(1,g.ch-g.gap*2-2)+'px');
+}
+export function finishPreview(){
+ if(!previewEnabled()||finished)return;
+ finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');
+ document.getElementById('canvas-veil')?.remove();
+ finishWorld?.();
+ for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
+}
+function interrupt(){finishPreview();}
+export function installMotionPreview({onFinish,reduced}){
+ if(!previewEnabled())return;
+ finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
+ started=performance.now();root.style.setProperty('--motion-elapsed','0ms');
+ preparePreviewIdentity(document.getElementById('initial-identity'));
+ if(reduced.matches||!CSS.supports('clip-path','polygon(0% 0%,100% 0%,100% 100%,0% 100%)')){finishPreview();return;}
+ root.classList.add('canvas-running');
+ for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true,once:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview();});
+ reduced.addEventListener?.('change',e=>{if(e.matches)finishPreview();});
+ endTimer=setTimeout(finishPreview,INTRO.end);
+}
