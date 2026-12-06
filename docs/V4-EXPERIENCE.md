@@ -15,3 +15,6 @@ UI-Design-Handbuch V2.0 (03.12.2026, Nachtrag 04.12.2026), S. 2–4: direkte Akt
 
 ## Abnahme
 Originalproportionen, Startkomposition 320/390/768/1440/2560 und Querformat, Tap/Drag-Trennung, Zurück/Zoom/Rotation, Sprachwechsel, sichtbare Knoten und Ladebudget, Reduced Motion, p95 Framezeit und 10 s Idle. Mathematische Tests sind keine physische Geräteabnahme. V4 erst auf Preview, bisherige Production bleibt erhalten, bis der Build geprüft ist.
+
+## Implementierungsstand
+V4-Preview auf eigenem Entwicklungszweig. Erster erfolgreicher integrierter Build: 31/31 Rechentests; 758/758 Originalwerke, 0 ungültige Dateien. Die zentrale Wortmarke ist im initialen HTML vorhanden und wird beim Aufbau der virtuellen Welt übernommen. Randunschärfe ist optional; schwächere Geräte verwenden nur die Maske. Sichtbare Werke werden vor dem Vorladebereich priorisiert. Weltkoordinaten werden periodisch verschoben, ohne die sichtbaren Bildknoten neu zu erzeugen. [Bildpipeline](IMAGE-PIPELINE.md) ist vorbereitet; keine AI-Kandidaten oder freigegebenen Derivate vorhanden. Browser- und Hardwareabnahme ausstehend.

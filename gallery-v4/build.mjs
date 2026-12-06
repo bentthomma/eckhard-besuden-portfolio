@@ -1,5 +1,6 @@
 import {readFile,writeFile,mkdir,cp,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 const root=process.cwd(), out=path.join(root,'dist');
 const source=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(source)||!source.length)throw new Error('No artwork metadata');
@@ -20,6 +21,17 @@ await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 const html=await readFile('gallery-v4/index.html','utf8');
 if(!html.includes('<!-- INITIAL_GALLERY -->'))throw new Error('Missing initial gallery marker');
 await writeFile(path.join(out,'index.html'),html.replace('<!-- INITIAL_GALLERY -->','<div class="wall">'+first+'</div>'));
+const digest=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
+let variants={};
+try{variants=JSON.parse(await readFile('assets/derived/manifest.json','utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
+for(const w of ordered){const entry=variants[w.path];if(!entry)continue;if(entry.source_sha256!==await digest(w.path))throw Error('Derivative source checksum mismatch '+w.path);const approved=[];
+ for(const v of entry.variants||[]){if(!['gallery','approved-detail'].includes(v.kind)||typeof v.path!=='string'||!v.path.startsWith('assets/derived/')||v.path.split('/').includes('..')||!Number.isFinite(v.width)||!Number.isFinite(v.height)||v.width<=0||v.height<=0||!v.sha256)throw Error('Invalid derivative manifest '+w.path);
+ if(v.kind==='approved-detail'&&(!v.reviewer||!v.candidate_sha256||!v.model))throw Error('Unreviewed AI detail '+w.path);
+ if(v.sha256!==await digest(v.path))throw Error('Derivative checksum mismatch '+v.path);approved.push(v);}
+ w.variants=approved;
+}
+if(Object.keys(variants).length)await cp('assets/derived',path.join(out,'assets/derived'),{recursive:true});
+console.log('Reviewed AI detail variants: '+ordered.filter(w=>w.variants?.some(v=>v.kind==='approved-detail')).length);
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
 await cp('gallery-v4/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v4/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v4/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v4/components',path.join(out,'components'),{recursive:true});await cp('gallery-v4/lab',path.join(out,'lab'),{recursive:true});
 await cp('assets/bilder',path.join(out,'assets/bilder'),{recursive:true});await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});

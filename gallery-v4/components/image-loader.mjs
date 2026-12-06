@@ -1,10 +1,11 @@
 // Explicit bounded request queue. Only near-viewport images receive src.
 export function imageQueue(limit=4){
- const queued=new Map(),running=new Map();
- function pump(){while(running.size<limit&&queued.size){const [key,job]=[...queued].sort((a,b)=>a[1].priority-b[1].priority)[0];queued.delete(key);if(!job.node.isConnected)continue;const im=job.node;running.set(key,job);let settled=false;const finish=()=>{if(settled)return;settled=true;im.removeEventListener('load',finish);im.removeEventListener('error',finish);running.delete(key);pump();};job.cancel=()=>{im.removeAttribute('src');finish();};im.addEventListener('load',finish,{once:true});im.addEventListener('error',finish,{once:true});im.fetchPriority=job.priority<0?'high':'low';im.src=job.src;if(im.complete&&im.naturalWidth)queueMicrotask(finish);}}
+ const queued=new Map(),running=new Map();let paused=false;
+ function pump(){if(paused)return;while(running.size<limit&&queued.size){const [key,job]=[...queued].sort((a,b)=>a[1].priority-b[1].priority)[0];queued.delete(key);if(!job.node.isConnected)continue;const im=job.node;running.set(key,job);let settled=false;const finish=()=>{if(settled)return;settled=true;im.removeEventListener('load',finish);im.removeEventListener('error',finish);running.delete(key);queueMicrotask(pump);};job.cancel=()=>{im.removeAttribute('src');finish();};im.addEventListener('load',finish,{once:true});im.addEventListener('error',finish,{once:true});im.fetchPriority=job.priority<0?'high':'low';im.src=job.src;if(im.complete&&im.naturalWidth)queueMicrotask(finish);}}
  function add(key,node,src,priority){if(running.has(key))return;if(queued.has(key)){queued.get(key).priority=priority;return;}if(node.hasAttribute('src'))return;queued.set(key,{node,src,priority});}
  function remove(key){queued.delete(key);running.get(key)?.cancel?.();}
- return {add,remove,pump,stats:()=>({queued:queued.size,running:running.size,limit})};
+ function setPaused(value){paused=Boolean(value);if(!paused)queueMicrotask(pump);}
+ return {add,remove,pump,setPaused,stats:()=>({queued:queued.size,running:running.size,limit,paused})};
 }
 export const assetUrl=p=>'/'+p.split('/').map(encodeURIComponent).join('/');
 export function gallerySource(w,displayWidth){const target=displayWidth*Math.min(2,globalThis.devicePixelRatio||1),v=(w.variants||[]).filter(x=>x.kind==='gallery').sort((a,b)=>a.width-b.width);return assetUrl((v.find(x=>x.width>=target)||v.at(-1))?.path||w.path);}

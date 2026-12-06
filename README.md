@@ -7,3 +7,7 @@ Aktive Entwicklung: gallery-v4/. Frühere Website und V3.3 unverändert auf [arc
 - Lokal: node --test gallery-v4/gallery-core.test.mjs; node gallery-v4/build.mjs; python -m http.server 8000 --directory dist
 
 Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
+
+- [Offline Bildpipeline und KI-Upscaling](docs/IMAGE-PIPELINE.md)
+- [Ausführbares Pipeline-Skript](tools/image-pipeline.py)
+- Weitere Rechentests: node --test gallery-v4/gallery-core.test.mjs gallery-v4/world.test.mjs

@@ -21,3 +21,9 @@
 @media(max-width:650px){.world-module h1{font-size:clamp(26px,8vw,39px)}.world-module h2{font-size:clamp(21px,6.3vw,32px)}.world-module .module-line{font-size:12px}.world-module .module-eyebrow{font-size:9px}.world-module a{font-size:11px;margin:0 4px}}
 @media(max-height:460px){.world-module h1{font-size:clamp(24px,6vh,43px);margin-bottom:5px}.world-module h2{font-size:clamp(20px,5.8vh,35px);margin-bottom:5px}.world-module .module-eyebrow{margin-bottom:5px}.world-module .module-line{font-size:11px;line-height:1.25}.world-module a{min-height:34px}}
 @media(prefers-reduced-motion:reduce){.world-art.loaded,.world-module.world-intro .module-copy{animation:none!important;transition:none!important}}
+
+/* Real initial identity, present before catalogue fetch, then adopted by the world. */
+#initial-identity{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);color:var(--ink);text-align:center;z-index:20;pointer-events:none;font-family:var(--sans)}
+#initial-identity .module-copy{width:min(53vw,610px);animation:identity-entry 420ms cubic-bezier(.22,.78,.25,1) both}
+@media(max-width:650px){#initial-identity .module-copy{width:calc(66vw - 16px)}}
+@media(prefers-reduced-motion:reduce){#initial-identity .module-copy{animation:none!important}}
