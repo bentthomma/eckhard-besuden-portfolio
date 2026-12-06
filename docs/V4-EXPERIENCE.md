@@ -1,4 +1,6 @@
 # V4 — Infinite Exhibition Space
+
+> **Historischer Entwicklungsverlauf.** Für die nächste V1-Iteration gilt seit 06.12.2026 der [V1 Final Masterplan](V1-FINAL-MASTERPLAN.md). Insbesondere alte Randmasken, Namens-Reveals, Introzeiten und Dockgrössen sind keine aktuellen Vorgaben.
 Stand 06.12.2026. Vollständiger Rückfallstand: archive/v3.3. Die folgenden Werte sind Entwurfs- und Testhypothesen, keine gemessenen Optima.
 
 ## Gestaltung

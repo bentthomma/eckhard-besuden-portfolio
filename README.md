@@ -1,5 +1,5 @@
 # Eckhard Besuden — V4
-Aktive Entwicklung: gallery-v4/. Frühere Website und V3.3 unverändert auf [archive/v3.3](https://github.com/bentthomma/eckhard-besuden-portfolio/tree/archive/v3.3). Die Originalbilder und Werkmetadaten sind erhalten.
+Aktive V1-Entwicklung: gallery-v4/. Frühere Website und V3.3 unverändert auf [archive/v3.3](https://github.com/bentthomma/eckhard-besuden-portfolio/tree/archive/v3.3). Die Originalbilder und Werkmetadaten sind erhalten.
 
 - [V4 Design- und Engineering-Plan](docs/V4-EXPERIENCE.md)
 - [Komponenten](gallery-v4/components/)
@@ -21,4 +21,7 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 
 **Feste V1-Vorschau:** https://eckhard-besuden-v1.vercel.app — Branch `v4-exhibition-space`, automatische Aktualisierung nach erfolgreichem Build. Keine commitabhängigen Vorschau-URLs für V1 weitergeben.
 
-- V1 Opening: 2,8 s Leinwand-Reveal; vollständige Intro-Timeline 5,8 s (sofort unterbrechbar). Die Besuden-Display-Schriftdateien fehlen noch; Rasterreferenz nur im Lab.
+- Historischer V1-Opening-Stand: siehe archivierte Design-/QA-Notizen. Massgeblich für die nächste Iteration ist der neue Masterplan.
+
+## V1 — neue verbindliche Planungsbasis (06.12.2026)
+[Final Masterplan](docs/V1-FINAL-MASTERPLAN.md) · [Pixel/Motion](docs/V1-PIXEL-MOTION-SPEC.md) · [Parallelplan](docs/V1-PARALLEL-PLAN.md) · [Worker-Prompts](docs/V1-WORKER-PROMPTS.md) · [Abnahme](docs/V1-ACCEPTANCE.md). Die Dokumente ersetzen ältere widersprechende Designentscheidungen; keine neue Implementierung in diesem Planungscommit.

@@ -1,0 +1,48 @@
+# V1 — Pixel-, Layout- und Motion-Vertrag
+Alle Zahlen sind vorgeschlagene Ausgangswerte in CSS-px bei Browserzoom 100 %, nicht gemessene Optima. DPR nur Asset-/Renderauflösung. Änderungen begründen und im Worker-Log festhalten. Verbindlich sind stabile Hierarchie, Originaltreue, Erreichbarkeit, sofortige Reaktion und Sichtprüfung. Private Referenz UI-Design-Handbuch-aktualisiert.pdf, Handbuch 2.0 vom 03.12.2026, Nachtrag 04.12.; S.2–7,27 in der Library gelesen: 48px-Ziele als Projektziel, Transform statt Layout, ein aktiver RAF, statische Vorberechnung, Lifecycle, einheitliche 24er-Outline-Icons (1,8), echte Vergleichsmessungen. Keine Kopie des privaten PDFs ins Repo. Künstlerische lange Intros sind bewusste Ausnahme von kurzen Interaktionsbewegungen, nicht Verzögerung der Aktion.
+
+## 1. Global
+| Eigenschaft | Mobil 320–767 | Tablet 768–1023 | Desktop >=1024 |
+|---|---|---|---|
+| Safe-area + äusserer UI-Abstand | 12–16 | 18–24 | 24–32 |
+| Kunstfugen bei Standardzoom | 7–10 | 10–13 | 12–16 |
+| Primärer Text | 15–16 | 16–17 | 16–18 |
+| Sekundärer Text | 12–14 | 13–14 | 13–15 |
+| Buttonziel | >=48×48 | >=48×48 | >=48×48 |
+| Icon | 20–24, 24er Raster | 24 | 24 |
+| Linien | 1 px, neutral | 1 px | 1 px |
+| UI-Hintergrund | deckend #fff/#f9f8f5 | gleich | gleich |
+| Tinte | #151412 | gleich | gleich |
+| Muted | #625e58, Kontrast messen | gleich | gleich |
+| Rand/Divider | #dedbd4 | gleich | gleich |
+Kein Blur am Aussenrand; keine unnötigen Karten, Schatten, Glow, Gradient-Buttons. Art keine Filter. Fokus sichtbar >=2px, 4.5:1 normaler Text, 3:1 grosser Text/Bedienelemente als QA-Ziel. Bei 200 % Text-/Browserzoom keine abgeschnittene Funktion. Querformat <=480px Höhe gesondert. Test 320×568, 390×844, 430×932, 768×1024, 844×390, 1024×768, 1440×900, 1920×1080, 2560×1080 und DPR 1/2/3.
+
+## 2. Werkansicht
+Desktop feste Bildzone/Sidebar, nicht width aus Bildratio. Panel width min(100vw - 2*padding, 1600px), padding 24–48, gap 32–48; Side width clamp(296px, 24vw, 360px); Höhe viewport minus safe areas und Padding. Bildzone nimmt Rest; max Height 100 %, contain mittig. Sidebar display:grid rows: auto (close), minmax(0,1fr) (scrollbare caption), auto (Zoom + Navigation). Seitliches Padding 0–12; obere Close-Hitfläche 48×48. Titel 30–44, line-height 1.08–1.18; Kategorie 11–12 uppercase nur falls hilfreich, Jahr 15–16; Technik/Masse Labels 12, Werte 15–17; Vertikalabstand 8/12/24. Titel darf mehrzeilig sein, Metadatenbereich scrollt, Footer bleibt. Nav 3 Felder zurück / Stand / vor, min 48 px pro Button, Zähler tabular-nums; Zoom separat, - und + oder direkte Zoom-Aktion, Gesamtansicht. Keine "Info"-Karte, keine Layoutverschiebung bei fehlendem Jahr/Technik. Mobile: padding 12–16, feste Bildzone 52–62dvh abhängig Höhe, Caption max ca.30dvh mit Scroll, Titel 25–34; persistenter Bottom-Controlbereich min 56, Safe-area. Sehr kurze Landschaft: Side 240–280, gap 12, Bildrest, Caption scrollt. Close nie hinter Sprache; bei DE/EN auf Detail Abstand min12. Kontraste und reale Bildeinpassung messen.
+Transitions: feste Slots, enter Bild 1000ms max, Metadaten 520–680ms gemeinsam mit Öffnung; Exit 800ms max, Werkwechsel 850–1100ms, Text nur 0–5px + opacity. Crossfade nicht zwischen falschen Bild-/Titel-Paaren. Direkter Klick/Zoomzustand sofort; Scale-Animation 600–700ms nur für diskrete Zoomaktion, laufender Pointer ohne Choreografie.
+
+## 3. Zoom-Pille und Hauptdock
+Zoom expanded desktop: height 56–60, width 300–340 (abhängig Label), padding 4, gap 2–4, radius 28–30; Segmente Scrollen | Zoom und - | 100% | + | Hilfe. Aktive Funktion gedeckter Kontrast, keine neonfarbene Fläche. Mobile: ohne Wheel-Switch, width 184–216, height 56; kein Überlapp mit Sprache. Compact: width 88–112, height 52, radius 26, 24px Icon + neutraler % Wert, gesamtes Ziel tappbar; links oben verankert. Bei <=370px Breite kompakte Controls oder zweite Zeile mit 8px Abstand, Sprache nicht verdrängen. Expanded->Compact 700–840ms S-Kurve, Text weich ausblenden während Oberfläche schrumpft, Iconposition stabil, keine erneute Erscheinungsanimation. Compact->Expanded 420–560ms, Controls logisch sofort verfügbar, Inhalt erst innerhalb Fläche revealen; unterbrechbar aus aktuellem Zustand. Timer erste echte Bewegung + 12s, mindestens 2,5s Ruhe bei Controls; kein Kollaps unter Finger/Fokus. Kein dekorativer Idle-Puls.
+Hauptdock: 272–304×66 px, vier 48–64px Ziele, Gap 0–3, radius33, bottom max(14px,safe-area), mittig. Nur sichtbare aktive Auswahlfläche; inhaltliche Pille wächst um dieselben unteren Controls, Menü max width 418, mobil min(viewport-24,418), height Inhalt + 84, max Höhe viewport minus safe areas. Öffnen Fläche 840ms, Zeilen stagger 65ms, Start nach ~180–220ms soweit Fläche trägt, nicht künstliche Wartepflicht. Dropdown-Kategorien 700ms + 90ms Staffel, max540ms; interne Liste scrollbar mit max-height, kein Seitenüberlauf; Schliessen 520ms. Suchfeld 48–52 hoch, Kategorie 48, Mitte Button 48–56 breit neben breitem Suchfeld. Tabwechsel No-op wenn bereits aktiv.
+Sprache: oben rechts 96–108×52, 2 Buttons >=44×44, bevorzugt effektive 48×48, Radius26, Safe-area. Intro-Reveal 780ms nach allen anderen Eröffnungsflächen. Danach konstant, keine unnötigen Transitions.
+
+## 4. Tafeln
+Near-Level Karten im Weltmaß nicht UI-Dashboard: Desktop Richtgrösse 400–560 breit / 280–400 hoch, Mobil 280–360 / 300–400; aspect ratio je Karte (exhibition 1.35–1.6, portrait alternative 0.9–1.1), max viewportbreite minus 2*margin. Individuelle innere Composition. Kein Platzverlust im Makromosaik. Überlange Texte in direkte Inhaltsansicht, keine Mikrotypografie; CTA >=48. 16–28 inner padding, klare optische Achse. Ausstellung: grosser Datumsblock 52–84 desktop / 38–56 mobil, Monat/Jahr 16–20, Ort 24–36, Venue 15–18, Status 12, CTA 14–16. Foto 50–65 % der Fläche, scharf abgegrenzt oder belegt kontraststarker Textbereich; nicht "Malerei begegnen". Instagram: Foto/Detail 60–72 %, Bildkante klar, Label 12, Handle 20–30, CTA 15–16, eine Zeile Kontext; kein Fakefeed. Über: Name 28–40, Haltung 24–34, Body 14–16; reales Portrait optional. Kontakt: H2 46–72 in Kontaktseite; Formular max540 breit, Input min52, textarea min150, 16px Schrift, Labels 13–14, Radius10–12, Submit min52. Mobile 1 Spalte. Tafeln jeweils einzeln prüfen, nicht überall dieselbe Gestaltung.
+## 5. Guide
+Desktop dialog width min(760–880, viewport-48), padding 28–40, radius24–30; grosse Demo 50–60 %, ca. 420×280; drei knappe Gesten mit 32px Icons; Titel 32–44, Text 14–16, CTA 52, Close48. Mobile width viewport-24, padding18–24, Demo oben 16:9 oder 1.7:1 (keine weiche Vignette), danach drei kurze 1-Zeilen-Gesten/Icons, CTA volle Breite; maxheight viewport-safe area mit Scroll; Sprache nicht verdeckt. Popup enter ~900–1050ms, 8–16px Travel, Exit 520ms; Demo 8s Loop mit Pause und Stop bei close/hidden. Auf Touch keine Mausbeschreibung, auf Desktop kein zwingender Pinch. Erst nach Sprache fertig + 0,4–0,8s Ruhe, nicht vor stabilen Bildern. Kein erneuter Guide bei Navigation. Reduced Motion statische verständliche Beispiele.
+## 6. Intro / Pinsel
+Vorgeschlagener gemeinsamer Zeitplan, mit einer absoluten Zeitbasis und readiness checks; nicht um jeden Preis verlängern.
+| Zeit ab Start | Phase |
+|---|---|
+| 0–0,10s | erster Frame Schwarz, keine Scrollbar |
+| 0,10–1,71s | weisser Name weich, Zeilen 110ms versetzt |
+| bis 3,20s | ruhende schwarze Fläche |
+| 3,20–6,00s | weisse Welle, Titel invertiert exakt an Kante |
+| 6,10–12,30s | 6,2s unregelmässige verteilte Pigment-Reveals, Werke bleiben geometrisch unverändert |
+| 12,30–16,90s | Pinsel-Auftrag erst nach tatsächlicher vollständiger sichtbarer Kunstfläche; 3–5 Striche |
+| 16,90–17,70s | ruhige Endkomposition, Caption und Dock/Zoomsteuerung gestaffelt |
+| 17,70–18,48s | DE/EN zuletzt |
+| nach stabiler Ruhe | Guide, falls noch nicht gesehen |
+Pinselposition relativ zur realen Wortmarken-Boundingbox: deckende Fläche um tatsächliche Textbreite ca. +12–20 % je Seite, vertikal +16–25 %, unregelmässige Ausläufer ohne Textkontrastverlust; bei 1440px z.B. Name 88–112 CSS-px (bisher max112), finaler Farbauftrag typischerweise 500–760 breit abhängig echter Glyphen, nicht feste Scheibe. Mobil Name ca. 40–56, Fläche 250–350 breit, optisch zentriert und innerhalb Viewport, keine Skalierung unabhängig vom Text. Exakte Werte erst mit echter Fontmetrik und Assets. Striche z.B. 0,22s Annäherung/0,14s Druck; je 0,55–0,9s Hauptstrich, 0,25–0,45s Rückstrich, 0,12–0,25s Richtungswechsel; Überlappung/Tempo natürlich, mit Pause beim Abheben. Shader/Film vorgerendert, 24–30 fps Quelle mindestens, tatsächliche Komposition flüssig; Textur und Pinselauflösung nach DPR/Dateibudget. Ein absoluter Timeline-Controller; Unterbrechung führt konsistent zum Endzustand. Kein unabhängiger doppelter Reveal. Fallback überspringt fehlende Assets. Guide erst wirklich nach allen Phasen.
+## 7. Motion
+Choreografie gemeinsame cubic-bezier(.58,0,.22,1), Start-/Endtangente null; WAAPI/CSS/Canvas gleiche Kurve. Bild-Reveal und künstlerischer Pinsel dürfen eigene aus Materialbewegung abgeleitete Fortschrittsprofile haben, wenn die Sequenz an Anfang/Ende ruhig bleibt. Direct input keine Pflicht-S-Kurve. Button-Feedback 120–180ms, scale .97; Intent sichtbar im nächsten Frame; echte logische Auswahl sofort. Filter-Reflow 1000–1500ms reine Translation, ausgehende Bilder 160–240ms; keine Grössenmorphs während sichtbar. Menüfahrt weit: Cover 1100ms, Commit hinter Papier, 180ms begrenzter Hold, Reveal 2800ms; abbrechbar und nur bei tatsächlich anderem Ziel. Short-distance Kamera direkte/natürliche Bewegung. Reduced Motion sofortiger stabiler Zustand, keine dekorativen Animationsloops, Bedienbarkeit unverändert. Jeder Worker dokumentiert tatsächliche Messung und Unterschiede.
