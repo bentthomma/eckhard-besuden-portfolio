@@ -736,5 +736,48 @@
       "Umsetzung",
       "Übergabe"
     ]
+  },
+  "space": {
+    "order": [
+      "v0",
+      "v1",
+      "v2",
+      "admin-demo"
+    ],
+    "initial": "v1",
+    "stations": [
+      {
+        "id": "v0",
+        "label": "V0",
+        "title": "Früherer Entwurf",
+        "short": "Archiv",
+        "description": "Der Ausgangspunkt unserer Entwicklung.",
+        "image": "media/archive.jpg"
+      },
+      {
+        "id": "v1",
+        "label": "V1",
+        "title": "Freie Bilderwand",
+        "short": "Bilderwand",
+        "description": "Kunst direkt entdecken. Für möglichst viele Geräte.",
+        "image": "media/gallery.jpg"
+      },
+      {
+        "id": "v2",
+        "label": "V2",
+        "title": "Begehbare Galerie",
+        "short": "3D-Galerie",
+        "description": "Ein räumliches Ausstellungserlebnis. WebGL erforderlich.",
+        "image": "media/atelier.jpg"
+      },
+      {
+        "id": "admin-demo",
+        "label": "Studio",
+        "title": "Werkverwaltung",
+        "short": "Werkverwaltung",
+        "description": "Werke und Ausstellungen pflegen. Designvorschau.",
+        "image": "media/archive.jpg"
+      }
+    ]
   }
 }
