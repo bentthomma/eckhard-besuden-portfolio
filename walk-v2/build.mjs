@@ -28,7 +28,7 @@ console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialB
 await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality},null,2));console.log('Artwork quality: '+smallCount+' of 30 sources have longest edge below 768 px. No upscaling.');
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
-for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs'])await cp('walk-v2/'+f,'dist/'+f);
+for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','pill.css','pill.js'])await cp('walk-v2/'+f,'dist/'+f);
 await mkdir('dist/vendor',{recursive:true});
 for(const f of ['three.module.min.js','three.core.min.js'])await cp('node_modules/three/build/'+f,'dist/vendor/'+f);
 await cp('node_modules/three/LICENSE','dist/vendor/THREE-LICENSE.txt');

@@ -15,7 +15,7 @@ try{
  const state=async p=>p.locator('#stage').evaluate(el=>({x:Number(el.dataset.x),z:Number(el.dataset.z),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch),speed:Number(el.dataset.speed),motion:el.dataset.motion}));
  async function ready(p){await p.goto(origin+'/?stats=1');await p.waitForFunction(()=>document.querySelector('#stage canvas')&&document.querySelector('#stage').dataset.x!==undefined&&document.querySelector('#loading').hidden,{timeout:20000});if(await p.locator('#start').isVisible())await p.locator('#start').click();await p.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle')}
  async function rightDrag(p,dx,dy){await p.mouse.move(550,310);await p.mouse.down({button:'right'});await p.mouse.move(550+dx,310+dy,{steps:8});await p.mouse.up({button:'right'});}
- await ready(page);const a=await state(page);await page.screenshot({path:'v3-entrance.png'});
+ await ready(page);await page.waitForFunction(()=>document.querySelector('#map-toggle').dataset.ready==='true');const a=await state(page);await page.screenshot({path:'v3-entrance.png'});
  await rightDrag(page,115,-25);await page.waitForFunction(y=>Number(document.querySelector('#stage').dataset.yaw)>y+.20,a.yaw);
  const b=await state(page);assert(Math.hypot(b.x-a.x,b.z-a.z)<.01);assert(b.yaw>a.yaw);console.log('PASS right-drag changes camera without moving visitor');
  await ready(page);
@@ -29,5 +29,22 @@ try{
  const touch=await browser.newContext({viewport:{width:412,height:824},isMobile:true,hasTouch:true,deviceScaleFactor:1});const mobile=await touch.newPage();mobile.on('pageerror',e=>errors.push(e.message));await ready(mobile);await mobile.screenshot({path:'v3-mobile.png'});
  const before=await state(mobile),cdp=await touch.newCDPSession(mobile);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:210,y:360,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:280,y:360,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await mobile.waitForFunction(y=>Number(document.querySelector('#stage').dataset.yaw)<y-.15,before.yaw);assert.equal((await state(mobile)).motion,'idle');console.log('PASS real Chromium emulated touch drag looks and does not walk');
  const multi=await state(mobile);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:160,y:480,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:160,y:480,id:1},{x:270,y:480,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await mobile.waitForTimeout(400);assert.equal((await state(mobile)).motion,'idle');assert(Math.hypot((await state(mobile)).x-multi.x,(await state(mobile)).z-multi.z)<.005);console.log('PASS multi-touch suppresses navigation');
+ await ready(page);
+ const home=page.locator('#home');
+ await home.click();await page.waitForFunction(()=>document.querySelector('#gallery-pill').dataset.open==='true');
+ await page.waitForFunction(()=>document.querySelector('#pill-help').dataset.ready==='true');
+ assert.equal(await home.getAttribute('aria-expanded'),'true');
+ assert.equal(await page.locator('#pill-modules').evaluate(el=>el.inert),false);
+ await page.screenshot({path:'v3-pill-open.png'});
+ await page.locator('#info-open').click();await page.waitForFunction(()=>document.querySelector('#info-dialog').open);
+ await page.locator('[data-close="info-dialog"]').click();
+ await page.waitForFunction(()=>document.querySelector('#gallery-pill').dataset.open==='false');
+ await home.click();await page.waitForFunction(()=>document.querySelector('#gallery-pill').dataset.open==='true');
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('#gallery-pill').dataset.open==='false');
+ assert.equal(await page.locator('#pill-modules').evaluate(el=>el.inert),true);
+ console.log('PASS original V9 pill disclosure, satellite action, modal return and Escape');
+ await ready(mobile);await mobile.locator('#home').tap();await mobile.waitForFunction(()=>document.querySelector('#pill-help').dataset.ready==='true');
+ await mobile.locator('#pill-help').tap();await mobile.waitForFunction(()=>!document.querySelector('#guide').hidden);
+ await mobile.locator('#guide-dismiss').tap();console.log('PASS V9 pill touch opens help with one deliberate tap');
  assert.deepEqual(errors,[]);console.log('PASS no uncaught browser errors');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
