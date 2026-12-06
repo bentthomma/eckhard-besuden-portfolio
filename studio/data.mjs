@@ -1,6 +1,6 @@
 import {emptyState,unionCatalog,publicCatalog,roomProjection,eventsFor,visibleEvents,idOf} from './catalog-core.mjs';
 const DB="besuden-studio-design-202612", STORE="catalog", KEY="state";
-let opening,basePromise;
+let opening,basePromise,roomPromise;
 const urls=new Map();
 function database(){
  if(!opening)opening=new Promise((resolve,reject)=>{if(!globalThis.indexedDB){reject(Error("Lokaler Speicher ist nicht verfügbar."));return}
@@ -19,7 +19,8 @@ export function reset(){return mutate(()=>emptyState())}
 function notify(){try{localStorage.setItem(DB+"-change",String(Date.now())+Math.random())}catch{}}
 export function onChange(fn){window.addEventListener("storage",e=>{if(e.key===DB+"-change")fn()})}
 async function json(path){const r=await fetch(path);if(!r.ok)throw Error("Werkbestand konnte nicht geladen werden.");return r.json()}
-export function baseData(){if(!basePromise)basePromise=Promise.all([json("/works.json"),json("/rooms.json")]).then(([works,rooms])=>({works:unionCatalog(works,rooms),rooms})).catch(e=>{basePromise=null;throw e});return basePromise}
+function roomData(){if(!roomPromise)roomPromise=json("/rooms.json").catch(e=>{roomPromise=null;throw e});return roomPromise}
+export function baseData(){if(!basePromise)basePromise=Promise.all([json("/works.json"),roomData()]).then(([works,rooms])=>({works:unionCatalog(works,rooms),rooms})).catch(e=>{basePromise=null;throw e});return basePromise}
 export function imageUrl(w){
  if(!w)return "";if(w.imageBlob instanceof Blob){const key=w.imageKey||idOf(w);if(!urls.has(key))urls.set(key,URL.createObjectURL(w.imageBlob));return urls.get(key)}
  if(w._studioUrl)return w._studioUrl;
@@ -27,6 +28,6 @@ export function imageUrl(w){
 }
 export function projectImage(w){if(!w)return null;const {_studioUrl,imageBlob,...rest}=w;if(imageBlob instanceof Blob){const url=imageUrl(w);return {...rest,_studioUrl:url,variants:[]}}return rest}
 export async function publicWorks(){const [s,b]=await Promise.all([readState(),baseData()]);return publicCatalog(s,b.works).map(projectImage)}
-export async function publicRooms(){const [s,b]=await Promise.all([readState(),baseData()]);return roomProjection(s,b.works,b.rooms).map(room=>room.map(projectImage))}
+export async function publicRooms(){const [s,rooms]=await Promise.all([readState(),roomData()]);return roomProjection(s,rooms.flat().filter(Boolean),rooms).map(room=>room.map(projectImage))}
 export async function publicEvents(){return visibleEvents(await readState())}
 window.addEventListener("pagehide",e=>{if(!e.persisted){for(const u of urls.values())URL.revokeObjectURL(u);urls.clear()}});
