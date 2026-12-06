@@ -15,7 +15,7 @@ for(let round=0;round<5;round++)for(const i of [0,0,1,2,3,0,5,4]){const pool=poo
 const ordered=[...featured,...records.filter(w=>!used.has(w.path)).sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0)||a.file.localeCompare(b.file))];
 if(ordered.length!==records.length)throw new Error('Artwork ordering mismatch');
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const first=ordered.slice(0,20).map((w,i)=>{const title=esc(w.title_de||w.file),key=esc(w.category+'/'+w.file),url='/'+w.path.split('/').map(encodeURIComponent).join('/');return '<button type="button" class="art" data-key="'+key+'" aria-label="'+title+'"><img src="'+esc(url)+'" alt="'+title+'" width="'+w.width+'" height="'+w.height+'" loading="'+(i<10?'eager':'lazy')+'" decoding="async"><span class="art-label">'+title+'</span></button>';}).join('');
+const first=ordered.slice(0,20).map((w,i)=>{const title=esc(w.title_de||w.file),key=esc(w.category+'/'+w.file),url='/'+w.path.split('/').map(encodeURIComponent).join('/');return '<button type="button" class="art" data-key="'+key+'" aria-label="'+title+'"><img src="'+esc(url)+'" alt="'+title+'" width="'+w.width+'" height="'+w.height+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async"><span class="art-label">'+title+'</span></button>';}).join('');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 const html=await readFile('gallery-v2/index.html','utf8');
 if(!html.includes('<!-- INITIAL_GALLERY -->'))throw new Error('Missing initial gallery marker');

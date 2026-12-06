@@ -139,3 +139,5 @@ html{scrollbar-gutter:stable;scroll-behavior:auto}
 #spatial-banner .partner h2{font-size:clamp(28px,3vw,42px)}
 @media(max-width:650px){.view-tools{padding:0 0 6px;gap:6px}.view-switch button{padding:0 9px;font-size:12px;min-height:40px}.view-switch button svg{width:14px;height:14px}#space-hint{font-size:10px;max-width:115px}#space-reset{padding:0 5px}#space-reset span{display:none}.spatial-stage{height:clamp(320px,calc(100dvh - 245px),620px)}#spatial-banner .partner{gap:12px}}
 @media(prefers-reduced-motion:reduce){.view-switch button:active{transform:none}}
+
+@supports(overflow:clip){.spatial-stage{overflow:clip}}
