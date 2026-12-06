@@ -1,8 +1,10 @@
 import {neon} from '@neondatabase/serverless';
+import {readExhibitions,writeExhibition} from './event-service.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {COOKIE,CODE,UUID,digest,newCode,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
+const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
 const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END";
 const activeOwner="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role='owner' AND "+sessionCondition+" FOR UPDATE";
 function safeHeaders(res){res.setHeader('Cache-Control','private, no-store, max-age=0');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY')}
@@ -36,13 +38,13 @@ async function login(req,res,sql,b,info){
  res.setHeader('Set-Cookie',cookie(token,maxAge));
  return reply(res,200,publicSession(rows[0]));
 }
-async function ownerState(sql,hash){
+async function ownerState(sql,hash,origin){
  // Only owner sessions can read device metadata.
  const valid=await sql.query('SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role=\'owner\' AND '+sessionCondition,[hash]);
  if(!valid.length)return null;
  const rows=await sql.query('SELECT enabled,artist_hash IS NOT NULL AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
  const devices=await sql.query("SELECT id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
- return {...rows[0],devices,invite:ORIGIN+'/einladung/'};
+ return {...rows[0],devices,invite:origin+'/einladung/'};
 }
 async function ownerChange(sql,hash,op,b,res){
  if(!hash)return error(res,401,'Bitte anmelden.');
@@ -64,18 +66,21 @@ export async function handle(req,res){
  safeHeaders(res);
  if(!ORIGIN||!process.env.STUDIO_ACCESS_DATABASE_URL)return error(res,503,'Zugang noch nicht eingerichtet.');
  // A single fixed production origin; deployment aliases are not enrolment origins.
- if(req.headers.host!==new URL(ORIGIN).host)return error(res,403,'Bitte die offizielle Studio-Adresse verwenden.');
+ const origin=[...origins].find(x=>typeof x==='string'&&x.startsWith('https://')&&new URL(x).host===req.headers.host);
+ if(!origin)return error(res,403,'Bitte die offizielle Studio-Adresse verwenden.');
  const sql=neon(process.env.STUDIO_ACCESS_DATABASE_URL);
  const op=typeof req.query?.op==='string'?req.query.op:'';
  const token=getToken(req.headers.cookie),hash=token?digest(token):'',info=clientInfo(req.headers);
  try{
   if(req.method==='GET'){
-   if(!['session','manage','atelier'].includes(op))return error(res,404,'Unbekannte Aktion.');
+   if(!['session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
+   if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
    const row=await session(sql,hash,info);
    if(op==='session')return reply(res,200,publicSession(row));
+   if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
-    const state=await ownerState(sql,hash);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
+    const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
    }
    if(!row)return redirect(res,'/einladung/');
    const page=await readFile(join(process.cwd(),'studio/index.html'),'utf8');
@@ -84,7 +89,7 @@ export async function handle(req,res){
    return res.status(200).send(page.replace('<html lang="de">','<html lang="de" data-access-pilot="true">'));
   }
   if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return error(res,405,'Methode nicht erlaubt.')}
-  if(!originOK(req.headers,ORIGIN))return error(res,403,'Unzulässige Anfrage.');
+  if(!originOK(req.headers,origin))return error(res,403,'Unzulässige Anfrage.');
   const b=bodyOf(req);if(!b)return error(res,400,'Ungültige Anfrage.');
   if(op==='login')return await login(req,res,sql,b,clientInfo(req.headers,b.device));
   if(op==='logout'){
@@ -92,6 +97,10 @@ export async function handle(req,res){
    res.setHeader('Set-Cookie',cookie('',0));return reply(res,200,{ok:true});
   }
   const row=await session(sql,hash,info);
+  if(op==='event-write'){
+   if(!row)return error(res,401,'Bitte erneut anmelden.');
+   const result=await writeExhibition(sql,hash,sessionCondition,b);return reply(res,result.status,result.error?{error:result.error}:{event:result.event});
+  }
   if(row?.role!=='owner')return error(res,403,'Nur der Verwalter kann Zugänge ändern.');
   return await ownerChange(sql,hash,op,b,res);
  }catch(e){
