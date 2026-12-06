@@ -225,14 +225,14 @@
       "status": "demo",
       "label": "Admin-Panel",
       "title": "Besuden Studio",
-      "description": "Werke, Ausstellungen und Veröffentlichungen an einem Ort. Bedienbare Designvorschau mit lokalem Testbestand.",
+      "description": "Werke im Mittelpunkt, direkt bearbeiten und Website- sowie Instagram-Vorschauen vorbereiten. Designvorschau mit lokalem Testbestand.",
       "review": "Designvorschau mit lokalen Testdaten; produktive Anbindung folgt separat.",
       "preview": "https://eckhard-besuden-studio.vercel.app/",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/admin-design-preview/studio",
       "date": "2026-12-06",
       "branch": "admin-design-preview",
-      "sha": "049d509b67b390d71605536eb94cab4297008d4f",
-      "deployment": "dpl_5PhpBgBy2sXXeB9vQxB5RNYyVWEi",
+      "sha": "7dd333571b0d81ee8cd804ddebc71228aa501519",
+      "deployment": "dpl_E713Uk4SDRr98oMbx9s6Hg8LN4QH",
       "build": "READY",
       "target": "production"
     },
@@ -325,7 +325,7 @@
     }
   ],
   "notes": {
-    "source": "Abgleich 06.12.2026: V1, V2 und Studio verfügen über erfolgreiche Vorschau-Builds. V1: 59 automatisierte Logiktests, V2: 28, jeweils ohne Fehler laut Buildprotokoll. 758/758 Archivdatensätze wurden in den Builds validiert. Studio verwendet lokale Testdaten; keine produktive Backend-, Login- oder Instagram-Anbindung. Visuelle, gerätebezogene und Kundenabnahme stehen aus. Referenzstudie: qualitative Sichtung, kein Ranking.",
+    "source": "Abgleich 06.12.2026: V1, V2 und Studio verfügen über erfolgreiche Vorschau-Builds. V1: 59 automatisierte Logiktests, V2: 28, jeweils ohne Fehler laut Buildprotokoll. 758/758 Archivdatensätze wurden in den Builds validiert. Studio verwendet lokale Testdaten; keine produktive Backend-, Login- oder Instagram-Anbindung. Visuelle, gerätebezogene und Kundenabnahme stehen aus. Referenzstudie: qualitative Sichtung, kein Ranking. Schriftentwicklung: ausgewählte Wortmarke und Display-01-Render sind eingebunden; die späteren Schriftstudien sind dokumentiert, nicht als eingebettete Originalbilder verfügbar.",
     "dedup": "Archivierte Entwürfe bleiben ausserhalb der Kundenauswahl. Aktualisierungen beziehen sich auf die verifizierten Quellcommits der eingebundenen Varianten, nicht auf den letzten beliebigen Repository-Commit. Datenstand: redaktioneller Snapshot; kein automatischer Live-GitHub-Abruf."
   },
   "phases": [
@@ -407,7 +407,7 @@
   "currentPhase": "decision",
   "research": {
     "date": "2026-12-06",
-    "scope": "Qualitative Sichtung öffentlicher Referenzseiten und einer dokumentierten 3D-Webstudie. Keine vollständigen Browser-, Barrierefreiheits-, SEO- oder Performance-Audits und keine repräsentative Marktstichprobe.",
+    "scope": "Qualitative Sichtung von elf Künstlerwebsites und einem dokumentierten 3D-Webprojekt anhand öffentlicher Seiten und indexierter Inhalte. Kein repräsentatives Konkurrenzranking, keine vollständige Browser-, SEO- oder Performance-Abnahme.",
     "references": [
       {
         "name": "David Lee",
@@ -458,10 +458,10 @@
         "theme": "Identität"
       },
       {
-        "name": "Olivia Kelly",
-        "url": "https://www.oliviakellysuter.ch/en",
-        "finding": "Werkserien, Künstlerstatement sowie Ansprache von Sammlern und Galerien.",
-        "theme": "Information"
+        "name": "Pierre von Gunten",
+        "url": "https://www.pvongunten.ch/",
+        "finding": "Ausgewählte Gemälde mit Material, Grösse und einer ausführlichen Ausstellungshistorie.",
+        "theme": "Werkdetails"
       },
       {
         "name": "Birgitta Sundström Jansdotter",
@@ -499,6 +499,16 @@
   },
   "updates": [
     {
+      "id": "admin-demo",
+      "label": "Studio",
+      "title": "Werkverwaltung weiterentwickelt",
+      "summary": "Bildorientierte Werkübersicht, direkte Bearbeitung und getrennte Veröffentlichungsvorschauen für die Kanäle.",
+      "time": "2026-12-06T18:24:49Z",
+      "sha": "7dd333571b0d81ee8cd804ddebc71228aa501519",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/7dd333571b0d81ee8cd804ddebc71228aa501519",
+      "state": "Designvorschau"
+    },
+    {
       "id": "v1",
       "label": "V1",
       "title": "Ruhigerer Einstieg",
@@ -508,16 +518,6 @@
       "tests": 59,
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/3fd6dc3ddcbb594368316a58de802a39a254c6dd",
       "state": "Vorschau verfügbar"
-    },
-    {
-      "id": "admin-demo",
-      "label": "Studio",
-      "title": "Studio eingebunden",
-      "summary": "Die Werkverwaltung ist direkt im Kundenportal zugänglich. Der Build prüfte das Archiv und die lokal gemeinsam nutzbaren Vorschaudaten.",
-      "time": "2026-12-06T18:17:02Z",
-      "sha": "049d509b67b390d71605536eb94cab4297008d4f",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/049d509b67b390d71605536eb94cab4297008d4f",
-      "state": "Designvorschau"
     },
     {
       "id": "v2",
@@ -530,5 +530,37 @@
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/5b141a4c03f2cafc358694500191694e5d998c8b",
       "state": "Vorschau verfügbar"
     }
-  ]
+  ],
+  "typography": {
+    "title": "Eine eigene typografische Identität.",
+    "description": "Die Schriftgestaltung wurde aus der Auseinandersetzung mit Besudens Werk und dem ausgewählten Schriftzug entwickelt. Kontrastreiche Formen, gezielte Freiheiten und ruhige Lesbarkeit statt einer beliebigen Standardschrift.",
+    "wordmark": {
+      "asset": "media/besuden-wordmark-selected.png",
+      "label": "Ausgewählte Wortmarke · Studie 03",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/references/wordmark-selected.png",
+      "status": "Ausgewählte Gestaltungsrichtung; noch keine endgültige Vektorreinzeichnung."
+    },
+    "studies": [
+      {
+        "name": "Besuden Display 01",
+        "label": "Erste eigene Testschrift",
+        "asset": "media/besuden-display-01.png",
+        "description": "100 Zeichen · 24 Kerning-Paare",
+        "status": "Originalgenerator wiederhergestellt und neu gerendert."
+      },
+      {
+        "name": "Besuden Display 02",
+        "label": "Weiterentwickelter Titelschnitt",
+        "description": "125 Zeichen · 51 Kerning-Paare · 3 alternative Glyphen",
+        "status": "Entwurfsstudie; Bildprobe im Projektarchiv vorhanden."
+      },
+      {
+        "name": "Besuden Text 03",
+        "label": "Optischer Leseschnitt",
+        "description": "130 Zeichen · 59 Kerning-Paare (dokumentierter Entwurfsstand)",
+        "status": "Bildprobe im Projektarchiv vorhanden; noch keine Freigabe."
+      }
+    ],
+    "evidence": "Wortmarke und Schriftproben sind getrennte Designartefakte. Die Wortmarke ist die zuvor ausgewählte Originalreferenz in der auf GitHub gesicherten monochromen Fassung. Display 01 wurde aus dem ursprünglichen Generator reproduziert. Display 02 und Text 03 sind als dokumentierte Entwurfsstände aufgeführt, deren ursprüngliche Rasterproben zwar wiedergefunden wurden, aber über die verfügbare Dateischnittstelle nicht als Bilddatei exportiert werden können. Keine Schriftdatei und keine produktionsfertige Font-Familie werden hier bereitgestellt."
+  }
 }
