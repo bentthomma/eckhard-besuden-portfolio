@@ -24,6 +24,10 @@ on:
       - qa/v44-camera
       - qa/v44-onboarding
   workflow_dispatch:
+# Keep different specialist branches independent; supersede obsolete runs only on the same branch.
+concurrency:
+  group: browser-acceptance-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
