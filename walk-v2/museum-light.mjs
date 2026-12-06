@@ -2,7 +2,7 @@ import {WIDTH,LENGTH,ROOM_HEIGHTS,bounds,DOORS,HALF_DOOR,ROOMS,clamp,ROOM_INTERI
 export const FACES=['floor','ceiling','left','right','front','back'];
 export const WALL_INSET=.14, LIGHT_Y=-.24, LIGHT_RANGE=3.2, TILE=384, WALL_TILE=224, PAD=4;
 export const reflectance={floor:.48,ceiling:.80,left:.77,right:.77,front:.77,back:.77};
-// 01 longitudinal light court; 02 twin wall-washing slots; 03 a broad transverse field towards Random.
+// 01 longitudinal light court; 02 twin wall-washing slots; 03 transverse light fields.
 export function lightPanels(room){const {front,back}=bounds(room),mid=(front+back)/2;return room===0?[[-.65,mid+.40,4.05,10.8]]:room===1?[[-2.82,mid,1.78,7.6],[2.82,mid,1.78,7.6]]:[[0,mid-2.05,6.35,2.45],[0,mid+1.70,5.0,2.1]]}
 // Dimensionless diffuse source strength, not calibrated lux or luminance.
 const LIGHT_POWER=[4.75,4.30,4.35];
@@ -116,7 +116,11 @@ export function solveRoom(room,step=.60,bounces=4){
  }for(let j=0;j<n;j++)sum+=weights[i*n+j];maxRow=Math.max(maxRow,sum)}
  const direct=Float32Array.from(patches,p=>p.direct),total=Float32Array.from(direct),prev=Float32Array.from(direct);
  for(let bounce=0;bounce<bounces;bounce++){const next=new Float32Array(n);for(let i=0;i<n;i++){let e=0;for(let j=0;j<n;j++)e+=weights[i*n+j]*patches[j].rho*prev[j];next[i]=e;total[i]+=e}prev.set(next)}
- return{room,grids,patches,direct,total,bounces,lights,occluders,portals,transport:{maxRow,maxReciprocityError}};
+ const solution={room,grids,patches,direct,total,bounces,lights,occluders,portals,transport:{maxRow,maxReciprocityError}};
+ // A separate receiver grid resolves area-light penumbrae and portal gradients
+ // without increasing the quadratic radiosity matrix or runtime atlas size.
+ solution.directGrids=buildDirectGrids(solution);
+ return solution;
 }
 // Neutral probe for freestanding architecture integration; never modulate
 // original artwork textures with the result.
@@ -134,18 +138,81 @@ export function exhibitProbes(s){
  const sample=i=>{const a=slots(0)[i];return probeIrradiance(s,{x:a.x+a.nx*.025,y:a.y,z:a.z+a.nz*.025,n:[a.nx,0,a.nz]})};
  return{newCreations:[0,1,2].map(sample),random:sample(3)};
 }
-function interpolate(solution,face,u,v){const g=solution.grids[face],x=clamp(u*g.nx-.5,0,g.nx-1),y=clamp(v*g.ny-.5,0,g.ny-1),x0=Math.floor(x),y0=Math.floor(y);let value=0,sum=0;
- for(const [ix,wx] of [[x0,1-(x-x0)],[Math.min(g.nx-1,x0+1),x-x0]])for(const [iy,wy] of [[y0,1-(y-y0)],[Math.min(g.ny-1,y0+1),y-y0]]){const k=g.indices[iy*g.nx+ix],w=wx*wy;if(k>=0){value+=solution.total[k]*w;sum+=w}}
- if(sum>.0001)return value/sum;for(let r=1;r<5;r++)for(let j=Math.max(0,y0-r);j<=Math.min(g.ny-1,y0+r);j++)for(let i=Math.max(0,x0-r);i<=Math.min(g.nx-1,x0+r);i++){const k=g.indices[j*g.nx+i];if(k>=0)return solution.total[k]}return .45
+export const DIRECT_STEP=.24;
+// Direct light is evaluated on a vertex-centered grid at the actual surface,
+// independent of the coarser diffuse exchange patches. Grid vertices within
+// ceiling/door openings are virtual receivers for edge interpolation only.
+function buildDirectGrids(s){
+ const grids={};
+ for(const face of FACES){
+  const {w,h}=faceDimensions(s.room,face),nx=Math.ceil(w/DIRECT_STEP)+1,ny=Math.ceil(h/DIRECT_STEP)+1,values=new Float32Array(nx*ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const p=facePoint(s.room,face,i/(nx-1),j/(ny-1));
+   values[j*nx+i]=directIrradiance(p,s.lights,s.occluders)+portalEnergy(p,s.portals,s.occluders);
+  }
+  grids[face]={nx,ny,values};
+ }
+ return grids;
 }
-export function contactOcclusion(room,face,u,v){const {w,h}=faceDimensions(room,face),edgeU=Math.min(u,1-u)*w,edgeV=Math.min(v,1-v)*h;
- // Contact attenuation is a deliberately subtle analytic approximation;
- // the diffuse bounce solution supplies the large-scale light.
- const a=.17*Math.exp(-edgeU/.22),b=(face==='floor'?.20:face==='ceiling'?.13:.15)*Math.exp(-edgeV/.19);return Math.max(.63,1-a-b)
+export function sampleDirect(s,face,u,v){
+ const g=s.directGrids[face],x=clamp(u,0,1)*(g.nx-1),y=clamp(v,0,1)*(g.ny-1),i=Math.floor(x),j=Math.floor(y),ii=Math.min(i+1,g.nx-1),jj=Math.min(j+1,g.ny-1),a=x-i,b=y-j;
+ return (g.values[j*g.nx+i]*(1-a)+g.values[j*g.nx+ii]*a)*(1-b)+(g.values[jj*g.nx+i]*(1-a)+g.values[jj*g.nx+ii]*a)*b;
 }
-export function sampleIrradiance(s,face,u,v){const p=facePoint(s.room,face,u,v),energy=interpolate(s,face,u,v);let e=(energy*.76+.075)*contactOcclusion(s.room,face,u,v);
- // Approximate local jamb contact; portal spill is part of the solve.
- if(isOpening(s.room,face,p))return clamp(e,0,LIGHT_RANGE);const door=face==='front'?DOORS[s.room-1]:face==='back'?DOORS[s.room]:null;if(door){const dx=Math.max(0,Math.abs(p.x-door.x)-HALF_DOOR),dy=Math.max(0,p.y-door.height);const rim=Math.hypot(dx,dy);e*=1-.09*Math.exp(-rim/.19)}return clamp(e,0,LIGHT_RANGE)}
+function interpolateIndirect(s,face,u,v){
+ const g=s.grids[face],x=clamp(u*g.nx-.5,0,g.nx-1),y=clamp(v*g.ny-.5,0,g.ny-1),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(x0+1,g.nx-1),y1=Math.min(y0+1,g.ny-1),a=x-x0,b=y-y0;
+ let value=0,sum=0;
+ for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+  const k=g.indices[(j?y1:y0)*g.nx+(i?x1:x0)],w=(i?a:1-a)*(j?b:1-b);
+  if(k>=0){value+=(s.total[k]-s.direct[k])*w;sum+=w}
+ }
+ if(sum>.0001)return Math.max(0,value/sum);
+ // Opening pixels are not rendered; use the nearest valid diffuse patch
+ // rather than introducing a fictitious constant source there.
+ let best=-1,d=Infinity;
+ for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){
+  const k=g.indices[j*g.nx+i],q=(x-i)**2+(y-j)**2;
+  if(k>=0&&q<d){d=q;best=k}
+ }
+ return best>=0?Math.max(0,s.total[best]-s.direct[best]):0;
+}
+const edgeShade=(distance,tight,broad)=>tight*Math.exp(-distance/.17)+broad*Math.exp(-distance/.68);
+export function contactOcclusion(room,face,u,v){
+ const {w,h}=faceDimensions(room,face),edgeU=Math.min(u,1-u)*w;
+ const a=edgeShade(edgeU,.16,.075);
+ const horizontal=face==='floor'||face==='ceiling';
+ const b=horizontal?edgeShade(Math.min(v,1-v)*h,.18,.085):edgeShade(v*h,.20,.065)+edgeShade((1-v)*h,.13,.07);
+ return Math.max(.60,(1-a)*(1-b));
+}
+function jambOcclusion(room,face,p){
+ const door=face==='front'?DOORS[room-1]:face==='back'?DOORS[room]:null;
+ if(!door)return 1;
+ const dx=Math.max(0,Math.abs(p.x-door.x)-HALF_DOOR),dy=Math.max(0,p.y-door.height);
+ return 1-.10*Math.exp(-Math.hypot(dx,dy)/.24);
+}
+// Dimensionless artistic exposure weights after the four-bounce transport
+// solve. Indirect light is softened relative to direct light; corner AO
+// attenuates mainly diffuse ambient. The .075 toe is not measured ambient.
+export function sampleIrradiance(s,face,u,v){
+ const p=facePoint(s.room,face,u,v),direct=sampleDirect(s,face,u,v),indirect=interpolateIndirect(s,face,u,v),occ=contactOcclusion(s.room,face,u,v)*jambOcclusion(s.room,face,p);
+ return clamp(.92*direct*(.87+.13*occ)+.62*indirect*occ+.075,0,LIGHT_RANGE);
+}
+// Small neutral per-face feature fields for the architecture integrator.
+// Front/back u = +X, left/right u = +Z; v = +Y; top u = +X, v = +Z.
+// World-coordinate patch CENTERS, v-major order. Raw transport before
+// shell exposure, not a texture to multiply into the original artworks.
+export function featureFields(s){
+ const groups={};
+ for(let i=0;i<s.patches.length;i++){
+  const p=s.patches[i];if(!p.face.startsWith('feature:'))continue;
+  (groups[p.face]??=[]).push({p,e:s.total[i]});
+ }
+ return Object.fromEntries(Object.entries(groups).map(([key,rows])=>{
+  const face=key.split(':').at(-1),u=face==='left'||face==='right'?'z':'x',v=face==='top'?'z':'y';
+  const us=[...new Set(rows.map(r=>r.p[u]))].sort((a,b)=>a-b),vs=[...new Set(rows.map(r=>r.p[v]))].sort((a,b)=>a-b);
+  const values=[];for(const vv of vs)for(const uu of us){const row=rows.find(r=>r.p[u]===uu&&r.p[v]===vv);values.push(Math.round(row.e*10000)/10000)}
+  return[key.slice(8),{u,v,us,vs,values}];
+ }));
+}
 export function atlasLayout(){const blockW=2*(TILE+2*PAD),blockH=TILE+2*PAD+2*(WALL_TILE+2*PAD),tiles={};for(let room=0;room<ROOMS;room++){const bx=room*blockW;for(const [i,face] of FACES.entries()){const w=TILE,h=i<2?TILE:WALL_TILE,row=i<2?0:i<4?1:2,x=bx+(i%2)*(TILE+2*PAD),y=row===0?0:TILE+2*PAD+(row-1)*(WALL_TILE+2*PAD);tiles[room+':'+face]={x:x+PAD,y:y+PAD,w,h,pad:PAD}}}return{width:blockW*ROOMS,height:blockH,tiles}}
 export function atlasUV(layout,room,face,u,v){const t=layout.tiles[room+':'+face];return[(t.x+.5+clamp(u,0,1)*(t.w-1))/layout.width,1-(t.y+.5+(1-clamp(v,0,1))*(t.h-1))/layout.height]}
 export function periodicNoise(x,y,n,seed){const wrap=i=>((i%n)+n)%n,hash=(i,j)=>{let q=Math.imul(wrap(i)+1,374761393)^Math.imul(wrap(j)+1,668265263)^Math.imul(seed,1274126177);q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967295},a=x*n,b=y*n,i=Math.floor(a),j=Math.floor(b),tx=a-i,ty=b-j,s=t=>t*t*(3-2*t),mix=(v,w,t)=>v+(w-v)*t;return mix(mix(hash(i,j),hash(i+1,j),s(tx)),mix(hash(i,j+1),hash(i+1,j+1),s(tx)),s(ty))}
