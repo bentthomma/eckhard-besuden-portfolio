@@ -1,11 +1,13 @@
 import {neon} from '@neondatabase/serverless';
 import {readExhibitions,writeExhibition} from './event-service.mjs';
+import {deviceState,enrollmentState,deviceAction,listDevices,ownerDeviceAction,disconnectDevice} from './device-access.mjs';
+import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie} from './access-core.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
 const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
-const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END";
+const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END AND (device_id IS NULL OR EXISTS(SELECT 1 FROM studio_access.connected_devices d WHERE d.id=studio_access.sessions.device_id AND d.revoked_at IS NULL AND d.expires_at>now()))";
 const activeOwner="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role='owner' AND "+sessionCondition+" FOR UPDATE";
 function safeHeaders(res){res.setHeader('Cache-Control','private, no-store, max-age=0');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY')}
 function reply(res,status,data){return res.status(status).json(data)}
@@ -18,18 +20,19 @@ function bodyOf(req){
 }
 async function session(sql,hash,info){
  if(!hash)return null;
- const rows=await sql.query('SELECT id,role,expires_at,last_seen FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
+ const rows=await sql.query('SELECT id,role,expires_at,last_seen,device_id FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
  const row=rows[0];if(!row)return null;
  if(Date.now()-new Date(row.last_seen).getTime()>600000){
   const touch=await sql.query('UPDATE studio_access.sessions SET last_seen=now(),network_prefix=$2,network_seen_at=now() WHERE token_hash=$1 AND '+sessionCondition+' RETURNING id',[hash,info.network]);
   if(!touch.length)return null;
+  if(row.device_id)await sql.query('UPDATE studio_access.connected_devices SET last_seen=now(),network_prefix=$2,network_seen_at=now() WHERE id=$1 AND revoked_at IS NULL',[row.device_id,info.network]);
  }
  return row;
 }
 async function login(req,res,sql,b,info){
  const invalid='PIN oder persönlicher Link ungültig. Die Einladung kann auch deaktiviert sein.';
  const recovery=b.role==='owner'&&b.recovery===true&&typeof b.code==='string'&&CODE.test(b.code);
- const pinMode=allowedRole(b.role)&&typeof b.linkKey==='string'&&CODE.test(b.linkKey)&&typeof b.code==='string'&&PIN.test(b.code)&&!b.recovery;
+ const pinMode=b.role==='owner'&&typeof b.linkKey==='string'&&CODE.test(b.linkKey)&&typeof b.code==='string'&&PIN.test(b.code)&&!b.recovery;
  if(!recovery&&!pinMode)return error(res,401,invalid);
  const subject=digest(info.network||'unknown');
  const rate=await sql.query("INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) VALUES($1,$2,floor(extract(epoch from now())/600)::bigint,1) ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<15 RETURNING attempts",[b.role,subject]);
@@ -53,18 +56,12 @@ async function ownerState(sql,hash,origin){
  const valid=await sql.query('SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role=\'owner\' AND '+sessionCondition,[hash]);
  if(!valid.length)return null;
  const rows=await sql.query('SELECT enabled,(artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
- const devices=await sql.query("SELECT id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
- return {...rows[0],devices,invite:origin+'/einladung/'};
+ const devices=await sql.query("SELECT id,device_id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
+ return {...rows[0],devices:devices.filter(d=>!d.device_id),...await listDevices(sql),invite:'https://eckhard-besuden.vercel.app/'};
 }
 async function ownerChange(sql,hash,op,b,res){
  if(!hash)return error(res,401,'Bitte anmelden.');
- if(op==='issue'||op==='enabled'){
-  if(typeof b.revision!=='string'||!/^\d{1,18}$/.test(b.revision)||op==='enabled'&&typeof b.enabled!=='boolean')return error(res,400,'Bitte Status neu laden.');
-  const key=op==='issue'?newCode():null,pin=key?newPin():null;
-  const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.config SET enabled=$3,artist_hash=CASE WHEN $4::text IS NULL THEN artist_hash ELSE $4 END,artist_pin_hash=CASE WHEN $6::text IS NULL THEN artist_pin_hash ELSE $6 END,revision=revision+1,updated_at=now() WHERE singleton AND revision=$2::bigint AND EXISTS(SELECT 1 FROM actor) AND ($3=false OR (artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) OR ($4 IS NOT NULL AND $6 IS NOT NULL)) RETURNING enabled,revision::text), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT $5,id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.revision,op==='issue'?true:b.enabled,key?digest(key):null,op==='issue'?'invite_rotated':b.enabled?'invite_enabled':'invite_disabled',key?pinDigest('artist',key,pin):null]);
-  if(!rows.length)return error(res,409,'Zugang oder Status geändert. Bitte neu laden.');
-  return reply(res,200,{...rows[0],...(key?{pin,linkKey:key}:{})});
- }
+ if(['invite-create','invite-enable','invite-reset','device-revoke','device-reset','devices-revoke-all'].includes(op))return await ownerDeviceAction(sql,hash,activeOwner,op,b,res);
  if(op==='revoke'||op==='revoke_all'){
   if(op==='revoke'&&(typeof b.id!=='string'||!UUID.test(b.id)))return error(res,400,'Ungültiges Gerät.');
   const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.sessions SET revoked_at=now() WHERE role='artist' AND revoked_at IS NULL AND ($2::uuid IS NULL OR id=$2) AND EXISTS(SELECT 1 FROM actor) RETURNING id), audit AS (INSERT INTO studio_access.audit(event,actor_session,target_session) SELECT 'session_revoked',actor.id,changed.id FROM actor CROSS JOIN changed) SELECT count(*)::int AS count FROM changed",[hash,op==='revoke'?b.id:null]);
@@ -86,7 +83,7 @@ export async function handle(req,res){
    if(!['session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
    if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
    const row=await session(sql,hash,info);
-   if(op==='session')return reply(res,200,publicSession(row));
+   if(op==='session')return reply(res,200,{...publicSession(row),...(!row?await deviceState(req,sql):{}),...(!row?{enrolling:await enrollmentState(req,sql)}:{})});
    if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
@@ -102,9 +99,10 @@ export async function handle(req,res){
   if(!originOK(req.headers,origin))return error(res,403,'Unzulässige Anfrage.');
   const b=bodyOf(req);if(!b)return error(res,400,'Ungültige Anfrage.');
   if(op==='login')return await login(req,res,sql,b,clientInfo(req.headers,b.device));
+  if(['enrol-start','enrol-finish','device-unlock'].includes(op))return await deviceAction(req,res,sql,op,b,clientInfo(req.headers,b.device));
   if(op==='logout'){
    if(hash)await sql.query('UPDATE studio_access.sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE token_hash=$1',[hash]);
-   res.setHeader('Set-Cookie',cookie('',0));return reply(res,200,{ok:true});
+   if(b.disconnect===true){await disconnectDevice(req,sql);res.setHeader('Set-Cookie',[cookie('',0),namedCookie(DEVICE_COOKIE,'',0),namedCookie(ENROL_COOKIE,'',0)])}else res.setHeader('Set-Cookie',cookie('',0));return reply(res,200,{ok:true});
   }
   const row=await session(sql,hash,info);
   if(op==='event-write'){

@@ -45,3 +45,24 @@ export function clientInfo(headers,name){
 }
 export function publicSession(row){return row?{authenticated:true,role:row.role,expiresAt:row.expires_at}:{authenticated:false}}
 export const allowedRole=x=>x==='owner'||x==='artist';
+
+export const DEVICE_COOKIE='__Host-besuden-device';
+export const ENROL_COOKIE='__Host-besuden-enrol';
+export function namedToken(raw,name){
+ if(typeof raw!=='string'||raw.length>8192||![DEVICE_COOKIE,ENROL_COOKIE].includes(name))return '';
+ const values=raw.split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'=')).map(x=>x.slice(name.length+1));
+ return values.length===1&&TOKEN.test(values[0])?values[0]:'';
+}
+export function namedCookie(name,token,maxAge){
+ if(![DEVICE_COOKIE,ENROL_COOKIE].includes(name)||token&&!TOKEN.test(token)||!Number.isSafeInteger(maxAge)||maxAge<0)throw Error('Invalid device cookie');
+ return name+'='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+maxAge;
+}
+export function invitationPinHash(key,pin){return pinDigest('artist',key,pin)}
+export function devicePinHash(key,pin){
+ if(!TOKEN.test(key)||!PIN.test(pin))throw Error('Invalid device PIN');
+ return digest('besuden:device:'+key+':'+pin);
+}
+export function personName(name){
+ const s=typeof name==='string'?name.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim():'';
+ if(!s||s.length>100)throw Error('Bitte einen Namen eingeben.');return s;
+}
