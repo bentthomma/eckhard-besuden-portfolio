@@ -65,6 +65,17 @@ export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
   if(!rows.length)return bad(res,403,'Bitte erneut anmelden.');
   return out(res,200,{id:rows[0].id,name:rows[0].name,linkKey:key,pin:b.pin})
  }
+ if(op==='invite-rename'){
+  if(typeof b.id!=='string'||!UUID.test(b.id))return bad(res,400,'Ungültiger Zugang.');
+  let name;try{name=personName(b.name)}catch(e){return bad(res,400,e.message)}
+  const rows=await sql.query(actor+" UPDATE studio_access.person_invites SET name=$3 WHERE id=$2 AND EXISTS(SELECT 1 FROM actor) RETURNING id,name",[hash,b.id,name]);
+  return rows.length?out(res,200,{id:rows[0].id,name:rows[0].name}):bad(res,409,'Zugang nicht gefunden oder Anmeldung abgelaufen.')
+ }
+ if(op==='invite-delete'){
+  if(typeof b.id!=='string'||!UUID.test(b.id)||b.confirm!==true)return bad(res,400,'Bitte das Löschen bestätigen.');
+  const rows=await sql.query("SELECT studio_access.remove_person_access($1,$2::uuid) AS removed",[hash,b.id]);
+  return rows[0]?.removed===true?out(res,200,{ok:true,id:b.id}):bad(res,409,'Zugang nicht gefunden oder Anmeldung abgelaufen.')
+ }
  if(op==='invite-link'){
   if(typeof b.id!=='string'||!UUID.test(b.id))return bad(res,400,'Ungültige Einladung.');
   const rows=await sql.query(actor+" SELECT i.id,i.name,i.link_seed,i.key_hash FROM studio_access.person_invites i WHERE i.id=$2 AND i.enabled AND EXISTS(SELECT 1 FROM actor)",[hash,b.id]);

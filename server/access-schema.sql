@@ -26,3 +26,44 @@ GRANT SELECT,INSERT,UPDATE ON studio_access.person_invites,studio_access.connect
 -- Reproducible invitation keys; private HMAC secret lives only in server configuration.
 ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS link_seed text CHECK(link_seed IS NULL OR length(link_seed)=64);
 ALTER TABLE studio_access.enrollment_challenges ADD COLUMN IF NOT EXISTS invite_key_hash text CHECK(invite_key_hash IS NULL OR length(invite_key_hash)=64);
+
+-- Owner-confirmed removal, with narrow function privilege and transactional referential cleanup.
+CREATE OR REPLACE FUNCTION studio_access.remove_person_access(p_actor_hash text, p_invite_id uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'studio_access'
+AS $function$
+DECLARE
+  v_actor uuid;
+BEGIN
+  SELECT s.id INTO v_actor
+  FROM studio_access.sessions s
+  WHERE s.token_hash=p_actor_hash AND s.role='owner'
+    AND s.revoked_at IS NULL AND s.expires_at>now()
+    AND s.last_seen>now()-interval '2 hours'
+    AND (s.device_id IS NULL OR EXISTS (
+      SELECT 1 FROM studio_access.connected_devices d
+      WHERE d.id=s.device_id AND d.revoked_at IS NULL AND d.expires_at>now()
+    ))
+  FOR UPDATE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  PERFORM 1 FROM studio_access.person_invites WHERE id=p_invite_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  -- Block concurrent device unlocks and enrollment before removing credentials.
+  PERFORM d.id FROM studio_access.connected_devices d WHERE d.invite_id=p_invite_id ORDER BY d.id FOR UPDATE;
+  IF to_regclass('studio_access.exhibition_requests') IS NOT NULL THEN
+    DELETE FROM studio_access.exhibition_requests r
+    WHERE r.session_id IN (SELECT s.id FROM studio_access.sessions s JOIN studio_access.connected_devices d ON d.id=s.device_id WHERE d.invite_id=p_invite_id);
+  END IF;
+  DELETE FROM studio_access.sessions s WHERE s.device_id IN (SELECT d.id FROM studio_access.connected_devices d WHERE d.invite_id=p_invite_id);
+  DELETE FROM studio_access.enrollment_challenges WHERE invite_id=p_invite_id;
+  DELETE FROM studio_access.connected_devices WHERE invite_id=p_invite_id;
+  DELETE FROM studio_access.person_invites WHERE id=p_invite_id;
+  INSERT INTO studio_access.audit(event,actor_session) VALUES ('invitation_deleted',v_actor);
+  RETURN true;
+END
+$function$
+;
+REVOKE ALL ON FUNCTION studio_access.remove_person_access(text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION studio_access.remove_person_access(text,uuid) TO besuden_access_runtime;

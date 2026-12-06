@@ -11,7 +11,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(!roles.includes(role))throw Error('Invalid access role');
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
- let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null;
+ let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null,editingInvite=null;
  let key=KEY.test(linkKey)?linkKey:'';
  const controls=[...root.querySelectorAll('[data-pin-control]')];
  const fields=controls.map(n=>n.querySelector('input'));
@@ -34,7 +34,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function status(message=''){if($('owner-status'))text('owner-status',message)}
  function updateOwnerButtons(){
   if(role!=='owner')return;
-  for(const b of root.querySelectorAll('#owner-panel button[type=submit],#show-invite-form,#owner-logout,.owner-row-actions button'))b.disabled=busy;
+  for(const b of root.querySelectorAll('#owner-panel button[type=submit],#show-invite-form,#owner-logout,.owner-row-actions button,#edit-invite-reissue,#edit-invite-delete,#confirm-invite-delete,#cancel-invite-delete,#close-invite-edit'))b.disabled=busy;
  }
  async function run(id,fn){
   if(busy||disposed)return;
@@ -67,8 +67,8 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
    const blocked=i.attempts>=5,actions=[];
    if(i.link_available&&i.enabled)actions.push(['Link kopieren',()=>copyInvitation(i)]);
    if(!i.link_available)actions.push(['Link erstellen',()=>openInviteForm(i)]);
-   else actions.push(['Neuer Link',()=>openInviteForm(i)]);
-   actions.push([i.enabled?'Abschalten':'Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:!i.enabled})]);
+   actions.push(['Bearbeiten',()=>openInviteEditor(i)]);
+   if(!i.enabled)actions.push(['Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:true})]);
    if(blocked)actions.push(['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]);
    invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',actions))
   }
@@ -94,7 +94,13 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   // Show the one-time credentials as soon as the mutation succeeds. A
   // failed list refresh must never discard them or imply creation failed.
   if(result.linkKey)revealReceipt(result);
-  try{await loadOwner();if(!result.linkKey)status('Gespeichert.')}
+  const edited=op==='invite-rename'||op==='invite-delete';
+  if(edited)closeInviteEditor();
+  if(op==='invite-delete'){
+   // Do not leave copies of a deleted invitation on screen.
+   $('existing-link').value='';$('existing-link-box').hidden=true;
+  }
+  try{await loadOwner();if(!result.linkKey)status(op==='invite-delete'?'Zugang gelöscht.':op==='invite-rename'?'Name geändert.':'Gespeichert.')}
   catch(e){status('Gespeichert. Die Übersicht konnte nicht aktualisiert werden.');}
  })}
  async function copy(id){
@@ -113,8 +119,25 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
    }
   })
  }
+ function closeInviteEditor(){
+  editingInvite=null;$('invite-edit').hidden=true;$('edit-invite-name').value='';$('invite-delete-confirmation').hidden=true;$('invite-edit-form').hidden=false;
+ }
+ function openInviteEditor(invitation){
+  if(busy)return;
+  if(!$('issued-invite').hidden){text('issued-status','Bitte schliesse zuerst die aktuelle Einladung.');return}
+  $('invite-form').hidden=true;reissueId=null;
+  $('existing-link').value='';$('existing-link-box').hidden=true;
+  editingInvite=invitation;
+  $('edit-invite-name').value=invitation.name;
+  $('invite-edit').hidden=false;$('invite-edit-form').hidden=false;$('invite-delete-confirmation').hidden=true;
+  error('owner-error',null);status();
+  const n=$('invite-edit');if(n.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)n.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,.78,.25,1)'});
+  $('edit-invite-name').focus({preventScroll:true});$('edit-invite-name').select();
+  n.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
  function openInviteForm(invitation=null){
   if(!$('issued-invite').hidden){text('issued-status','Bitte schliesse zuerst die aktuelle Einladung.');return}
+  closeInviteEditor();
   reissueId=invitation?.id||null;
   $('invite-name').value=invitation?.name||'';$('invite-name').readOnly=Boolean(reissueId);
   $('invite-pin').value='';
@@ -126,13 +149,24 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $(reissueId?'invite-pin':'invite-name').focus()
  }
  if(role==='owner'){
+  $('close-invite-edit').onclick=()=>closeInviteEditor();
+  $('invite-edit-form').onsubmit=e=>{e.preventDefault();if(editingInvite)ownerRun('invite-rename',{id:editingInvite.id,name:$('edit-invite-name').value})};
+  $('edit-invite-reissue').onclick=()=>{if(editingInvite)openInviteForm(editingInvite)};
+  $('edit-invite-delete').onclick=()=>{
+   if(!editingInvite||busy)return;
+   text('delete-invite-name',editingInvite.name+' endgültig löschen?');
+   $('invite-edit-form').hidden=true;$('invite-delete-confirmation').hidden=false;
+   $('cancel-invite-delete').focus({preventScroll:true})
+  };
+  $('cancel-invite-delete').onclick=()=>{$('invite-delete-confirmation').hidden=true;$('invite-edit-form').hidden=false;$('edit-invite-delete').focus({preventScroll:true})};
+  $('confirm-invite-delete').onclick=()=>{if(editingInvite&&!busy)ownerRun('invite-delete',{id:editingInvite.id,confirm:true})};
   $('show-invite-form').onclick=()=>openInviteForm();
   $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true;reissueId=null;$('invite-name').readOnly=false};
   $('invite-form').onsubmit=e=>{e.preventDefault();if(reissueId)ownerRun('invite-reissue',{id:reissueId,pin:$('invite-pin').value});else ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value})};
   $('existing-link-close').onclick=()=>{$('existing-link').value='';$('existing-link-box').hidden=true};
   $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
   $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-link-fallback').hidden=true;$('issued-invite').hidden=true;text('issued-status','');$('show-invite-form').focus({preventScroll:true})};
-  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;$('existing-link').value='';$('existing-link-box').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
+  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});closeInviteEditor();$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;$('existing-link').value='';$('existing-link-box').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
  }
  async function boot(){
   try{state=await accessRequest('session');if(disposed)return;

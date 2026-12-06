@@ -58,3 +58,13 @@
 @media(max-width:480px){#issued-invite{padding:12px}.issued-pin-row{gap:8px}}
 
 #invite-form-title{font:400 21px/1.2 AccessOrtica,Georgia,serif;margin:0 0 12px}.owner-row-actions{justify-content:flex-end}.owner-row-actions .access-small:first-child{color:#4c5841}.owner-row-actions .access-small{min-height:44px}#invite-form-note{margin:4px 0 8px}#existing-link-box{border:1px solid var(--access-line);background:none}@media(max-width:520px){.owner-row{align-items:flex-start;flex-direction:column;gap:6px}.owner-row-actions{justify-content:flex-start}}
+
+/* Direct invitation editing; the destructive action is confirmed in context. */
+.invite-edit{margin:12px 0 16px;border:1px solid var(--access-line);border-radius:16px;padding:16px;background:transparent}
+.invite-edit h3{font:400 22px/1.2 AccessOrtica,Georgia,serif;margin:0}
+.invite-edit h4{font-weight:500;font-size:17px;margin:8px 0;overflow-wrap:anywhere}
+.invite-edit-actions{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--access-line);margin-top:16px;padding-top:9px;flex-wrap:wrap}
+.invite-edit .access-danger{color:#a04a41!important}.access-shell .access-delete-primary{background:#95534a!important;color:#fff!important}
+#invite-delete-confirmation .access-note{font-size:14px;line-height:1.55}
+@media(hover:hover) and (pointer:fine){.access-shell .access-delete-primary:hover:not(:disabled){background:#7e4038!important}}
+@media(max-width:520px){.invite-edit{padding:12px}.invite-edit-actions{gap:3px}}

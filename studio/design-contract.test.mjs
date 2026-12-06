@@ -121,3 +121,13 @@ test('invitation creation clears errors without displaying fallback error and pr
  assert.match(u,/if\(id==='issued-link'\)\$\('issued-link-fallback'\).hidden=false/);
  assert.match(h,/id="issued-status"[^>]*role="status"/);
 });
+
+test('invitation edit is explicit and deletion requires confirmation',()=>{
+ const u=readFileSync('studio/access-ui.mjs','utf8'),h=readFileSync('studio/access-owner.html','utf8'),s=readFileSync('server/access-service.mjs','utf8');
+ assert.match(h,/id="edit-invite-name" maxlength="100" required/);
+ assert.match(h,/id="invite-delete-confirmation" hidden/);
+ assert.match(u,/ownerRun\('invite-rename',\{id:editingInvite.id,name:/);
+ assert.match(u,/ownerRun\('invite-delete',\{id:editingInvite.id,confirm:true\}\)/);
+ assert.doesNotMatch(u,/i.enabled\?'Abschalten':'Aktivieren'/);
+ assert.match(s,/'invite-rename','invite-delete'/);
+});
