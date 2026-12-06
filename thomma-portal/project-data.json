@@ -54,8 +54,8 @@
       "preview": "https://eckhard-besuden-v1.vercel.app/?utm_source=chatgpt.com#works",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
       "branch": "v4-exhibition-space",
-      "sha": "3fd6dc3ddcbb594368316a58de802a39a254c6dd",
-      "deployment": "dpl_7WVJ33b8rqdCkuyUVVzXDF5zDfgr",
+      "sha": "06d03ece346040c547abbd4d3906b6a0be6698a0",
+      "deployment": "dpl_3ip8qfFQbJbugqFJwWViRAmBJ1bb",
       "build": "READY",
       "target": "preview",
       "date": "2026-12-06",
@@ -73,8 +73,8 @@
       "preview": "https://eckhard-besuden-v3.vercel.app/?utm_source=chatgpt.com",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
       "branch": "website-v3",
-      "sha": "5b141a4c03f2cafc358694500191694e5d998c8b",
-      "deployment": "dpl_DXK3ePd1faq3b7zZYG5KUtgecbzp",
+      "sha": "5d25993343bf362398d317c726f291a433c61bc7",
+      "deployment": "dpl_54mEerzyLZ327qkey7jJXifUkJxj",
       "build": "READY",
       "target": "production",
       "date": "2026-12-06",
@@ -169,7 +169,7 @@
       "status": "verified",
       "label": "Werkbestand",
       "title": "Werkdaten und Medienbestand",
-      "description": "758 eindeutige Werkdatensätze. Aktuell statisches JSON und Originalbilder; gemeinsame Werk-API geplant.",
+      "description": "758 Datensätze im Ausgangsarchiv. V1 verarbeitet 757 nach Ausschluss einer redaktionellen Platzhalterdatei; V2 verarbeitet 758. Studio: 760 Datensätze inklusive zusätzlicher Schlüsselwerke. Eine gemeinsame produktive Werk-API ist geplant.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/master/bilder-metadaten.json",
       "date": "2026-12-06"
     },
@@ -231,8 +231,8 @@
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/admin-design-preview/studio",
       "date": "2026-12-06",
       "branch": "admin-design-preview",
-      "sha": "7dd333571b0d81ee8cd804ddebc71228aa501519",
-      "deployment": "dpl_E713Uk4SDRr98oMbx9s6Hg8LN4QH",
+      "sha": "ad610ba6f0889462e3143f7b3e6879be24f5384c",
+      "deployment": "dpl_AWngmaYayvqfXi7JikNyAuq2AtWw",
       "build": "READY",
       "target": "production"
     },
@@ -325,8 +325,8 @@
     }
   ],
   "notes": {
-    "source": "Abgleich 06.12.2026: V1, V2 und Studio verfügen über erfolgreiche Vorschau-Builds. V1: 59 automatisierte Logiktests, V2: 28, jeweils ohne Fehler laut Buildprotokoll. 758/758 Archivdatensätze wurden in den Builds validiert. Studio verwendet lokale Testdaten; keine produktive Backend-, Login- oder Instagram-Anbindung. Visuelle, gerätebezogene und Kundenabnahme stehen aus. Referenzstudie: qualitative Sichtung, kein Ranking. Schriftentwicklung: ausgewählte Wortmarke und Display-01-Render sind eingebunden; die späteren Schriftstudien sind dokumentiert, nicht als eingebettete Originalbilder verfügbar.",
-    "dedup": "Archivierte Entwürfe bleiben ausserhalb der Kundenauswahl. Aktualisierungen beziehen sich auf die verifizierten Quellcommits der eingebundenen Varianten, nicht auf den letzten beliebigen Repository-Commit. Datenstand: redaktioneller Snapshot; kein automatischer Live-GitHub-Abruf."
+    "source": "Abgleich der zugewiesenen Vercel-Deployments am 06.12.2026: V1 67/67 Logiktests, sechs rechnerisch geprüfte Ansichtsgrössen und 757/757 Werkdatensätze. V2 36/36 Logiktests, 758/758 Archivwerke und 25 ausgestellte Werke in drei Räumen. Studio: erfolgreicher Build und 760 Datensätze im lokalen Testbestand; keine produktive Backend-, Login- oder Instagram-Anbindung. Buildprüfungen sind keine visuelle oder Kundenabnahme. Referenzstudie qualitativ. Wortmarke und Display 01 sind eingebunden; weitere Schriftstudien dokumentiert.",
+    "dedup": "V2016 ist die vom Kunden benannte bisherige externe Website, kein neuer Entwurf und kein verifiziertes Veröffentlichungsjahr. Drei aktive Projektvorschauen bleiben getrennt von V2016. Änderungen beziehen sich auf die zugewiesenen Quellcommits; redaktionell abgeglichener Snapshot, kein automatischer GitHub-Live-Abgleich."
   },
   "phases": [
     {
@@ -499,36 +499,68 @@
   },
   "updates": [
     {
-      "id": "admin-demo",
-      "label": "Studio",
-      "title": "Werkverwaltung weiterentwickelt",
-      "summary": "Werkbearbeitung und Kanalvorschauen überarbeitet.",
-      "time": "2026-12-06T18:24:49Z",
-      "sha": "7dd333571b0d81ee8cd804ddebc71228aa501519",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/7dd333571b0d81ee8cd804ddebc71228aa501519",
-      "state": "Designvorschau"
-    },
-    {
       "id": "v1",
       "label": "V1",
-      "title": "Ruhigerer Einstieg",
-      "summary": "Leinwand-Reveal verlangsamt.",
-      "time": "2026-12-06T18:22:29Z",
-      "sha": "3fd6dc3ddcbb594368316a58de802a39a254c6dd",
-      "tests": 59,
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/3fd6dc3ddcbb594368316a58de802a39a254c6dd",
-      "state": "Vorschau verfügbar"
+      "name": "Bilderwand",
+      "sha": "06d03ece346040c547abbd4d3906b6a0be6698a0",
+      "deployment": "dpl_3ip8qfFQbJbugqFJwWViRAmBJ1bb",
+      "time": "2026-12-06T19:38:57Z",
+      "title": "Die Kunst im Mittelpunkt.",
+      "summary": "Grössere, organisch eingebundene Wortmarke und ein zusammenhängender Leinwand-Reveal.",
+      "tests": 67,
+      "state": "Vorschau verfügbar",
+      "proof": [
+        [
+          "67",
+          "Logiktests bestanden"
+        ],
+        [
+          "6",
+          "Ansichtsgrössen geprüft"
+        ]
+      ],
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/06d03ece346040c547abbd4d3906b6a0be6698a0"
+    },
+    {
+      "id": "admin-demo",
+      "label": "Studio",
+      "name": "Werkverwaltung",
+      "sha": "ad610ba6f0889462e3143f7b3e6879be24f5384c",
+      "deployment": "dpl_AWngmaYayvqfXi7JikNyAuq2AtWw",
+      "time": "2026-12-06T19:36:23Z",
+      "title": "Werke und Ausstellungen zentral verwalten.",
+      "summary": "Instagram-Einrichtung verständlicher gestaltet und den Import öffentlicher Ausstellungstermine vorbereitet.",
+      "state": "Designvorschau · lokale Testdaten",
+      "proof": [
+        [
+          "760",
+          "Datensätze im Studio-Testbestand"
+        ]
+      ],
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/ad610ba6f0889462e3143f7b3e6879be24f5384c"
     },
     {
       "id": "v2",
       "label": "V2",
-      "title": "Navigation verfeinert",
-      "summary": "Räumliche Navigation verfeinert.",
-      "time": "2026-12-06T18:12:32Z",
-      "sha": "5b141a4c03f2cafc358694500191694e5d998c8b",
-      "tests": 28,
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/5b141a4c03f2cafc358694500191694e5d998c8b",
-      "state": "Vorschau verfügbar"
+      "name": "Rundgang",
+      "sha": "5d25993343bf362398d317c726f291a433c61bc7",
+      "deployment": "dpl_54mEerzyLZ327qkey7jJXifUkJxj",
+      "time": "2026-12-06T18:50:00Z",
+      "title": "Kunst und Information im Raum.",
+      "summary": "Individuelle Typografie, einheitliche Navigation und Informationsinseln in der virtuellen Ausstellung.",
+      "tests": 36,
+      "state": "Vorschau verfügbar",
+      "proof": [
+        [
+          "3",
+          "Ausstellungsräume"
+        ],
+        [
+          "36",
+          "Logiktests bestanden"
+        ]
+      ],
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/5d25993343bf362398d317c726f291a433c61bc7"
     }
   ],
   "typography": {
@@ -562,5 +594,80 @@
       }
     ],
     "evidence": "Wortmarke und Schriftproben sind getrennte Designartefakte. Die Wortmarke ist die zuvor ausgewählte Originalreferenz in der auf GitHub gesicherten monochromen Fassung. Display 01 wurde aus dem ursprünglichen Generator reproduziert. Display 02 und Text 03 sind als dokumentierte Entwurfsstände aufgeführt, deren ursprüngliche Rasterproben zwar wiedergefunden wurden, aber über die verfügbare Dateischnittstelle nicht als Bilddatei exportiert werden können. Keine Schriftdatei und keine produktionsfertige Font-Familie werden hier bereitgestellt."
+  },
+  "legacy": {
+    "id": "v2016",
+    "kind": "legacy",
+    "label": "V2016",
+    "title": "Bisherige Website",
+    "description": "Der ursprüngliche Auftritt zum direkten Vergleich.",
+    "preview": "https://www.eckhard-besuden.de/",
+    "status": "reference"
+  },
+  "dossier": {
+    "themes": [
+      {
+        "id": "experience",
+        "label": "Inszenierung",
+        "title": "Kunst als Erlebnis.",
+        "summary": "Raum, Bewegung und eine eigenständige Bildpräsentation machen das digitale Portfolio erlebbar.",
+        "names": [
+          "David Lee"
+        ]
+      },
+      {
+        "id": "archive",
+        "label": "Werkarchiv",
+        "title": "Jedes Werk auffindbar.",
+        "summary": "Werkangaben, Kategorien und eine klare Archivstruktur geben dem Bestand Orientierung.",
+        "names": [
+          "Gerhard Richter",
+          "David Hockney",
+          "Otto Wyler",
+          "Juliane Hundertmark",
+          "Pierre von Gunten",
+          "Birgitta Sundström Jansdotter",
+          "Pascal Wild"
+        ]
+      },
+      {
+        "id": "identity",
+        "label": "Künstlerprofil",
+        "title": "Eine eigene Identität.",
+        "summary": "Wortmarke, Werkserien und Ausstellungen formen einen wiedererkennbaren Künstlerauftritt.",
+        "names": [
+          "Alex Katz",
+          "Lennart Borkenstein",
+          "Ruth Truttmann",
+          "Beat Canonica"
+        ]
+      }
+    ],
+    "scope": [
+      {
+        "id": "website",
+        "label": "Website",
+        "title": "Zwei neue Wege zur Kunst.",
+        "summary": "Bilderwand und Rundgang mit Werkansichten, Suche und Künstlerprofil.",
+        "state": "Gestaltungsabstimmung",
+        "target": "v1"
+      },
+      {
+        "id": "studio",
+        "label": "Studio",
+        "title": "Die eigene Werkverwaltung.",
+        "summary": "Werke und Ausstellungen pflegen. Produktive Datenanbindung und Rechte folgen.",
+        "state": "Designvorschau",
+        "target": "admin-demo"
+      },
+      {
+        "id": "launch",
+        "label": "Übergabe",
+        "title": "Website und Studio verbinden.",
+        "summary": "Integration, Geräteabnahme, Veröffentlichung und Betrieb vorbereiten.",
+        "state": "In Vorbereitung",
+        "target": null
+      }
+    ]
   }
 }
