@@ -20,7 +20,10 @@ export function pointerIntent(dx,dy,{zoomed=false,touch=false,multi=false,cancel
  if(touch&&!zoomed&&Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.4)return dx<0?'next':'previous';
  return 'none';
 }
-export function workSwapFrames(direction=1){
- const d=direction<0?-1:1;
- return {image:[{opacity:0},{opacity:1}],caption:[{opacity:0,transform:`translate3d(0,${d*7}px,0)`},{opacity:1,transform:'none'}],oldCaption:[{opacity:1,transform:'none'},{opacity:0,transform:`translate3d(0,${-d*7}px,0)`}],oldImage:[{opacity:1},{opacity:0}],options:{duration:MOTION.workSwitch,easing:MOTION.ease}};
+// One logical pair. A fade-through avoids displaying a new title over an old
+// painting or two overlapping captions. Navigation geometry never animates.
+export function workSwapTiming(duration=MOTION.workSwitch){
+ const total=Math.max(0,Math.round(duration)),out=Math.round(total*.4);
+ return {out,enter:total-out,easing:MOTION.ease};
 }
+export function workSwapFrames(from,to){return [{opacity:Math.max(0,Math.min(1,from))},{opacity:Math.max(0,Math.min(1,to))}];}
