@@ -172,21 +172,16 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 <dialog id="detail" aria-labelledby="detail-title">
  <div class="detail-scrim" aria-hidden="true"></div>
  <div class="detail-panel">
-  <header class="detail-header">
-   <button id="close" class="close detail-back" type="button" aria-label="Zur Bilderwand zurückkehren">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-de="Zur Bilderwand" data-en="Back to artworks">Zur Bilderwand</span>
-   </button>
-  </header>
+  <header class="detail-header"><button id="close" class="close detail-back" type="button" aria-label="Zur Bilderwand zurückkehren" title="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
   <div class="detail-art"><button id="zoom" class="zoom-frame" type="button" aria-label="Gemälde anklicken zum Zoomen" aria-pressed="false"><img id="detail-image" alt="" draggable="false"></button></div>
-  <div class="detail-info">
-   <div class="detail-caption"><p class="eyebrow" id="detail-category"></p><h2 id="detail-title"></h2><p class="year" id="detail-year"></p><dl id="detail-meta" hidden></dl></div>
-  </div>
+  <div class="detail-info"><div class="detail-caption"><h2 id="detail-title"></h2><div class="detail-classification"><p class="year" id="detail-year"></p><p id="detail-category"></p></div><dl id="detail-meta" hidden></dl></div></div>
   <footer class="detail-actions">
-   <div class="detail-zoom-row"><button id="zoom-toggle" class="quiet-button" type="button" aria-pressed="false" aria-label="Bild vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6" id="zoom-plus"/></svg><span id="zoom-label">Vergrössern</span></button><span id="detail-zoom-value">100 %</span></div>
-   <div class="detail-nav">
+   <div class="detail-nav" role="group" aria-label="Werksteuerung">
     <button id="prev" class="icon-button" type="button" aria-label="Vorheriges Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
     <span id="position" aria-live="polite" aria-atomic="true"></span>
     <button id="next" class="icon-button" type="button" aria-label="Nächstes Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+    <span class="detail-divider" aria-hidden="true"></span>
+    <button id="zoom-toggle" class="quiet-button" type="button" aria-pressed="false" aria-label="Bild vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6" id="zoom-plus"/></svg><span id="zoom-label">Vergrössern</span><span id="detail-zoom-value">100 %</span></button>
    </div>
    <p id="detail-status" role="status" aria-live="polite"></p>
   </footer>
