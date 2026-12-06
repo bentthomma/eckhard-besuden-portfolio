@@ -116,3 +116,12 @@ export async function resolveBrowserSession(raw,lookup,{ownerOnly=false}={}){
  }
  return {row:null,token:'',migrate:false}
 }
+
+export function approvedOrigin(host,origins){
+ if(typeof host!=='string')return undefined;
+ for(const value of origins){
+  if(typeof value!=='string')continue;
+  try{const u=new URL(value);if(u.protocol==='https:'&&u.origin===value&&u.host===host)return value}catch{}
+ }
+ return undefined
+}

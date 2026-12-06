@@ -80,14 +80,12 @@ test('owner and artist browser sessions remain independent and legacy owners mig
  assert.match(ownerKeyCookie(k,100),/HttpOnly; Secure; SameSite=Lax/);
 });
 
-test('V1 server proxy requires its separate secret and exact origin, forwards only scoped credentials',async()=>{
- const {trustedV1Proxy,proxyCookies,proxyClientHeaders,V1_ORIGIN}=await import('./v1-proxy-core.mjs');
- const secret=newCode(),headers={host:'eckhard-besuden.vercel.app','x-studio-proxy-origin':V1_ORIGIN,'x-studio-proxy-secret':secret,'x-studio-proxy-client-ip':'192.0.2.7'};
- assert.equal(trustedV1Proxy(headers,secret),true);
- assert.equal(trustedV1Proxy({...headers,'x-studio-proxy-secret':newCode()},secret),false);
- assert.equal(trustedV1Proxy({...headers,host:'other.example'},secret),false);
- assert.equal(trustedV1Proxy({...headers,'x-studio-proxy-origin':'https://other.example'},secret),false);
- assert.equal(proxyClientHeaders(headers)['x-vercel-forwarded-for'],'192.0.2.7');
- assert.equal(proxyCookies('other=x; __Host-besuden-session='+newToken()).startsWith('__Host-besuden-session='),true);
- assert.equal(proxyCookies('other=x'),'')
+test('direct Studio host validation is exact and never trusts forwarded origin',async()=>{
+ const {approvedOrigin}=await import('./access-core.mjs');
+ const canonical='https://eckhard-besuden-v1.vercel.app',legacy='https://eckhard-besuden.vercel.app',allowed=[canonical,legacy,'bad','https://example.test/path'];
+ assert.equal(approvedOrigin('eckhard-besuden-v1.vercel.app',allowed),canonical);
+ assert.equal(approvedOrigin('eckhard-besuden.vercel.app',allowed),legacy);
+ assert.equal(approvedOrigin('example.test',allowed),undefined);
+ assert.equal(approvedOrigin('eckhard-besuden-v1.vercel.app.evil.test',allowed),undefined);
+ assert.equal(originOK({origin:legacy,'content-type':'application/json','sec-fetch-site':'cross-site'},canonical),false);
 });

@@ -46,11 +46,21 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/studio/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ],
   "functions": {
     "api/studio-access.js": {
-      "maxDuration": 20
+      "maxDuration": 20,
+      "includeFiles": "studio/index.html"
     }
   },
   "rewrites": [

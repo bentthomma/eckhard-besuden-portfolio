@@ -7,9 +7,14 @@ test('active V1 keeps original menu and conditionally exposes Admin after verifi
  assert.match(entry,/else if\(session\?\.ownerRemembered\)location.assign\('\/zugang\/'\)/);
  assert.match(html,/src="\/components\/studio-entry.mjs"/);
 });
-test('V1 API is a bounded same-origin server proxy with fixed backend and no redirect following',()=>{
- assert.match(api,/req.headers.host!==new URL\(V1_ORIGIN\).host/);
- assert.match(api,/req.headers.origin!==V1_ORIGIN/);
- assert.match(api,/PROXY_POST/);assert.match(api,/redirect:'manual'/);assert.match(api,/proxyCookies\(req.headers.cookie\)/);assert.match(api,/STUDIO_V1_PROXY_SECRET/);
- assert.doesNotMatch(api,/STUDIO_ACCESS_DATABASE_URL|STUDIO_PIN_PEPPER|STUDIO_INVITATION_SECRET/);
+
+test('V1 calls its own direct access service with local database and protected HTML',()=>{
+ const service=readFileSync('server/access-service.mjs','utf8'),config=JSON.parse(readFileSync('vercel.json','utf8'));
+ assert.match(api,/import\('\.\.\/server\/access-service\.mjs'\)/);
+ assert.match(service,/neon\(process.env.STUDIO_ACCESS_DATABASE_URL\)/);
+ assert.match(service,/approvedOrigin\(req.headers.host,origins\)/);
+ assert.match(service,/originOK\(req.headers,origin\)/);
+ assert.doesNotMatch(service,/trustedV1Proxy|STUDIO_V1_PROXY_SECRET|x-studio-proxy/);
+ assert.doesNotMatch(api,/fetch\(/);
+ assert.equal(config.functions['api/studio-access.js'].includeFiles,'studio/index.html');
 });

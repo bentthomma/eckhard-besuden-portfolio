@@ -15,7 +15,6 @@ v1=replace(v1,'href="/gallery.css"','href="/preview/v1/gallery.css"','V1 CSS');
 v1=replace(v1,'src="/gallery.js"','src="/preview/v1/gallery.js"','V1 script');
 v1=replace(v1,'<!-- INITIAL_GALLERY -->','','V1 no stale initial HTML');
 v1=replace(v1,'</body>','<script type="module" src="/studio/local-preview-notice.mjs"></script></body>','local preview');
-v1=replace(v1,'</body>','<script type="module" src="/studio/local-preview-notice.mjs"></script></body>','local preview notice');
 await write('dist/preview/v1/index.html',v1);
 let js=await read('gallery-v2/gallery.js');
 js="import {publicWorks,imageUrl} from '/studio/data.mjs';\n"+js;

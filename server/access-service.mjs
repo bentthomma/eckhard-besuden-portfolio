@@ -1,11 +1,10 @@
 import {neon} from '@neondatabase/serverless';
-import {V1_ORIGIN,trustedV1Proxy,proxyClientHeaders} from './v1-proxy-core.mjs';
 import {readExhibitions,writeExhibition} from './event-service.mjs';
 import {deviceState,enrollmentState,deviceAction,listDevices,ownerDeviceAction,disconnectDevice} from './device-access.mjs';
 import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,getOwnerToken,getOwnerKey,ownerCookie,ownerKeyCookie,appendCookies,resolveBrowserSession} from './access-core.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,pinCandidates,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
+import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,pinCandidates,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole,approvedOrigin} from './access-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
 const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
 const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END AND (device_id IS NULL OR EXISTS(SELECT 1 FROM studio_access.connected_devices d WHERE d.id=studio_access.sessions.device_id AND d.revoked_at IS NULL AND d.expires_at>now()))";
@@ -84,7 +83,7 @@ async function ownerState(sql,hash,origin){
  if(!valid.length)return null;
  const rows=await sql.query('SELECT enabled,(artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
  const devices=await sql.query("SELECT id,device_id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
- return {...rows[0],devices:devices.filter(d=>!d.device_id),...await listDevices(sql),invite:'https://eckhard-besuden.vercel.app/'};
+ return {...rows[0],devices:devices.filter(d=>!d.device_id),...await listDevices(sql),invite:'https://eckhard-besuden-v1.vercel.app/'};
 }
 async function ownerChange(sql,hash,op,b,res){
  if(!hash)return error(res,401,'Bitte anmelden.');
@@ -100,14 +99,11 @@ export async function handle(req,res){
  safeHeaders(res);
  if(!ORIGIN||!process.env.STUDIO_ACCESS_DATABASE_URL)return error(res,503,'Zugang noch nicht eingerichtet.');
  // A single fixed production origin; deployment aliases are not enrolment origins.
- const proxy=trustedV1Proxy(req.headers,process.env.STUDIO_V1_PROXY_SECRET);
- const origin=proxy?V1_ORIGIN:[...origins].find(x=>typeof x==='string'&&x.startsWith('https://')&&new URL(x).host===req.headers.host);
- // Only the authenticated, exact V1 server may supply the original network address.
- const clientHeaders=proxy?proxyClientHeaders(req.headers):req.headers;
+ const origin=approvedOrigin(req.headers.host,origins);
  if(!origin)return error(res,403,'Bitte die offizielle Studio-Adresse verwenden.');
  const sql=neon(process.env.STUDIO_ACCESS_DATABASE_URL);
  const op=typeof req.query?.op==='string'?req.query.op:'';
- const info=clientInfo(clientHeaders);
+ const info=clientInfo(req.headers);
  try{
   if(req.method==='GET'){
    if(!['session','owner-session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
@@ -129,11 +125,11 @@ export async function handle(req,res){
   if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return error(res,405,'Methode nicht erlaubt.')}
   if(!originOK(req.headers,origin))return error(res,403,'Unzulässige Anfrage.');
   const b=bodyOf(req);if(!b)return error(res,400,'Ungültige Anfrage.');
-  if(op==='login')return await login(req,res,sql,b,clientInfo(clientHeaders,b.device));
+  if(op==='login')return await login(req,res,sql,b,clientInfo(req.headers,b.device));
   if(['enrol-start','enrol-finish','device-unlock'].includes(op)){
    // Migrate a legacy owner cookie before a test device overwrites the artist slot.
    await browserSession(req,res,sql,info,true);
-   return await deviceAction(req,res,sql,op,b,clientInfo(clientHeaders,b.device))
+   return await deviceAction(req,res,sql,op,b,clientInfo(req.headers,b.device))
   }
   if(op==='logout'){
    const raw=req.headers.cookie,dedicated=getOwnerToken(raw),ordinary=getToken(raw);
