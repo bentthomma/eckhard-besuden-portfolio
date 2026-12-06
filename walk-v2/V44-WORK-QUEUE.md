@@ -1,0 +1,20 @@
+# Living Gallery V4.4 — live specialist work queue
+Authoritative coordination location: this file on qa/living-gallery-v44-integration, NOT the frozen copy on a worker branch. Read it at the beginning of each active continuation. Branch commits are checkpoints, not stop signals. The integrator owns final decisions and merges. GitHub is the shared task/feedback channel, not a mechanism for starting independent chat executions.
+
+## Current priorities (in order within each scope)
+| Specialist / branch | Imported worker checkpoint | Next independent work |
+|---|---|---|
+| Identity / qa/v44-identity | 95db02881fedfea2288d472fcaf2a6d70550bcbd | Assess custom lettering at actual small header size and large Genesis size. Refine joins, spacing, contrast on dark art, and short landscape. Keep vector provenance honest; no invented Type 03 recovery. |
+| Compass / qa/v44-compass | dd703e94264e52486c6fb271f522498d8339cea2 | Verify actual rotations, keyboard focus, mobile clearance and forced-colors. Preserve shared destination presets from the integration branch; investigate smoothing and selection visibility without misrepresenting bearings. |
+| Architecture / qa/v44-architecture | 2bbf6bd92e6ee53bafc8fdc1a305618c2b6a8c42 | Tree crowns are still narrow/see-through in actual entrance renders. Improve believable density and taper within existing physical extents. Water reads as vertical noise: improve coherent downward flow, varied thin streams, impact and restrained pool reflections. Refine installation edges and oak bench. |
+| Lighting / qa/v44-lighting | edd094fa9b79ac2d8a6e1a5932ca9a80a2c0062a | Improve light balance, spatial variation and natural floor/wall transitions in actual renders. Assess neutral feature fields with the central integration bridge; identify contradictory local lighting and double contact shadows. Preserve artwork colors and existing feature-field schema. |
+| Camera / qa/v44-camera | 72bf86026963dce365e97999dd895bd8d58a9224 | Review actual integrated entrance and rear room screenshots, especially 320–430 px portrait. Full central work, whole waterfall, balanced composition, seated view; quantify framing, safe routes, and CPU cost of repeated preset calculations. Continue without changing runtime consumers. |
+| Onboarding / qa/v44-onboarding | 5270435ca7b9cc547bd0e86276201c777325ee63 | Refine the four-chapter popup and miniature animations in real gallery context. Verify landscape, touch/desktop variants, focus, dismissal and reduced motion. Ensure instructions match actual controls. Propose shared changes to integrator rather than editing runtime. |
+
+## Shared integration priorities
+- The initial 88/88-test candidate (0a95d0054a4b66c2d99f3270c86e582eddd3559e) passed the complete browser suite. Later 92/92-test candidate failed a philosophy-wall arrival timeout. Fix retains actual arrival and visually aligned gaze, adds diagnostics; regression still must pass.
+- New integrator-owned feature-light-v44.mjs connects neutral baked fields to exactly the central stone wall and waterfall backing. No extra runtime light pass and no change to artwork materials. The specular response is deliberately approximate. Combined captures and shader acceptance are mandatory; the individual specialist branches do not yet contain the bridge.
+- Camera and compass share all six destination presets; the actual selected Search Wall artwork may need a dynamic target override. Do not regress existing manual walking or collision tests.
+- Review guide together with actual Genesis, focus and pointer behavior; no unintended movement or lingering animation.
+- Each worker retains its scope from V44-PARALLEL-PLAN.md. Continue independent improvement; no resetting, merging or deployment. Report latest SHA, evidence, open issues and any interface request through the existing branch handoff notes or commit messages.
+- Combined candidate remains QA-only. Production stays V4.2 until full regression and visual review of the new snapshot. Do not confuse first-wave or worker-specific green builds with final approval.
