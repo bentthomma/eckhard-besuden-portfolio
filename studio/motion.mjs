@@ -198,3 +198,16 @@ function stopAll(){settleScene();cleanupFlight();settlePanels();for(const node o
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
 reduced.addEventListener('change',()=>{if(reduced.matches)stopAll()});
 window.addEventListener('pagehide',stopAll);
+
+// Compact action sheets reveal only their visible choices, in one short bounded
+// sequence. Closing or switching cancels these visual effects, never the action.
+export function cancelDialogRows(root){
+ if(!root?.querySelectorAll)return;
+ for(const row of root.querySelectorAll('[data-reveal-row]'))cancelEffect(row)
+}
+export function revealDialogRows(root){
+ if(!root?.querySelectorAll)return;
+ cancelDialogRows(root);
+ const rows=[...root.querySelectorAll('[data-reveal-row]')].filter(row=>!row.closest('[hidden]')&&row.getClientRects().length);
+ rows.slice(0,8).forEach((row,index)=>revealElement(row,{duration:240,from:.45,y:5,delay:Math.min(index*24,72)}))
+}

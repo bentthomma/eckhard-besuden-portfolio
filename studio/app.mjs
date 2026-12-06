@@ -1,7 +1,7 @@
 import {categoryRegistry,resolveCategory,calendarEvents,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel,sourceReviewGroups,importableHistory,acceptSourceRows} from './catalog-core.mjs';
-import {baseData,readState,mutate,reset,imageUrl,onChange} from './data.mjs';
+import {baseData,readState,mutate,imageUrl,onChange} from './data.mjs';
 import {renderCalendar,calendarCommand} from './calendar-ui.mjs';
-import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect} from './motion.mjs';
+import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect,revealDialogRows,cancelDialogRows} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
 const controls=["title","edit-category","year","description","technique","dimensions","slot"];
 const screens=["works","editor","history","exhibitions","previews"];
@@ -10,7 +10,7 @@ let layoutRAF=0,lastGridWidth=0,reviewTab="web",lastRenderedState=null,lastRende
 const scrollPositions=new Map();
 let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false,navigating=false;
 let dockSearchOpen=false;
-let categoryManager=false,categoryAction=null,categoryRevision=0,eventOriginal=null,sourceMode="all";
+let categoryManager=false,categoryAction=null,categorySelection=null,categoryFromSettings=false,categoryRevision=0,eventOriginal=null,sourceMode="all",sourceFromSettings=false;
 let statusTimer=0,sourceBusy=false,sourceError="",sourceAttempted=false,editingSource=null;
 const hasPicture=()=>Boolean(editing&&(editing.imageBlob||editing.path&&editing.width>0&&editing.height>0));
 const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
@@ -21,11 +21,36 @@ const categoryName=id=>categories()[resolveCategory(state||{},id)]||"Sonstige";
 const values=w=>[w.title_de,w.title_en,w.category_de,w.year,w.description_de].filter(Boolean).join(" ").normalize("NFKD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("de");
 const normalize=x=>String(x).normalize("NFKD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("de");
 function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!=null)node.textContent=content;return node}
+const iconPaths={"chevron":"m9 5 7 7-7 7","tag":"M4 4h8l8 8-8 8-8-8V4z M8 8h.01","check":"m5 12 4 4L19 6","calendar":"M5 5h14v16H5z M8 3v4M16 3v4M5 10h14 M8 14h2m4 0h2m-8 3h2"};
+function actionIcon(name,cls="action-icon"){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+ svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("class",cls);path.setAttribute("d",iconPaths[name]);svg.append(path);return svg
+}
+function actionRow(title,subtitle,{icon,selected=false,chevron=true}={}){
+ const b=el("button","action-row");b.type="button";b.dataset.revealRow="";
+ if(icon)b.append(actionIcon(icon));
+ const content=el("span","action-copy");content.append(el("strong","",title));if(subtitle)content.append(el("small","",subtitle));b.append(content);
+ if(selected){b.setAttribute("aria-current","true");b.append(actionIcon("check","action-chevron selected"))}
+ else if(chevron)b.append(actionIcon("chevron","action-chevron"));
+ return b
+}
 function option(select,value,label){select.add(new Option(label,value))}
 function notify(message){clearTimeout(toastTimer);const toast=by("toast"),wasHidden=toast.hidden;text("toast",message);toast.hidden=false;if(wasHidden)revealElement(toast,{duration:200,from:.6,y:4});toastTimer=setTimeout(()=>{toast.hidden=true},3600)}
 function fail(e,id="editor-error"){text(id,e?.message||"Das hat nicht funktioniert. Bitte erneut versuchen.")}
-function closeDialog(id){const d=by(id);if(id==="review-dialog")resetSheet(by("review-stage"));if(d.open)d.close()}
-function openDialog(id){if(id==="profile-dialog"&&state)renderSources();const d=by(id);if(!d.open)d.showModal()}
+function closeDialog(id){const d=by(id);if(id==="review-dialog")resetSheet(by("review-stage"));if(d.open){cancelDialogRows(d);d.close()}}
+function openDialog(id){
+ if(id==="profile-dialog"&&state)renderSources();
+ const d=by(id);if(d.open)return;d.showModal();revealDialogRows(d)
+}
+function switchDialog(from,to){
+ const previous=by(from),next=by(to);
+ if(!previous.open){openDialog(to);return}
+ // Both dialogs switch synchronously; the outgoing backdrop is not animated
+ // independently over the new one. Native focus/escape remain intact.
+ previous.dataset.handoff="out";next.dataset.handoff="in";
+ closeDialog(from);openDialog(to);
+ requestAnimationFrame(()=>{delete previous.dataset.handoff;delete next.dataset.handoff});
+}
 function setDockSearch(open,{motion=true,focus=false}={}){
  open=Boolean(open&&screen==="works"&&!document.querySelector("dialog[open]"));
  const button=by("search-toggle"),panel=by("dock-search-panel");
@@ -364,38 +389,56 @@ async function visibility(){
  }catch(e){fail(e)}finally{busy=false}
 }
 
-function renderCategoryList(){
- const root=by("category-list"),form=by("category-form"),manage=by("category-manage");root.replaceChildren();
- root.hidden=Boolean(categoryAction);form.hidden=!categoryAction;by("category-add").hidden=Boolean(categoryAction);manage.hidden=Boolean(categoryAction);
- text("category-heading",categoryManager?"Kategorien bearbeiten":"Kategorie auswählen");
- manage.querySelector("span").textContent=categoryManager?"Kategorie auswählen":"Kategorien bearbeiten";
- manage.hidden=Boolean(categoryAction)||categoryManager&&screen!=="editor";
- const selected=resolveCategory(state,by("edit-category").value),counts=new Map();
- for(const r of catalog(state,base.works)){const w=r.draft||r.published;counts.set(w.category,(counts.get(w.category)||0)+1)}
- for(const [id,name] of Object.entries(categories()).sort((a,b)=>a[1].localeCompare(b[1],"de"))){
-  const row=el("div","category-choice"),label=el("button","category-choice-name");label.type="button";
-  const stack=el("span","category-choice-copy");stack.append(el("strong","",name),el("small","",String(counts.get(id)||0)+" Werke"));label.append(stack);
-  if(!categoryManager){if(id===selected){label.setAttribute("aria-current","true");label.append(el("span","category-selected","✓"))}label.onclick=()=>selectCategory(id)}else label.onclick=()=>startCategoryAction("categoryRename",id);
-  row.append(label);
-  if(categoryManager){const rename=el("button","quiet","Umbenennen");rename.type="button";rename.onclick=()=>startCategoryAction("categoryRename",id);row.append(rename);if(id!=="sonstige"){const merge=el("button","quiet","Zusammenführen");merge.type="button";merge.onclick=()=>startCategoryAction("categoryMerge",id);row.append(merge)}}
-  root.append(row)
+function renderCategoryList({reveal=false}={}){
+ const root=by("category-list"),form=by("category-form"),manage=by("category-manage");
+ const selected=resolveCategory(state,by("edit-category").value),registry=categories();
+ if(categorySelection&&!Object.hasOwn(registry,categorySelection))categorySelection=null;
+ const view=categoryAction?"form":categorySelection?"options":"list";
+ for(const panel of [by("category-home"),by("category-options"),form])cancelDialogRows(panel);
+ root.replaceChildren();
+ by("category-home").hidden=view!=="list";by("category-options").hidden=view!=="options";form.hidden=view!=="form";
+ by("category-step-back").hidden=view==="list"&&!categoryFromSettings&&!categoryManager;
+ text("category-heading",categoryAction?categoryAction.type==="categoryAdd"?"Neue Kategorie":categoryAction.type==="categoryRename"?"Umbenennen":"Zusammenführen":categorySelection?registry[categorySelection]:categoryManager?"Kategorien":"Kategorie auswählen");
+ manage.querySelector(".action-copy strong").textContent=categoryManager?"Kategorie auswählen":"Kategorien bearbeiten";
+ manage.hidden=categoryManager&&(categoryFromSettings||screen!=="editor");
+ by("category-merge").hidden=categorySelection==="sonstige";
+ if(view==="list"){
+  const counts=new Map();for(const r of catalog(state,base.works)){const w=r.draft||r.published;counts.set(w.category,(counts.get(w.category)||0)+1)}
+  for(const [id,name] of Object.entries(registry).sort((x,y)=>x[1].localeCompare(y[1],"de"))){
+   const count=counts.get(id)||0,b=actionRow(name,categoryManager?count+(count===1?" Werk":" Werke"):"",{icon:"tag",selected:!categoryManager&&id===selected,chevron:categoryManager});
+   b.onclick=()=>{if(categoryManager){categorySelection=id;renderCategoryList({reveal:true});by("category-rename").focus({preventScroll:true})}else selectCategory(id)};
+   root.append(b)
+  }
  }
+ if(reveal&&by("category-dialog").open)revealDialogRows(view==="form"?form:view==="options"?by("category-options"):by("category-home"))
 }
-function openCategories(manage=false){categoryManager=manage;categoryAction=null;text("category-error","");renderCategoryList();openDialog("category-dialog")}
+function openCategories(manage=false,{fromSettings=false}={}){
+ categoryManager=manage;categoryAction=null;categorySelection=null;categoryFromSettings=fromSettings;
+ text("category-error","");renderCategoryList();
+ if(fromSettings)switchDialog("profile-dialog","category-dialog");else openDialog("category-dialog")
+}
 function selectCategory(id){
  if(screen!=="editor"||!editing||!resolveCategory(state,id))return;
  by("edit-category").value=id;markDirty();refreshQuick();closeDialog("category-dialog");by("category-open").focus({preventScroll:true})
 }
 function startCategoryAction(type,id=null){
  categoryAction={type,id:id||"cat-"+uuid().toLowerCase()};categoryRevision=state.categoryRevision||0;text("category-error","");
- text("category-action-title",type==="categoryAdd"?"Neue Kategorie":type==="categoryRename"?"Kategorie umbenennen":"Kategorie zusammenführen");
  by("category-name-label").hidden=type==="categoryMerge";by("category-name").required=type!=="categoryMerge";by("category-name").value=type==="categoryRename"?categories()[id]:"";
  const target=by("category-target");by("category-target-label").hidden=type!=="categoryMerge";target.required=type==="categoryMerge";target.replaceChildren(new Option("Zielkategorie wählen",""));
  if(type==="categoryMerge")for(const [key,name] of Object.entries(categories()))if(key!==id)option(target,key,name);
  by("category-action-note").hidden=type!=="categoryMerge";
- text("category-action-note",type==="categoryMerge"?"Alle Werke aus "+categories()[id]+" bleiben erhalten und werden der gewählten Kategorie zugeordnet.":"");
- text("category-submit",type==="categoryMerge"?"Zusammenführen":"Speichern");renderCategoryList();
+ text("category-action-note",type==="categoryMerge"?"Alle Werke bleiben erhalten und wechseln in die gewählte Kategorie.":"");
+ text("category-submit",type==="categoryMerge"?"Zusammenführen":"Speichern");
+ renderCategoryList({reveal:true});
  by(type==="categoryMerge"?"category-target":"category-name").focus({preventScroll:true})
+}
+function backCategory(){
+ if(busy)return;text("category-error","");
+ if(categoryAction){categoryAction=null;renderCategoryList({reveal:true});return}
+ if(categorySelection){categorySelection=null;renderCategoryList({reveal:true});return}
+ if(categoryFromSettings){switchDialog("category-dialog","profile-dialog");return}
+ if(categoryManager){categoryManager=false;renderCategoryList({reveal:true});return}
+ closeDialog("category-dialog")
 }
 async function saveCategory(e){
  e.preventDefault();if(busy||!categoryAction)return;const action={...categoryAction,name:by("category-name").value,target:by("category-target").value,expectedCategoryRevision:categoryRevision};busy=true;by("category-submit").disabled=true;
@@ -403,7 +446,7 @@ async function saveCategory(e){
   if(screen==="editor"&&!await flush())throw Error("Bitte zuerst den Entwurf speichern.");
   state=await mutate(s=>change(s,base.works,base.rooms,action));syncCategories();
   if(screen==="editor"&&editing){const id=action.type==="categoryAdd"&&!categoryManager?action.id:resolveCategory(state,editing.category)||"sonstige";by("edit-category").value=id;markDirty();refreshQuick()}
-  if(screen==="works")renderWorks();categoryAction=null;renderCategoryList();notify(action.type==="categoryMerge"?"Kategorien zusammengeführt":"Kategorie gespeichert");
+  if(screen==="works")renderWorks();categoryAction=null;categorySelection=null;renderCategoryList({reveal:true});text("category-error","");
  }catch(e){fail(e,"category-error")}finally{busy=false;by("category-submit").disabled=false}
 }
 
@@ -450,7 +493,8 @@ function renderSources(){
  by("open-import").hidden=!relevant.length;
  text("upcoming-review-label",relevant.length===1?"Neue Ausstellung prüfen":relevant.length+" neue Ausstellungen prüfen");
  const pending=[history.length?history.length+" im Archiv":"",review.length?review.length+" Angaben prüfen":""].filter(Boolean);
- text("source-summary",sourceBusy?"Abgleich läuft …":sourceError?"Quelle prüfen":pending.join(" · ")||"Ausstellungen");
+ const summary=sourceBusy?"Abgleich läuft …":sourceError?"Quelle prüfen":pending.length?"Einträge prüfen":"";
+ text("source-summary",summary);by("source-summary").hidden=!summary;
  text("source-title",onlyUpcoming?"Neue Terminvorschläge":"Archiv und Quellen");
  by("source-meta").hidden=onlyUpcoming;
  by("source-explanation").hidden=onlyUpcoming;
@@ -462,13 +506,14 @@ function renderSources(){
  const rows=onlyUpcoming?relevant:review;
  by("source-review-heading").hidden=onlyUpcoming||!rows.length;
  for(const r of rows){
-  const row=el("div","line-row"),content=el("div");content.append(el("h2","",r.venue),el("p","muted",r.rawDate+(r.review?" · "+r.reason:"")));
-  const b=el("button","secondary","Prüfen");b.type="button";b.onclick=()=>{closeDialog("source-dialog");openEvent({...r,visible:true,cancelled:false},r)};row.append(content,b);list.append(row)
+  const row=actionRow(r.venue,r.rawDate+(r.review?" · "+r.reason:""),{icon:"calendar"});
+  row.onclick=()=>{closeDialog("source-dialog");openEvent({...r,visible:true,cancelled:false},r)};list.append(row)
  }
  if(!rows.length&&(onlyUpcoming||!history.length))list.append(el("p","note","Keine offenen Terminvorschläge."));
 }
-function openSourceDialog(mode="all"){
- sourceMode=mode;renderSources();openDialog("source-dialog")
+function openSourceDialog(mode="all",{fromSettings=false}={}){
+ sourceMode=mode;sourceFromSettings=fromSettings;by("source-back").hidden=!fromSettings;renderSources();
+ if(fromSettings)switchDialog("profile-dialog","source-dialog");else openDialog("source-dialog")
 }
 async function scanSource(){
  if(sourceBusy||!booted)return;sourceBusy=true;sourceError="";renderSources();
@@ -484,9 +529,9 @@ async function scanSource(){
 async function importHistory(){
  if(busy||sourceBusy)return;
  const keys=importableHistory(state).map(r=>r.sourceKey);if(!keys.length)return;
- if(!await confirm("Vergangene Termine übernehmen?",keys.length+" Termine werden in den lokalen Website-Vorschauen ergänzt. Neue oder unklare Termine bleiben zur Prüfung.","Übernehmen"))return;
+ if(!await confirm("Archiv übernehmen?",keys.length+" Termine werden dem Kalender und den lokalen Website-Vorschauen hinzugefügt.","Übernehmen"))return;
  busy=true;
- try{state=await mutate(s=>acceptSourceRows(s,base.works,base.rooms,keys,{historicalOnly:true}));renderEvents();notify("Vergangene Termine übernommen.")}
+ try{state=await mutate(s=>acceptSourceRows(s,base.works,base.rooms,keys,{historicalOnly:true}));if(screen==="exhibitions")renderEvents();else renderSources();notify("Termine übernommen.")}
  catch(e){sourceError=e.message;renderSources()}finally{busy=false;renderSources()}
 }
 
@@ -498,11 +543,11 @@ function openEvent(e=null,source=null,date=null){
 async function saveEvent(e){
  e.preventDefault();if(busy)return;busy=true;
  const event={...(editingSource?{source:editingSource.source,sourceKey:editingSource.sourceKey,sourceDescription:editingSource.description||editingSource.sourceDescription}:eventOriginal?.source?{source:eventOriginal.source}:{}),title:by("event-title").value.trim(),venue:by("event-venue").value.trim(),startDate:by("event-start").value,endDate:by("event-end").value,visible:eventOriginal?.visible??true,cancelled:eventOriginal?.cancelled??false};
- try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"saveEvent",id:editingEvent,event,expectedEvent:eventOriginal||undefined,preserveStatus:Boolean(eventOriginal)}));closeDialog("event-dialog");renderEvents();notify("Ausstellung in der Testansicht gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
+ try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"saveEvent",id:editingEvent,event,expectedEvent:eventOriginal||undefined,preserveStatus:Boolean(eventOriginal)}));closeDialog("event-dialog");if(screen==="exhibitions")renderEvents();else renderSources();notify("Ausstellung gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
-by("profile").onclick=()=>{closeDialog("menu-dialog");openDialog("profile-dialog")};by("back-editor").onclick=()=>route("works");
+by("profile").onclick=()=>switchDialog("menu-dialog","profile-dialog");by("back-editor").onclick=()=>route("works");
 by("nav").addEventListener("studio:pill-action",e=>{
  if(!booted||busy||preparing||changingPhoto||navigating||document.querySelector("dialog[open]")){e.preventDefault();return}
  const action=e.detail.action;
@@ -549,12 +594,18 @@ by("cancel-event-open").onclick=()=>{by("cancel-event-search").value="";text("ca
 by("cancel-event-search").oninput=renderCancelEvents;by("event-restore").onclick=restoreEvent;
 by("calendar-prev").onclick=()=>calendarCommand("prev");by("calendar-next").onclick=()=>calendarCommand("next");by("calendar-today").onclick=()=>calendarCommand("today");by("calendar-year").onchange=()=>calendarCommand("year",by("calendar-year").value);
 by("open-import").onclick=()=>openSourceDialog("upcoming");
-by("category-open").onclick=()=>openCategories(false);by("manage-categories-settings").onclick=()=>{closeDialog("profile-dialog");openCategories(true)};
-by("category-add").onclick=()=>startCategoryAction("categoryAdd");by("category-manage").onclick=()=>{categoryManager=!categoryManager;categoryAction=null;renderCategoryList()};by("category-back").onclick=()=>{categoryAction=null;text("category-error","");renderCategoryList()};by("category-form").onsubmit=saveCategory;
+by("category-open").onclick=()=>openCategories(false);by("manage-categories-settings").onclick=()=>openCategories(true,{fromSettings:true});
+by("category-add").onclick=()=>startCategoryAction("categoryAdd");
+by("category-manage").onclick=()=>{categoryManager=!categoryManager;categoryAction=null;categorySelection=null;renderCategoryList({reveal:true})};
+by("category-step-back").onclick=backCategory;
+by("category-rename").onclick=()=>{if(categorySelection)startCategoryAction("categoryRename",categorySelection)};
+by("category-merge").onclick=()=>{if(categorySelection)startCategoryAction("categoryMerge",categorySelection)};
+by("category-form").onsubmit=saveCategory;
 by("scan-source").onclick=scanSource;by("import-history").onclick=importHistory;
-by("instagram-connect").onclick=()=>{closeDialog("profile-dialog");openDialog("instagram-setup-dialog")};
-by("open-sources").onclick=async()=>{closeDialog("profile-dialog");if(await route("exhibitions"))openSourceDialog("all")};
-by("reset").onclick=async()=>{closeDialog("profile-dialog");if(await confirm("Testdaten zurücksetzen?","Alle auf diesem Browser hinzugefügten Bilder und Teständerungen werden entfernt. Die echten Websites bleiben unverändert.","Testdaten entfernen")){try{state=await reset();activeId=null;editing=null;dirty=false;setScreen("works");history.replaceState({studio:"works"},"","/");notify("Testdaten zurückgesetzt.")}catch(e){notify(e.message)}}};
+by("instagram-connect").onclick=()=>switchDialog("profile-dialog","instagram-setup-dialog");
+by("instagram-back").onclick=()=>switchDialog("instagram-setup-dialog","profile-dialog");
+by("open-sources").onclick=()=>{openSourceDialog("all",{fromSettings:true});if(!state.sourceScan&&!sourceBusy)scanSource()};
+by("source-back").onclick=()=>switchDialog("source-dialog","profile-dialog");
 window.addEventListener("popstate",async e=>{
  for(const id of ["confirm-dialog","result-dialog","review-dialog","category-dialog","cancel-event-dialog","source-dialog","image-source-dialog","event-dialog","instagram-setup-dialog","profile-dialog","menu-dialog"])if(by(id).open){if(id==="confirm-dialog")settleConfirm(false);else closeDialog(id);history.pushState({studio:screen,id:activeId},"",screen==="editor"?"#werk="+encodeURIComponent(activeId):"#"+screen);return}
  if(!booted)return;const target=e.state?.studio||"works";

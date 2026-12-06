@@ -236,3 +236,43 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 #source-archive h3,#source-review-heading{margin:0 0 8px;font:500 15px/1.4 StudioInter,system-ui,sans-serif}
 #source-archive p{margin:0 0 12px}
 #source-review-heading{margin-top:16px}
+
+/* Quiet, direct action sheets: one target per row, one consistent outline icon. */
+.compact-sheet{max-width:min(100% - 24px,420px);padding:12px 16px 14px;border:1px solid #ded9d1;border-radius:24px;background:#f9f8f5}
+.compact-sheet .compact-heading{display:flex;align-items:center;gap:8px;margin:0 0 9px;min-height:48px}
+.compact-sheet .compact-heading h2{flex:1;font-size:22px;font-weight:400;letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere}
+.compact-sheet .compact-heading .icon-btn{flex:none;width:48px;min-width:48px;height:48px;padding:0;border-radius:999px}
+.compact-sheet .compact-heading .sheet-back{margin-left:-7px}
+.compact-heading .close svg,.sheet-back svg,dialog .icon-btn.close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.action-list{display:flex;flex-direction:column;gap:2px;min-width:0}
+.action-row{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;text-align:left;background:transparent;border:0;border-radius:12px;padding:9px 10px;color:#282522;transition:background-color 180ms var(--ease),transform 150ms var(--ease);touch-action:manipulation}
+.action-row .action-icon{flex:none;width:24px;height:24px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.action-row .action-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.action-copy strong{font-size:16px;font-weight:400;line-height:1.25;color:inherit}
+.action-copy small{font-size:12px;font-weight:400;line-height:1.35;color:var(--muted)}
+.action-row .action-chevron{flex:none;width:17px;height:17px;color:#70695e;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.action-row .action-chevron.selected{color:var(--accent);width:21px;height:21px}
+.action-row[aria-current=true]{background:#eae5dc}
+.action-row:active:not(:disabled){transform:scale(.985)}
+.category-tools{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.category-panel .choice-list{max-height:min(48dvh,410px);overflow:auto;overscroll-behavior:contain}
+.category-panel .choice-list .action-row{min-height:52px}
+.category-panel #category-submit{width:100%}
+.category-panel form{display:grid}
+#category-form{padding:8px 3px 3px}
+#category-form .note{margin:0}
+#source-candidates{display:flex;flex-direction:column;gap:3px}
+#source-candidates .action-row{padding:9px 7px}
+#source-archive .primary{width:100%}
+.instagram-setup-content{padding:4px 10px 10px;text-align:center}
+.connection-symbol{display:grid;place-items:center;width:54px;height:54px;margin:2px auto 13px;border-radius:50%;background:#eae5dc}
+.connection-symbol svg{width:27px;height:27px;fill:none;stroke:#282522;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.instagram-setup-content h3{font-size:19px;font-weight:400;margin:0 0 8px;letter-spacing:-.02em}
+.instagram-setup-content p{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 18px}
+.instagram-setup-content .setup-link{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;width:100%;box-sizing:border-box}
+.setup-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+dialog[data-handoff=out]{transition:none!important;animation:none!important}
+dialog[data-handoff=out]::backdrop,dialog[data-handoff=in]::backdrop{transition:none!important;animation:none!important}
+@media(hover:hover) and (pointer:fine){.action-row:hover:not(:disabled){background:#eae5dc}.compact-heading .icon-btn:hover:not(:disabled){background:#eae5dc}}
+@media(max-width:600px){dialog.compact-sheet:modal{max-width:calc(100% - 24px);width:420px;inset:auto 0 calc(var(--studio-dock-clearance) + 4px);margin:0 auto;border-radius:24px;padding:12px 12px 14px}.compact-sheet .compact-heading h2{font-size:21px}.action-row{gap:12px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.action-row{transition:none!important}.action-row:active:not(:disabled){transform:none}}

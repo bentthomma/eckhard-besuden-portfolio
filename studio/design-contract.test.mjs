@@ -71,3 +71,32 @@ test('archive and source health stay out of the daily calendar',()=>{
  assert.match(js,/by\("source-meta"\)\.hidden=onlyUpcoming/);
  assert.match(js,/by\("open-import"\)\.onclick=\(\)=>openSourceDialog\("upcoming"\)/);
 });
+
+test('settings contain exactly three direct rows and no redundant test prose or reset action',()=>{
+ const settings=html.slice(html.indexOf('<dialog id="profile-dialog"'),html.indexOf('<dialog id="instagram-setup-dialog"'));
+ assert.equal((settings.match(/class="action-row"/g)||[]).length,3);
+ assert.doesNotMatch(settings,/Testdaten|Diese Testansicht|Browserdaten|connection-row|class="secondary"/);
+ assert.doesNotMatch(js,/by\("reset"\)|await reset\(\)/);
+ assert.match(settings,/Nicht verbunden/);
+});
+test('settings submenus preserve the current screen with explicit back navigation',()=>{
+ assert.match(js,/openCategories\(true,\{fromSettings:true\}\)/);
+ assert.match(js,/openSourceDialog\("all",\{fromSettings:true\}\)/);
+ assert.match(js,/switchDialog\("instagram-setup-dialog","profile-dialog"\)/);
+ assert.match(js,/if\(categoryFromSettings\)\{switchDialog\("category-dialog","profile-dialog"\)/);
+ assert.match(js,/previous.dataset.handoff="out"/);
+});
+test('category management exposes actions only after choosing a category',()=>{
+ assert.match(html,/id="category-options"[^>]*hidden/);
+ assert.match(js,/categorySelection=id;renderCategoryList\(\{reveal:true\}\)/);
+ assert.match(js,/view=categoryAction\?"form":categorySelection\?"options":"list"/);
+ assert.doesNotMatch(js,/row.append\(rename\)|row.append\(merge\)/);
+ assert.match(js,/by\("category-merge"\)\.hidden=categorySelection==="sonstige"/);
+});
+test('compact reveals are bounded and cancelled before dialog close',()=>{
+ const motion=readFileSync('studio/motion.mjs','utf8');
+ assert.match(motion,/rows.slice\(0,8\)/);
+ assert.match(motion,/delay:Math.min\(index\*24,72\)/);
+ assert.match(js,/cancelDialogRows\(d\);d.close\(\)/);
+ assert.match(css,/dialog\[data-handoff=out\]::backdrop,dialog\[data-handoff=in\]::backdrop/);
+});
