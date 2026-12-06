@@ -1,54 +1,86 @@
-const $=id=>document.getElementById(id),role=document.documentElement.dataset.accessRole;
-const liveGallery=['eckhard-besuden.vercel.app','eckhard-besuden-v1.vercel.app'].includes(location.hostname);
-if(liveGallery){const link=document.querySelector('#access-connected a.primary');if(link)link.href='/'}
-let owner=null,busy=false,recovery=false,issuedLink='';
-const rawKey=new URLSearchParams(location.hash.slice(1)).get('key')||'';
-let linkKey=/^[a-f0-9]{64}$/.test(rawKey)?rawKey:'';
-function loginMode(){const field=$('access-code');field.value='';field.minLength=recovery?64:4;field.maxLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[0-9a-fA-F]{64}':'[0-9]{4}';text('access-code-label',recovery?'Bisheriger Verwaltungscode':'PIN');$('access-link-hint').hidden=Boolean(linkKey||recovery);$('access-submit').disabled=busy||!(linkKey||recovery);if($('recovery-toggle'))text('recovery-toggle',recovery?'Zurück zur PIN':'Zugang wiederherstellen')}
-if($('recovery-toggle'))$('recovery-toggle').onclick=()=>{recovery=!recovery;loginMode();$('access-code').focus()};
-async function request(op,body){
+const PIN=/^[0-9]{4}$/,KEY=/^[a-f0-9]{64}$/;
+const V1='https://eckhard-besuden.vercel.app';
+const roles=['artist','owner'];
+function parseKey(){const raw=location.hash.slice(1);if(raw.startsWith('einladung='))return raw.slice(11);return new URLSearchParams(raw).get('key')||''}
+export async function accessRequest(op,body){
  const r=await fetch('/api/studio-access?op='+op,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),credentials:'same-origin',cache:'no-store'});
- let data;try{data=await r.json()}catch{throw Error('Zugang derzeit nicht verfügbar.')}
- if(!r.ok)throw Error(data.error||'Zugang derzeit nicht verfügbar.');return data;
+ let d;try{d=await r.json()}catch{throw Error('Zugang derzeit nicht verfügbar.')}
+ if(!r.ok){const error=Error(d.error||'Zugang derzeit nicht verfügbar.');error.status=r.status;throw error}return d
 }
-function show(id){for(const x of ['access-loading','access-login','access-connected','owner-panel'])if($(x))$(x).hidden=x!==id}
-function text(id,s){$(id).textContent=s}
-function error(e,id='access-error'){text(id,e?.message||'Bitte erneut versuchen.')}
-function button(label,cls,onClick){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=onClick;return b}
-function stamp(x){return x?new Date(x).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'—'}
-async function loadOwner(){
- owner=await request('manage');show('owner-panel');
- text('invite-state',owner.enabled?'Aktiv':owner.has_code?'Deaktiviert':'Noch nicht eingerichtet');
- text('toggle-invite',owner.enabled?'Abschalten':'Aktivieren');$('toggle-invite').disabled=!owner.has_code;
- text('issue-code',owner.has_code?'Neuen Code erstellen':'Zugangscode erstellen');text('invite-link',issuedLink?'Persönlicher Einladungslink':owner.has_code?'Link bei Erstellung sichern':'Noch kein persönlicher Link');$('copy-invite').hidden=!issuedLink;
- const active=owner.devices.filter(d=>d.active);text('device-count',active.length+' aktiv');$('revoke-all').hidden=!active.length;
- const list=$('device-list');list.replaceChildren();
- if(!owner.devices.length){const p=document.createElement('p');p.className='access-note';p.textContent='Noch keine Geräte verbunden.';list.append(p)}
- for(const d of owner.devices){
-  const row=document.createElement('div');row.className='device-row';const copy=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('small'),status=document.createElement('small');
-  title.textContent=d.device;info.textContent=d.browser+' · '+(d.active?'Aktiv':'Abgemeldet');status.textContent='Zuletzt '+stamp(d.last_seen)+(d.network_prefix?' · '+d.network_prefix:'');copy.append(title,info,status);row.append(copy);
-  if(d.active)row.append(button('Sperren','quiet',()=>{if(confirm(d.device+' abmelden?'))perform('revoke',{id:d.id})}));list.append(row)
+export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=false,onConnected,onClose,unlock=false}={}){
+ if(!roles.includes(role))throw Error('Invalid access role');
+ if(root._besudenAccess)return root._besudenAccess;
+ const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
+ let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false;
+ let key=KEY.test(linkKey)?linkKey:'';
+ const controls=[...root.querySelectorAll('[data-pin-control]')];
+ const fields=controls.map(n=>n.querySelector('input'));
+ function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
+ function updateButtons(){
+  if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='owner'&&!recovery&&!key)||(role==='artist'&&!key);
+  if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||!PIN.test($('device-confirm').value)||$('device-pin').value!==$('device-confirm').value;
+  if($('unlock-submit'))$('unlock-submit').disabled=busy||!PIN.test($('unlock-pin').value)
  }
+ function clearFields(){for(const field of fields)field.value='';for(const n of controls)paint(n);updateButtons()}
+ for(const n of controls){const field=n.querySelector('input');field.addEventListener('input',()=>{if(!(role==='owner'&&recovery&&field.id==='access-code'))field.value=field.value.replace(/\D/g,'').slice(0,4);paint(n);updateButtons()});paint(n)}
+ const views=['access-loading','access-missing','access-login','device-setup','device-unlock','access-connected','owner-panel'];
+ function show(id,{focus=true}={}){
+  if(disposed)return;animation?.cancel();stage=id;for(const v of views)if($(v))$(v).hidden=v!==id;
+  clearFields();
+  const node=$(id);if(node?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animation=node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
+  if(focus&&matchMedia('(pointer:fine)').matches)node?.querySelector('input:not([readonly])')?.focus({preventScroll:true})
+ }
+ function error(id,e){if($(id))text(id,e?.message||'Bitte erneut versuchen.')}
+ async function run(id,fn){if(busy||disposed)return;busy=true;updateButtons();error(id,{message:''});try{await fn()}catch(e){error(id,e)}finally{busy=false;if(!disposed)updateButtons()}}
+ function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
+ function connected(){clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
+ function recoveryMode(){
+  const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Dein Zugang');text('owner-login-copy',recovery?'Dein bisheriger Verwaltungscode.':'Deine vierstellige PIN.');text('recovery-toggle',recovery?'Zurück zur PIN':'Zugang wiederherstellen');$('access-link-hint').hidden=Boolean(key||recovery);clearFields()
+ }
+ $('access-login').addEventListener('submit',e=>{e.preventDefault();run('access-error',async()=>{
+  const code=$('access-code').value;
+  if(role==='owner'){await accessRequest('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});clearLink();await loadOwner()}
+  else{await accessRequest('enrol-start',{linkKey:key,pin:code});clearLink();show('device-setup')}
+ })});
+ if(role==='artist'){
+  $('device-setup').addEventListener('submit',e=>{e.preventDefault();run('device-error',async()=>{const pin=$('device-pin').value;if(!PIN.test(pin)||pin!==$('device-confirm').value)throw Error('Die PINs müssen übereinstimmen.');await accessRequest('enrol-finish',{pin});connected()})});
+  $('device-unlock').addEventListener('submit',e=>{e.preventDefault();run('unlock-error',async()=>{await accessRequest('device-unlock',{pin:$('unlock-pin').value});connected()})});
+  $('change-device').onclick=()=>{if(key)show('access-login');else show('access-missing')};
+ }else $('recovery-toggle').onclick=()=>{recovery=!recovery;recoveryMode();$('access-code').focus()};
+ function row(name,description,actions){const r=document.createElement('div');r.className='owner-row';const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
+ const stamp=s=>s?new Date(s).toLocaleDateString('de-DE'):'–';
+ async function loadOwner(){
+  owner=await accessRequest('manage');show('owner-panel',{focus:false});
+  const invites=$('invite-list'),devices=$('device-list');invites.replaceChildren();devices.replaceChildren();
+  for(const i of owner.invitations||[]){const blocked=i.attempts>=5;invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Einladung aktiv':'Einladung aus',[[i.enabled?'Abschalten':'Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:!i.enabled})],...(blocked?[['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]]:[])]))}
+  if(!invites.children.length)invites.append(row('Noch keine Einladungen','Mit „Neue Person“ beginnen.',[]));
+  const all=owner.connected_devices||[],legacy=owner.devices||[];text('device-count',String(all.filter(d=>d.active).length+legacy.filter(d=>d.active).length)+' verbunden');
+  for(const d of all){devices.append(row(d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[]))}
+  for(const d of legacy)devices.append(row(d.device,d.browser+' · '+(d.active?'Verbunden':'Abgemeldet'),d.active?[['Sperren',()=>{if(confirm(d.device+' abmelden?'))ownerRun('revoke',{id:d.id})}]]:[]));
+  if(!devices.children.length)devices.append(row('Keine Geräte verbunden','',[]))
+ }
+ async function ownerRun(op,body){await run('owner-error',async()=>{const result=await accessRequest(op,body);await loadOwner();if(result.linkKey){text('issued-name',result.name);$('issued-link').value=V1+'/#einladung='+result.linkKey;$('issued-pin').value=result.pin;$('issued-invite').hidden=false;$('invite-form').hidden=true;$('invite-name').value='';$('invite-pin').value=''}text('owner-status',result.linkKey?'Link und PIN jetzt sichern.':'Gespeichert.')})}
+ async function copy(id){try{await navigator.clipboard.writeText($(id).value);text('owner-status','Kopiert.')}catch{$(id).focus();$(id).select();text('owner-status','Bitte manuell kopieren.')}}
+ if(role==='owner'){
+  $('show-invite-form').onclick=()=>{$('invite-form').hidden=false;$('invite-name').focus()};
+  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true};
+  $('invite-form').onsubmit=e=>{e.preventDefault();ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value})};
+  $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
+  $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true};
+  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
+ }
+ async function boot(){
+  try{state=await accessRequest('session');if(disposed)return;
+   if(role==='owner'){if(state.authenticated&&state.role==='owner')await loadOwner();else{show('access-login');recoveryMode()}return}
+   if(state.authenticated){connected();return}
+   if(state.enrolling){show('device-setup');return}
+   if(state.registered&&!key){show('device-unlock');if(state.locked)error('unlock-error',{message:'Dieser Browser ist gesperrt. Bitte bei Ben melden.'});return}
+   show(key?'access-login':'access-missing')
+  }catch(e){if(role==='owner'){show('access-login');recoveryMode();error('access-error',e)}else{show(key?'access-login':'access-missing');if(key)error('access-error',e)}}
+ }
+ const controller={dispose(){disposed=true;animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
+ root._besudenAccess=controller;boot();return controller
 }
-async function perform(op,data){
- if(busy)return;busy=true;text('owner-error','');text('owner-status','');
- try{const r=await request(op,data);if(r.linkKey&&r.pin){issuedLink=location.origin+'/einladung/#key='+r.linkKey;$('artist-code').value=r.pin;$('issued-code').hidden=false}await loadOwner();if(r.linkKey)text('owner-status','Persönlichen Link und PIN jetzt sichern.');else text('owner-status','Gespeichert.')}
- catch(e){error(e,'owner-error');try{await loadOwner()}catch{}}
- finally{busy=false}
+if(document.documentElement.dataset.accessRole){
+ const role=document.documentElement.dataset.accessRole,root=document.querySelector('.access-shell');if(root)mountAccess(root,{role,onConnected:role==='artist'?()=>{if(!location.hostname.includes('-studio.'))location.assign('/#works')}:undefined})
 }
-async function copy(value){try{await navigator.clipboard.writeText(value);text('owner-status','Kopiert.')}catch{text('owner-status','Bitte den Text manuell kopieren.')}}
-$('access-login').onsubmit=async e=>{
- e.preventDefault();if(busy)return;busy=true;$('access-submit').disabled=true;text('access-error','');
- try{const r=await request('login',{role,code:$('access-code').value.trim().toLowerCase(),linkKey,recovery,device:$('access-device')?.value||''});$('access-code').value='';history.replaceState(null,'',location.pathname);linkKey='';recovery=false;if(r.role==='owner'&&role==='owner')await loadOwner();else show('access-connected')}
- catch(e){error(e)}finally{busy=false;loginMode()}
-};
-async function logout(){try{await request('logout',{});if($('artist-code'))$('artist-code').value='';if($('issued-code'))$('issued-code').hidden=true;owner=null;issuedLink='';recovery=false;show('access-login');loginMode()}catch(e){if(role==='owner')error(e,'owner-error');else alert(e.message)}}
-$('artist-logout').onclick=logout;
-if(role==='owner'){
- $('owner-logout').onclick=logout;
- $('toggle-invite').onclick=()=>{if(!owner)return;if(owner.enabled&&!confirm('Neue Anmeldungen sperren? Bestehende Geräte bleiben verbunden.'))return;perform('enabled',{enabled:!owner.enabled,revision:owner.revision})};
- $('issue-code').onclick=()=>{if(!owner)return;if(owner.has_code&&!confirm('Neuen Zugangscode erstellen? Der alte Link und die PIN werden ungültig. Bestehende Geräte bleiben verbunden.'))return;$('issued-code').hidden=true;$('artist-code').value='';perform('issue',{revision:owner.revision})};
- $('copy-invite').onclick=()=>issuedLink&&copy(issuedLink);$('copy-code').onclick=()=>copy($('artist-code').value);
- $('revoke-all').onclick=()=>{if(confirm('Alle verbundenen Geräte abmelden?'))perform('revoke_all',{})};
-}
-(async()=>{try{const r=await request('session');if(r.authenticated&&r.role===role){if(role==='owner')await loadOwner();else show('access-connected')}else{show('access-login');loginMode()}}catch(e){show('access-login');loginMode();error(e)}})();
