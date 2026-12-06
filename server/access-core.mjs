@@ -1,4 +1,4 @@
-import {createHash,createHmac,randomBytes,randomInt} from 'node:crypto';
+import {createHash,createHmac,randomBytes,randomInt,scrypt} from 'node:crypto';
 import {isIP} from 'node:net';
 export const COOKIE='__Host-besuden-session';
 export const CODE=/^[0-9a-f]{64}$/;
@@ -71,3 +71,12 @@ export function deriveInvitationKey(seed,secret=process.env.STUDIO_INVITATION_SE
  if(typeof seed!=='string'||!CODE.test(seed)||typeof secret!=='string'||!CODE.test(secret))throw Error('Einladungsverwaltung nicht verfügbar.');
  return createHmac('sha256',Buffer.from(secret,'hex')).update('besuden-invitation-v1:'+seed).digest('hex')
 }
+
+// PIN version 2: keyed pre-hash plus memory-hard KDF. The legacy digest
+// already binds the PIN to an independent high-entropy invitation/device key.
+export async function hardenPin(legacy,secret=process.env.STUDIO_PIN_PEPPER){
+ if(typeof legacy!=='string'||!CODE.test(legacy)||typeof secret!=='string'||!CODE.test(secret))throw Error('PIN verification unavailable.');
+ const input=createHmac('sha256',Buffer.from(secret,'hex')).update('besuden-pin-v2:'+legacy).digest();
+ return await new Promise((resolve,reject)=>scrypt(input,Buffer.from(legacy,'hex'),32,{N:32768,r:8,p:3,maxmem:64*1024*1024},(e,key)=>e?reject(e):resolve(key.toString('hex'))))
+}
+export async function pinCandidates(legacy){return {legacy,strong:await hardenPin(legacy)}}

@@ -67,3 +67,8 @@ $function$
 ;
 REVOKE ALL ON FUNCTION studio_access.remove_person_access(text,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION studio_access.remove_person_access(text,uuid) TO besuden_access_runtime;
+
+-- Versioned, peppered scrypt PIN verifiers; legacy upgraded on successful verification.
+ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
+ALTER TABLE studio_access.connected_devices ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
+ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_version smallint NOT NULL DEFAULT 1 CHECK(owner_pin_version IN (1,2));
