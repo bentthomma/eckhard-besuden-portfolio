@@ -1,6 +1,6 @@
 // Atrium furniture and water use the same dimensions as the navigation model.
 // The scene contains no externally generated artworks or water video assets.
-import {ATRIUM} from './walk-core.mjs';
+import {ATRIUM,lineOfSight} from './walk-core.mjs';
 
 const verticalWater=`
  uniform float t; varying vec2 v;
@@ -34,15 +34,27 @@ const vertex=`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*model
 
 export function addAtriumFeatures({T,group,room,add,renderer}){
  const extra=[],water=[];
- const mineral=new T.MeshStandardMaterial({color:0xd9d6ce,roughness:.86});
- const darkStone=new T.MeshStandardMaterial({color:0x414948,roughness:.64});
+ const mineral=new T.MeshStandardMaterial({color:0xe9e3d6,roughness:.82,emissive:0x9c8f78,emissiveIntensity:.09});
+ const darkStone=new T.MeshStandardMaterial({color:0x565b56,roughness:.69});
  const trim=new T.MeshStandardMaterial({color:0x6c7470,roughness:.5,metalness:.08});
- const wood=new T.MeshStandardMaterial({color:0x9b7651,roughness:.57});
- const woodEdge=new T.MeshStandardMaterial({color:0x5b4939,roughness:.69});
+ const wood=new T.MeshStandardMaterial({color:0xb68b58,roughness:.62});
+ const woodEdge=new T.MeshStandardMaterial({color:0x806042,roughness:.72});
  const potMat=new T.MeshStandardMaterial({color:0x8b8c82,roughness:.88});
  const bark=new T.MeshStandardMaterial({color:0x61503a,roughness:.95});
- const leafMat=new T.MeshStandardMaterial({color:0x536848,roughness:.76,side:T.DoubleSide});
+ const leafMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.81,side:T.DoubleSide});
  const track=o=>{extra.push(o);group.add(o);return o};
+ // A small shared contact-occlusion texture grounds the furniture and wall.
+ // It is generated once, with no realtime shadow map.
+ const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;
+ const sc=shadowCanvas.getContext('2d'),g=sc.createRadialGradient(64,64,9,64,64,64);g.addColorStop(0,'rgba(32,26,18,.42)');g.addColorStop(.48,'rgba(32,26,18,.20)');g.addColorStop(1,'rgba(32,26,18,0)');sc.fillStyle=g;sc.fillRect(0,0,128,128);
+ const shadowTex=new T.CanvasTexture(shadowCanvas),shadowMat=new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,toneMapped:false});
+ function contact(x,z,w,d){const m=track(new T.Mesh(new T.PlaneGeometry(w,d),shadowMat));m.rotation.x=-Math.PI/2;m.position.set(x,.007,z);m.renderOrder=2;return m}
+ // Shared deterministic fine oak grain. Natural colour variation, not stripes.
+ const oak=document.createElement('canvas');oak.width=256;oak.height=64;const ox=oak.getContext('2d');ox.fillStyle='#c69a68';ox.fillRect(0,0,256,64);
+ let seed=925;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let i=0;i<180;i++){const y=rand()*64;ox.strokeStyle='rgba(83,49,22,'+(0.025+rand()*.07)+')';ox.lineWidth=.3+rand()*.7;ox.beginPath();ox.moveTo(0,y);ox.bezierCurveTo(85,y+rand()*2,165,y-rand()*2,256,y);ox.stroke()}
+ const oakTex=new T.CanvasTexture(oak);oakTex.colorSpace=T.SRGBColorSpace;oakTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());wood.map=oakTex;wood.color.set(0xffffff);
+
  function waterPlane(w,h,fragment,x,y,z,rx,ry){
   const material=new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide,toneMapped:false});
   const mesh=track(new T.Mesh(new T.PlaneGeometry(w,h),material));
@@ -50,7 +62,7 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
  }
  if(room===0){
   const a=ATRIUM.wall,p=ATRIUM.pool;
-  add(a.w,a.h,a.d,a.x,a.h/2,a.z,mineral,'wall');
+  contact(a.x,a.z,a.w+.55,a.d+.65);add(a.w,a.h,a.d,a.x,a.h/2,a.z,mineral,'wall');
   // Recessed dark base under the free-standing wall.
   add(a.w-.10,.055,a.d-.055,a.x,.0275,a.z,trim,'wall');
   const spot=new T.PointLight(0xfff3dd,3.1,8,2);
@@ -58,7 +70,7 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   // Shallow, enclosed pool. A dark slab stands behind the falling water.
   const bx=p.x+p.w/2-.045,face=bx-.105,span=p.d-.36,waterHeight=4.38;
   add(.18,waterHeight+.32,p.d,bx-.08,(waterHeight+.32)/2,p.z,darkStone,'wall');
-  add(p.w,.16,p.d,p.x,.08,p.z,darkStone,'wall');
+  contact(p.x,p.z,p.w+.4,p.d+.4);add(p.w,.16,p.d,p.x,.08,p.z,darkStone,'wall');
   for(const side of [-1,1]){
    add(.085,.21,p.d,p.x+side*(p.w/2-.043),.105,p.z,trim,'wall');
    add(p.w-.17,.21,.085,p.x,.105,p.z+side*(p.d/2-.043),trim,'wall');
@@ -70,24 +82,25 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   const wash=new T.PointLight(0xd8ebe6,1.6,6,2);wash.position.set(3.4,2.9,p.z);group.add(wash);
   // Deterministic foliage: each tree is an instanced canopy, not hundreds of draw calls.
   for(const [index,p] of ATRIUM.plants.entries()){
-   const pot=track(new T.Mesh(new T.CylinderGeometry(p.r,p.r*.82,.52,32),potMat));pot.position.set(p.x,.26,p.z);
+   contact(p.x,p.z,p.r*3.1,p.r*3.1);const pot=track(new T.Mesh(new T.CylinderGeometry(p.r,p.r*.82,.52,32),potMat));pot.position.set(p.x,.26,p.z);
    const soil=track(new T.Mesh(new T.CylinderGeometry(p.r*.88,p.r*.88,.035,24),darkStone));soil.position.set(p.x,.515,p.z);
    const trunk=track(new T.Mesh(new T.CylinderGeometry(.031,.062,1.7,9),bark));trunk.position.set(p.x,1.35,p.z);
-   const leaves=new T.InstancedMesh(new T.SphereGeometry(1,6,4),leafMat,144);
+   const leaves=new T.InstancedMesh(new T.SphereGeometry(1,7,5),leafMat,200);
    let seed=151+index*83;const rand=()=>((seed=(seed*16807)%2147483647)/2147483647);
    const dummy=new T.Object3D();
-   for(let i=0;i<144;i++){
-    const theta=rand()*Math.PI*2,rad=Math.sqrt(rand())*.52,y=1.43+rand()*1.04;
+   for(let i=0;i<200;i++){
+    const theta=rand()*Math.PI*2,rad=Math.sqrt(rand())*.52,y=1.55+rand()*1.05;
     dummy.position.set(p.x+Math.cos(theta)*rad,y,p.z+Math.sin(theta)*rad*.83);
     dummy.rotation.set(rand()*2,theta,rand()*2);
     const l=.08+rand()*.075;dummy.scale.set(l,.025+rand()*.015,l*.52);
     dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);
-    leaves.setColorAt(i,new T.Color().setHSL(.24+rand()*.07,.22+rand()*.17,.27+rand()*.18));
+    leaves.setColorAt(i,new T.Color().setHSL(.24+rand()*.07,.24+rand()*.19,.35+rand()*.19));
    }
    leaves.instanceMatrix.needsUpdate=true;leaves.computeBoundingSphere();track(leaves);
   }
  }
  for(const b of ATRIUM.benches.filter(b=>b.room===room)){
+  contact(b.x,b.z,b.w+.5,b.d+.55);
   for(const x of [b.x-b.w*.34,b.x+b.w*.34])add(.13,.38,b.d-.12,x,.19,b.z,woodEdge,'wall');
   const seat=add(b.w,.115,b.d,b.x,.4375,b.z,wood,'seat');seat.userData.seat=b;
   // Softly recessed seat rails and long-grain grooves, no visual clutter.
@@ -96,5 +109,5 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
  group.updateMatrixWorld(true);
  const boxes=water.map(m=>new T.Box3().setFromObject(m).expandByScalar(.05));
  let last=-Infinity;
- return {visible:frustum=>boxes.some(b=>frustum.intersectsBox(b)),advance(now){if(now-last<1000/24)return false;last=now;for(const mesh of water)mesh.material.uniforms.t.value=now/1000;return water.length>0},dispose(){for(const o of extra){o.geometry?.dispose();if(o.userData.kind==='water-effect')o.material?.dispose();}for(const m of [mineral,darkStone,trim,wood,woodEdge,potMat,bark,leafMat])m.dispose();}};
+ return {visible:(frustum,position)=>boxes.some(b=>frustum.intersectsBox(b)&&(!position||[0,.5,1].some(t=>lineOfSight(position,{x:(b.min.x+b.max.x)/2,z:b.min.z+(b.max.z-b.min.z)*t})))),advance(now){if(now-last<1000/24)return false;last=now;for(const mesh of water)mesh.material.uniforms.t.value=now/1000;return water.length>0},dispose(){for(const o of extra){o.geometry?.dispose();if(o.userData.kind==='water-effect')o.material?.dispose();}shadowTex.dispose();oakTex.dispose();for(const m of [mineral,darkStone,trim,wood,woodEdge,potMat,bark,leafMat,shadowMat])m.dispose();}};
 }
