@@ -40,7 +40,7 @@ test('image flight preserves intrinsic aspect and stays below navigation',()=>{c
 test('left dock action is contextual and does not navigate to the active gallery',()=>{assert.match(js,/if\(action==="werke"&&screen==="works"\)\{setDockSearch\(!dockSearchOpen,\{focus:true\}\);return\}/);assert.match(js,/text\("dock-left-label",inWorks\?"Suche":"Werke"\)/);assert.match(js,/button.removeAttribute\("aria-current"\)/);assert.match(js,/const target=\{werke:"works"/);assert.equal((html.match(/id="search-toggle"/g)||[]).length,1);assert.doesNotMatch(html,/\bid="filter-toggle"/)});
 test('search and filters are one fixed dock panel with retained form state',()=>{const p=html.slice(html.indexOf('<section id="dock-search-panel"'),html.indexOf('<nav id="nav"'));for(const id of ['search','category','filter'])assert.match(p,new RegExp('id="'+id+'"'));assert.match(css,/\.dock-search-panel\{position:fixed;z-index:11/);assert.match(js,/if\(changed\)\{setDockSearch\(false,\{motion:false\}\)/);const close=js.slice(js.indexOf('function setDockSearch('),js.indexOf('function updateDockContext('));assert.doesNotMatch(close,/\.value\s*=/);assert.match(js,/studio:pill-menu",e=>\{if\(e.detail.open\)setDockSearch\(false/);assert.match(js,/e.key==="Escape"&&dockSearchOpen/)});
 
-test('calendar replaces the import list and cancellation is an explicit selected action',()=>{assert.match(html,/id="calendar"/);assert.match(html,/id="cancel-event-open"/);assert.match(html,/id="cancel-event-dialog"/);assert.doesNotMatch(html,/id="event-visible"|id="event-cancelled"/);assert.match(js,/type:"cancelEvent",id:e.id/);assert.match(js,/type:"restoreEvent",id/);assert.match(js,/rows.filter\(r=>!archived.has\(r.sourceKey\)\)/);assert.match(readFileSync('studio/calendar-ui.mjs','utf8'),/new FC.Calendar/);assert.match(readFileSync('studio/build.mjs','utf8'),/node_modules\/fullcalendar\/index.global.min.js/)});
+test('calendar replaces the import list and cancellation is an explicit selected action',()=>{assert.match(html,/id="calendar"/);assert.match(html,/id="cancel-event-open"/);assert.match(html,/id="cancel-event-dialog"/);assert.doesNotMatch(html,/id="event-visible"|id="event-cancelled"/);assert.match(js,/type:"cancelEvent",id:e.id/);assert.match(js,/type:"restoreEvent",id/);assert.match(js,/sourceReviewGroups\(state\)/);assert.match(readFileSync('studio/calendar-ui.mjs','utf8'),/new FC.Calendar/);assert.match(readFileSync('studio/build.mjs','utf8'),/node_modules\/fullcalendar\/index.global.min.js/)});
 test('category picker is separate and registry manages stable IDs',()=>{assert.match(html,/id="category-open"/);assert.match(html,/id="category-dialog"/);assert.match(html,/id="manage-categories-settings"/);assert.match(js,/categoryRegistry\(state\|\|\{\}\)/);assert.match(js,/expectedCategoryRevision:categoryRevision/);assert.match(js,/categoryMerge/);assert.match(css,/#nav \.pill-primary \.pill-action svg\[hidden\]/)});
 
 test('SVG switch reflects real hidden attributes rather than an SVG property',()=>{assert.match(js,/by\("dock-left-search"\)\.toggleAttribute\("hidden",!inWorks\)/);assert.match(js,/by\("dock-left-gallery"\)\.toggleAttribute\("hidden",inWorks\)/)});
@@ -60,3 +60,14 @@ test('search follows V1 compact rounded fields without removing Studio filters',
 });
 
 test('menu icon, label, background and hit target share the same satellite geometry',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.match(p,/item.surfacePath=roundedPath\(-g.w\/2,-g.h\/2,g.w,g.h,g.r\)/);assert.match(p,/ctx.translate\(item.x,item.centerY\);ctx.scale\(item.scale,item.scale\)/);assert.match(p,/b.style.width=g.w\+'px';b.style.height=g.h\+'px'/);assert.match(css,/transform:translate\(-50%,-50%\);pointer-events:none/);});
+
+test('archive and source health stay out of the daily calendar',()=>{
+ const section=html.slice(html.indexOf('<section id="exhibitions"'),html.indexOf('<section id="previews"'));
+ const settings=html.slice(html.indexOf('<dialog id="profile-dialog"'),html.indexOf('<dialog id="instagram-setup-dialog"'));
+ assert.doesNotMatch(section,/import-notice|source-summary|source-details|vergangene Termine|Quellen/);
+ assert.match(section,/id="open-import"[^>]*hidden/);
+ assert.match(settings,/Archiv und Quellen/);
+ assert.match(js,/by\("open-import"\)\.hidden=!relevant\.length/);
+ assert.match(js,/by\("source-meta"\)\.hidden=onlyUpcoming/);
+ assert.match(js,/by\("open-import"\)\.onclick=\(\)=>openSourceDialog\("upcoming"\)/);
+});

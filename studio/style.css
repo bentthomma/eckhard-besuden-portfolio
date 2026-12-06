@@ -227,3 +227,12 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 #nav.static-fallback .pill-secondary .pill-action svg{visibility:visible;width:23px;height:23px;stroke:#282522;stroke-width:1.65}
 #nav.static-fallback .pill-secondary .pill-action span{visibility:visible;display:block;font:11px/1.2 StudioInter,system-ui,sans-serif}
 #nav.static-fallback .pill-secondary .pill-action[aria-current=page]{background:#eae5dc}
+
+/* Calendar review is a single contextual action, never an import-status panel. */
+.upcoming-review{justify-content:flex-start;gap:12px;color:var(--ink);border-bottom:1px solid var(--line);margin-top:12px;text-align:left}
+.upcoming-review>span:nth-child(2){flex:1}
+.upcoming-review>svg,.upcoming-review-symbol svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#source-archive{padding:16px 0;border-top:1px solid var(--line)}
+#source-archive h3,#source-review-heading{margin:0 0 8px;font:500 15px/1.4 StudioInter,system-ui,sans-serif}
+#source-archive p{margin:0 0 12px}
+#source-review-heading{margin-top:16px}

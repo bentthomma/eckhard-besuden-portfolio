@@ -1,4 +1,4 @@
-import {categoryRegistry,resolveCategory,calendarEvents,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel,pendingSourceRows,importableHistory,acceptSourceRows} from './catalog-core.mjs';
+import {categoryRegistry,resolveCategory,calendarEvents,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel,sourceReviewGroups,importableHistory,acceptSourceRows} from './catalog-core.mjs';
 import {baseData,readState,mutate,reset,imageUrl,onChange} from './data.mjs';
 import {renderCalendar,calendarCommand} from './calendar-ui.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect} from './motion.mjs';
@@ -10,7 +10,7 @@ let layoutRAF=0,lastGridWidth=0,reviewTab="web",lastRenderedState=null,lastRende
 const scrollPositions=new Map();
 let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false,navigating=false;
 let dockSearchOpen=false;
-let categoryManager=false,categoryAction=null,categoryRevision=0,eventOriginal=null;
+let categoryManager=false,categoryAction=null,categoryRevision=0,eventOriginal=null,sourceMode="all";
 let statusTimer=0,sourceBusy=false,sourceError="",sourceAttempted=false,editingSource=null;
 const hasPicture=()=>Boolean(editing&&(editing.imageBlob||editing.path&&editing.width>0&&editing.height>0));
 const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
@@ -25,7 +25,7 @@ function option(select,value,label){select.add(new Option(label,value))}
 function notify(message){clearTimeout(toastTimer);const toast=by("toast"),wasHidden=toast.hidden;text("toast",message);toast.hidden=false;if(wasHidden)revealElement(toast,{duration:200,from:.6,y:4});toastTimer=setTimeout(()=>{toast.hidden=true},3600)}
 function fail(e,id="editor-error"){text(id,e?.message||"Das hat nicht funktioniert. Bitte erneut versuchen.")}
 function closeDialog(id){const d=by(id);if(id==="review-dialog")resetSheet(by("review-stage"));if(d.open)d.close()}
-function openDialog(id){const d=by(id);if(!d.open)d.showModal()}
+function openDialog(id){if(id==="profile-dialog"&&state)renderSources();const d=by(id);if(!d.open)d.showModal()}
 function setDockSearch(open,{motion=true,focus=false}={}){
  open=Boolean(open&&screen==="works"&&!document.querySelector("dialog[open]"));
  const button=by("search-toggle"),panel=by("dock-search-panel");
@@ -443,18 +443,32 @@ async function restoreEvent(){
  const id=eventOriginal.id;busy=true;try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"restoreEvent",id}));closeDialog("event-dialog");renderEvents();notify("Absage zurückgenommen.")}catch(e){fail(e,"event-error")}finally{busy=false}
 }
 function renderSources(){
- const list=by("source-candidates"),rows=pendingSourceRows(state),history=importableHistory(state),archived=new Set(history.map(r=>r.sourceKey)),review=rows.filter(r=>!archived.has(r.sourceKey));
+ const list=by("source-candidates"),{history,review,relevant}=sourceReviewGroups(state),onlyUpcoming=sourceMode==="upcoming";
  list.replaceChildren();
- text("source-summary",sourceBusy?"Wird geprüft …":sourceError?"Prüfung fehlgeschlagen":review.length?review.length+" zu prüfen":state.sourceScan?"Geprüft":"");
+ // The calendar shows only current/future, reliably dated proposals.
+ // Old archives, uncertain dates and technical health stay in settings.
+ by("open-import").hidden=!relevant.length;
+ text("upcoming-review-label",relevant.length===1?"Neue Ausstellung prüfen":relevant.length+" neue Ausstellungen prüfen");
+ const pending=[history.length?history.length+" im Archiv":"",review.length?review.length+" Angaben prüfen":""].filter(Boolean);
+ text("source-summary",sourceBusy?"Abgleich läuft …":sourceError?"Quelle prüfen":pending.join(" · ")||"Ausstellungen");
+ text("source-title",onlyUpcoming?"Neue Terminvorschläge":"Archiv und Quellen");
+ by("source-meta").hidden=onlyUpcoming;
+ by("source-explanation").hidden=onlyUpcoming;
  text("source-status",sourceError||(state.sourceScan?"Zuletzt geprüft: "+new Date(state.sourceScan.fetchedAt).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"Noch kein erfolgreicher Abgleich."));
- by("scan-source").disabled=sourceBusy;by("import-history").hidden=!history.length;by("import-history").disabled=sourceBusy||busy;
- text("import-history",history.length+" vergangene Termine übernehmen");
- by("import-notice").hidden=!rows.length&&!sourceError;
- text("import-notice-title",history.length?history.length+" vergangene Termine gefunden":review.length?review.length+" Termine prüfen":"Quelle nicht erreichbar");
- text("import-notice-text",history.length?(review.length?review.length+" weitere Einträge zur Prüfung.":"Archiv einmalig übernehmen."):review.length?"Neue oder unklare Angaben bestätigen.":"Bestehende Ausstellungen bleiben erhalten.");
- for(const r of review){
-  const row=el("div","line-row"),content=el("div");content.append(el("h2","",r.venue),el("p","muted",r.rawDate+(r.review?" · "+r.reason:"")));const b=el("button","secondary","Prüfen");b.type="button";b.onclick=()=>{closeDialog("source-dialog");openEvent({...r,visible:true,cancelled:false},r)};row.append(content,b);list.append(row)
+ by("scan-source").disabled=sourceBusy;
+ by("source-archive").hidden=!history.length;
+ by("import-history").hidden=!history.length;by("import-history").disabled=sourceBusy||busy;
+ text("import-history",history.length+" Termine übernehmen");
+ const rows=onlyUpcoming?relevant:review;
+ by("source-review-heading").hidden=onlyUpcoming||!rows.length;
+ for(const r of rows){
+  const row=el("div","line-row"),content=el("div");content.append(el("h2","",r.venue),el("p","muted",r.rawDate+(r.review?" · "+r.reason:"")));
+  const b=el("button","secondary","Prüfen");b.type="button";b.onclick=()=>{closeDialog("source-dialog");openEvent({...r,visible:true,cancelled:false},r)};row.append(content,b);list.append(row)
  }
+ if(!rows.length&&(onlyUpcoming||!history.length))list.append(el("p","note","Keine offenen Terminvorschläge."));
+}
+function openSourceDialog(mode="all"){
+ sourceMode=mode;renderSources();openDialog("source-dialog")
 }
 async function scanSource(){
  if(sourceBusy||!booted)return;sourceBusy=true;sourceError="";renderSources();
@@ -465,7 +479,7 @@ async function scanSource(){
   if(data.source!=="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch"||!Number.isFinite(Date.parse(data.fetchedAt))||!Array.isArray(data.rows)||data.rows.length<3||data.rows.length>250||!data.rows.every(r=>/^[a-f0-9]{32}$/.test(r.sourceKey)&&typeof r.venue==="string"&&typeof r.rawDate==="string"))throw Error("Terminformat nicht erkannt. Es wurde nichts übernommen.");
   state=await mutate(s=>({...s,sourceScan:data}));
  }catch(e){sourceError=e.message||"Terminprüfung fehlgeschlagen."}
- finally{sourceBusy=false;if(screen==="exhibitions")renderSources()}
+ finally{sourceBusy=false;renderSources()}
 }
 async function importHistory(){
  if(busy||sourceBusy)return;
@@ -534,12 +548,12 @@ by("new-event").onclick=()=>openEvent();by("event-form").onsubmit=saveEvent;
 by("cancel-event-open").onclick=()=>{by("cancel-event-search").value="";text("cancel-event-error","");renderCancelEvents();openDialog("cancel-event-dialog")};
 by("cancel-event-search").oninput=renderCancelEvents;by("event-restore").onclick=restoreEvent;
 by("calendar-prev").onclick=()=>calendarCommand("prev");by("calendar-next").onclick=()=>calendarCommand("next");by("calendar-today").onclick=()=>calendarCommand("today");by("calendar-year").onchange=()=>calendarCommand("year",by("calendar-year").value);
-by("open-import").onclick=()=>openDialog("source-dialog");by("source-details").onclick=()=>openDialog("source-dialog");
+by("open-import").onclick=()=>openSourceDialog("upcoming");
 by("category-open").onclick=()=>openCategories(false);by("manage-categories-settings").onclick=()=>{closeDialog("profile-dialog");openCategories(true)};
 by("category-add").onclick=()=>startCategoryAction("categoryAdd");by("category-manage").onclick=()=>{categoryManager=!categoryManager;categoryAction=null;renderCategoryList()};by("category-back").onclick=()=>{categoryAction=null;text("category-error","");renderCategoryList()};by("category-form").onsubmit=saveCategory;
 by("scan-source").onclick=scanSource;by("import-history").onclick=importHistory;
 by("instagram-connect").onclick=()=>{closeDialog("profile-dialog");openDialog("instagram-setup-dialog")};
-by("open-sources").onclick=async()=>{closeDialog("profile-dialog");if(await route("exhibitions"))openDialog("source-dialog")};
+by("open-sources").onclick=async()=>{closeDialog("profile-dialog");if(await route("exhibitions"))openSourceDialog("all")};
 by("reset").onclick=async()=>{closeDialog("profile-dialog");if(await confirm("Testdaten zurücksetzen?","Alle auf diesem Browser hinzugefügten Bilder und Teständerungen werden entfernt. Die echten Websites bleiben unverändert.","Testdaten entfernen")){try{state=await reset();activeId=null;editing=null;dirty=false;setScreen("works");history.replaceState({studio:"works"},"","/");notify("Testdaten zurückgesetzt.")}catch(e){notify(e.message)}}};
 window.addEventListener("popstate",async e=>{
  for(const id of ["confirm-dialog","result-dialog","review-dialog","category-dialog","cancel-event-dialog","source-dialog","image-source-dialog","event-dialog","instagram-setup-dialog","profile-dialog","menu-dialog"])if(by(id).open){if(id==="confirm-dialog")settleConfirm(false);else closeDialog(id);history.pushState({studio:screen,id:activeId},"",screen==="editor"?"#werk="+encodeURIComponent(activeId):"#"+screen);return}

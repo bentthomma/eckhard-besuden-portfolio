@@ -141,7 +141,16 @@ export function pendingSourceRows(state){
  const existing=eventsFor(state),dismissed=new Set(state.dismissedSources||[]);
  return (state.sourceScan?.rows||[]).filter(r=>!dismissed.has(r.sourceKey)&&!existing.some(e=>e.sourceKey===r.sourceKey||(r.startDate===e.startDate&&r.endDate===e.endDate&&sourceName(r.venue)===sourceName(e.venue))));
 }
-export function importableHistory(state,today=localToday()){return pendingSourceRows(state).filter(r=>!r.review&&r.startDate&&r.endDate&&r.endDate<today)}
+function reliableSourceDates(r){return !r.review&&validDate(r.startDate)&&validDate(r.endDate)&&r.startDate<=r.endDate}
+export function sourceReviewGroups(state,today=localToday()){
+ const rows=pendingSourceRows(state);
+ const history=rows.filter(r=>reliableSourceDates(r)&&r.endDate<today);
+ const archived=new Set(history.map(r=>r.sourceKey));
+ const review=rows.filter(r=>!archived.has(r.sourceKey));
+ const relevant=review.filter(r=>reliableSourceDates(r)&&r.endDate>=today);
+ return {history,review,relevant}
+}
+export function importableHistory(state,today=localToday()){return sourceReviewGroups(state,today).history}
 export function acceptSourceRows(state,base,rooms,keys,{historicalOnly=false,today=localToday()}={}){
  const available=historicalOnly?importableHistory(state,today):pendingSourceRows(state).filter(r=>!r.review&&r.startDate&&r.endDate);
  const allowed=new Set(keys);let next=state;
