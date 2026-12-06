@@ -32,3 +32,16 @@
 #museum .focus,#museum .walk-stop{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 75px)}
 @media(max-width:680px){.brand{font-size:25px}.gallery-nav{bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px))}.gn-menu .gn-line{min-height:48px}.gn-panel{padding-top:11px}#museum .hint,#museum .focus,#museum .walk-stop{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px)}}
 @media(prefers-reduced-motion:reduce){.gallery-nav,.gn-body,.gn-line,.gn-row button{transition:none!important}}
+
+/* V3.8: one centered identity from the first painted frame through the title-origin reveal. */
+.loading{z-index:23;display:grid;place-items:center;background:#141310;color:#f8f6f0;padding:20px;text-align:center}
+.loading .simulation-identity{position:relative;width:100%;max-width:800px}
+.loading h1,#intro-title{font-family:var(--display-type);font-weight:normal;font-size:clamp(45px,8vw,120px);letter-spacing:-.055em;line-height:.91;text-align:center;margin:0}
+.simulation-status{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:clamp(20px,4vh,40px);width:min(520px,calc(100vw - 40px))}
+.simulation-label{font-size:13px;letter-spacing:.13em;color:#f3f0e8}
+.loading #load-status{font-size:12px;color:#c3bfb5;line-height:1.5;margin:8px 0}
+.loading .primary{background:#f3f0e8;color:#141310}
+.loading .secondary{background:#383631;color:#f3f0e8}
+#intro-title{color:#f8f6f0;opacity:1}
+#intro-title-dark{position:absolute;inset:0;color:#2a2721;clip-path:circle(0px at 50% 50%)}
+@media(max-height:480px){.loading h1,#intro-title{font-size:clamp(36px,7vh,68px)}.simulation-status{margin-top:14px}}
