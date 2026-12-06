@@ -1,0 +1,11 @@
+import {cp,rm,readFile,writeFile,access} from 'node:fs/promises';
+await import('../gallery-v2/build.mjs');
+const works=JSON.parse(await readFile('dist/works.json','utf8'));
+if(!Array.isArray(works)||!works.length)throw new Error('Missing artwork archive');
+for(const p of ['assets/bilder/schluesselwerke/Bild2-2020Seehasgrossultramarinblau.jpg','assets/bilder/schluesselwerke/Bild4-2017LeningraderVariante.jpg','assets/bilder/portrait/Eckhard20201210.jpg','assets/fonts/inter-400.woff2'])await access('dist/'+p);
+for(const p of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+p,{force:true});
+await cp('studio-v2/index.html','dist/index.html');
+await cp('studio-v2/studio.css','dist/studio.css');
+await cp('studio-v2/studio.js','dist/studio.js');
+await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
+console.log('Studio V2: '+works.length+' artworks; existing asset validation passed.');
