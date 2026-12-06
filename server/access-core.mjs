@@ -1,4 +1,4 @@
-import {createHash,randomBytes} from 'node:crypto';
+import {createHash,randomBytes,randomInt} from 'node:crypto';
 import {isIP} from 'node:net';
 export const COOKIE='__Host-besuden-session';
 export const CODE=/^[0-9a-f]{64}$/;
@@ -6,6 +6,9 @@ export const TOKEN=/^[A-Za-z0-9_-]{43}$/;
 export const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const digest=v=>createHash('sha256').update(v,'utf8').digest('hex');
 export const newCode=()=>randomBytes(32).toString('hex');
+export const PIN=/^[0-9]{4}$/;
+export const newPin=()=>String(randomInt(10000)).padStart(4,'0');
+export function pinDigest(role,key,pin){if(!allowedRole(role)||!CODE.test(key)||!PIN.test(pin))throw Error('Invalid PIN credential');return digest('besuden:'+role+':'+key+':'+pin)}
 export const newToken=()=>randomBytes(32).toString('base64url');
 export function cookie(token,maxAge){
  if(token&&!TOKEN.test(token))throw Error('Invalid session token');
