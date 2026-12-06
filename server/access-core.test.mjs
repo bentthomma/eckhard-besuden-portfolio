@@ -63,3 +63,19 @@ test('device setup requires matching PINs and a server-issued challenge',async()
  assert.equal((await deviceAction({headers:{cookie:namedCookie(ENROL_COOKIE,newToken(),600)}},res,sql,'enrol-finish',{pin:'0123',confirmPin:'0124'},info)).code,400);
  assert.ok(queries.every(q=>q.includes('rate_limits')));
 });
+
+test('owner and artist browser sessions remain independent and legacy owners migrate',async()=>{
+ const {getOwnerToken,getOwnerKey,ownerCookie,ownerKeyCookie,resolveBrowserSession,appendCookies}=await import('./access-core.mjs');
+ const a=newToken(),o=newToken(),k=newCode(),raw=ownerCookie(o,28800)+'; '+cookie(a,100)+'; '+ownerKeyCookie(k,100);
+ const map=new Map([[a,{role:'artist'}],[o,{role:'owner'}]]),lookup=async token=>map.get(token)||null;
+ assert.equal(getOwnerToken(raw),o);assert.equal(getOwnerKey(raw),k);
+ assert.equal((await resolveBrowserSession(raw,lookup)).row.role,'owner');
+ assert.equal((await resolveBrowserSession(raw,lookup,{ownerOnly:true})).token,o);
+ assert.equal((await resolveBrowserSession(cookie(a,100),lookup,{ownerOnly:true})).row,null);
+ assert.equal((await resolveBrowserSession(cookie(o,100),lookup,{ownerOnly:true})).migrate,true);
+ assert.equal((await resolveBrowserSession(ownerCookie(a,100)+'; '+cookie(a,100),lookup,{ownerOnly:true})).row,null);
+ map.delete(o);assert.equal((await resolveBrowserSession(raw,lookup)).row.role,'artist');
+ const headers={};const res={getHeader:k=>headers[k],setHeader:(k,v)=>{headers[k]=v}};
+ appendCookies(res,ownerCookie(o,100));appendCookies(res,cookie(a,100));assert.equal(headers['Set-Cookie'].length,2);
+ assert.match(ownerKeyCookie(k,100),/HttpOnly; Secure; SameSite=Lax/);
+});

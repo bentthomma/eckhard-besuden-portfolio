@@ -1,7 +1,7 @@
 import {neon} from '@neondatabase/serverless';
 import {readExhibitions,writeExhibition} from './event-service.mjs';
 import {deviceState,enrollmentState,deviceAction,listDevices,ownerDeviceAction,disconnectDevice} from './device-access.mjs';
-import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie} from './access-core.mjs';
+import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,getOwnerToken,getOwnerKey,ownerCookie,ownerKeyCookie,appendCookies,resolveBrowserSession} from './access-core.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,pinCandidates,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
@@ -29,27 +29,53 @@ async function session(sql,hash,info){
  }
  return row;
 }
-async function login(req,res,sql,b,info){
- const invalid='PIN oder persönlicher Link ungültig. Die Einladung kann auch deaktiviert sein.';
- const recovery=b.role==='owner'&&b.recovery===true&&typeof b.code==='string'&&CODE.test(b.code);
- const pinMode=b.role==='owner'&&typeof b.linkKey==='string'&&CODE.test(b.linkKey)&&typeof b.code==='string'&&PIN.test(b.code)&&!b.recovery;
- if(!recovery&&!pinMode)return error(res,401,invalid);
- const subject=digest(info.network||'unknown');
- const rate=await sql.query("INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) VALUES($1,$2,floor(extract(epoch from now())/600)::bigint,1) ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<15 RETURNING attempts",[b.role,subject]);
- if(!rate.length){res.setHeader('Retry-After','600');return error(res,429,'Zu viele Versuche. Bitte später erneut versuchen.')}
- const token=newToken(),maxAge=b.role==='owner'?8*3600:365*DAY;
- let row;
- if(recovery){
-  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $2,'owner',$3,$4,$5,now(),now()+($6::bigint * interval '1 second') FROM cfg WHERE owner_hash=$1 RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);row=rows[0]
- }else{
-  // Only the private owner link can consume the owner PIN budget.
-  const p=await pinCandidates(pinDigest('owner',b.linkKey,b.code));
-  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT owner_link_hash,owner_pin_hash,owner_pin_version FROM studio_access.config WHERE singleton FOR UPDATE), candidate AS MATERIALIZED (SELECT ((owner_pin_version=1 AND owner_pin_hash=$2) OR (owner_pin_version=2 AND owner_pin_hash=$3)) AS matched FROM cfg WHERE owner_link_hash=$1 AND owner_pin_hash IS NOT NULL), attempts AS (INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) SELECT 'pin-owner',$1,floor(extract(epoch from now())/86400)::bigint,1 FROM candidate ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<5 RETURNING attempts), upgraded AS (UPDATE studio_access.config SET owner_pin_hash=$3,owner_pin_version=2 WHERE singleton AND EXISTS(SELECT 1 FROM candidate WHERE matched) AND EXISTS(SELECT 1 FROM attempts) RETURNING singleton), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $4,'owner',$5,$6,$7,now(),now()+($8::bigint*interval '1 second') FROM upgraded RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT (SELECT jsonb_build_object('role',role,'expires_at',expires_at) FROM issued) AS session,EXISTS(SELECT 1 FROM candidate) AS valid_link,EXISTS(SELECT 1 FROM attempts) AS allowed",[digest(b.linkKey),p.legacy,p.strong,digest(token),info.device,info.browser,info.network,maxAge]);
-  const result=rows[0];if(result?.valid_link&&!result.allowed)return error(res,429,'Zu viele PIN-Versuche. Bitte morgen erneut versuchen.');
-  row=result?.session;
+async function rememberedOwner(req,sql){
+ const key=getOwnerKey(req.headers.cookie);
+ if(!key)return false;
+ const rows=await sql.query("SELECT 1 FROM studio_access.config WHERE singleton AND owner_link_hash=$1 AND owner_pin_hash IS NOT NULL",[digest(key)]);
+ return rows.length>0
+}
+async function browserSession(req,res,sql,info,ownerOnly=false){
+ const found=await resolveBrowserSession(req.headers.cookie,token=>session(sql,digest(token),info),{ownerOnly});
+ if(found.migrate){
+  const remaining=Math.max(0,Math.min(8*3600,Math.floor((Date.parse(found.row.expires_at)-Date.now())/1000)));
+  // Do not clear the original cookie here: a simultaneous enrollment may
+  // already be replacing it with an artist session.
+  if(remaining>0)appendCookies(res,ownerCookie(found.token,remaining))
  }
- if(!row)return error(res,401,invalid);
- res.setHeader('Set-Cookie',cookie(token,maxAge));return reply(res,200,publicSession(row));
+ return {...found,hash:found.token?digest(found.token):''}
+}
+async function login(req,res,sql,b,info){
+ const recovery=b.role==='owner'&&b.recovery===true&&typeof b.code==='string'&&CODE.test(b.code);
+ const explicit=typeof b.linkKey==='string'&&b.linkKey!=='';
+ const link=explicit?b.linkKey:getOwnerKey(req.headers.cookie);
+ const pinMode=b.role==='owner'&&typeof link==='string'&&CODE.test(link)&&typeof b.code==='string'&&PIN.test(b.code)&&!b.recovery;
+ if(!recovery&&!pinMode){
+  return error(res,401,b.recovery?'Bitte den ursprünglichen 64-stelligen Wiederherstellungscode eingeben.':'Öffne deinen persönlichen Verwaltungslink und gib deine vierstellige PIN ein.')
+ }
+ const subject=digest(info.network||'unknown'),scope=recovery?'owner-recovery':'owner-login';
+ const rate=await sql.query("INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) VALUES($1,$2,floor(extract(epoch from now())/600)::bigint,1) ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<15 RETURNING attempts",[scope,subject]);
+ if(!rate.length){res.setHeader('Retry-After','600');return error(res,429,'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.')}
+ const token=newToken(),maxAge=8*3600;
+ let row,remembered=false;
+ if(recovery){
+  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $2,'owner',$3,$4,$5,now(),now()+($6::bigint * interval '1 second') FROM cfg WHERE owner_hash=$1 RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);
+  row=rows[0];
+  if(!row)return error(res,401,'Wiederherstellungscode ungültig. Verwende den ursprünglichen persönlichen Verwaltungslink mit deiner PIN.');
+  remembered=await rememberedOwner(req,sql)
+ }else{
+  // A correct login must not consume one of the five daily PIN failure slots.
+  // The config lock serializes checks and upgrades across V1 and Studio.
+  const p=await pinCandidates(pinDigest('owner',link,b.code));
+  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT owner_link_hash,owner_pin_hash,owner_pin_version FROM studio_access.config WHERE singleton FOR UPDATE), candidate AS MATERIALIZED (SELECT ((owner_pin_version=1 AND owner_pin_hash=$2) OR (owner_pin_version=2 AND owner_pin_hash=$3)) AS matched FROM cfg WHERE owner_link_hash=$1 AND owner_pin_hash IS NOT NULL), admitted AS MATERIALIZED (SELECT matched FROM candidate WHERE COALESCE((SELECT attempts FROM studio_access.rate_limits WHERE scope='pin-owner-fail-v2' AND subject=$1 AND window_no=floor(extract(epoch from now())/86400)::bigint),0)<5), failed AS (INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) SELECT 'pin-owner-fail-v2',$1,floor(extract(epoch from now())/86400)::bigint,1 FROM admitted WHERE NOT matched ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<5 RETURNING attempts), upgraded AS (UPDATE studio_access.config SET owner_pin_hash=$3,owner_pin_version=2 WHERE singleton AND EXISTS(SELECT 1 FROM admitted WHERE matched) RETURNING singleton), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $4,'owner',$5,$6,$7,now(),now()+($8::bigint * interval '1 second') FROM upgraded RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT (SELECT jsonb_build_object('role',role,'expires_at',expires_at) FROM issued) AS session,EXISTS(SELECT 1 FROM candidate) AS valid_link,EXISTS(SELECT 1 FROM admitted) AS allowed",[digest(link),p.legacy,p.strong,digest(token),info.device,info.browser,info.network,maxAge]);
+  const result=rows[0];
+  if(result?.valid_link&&!result.allowed)return error(res,429,'Zu viele falsche PINs. Verwende deinen Wiederherstellungscode oder versuche es morgen erneut.');
+  row=result?.session;
+  if(!row)return error(res,401,'PIN oder persönlicher Verwaltungslink ungültig.');
+  remembered=true;appendCookies(res,ownerKeyCookie(link,365*DAY))
+ }
+ appendCookies(res,ownerCookie(token,maxAge));
+ return reply(res,200,{...publicSession(row),ownerRemembered:remembered})
 }
 async function ownerState(sql,hash,origin){
  // Only owner sessions can read device metadata.
@@ -77,12 +103,13 @@ export async function handle(req,res){
  if(!origin)return error(res,403,'Bitte die offizielle Studio-Adresse verwenden.');
  const sql=neon(process.env.STUDIO_ACCESS_DATABASE_URL);
  const op=typeof req.query?.op==='string'?req.query.op:'';
- const token=getToken(req.headers.cookie),hash=token?digest(token):'',info=clientInfo(req.headers);
+ const info=clientInfo(req.headers);
  try{
   if(req.method==='GET'){
-   if(!['session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
+   if(!['session','owner-session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
    if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
-   const row=await session(sql,hash,info);
+   const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session');
+   if(op==='owner-session')return reply(res,200,{...publicSession(row),ownerRemembered:await rememberedOwner(req,sql)});
    if(op==='session')return reply(res,200,{...publicSession(row),...(!row?await deviceState(req,sql):{}),enrolling:await enrollmentState(req,sql)});
    if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
    if(op==='manage'){
@@ -99,12 +126,30 @@ export async function handle(req,res){
   if(!originOK(req.headers,origin))return error(res,403,'Unzulässige Anfrage.');
   const b=bodyOf(req);if(!b)return error(res,400,'Ungültige Anfrage.');
   if(op==='login')return await login(req,res,sql,b,clientInfo(req.headers,b.device));
-  if(['enrol-start','enrol-finish','device-unlock'].includes(op))return await deviceAction(req,res,sql,op,b,clientInfo(req.headers,b.device));
-  if(op==='logout'){
-   if(hash)await sql.query('UPDATE studio_access.sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE token_hash=$1',[hash]);
-   if(b.disconnect===true){await disconnectDevice(req,sql);res.setHeader('Set-Cookie',[cookie('',0),namedCookie(DEVICE_COOKIE,'',0),namedCookie(ENROL_COOKIE,'',0)])}else res.setHeader('Set-Cookie',cookie('',0));return reply(res,200,{ok:true});
+  if(['enrol-start','enrol-finish','device-unlock'].includes(op)){
+   // Migrate a legacy owner cookie before a test device overwrites the artist slot.
+   await browserSession(req,res,sql,info,true);
+   return await deviceAction(req,res,sql,op,b,clientInfo(req.headers,b.device))
   }
-  const row=await session(sql,hash,info);
+  if(op==='logout'){
+   const raw=req.headers.cookie,dedicated=getOwnerToken(raw),ordinary=getToken(raw);
+   const role=allowedRole(b.role)?b.role:(await browserSession(req,res,sql,info)).row?.role||'artist';
+   if(role==='owner'){
+    const tokens=[...new Set([dedicated,ordinary].filter(Boolean).map(digest))];
+    if(tokens.length)await sql.query("UPDATE studio_access.sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE role='owner' AND token_hash=ANY($1::text[])",[tokens]);
+    // Retain the trusted browser's key for the next PIN unlock, unless
+    // explicitly asked to forget it. Artist credentials are independent.
+    appendCookies(res,ownerCookie('',0));
+    if(b.disconnect===true)appendCookies(res,ownerKeyCookie('',0));
+    if(ordinary){const legacy=await sql.query("SELECT 1 FROM studio_access.sessions WHERE token_hash=$1 AND role='owner'",[digest(ordinary)]);if(legacy.length)appendCookies(res,cookie('',0))}
+   }else{
+    if(ordinary)await sql.query("UPDATE studio_access.sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE role='artist' AND token_hash=$1",[digest(ordinary)]);
+    if(b.disconnect===true){await disconnectDevice(req,sql);appendCookies(res,namedCookie(DEVICE_COOKIE,'',0),namedCookie(ENROL_COOKIE,'',0))}
+    appendCookies(res,cookie('',0))
+   }
+   return reply(res,200,{ok:true});
+  }
+  const {row,hash}=await browserSession(req,res,sql,info,op!=='event-write');
   if(op==='event-write'){
    if(!row)return error(res,401,'Bitte erneut anmelden.');
    const result=await writeExhibition(sql,hash,sessionCondition,b);return reply(res,result.status,result.error?{error:result.error}:{event:result.event});
@@ -113,7 +158,7 @@ export async function handle(req,res){
   return await ownerChange(sql,hash,op,b,res);
  }catch(e){
   // Do not log request bodies, cookies, credentials, SQL values or driver errors.
-  console.error('Studio access operation failed',op);
+  console.error('Studio access operation failed',op,typeof e?.code==='string'&&/^[A-Z0-9_]{2,32}$/.test(e.code)?e.code:'internal');
   return error(res,503,'Zugang derzeit nicht verfügbar. Bitte erneut versuchen.');
  }
 }

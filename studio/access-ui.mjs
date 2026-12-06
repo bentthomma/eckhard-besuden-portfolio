@@ -20,14 +20,14 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
  let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null,editingInvite=null;
- let key=KEY.test(linkKey)?linkKey:'';
+ let key=KEY.test(linkKey)?linkKey:'',ownerRemembered=false;
  let ownerTimer=0,ownerEpoch=0,ownerSignature='',ownerPolling=false;
  const refreshInterval=5000;
  const controls=[...root.querySelectorAll('[data-pin-control]')];
  const fields=controls.map(n=>n.querySelector('input'));
  function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
  function updateButtons(){
-  if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='owner'&&!recovery&&!key)||(role==='artist'&&!key);
+  if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='owner'&&!recovery&&!key&&!ownerRemembered)||(role==='artist'&&!key);
   if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||!PIN.test($('device-confirm').value);
   if($('unlock-submit'))$('unlock-submit').disabled=busy||!PIN.test($('unlock-pin').value)
  }
@@ -56,11 +56,11 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
  function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
  function recoveryMode(){
-  const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Dein Zugang');text('owner-login-copy',recovery?'Dein bisheriger Verwaltungscode.':'Deine vierstellige PIN.');text('recovery-toggle',recovery?'Zurück zur PIN':'Zugang wiederherstellen');$('access-link-hint').hidden=Boolean(key||recovery);clearFields()
+  const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Dein Zugang');text('owner-login-copy',recovery?'Der ursprüngliche 64-stellige Wiederherstellungscode.':'Deine vierstellige Verwaltungs-PIN.');text('recovery-toggle',recovery?'Zurück zur PIN':'Mit Wiederherstellungscode anmelden');$('access-link-hint').hidden=Boolean(key||recovery||ownerRemembered);clearFields()
  }
  $('access-login').addEventListener('submit',e=>{e.preventDefault();run('access-error',async()=>{
   const code=$('access-code').value;
-  if(role==='owner'){await accessRequest('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});clearLink();await loadOwner()}
+  if(role==='owner'){const result=await accessRequest('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});ownerRemembered=result.ownerRemembered===true;clearLink();recovery=false;await loadOwner()}
   else{await accessRequest('enrol-start',{linkKey:key,pin:code});if(disposed)return;clearLink();show('device-setup')}
  })});
  if(role==='artist'){
@@ -109,7 +109,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
     ownerEpoch++;owner=null;closeInviteEditor();
     for(const id of ['issued-link','issued-pin','existing-link','invite-pin'])$(id).value='';
     for(const id of ['issued-invite','existing-link-box','invite-form'])$(id).hidden=true;
-    show('access-login');recoveryMode();error('access-error',{message:'Deine Verwaltungssitzung ist abgelaufen.'});
+    const current=await accessRequest('owner-session').catch(()=>null);if(disposed)return;ownerRemembered=current?.ownerRemembered===true;show('access-login');recoveryMode();error('access-error',{message:ownerRemembered?'Bitte bestätige deine Verwaltungs-PIN erneut.':'Bitte öffne deinen persönlichen Verwaltungslink erneut.'});
    }else liveStatus('Aktualisierung fehlgeschlagen. Erneuter Versuch …')
   }finally{ownerPolling=false;scheduleOwnerRefresh()}
  }
@@ -228,11 +228,11 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('existing-link-close').onclick=()=>{$('existing-link').value='';$('existing-link-box').hidden=true};
   $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
   $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-link-fallback').hidden=true;$('issued-invite').hidden=true;text('issued-status','');$('show-invite-form').focus({preventScroll:true})};
-  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});closeInviteEditor();$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;$('existing-link').value='';$('existing-link-box').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
+  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{role:'owner'});closeInviteEditor();$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;$('existing-link').value='';$('existing-link-box').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
  }
  async function boot(){
-  try{state=await accessRequest('session');if(disposed)return;
-   if(role==='owner'){if(state.authenticated&&state.role==='owner')await loadOwner();else{show('access-login');recoveryMode()}return}
+  try{state=await accessRequest(role==='owner'?'owner-session':'session');if(disposed)return;
+   if(role==='owner'){ownerRemembered=state.ownerRemembered===true;if(state.authenticated&&state.role==='owner'&&(!key||ownerRemembered))await loadOwner();else{show('access-login');recoveryMode()}return}
    const next=artistStage(state,linkKey);
    if(next==='access-connected'){connected();return}
    show(next);

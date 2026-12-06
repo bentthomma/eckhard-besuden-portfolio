@@ -80,3 +80,39 @@ export async function hardenPin(legacy,secret=process.env.STUDIO_PIN_PEPPER){
  return await new Promise((resolve,reject)=>scrypt(input,Buffer.from(legacy,'hex'),32,{N:32768,r:8,p:3,maxmem:64*1024*1024},(e,key)=>e?reject(e):resolve(key.toString('hex'))))
 }
 export async function pinCandidates(legacy){return {legacy,strong:await hardenPin(legacy)}}
+
+// Separate administrator authentication from an enrolled artist's browser.
+export const OWNER_COOKIE='__Host-besuden-owner-session';
+export const OWNER_KEY_COOKIE='__Host-besuden-owner-key';
+function readPrivateCookie(raw,name,pattern){
+ if(typeof raw!=='string'||raw.length>8192)return '';
+ const matches=raw.split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'=')).map(x=>x.slice(name.length+1));
+ return matches.length===1&&pattern.test(matches[0])?matches[0]:''
+}
+export const getOwnerToken=raw=>readPrivateCookie(raw,OWNER_COOKIE,TOKEN);
+export const getOwnerKey=raw=>readPrivateCookie(raw,OWNER_KEY_COOKIE,CODE);
+function privateCookie(name,value,age,pattern){
+ if(value&&!pattern.test(value)||!Number.isSafeInteger(age)||age<0)throw Error('Invalid private cookie');
+ return name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age
+}
+export const ownerCookie=(token,age)=>privateCookie(OWNER_COOKIE,token,age,TOKEN);
+export const ownerKeyCookie=(key,age)=>privateCookie(OWNER_KEY_COOKIE,key,age,CODE);
+export function appendCookies(res,...values){
+ const existing=res.getHeader('Set-Cookie');
+ const all=Array.isArray(existing)?existing:existing?[existing]:[];
+ res.setHeader('Set-Cookie',[...all,...values])
+}
+// The session's actual database role, never its cookie name alone, grants access.
+export async function resolveBrowserSession(raw,lookup,{ownerOnly=false}={}){
+ const dedicated=getOwnerToken(raw),ordinary=getToken(raw);
+ if(dedicated){
+  const row=await lookup(dedicated);
+  if(row?.role==='owner')return {row,token:dedicated,migrate:false}
+ }
+ if(ordinary&&ordinary!==dedicated){
+  const row=await lookup(ordinary);
+  if(row?.role==='owner')return {row,token:ordinary,migrate:true};
+  if(!ownerOnly&&row?.role==='artist')return {row,token:ordinary,migrate:false}
+ }
+ return {row:null,token:'',migrate:false}
+}
