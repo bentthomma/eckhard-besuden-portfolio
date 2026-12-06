@@ -1,24 +1,32 @@
-// Original, browser-local synthetic voice and restrained electronic cues.
-// No character imitation and no external audio request. Autoplay is best-effort.
-export function createSimulationAudio({root,button,caption}){
- let enabled=false,ctx=null,phase='initializing',last='',utterance=null;
+// V4.3 Signal — checked-in, reproducible original system announcements.
+// Audio never controls scene readiness. One Web Audio context, one voice at a time.
+const LINES=Object.freeze({initializing:'Gallery simulation. Initializing.',construct:'Constructing gallery.',interface:'Interface online.',ready:'Environment ready.'});
+const CLIPS=['initializing','construct','ready'];
+const NOTES={initializing:[196,247,330],construct:[220,294,370],interface:[392,523],ready:[440,660]};
+export function createSimulationAudio({root,button,menuButton,caption}){
+ let enabled=false,ctx=null,loadPromise=null,phase='initializing',begun=false,finished=false,failed=false,voice=null,queue=[],paused=false;
+ const buffers=new Map(),spoken=new Set(),tones=new Set();
  try{enabled=localStorage.getItem('besuden-simulation-audio')==='on'}catch{}
- const synth=window.speechSynthesis,Audio=window.AudioContext||window.webkitAudioContext;
- function ui(){button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Ton aus':'Ton aktivieren'}
- function tone(freq,time,length=.12,volume=.04){if(!ctx||ctx.state!=='running')return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(freq,time);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.025);g.gain.exponentialRampToValueAtTime(.0001,time+length);o.connect(g);g.connect(ctx.destination);o.start(time);o.stop(time+length+.02);o.onended=()=>{o.disconnect();g.disconnect()}}
- const lines={initializing:'Gallery simulation initializing.',construct:'Constructing environment.',interface:'Interface online.',ready:'Environment ready.'};
- function play(force=false){if(!enabled||document.hidden||!lines[phase]||(!force&&last===phase))return;last=phase;
-  if(ctx?.state==='running'){const t=ctx.currentTime+.035;const notes=phase==='ready'?[440,660]:phase==='construct'?[220,294,370]:[196,247,330];notes.forEach((f,i)=>tone(f,t+i*.11,.16,.032))}
-  if(synth&&typeof SpeechSynthesisUtterance==='function'){try{synth.cancel();utterance=new SpeechSynthesisUtterance(lines[phase]);utterance.lang='en-US';utterance.rate=.88;utterance.pitch=.78;utterance.volume=.77;const voices=synth.getVoices();const voice=voices.find(v=>v.localService&&/^en[-_]/i.test(v.lang))||voices.find(v=>/^en[-_]/i.test(v.lang));if(voice)utterance.voice=voice;synth.speak(utterance)}catch{}}
- }
- function activate(){if(!enabled)return;try{if(Audio){ctx??=new Audio();if(ctx.state!=='running')ctx.resume().then(()=>{if(enabled&&ctx?.state==='running')play(true)}).catch(()=>{})}}catch{}play(true)}
- function toggle(){enabled=!enabled;try{localStorage.setItem('besuden-simulation-audio',enabled?'on':'off')}catch{}ui();if(enabled)activate();else{try{synth?.cancel();ctx?.suspend()?.catch(()=>{})}catch{}}}
- button.addEventListener('click',toggle);ui();
- function setPhase(next){if(next===phase)return;phase=next;if(caption)caption.textContent=lines[next]||'Resolving scene.';play()}
- function pause(){try{synth?.cancel();ctx?.suspend()?.catch(()=>{})}catch{}}
- function resume(){if(enabled){try{ctx?.resume()?.catch(()=>{})}catch{}}}
- function finish(){setPhase('ready');root.dataset.ready='true'}
- // Saved preference permits an attempt, not a promise that the browser plays it.
- if(enabled)activate();
- return{setPhase,finish,pause,resume,get enabled(){return enabled}};
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ const running=()=>!!ctx&&ctx.state==='running';
+ function ui(){const state=!enabled?'muted':failed?'unavailable':!running()?'blocked':buffers.size!==CLIPS.length?'loading':'ready';root.dataset.audio=state;const label=!enabled||state==='blocked'?'Ton aktivieren':state==='unavailable'?'Ton nicht verfügbar':'Ton aus';for(const b of [button,menuButton])if(b){b.setAttribute('aria-pressed',String(enabled&&running()&&!failed));const text=b.querySelector('.sound-menu-label');if(text)text.textContent=label;else b.textContent=label}}
+ function stop(){queue=[];if(voice){const source=voice;voice=null;source.onended=null;try{source.stop()}catch{}try{source.disconnect()}catch{}}for(const o of tones){try{o.stop()}catch{}}tones.clear()}
+ function tone(freq,time,length=.14,volume=.028){if(!running()||!enabled||paused)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(freq,time);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.024);g.gain.exponentialRampToValueAtTime(.0001,time+length);o.connect(g);g.connect(ctx.destination);tones.add(o);o.start(time);o.stop(time+length+.02);o.onended=()=>{tones.delete(o);o.disconnect();g.disconnect()}}
+ function cue(name){if(!running()||!enabled||paused)return;const t=ctx.currentTime+.025;(NOTES[name]||[]).forEach((f,i)=>tone(f,t+i*.10))}
+ function drain(){if(!enabled||paused||document.hidden||!running()||failed||voice||buffers.size!==CLIPS.length)return;const name=queue.shift();if(!name)return;if(spoken.has(name)){drain();return}const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffers.get(name);gain.gain.value=.72;source.connect(gain);gain.connect(ctx.destination);voice=source;spoken.add(name);root.dataset.voice=name;source.onended=()=>{if(voice===source){voice=null;delete root.dataset.voice}source.disconnect();gain.disconnect();drain()};source.start()}
+ function enqueue(name){if(!CLIPS.includes(name)||spoken.has(name)||queue.includes(name))return;if(name==='ready')queue=queue.filter(n=>n==='ready');queue.push(name);drain()}
+ function warm(){if(loadPromise||!ctx)return loadPromise;loadPromise=Promise.all(CLIPS.map(async name=>{const response=await fetch('/audio/'+name+'.mp3',{cache:'force-cache'});if(!response.ok)throw Error('Voice asset missing');const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(!Number.isFinite(buffer.duration)||buffer.duration<.2||buffer.duration>8)throw Error('Invalid voice duration');buffers.set(name,buffer)})).then(()=>{ui();drain()}).catch(()=>{failed=true;stop();ui()});return loadPromise}
+ function current(){if(!enabled||failed||paused||!running())return;if(finished)return;const name=phase==='interface'?null:phase;if(name)enqueue(name);cue(phase)}
+ function activate(){if(!enabled)return;if(!Audio){failed=true;ui();return}try{if(!ctx){ctx=new Audio();ctx.onstatechange=()=>{ui();if(running()){drain()}}}warm();if(!running())ctx.resume().then(()=>{ui();current();drain()}).catch(()=>ui());else{ui();current();drain()}}catch{failed=true;ui()}}
+ function toggle(){if(failed)return;if(enabled&&!running()){activate();return}enabled=!enabled;try{localStorage.setItem('besuden-simulation-audio',enabled?'on':'off')}catch{}if(enabled)activate();else{stop();delete root.dataset.voice;try{ctx?.suspend()?.catch(()=>{})}catch{}ui()}}
+ for(const b of [button,menuButton])b?.addEventListener('click',toggle);ui();
+ function begin(){if(begun)return;begun=true;if(enabled)activate()}
+ function setPhase(next){if(next===phase)return;phase=next;if(caption)caption.textContent=LINES[next]||'Resolving scene.';if(enabled){cue(next);if(running())enqueue(next)}}
+ function pause(){if(paused)return;paused=true;try{ctx?.suspend()?.catch(()=>{})}catch{}}
+ function resume(){paused=false;if(enabled){try{ctx?.resume()?.then(()=>{ui();drain()}).catch(()=>{})}catch{}}}
+ function finish(skipped=false){if(finished)return;finished=true;if(skipped){stop();delete root.dataset.voice;phase='ready';if(caption)caption.textContent=LINES.ready}else setPhase('ready');root.dataset.ready='true';ui()}
+ function abort(){finished=true;stop();delete root.dataset.voice;root.dataset.ready='true';if(caption)caption.textContent='Simulation unavailable.'}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else resume()});
+ // Preference is remembered, but playback needs browser permission or a user gesture.
+ return{begin,setPhase,finish,abort,pause,resume,get enabled(){return enabled}};
 }
