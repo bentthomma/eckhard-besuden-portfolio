@@ -146,3 +146,6 @@ html.gallery-intro-running[data-genesis-top="visible"] .simulation-hud{animation
 @keyframes signal-online{0%{filter:brightness(.65)}28%{filter:brightness(1.3)}45%{filter:brightness(.8)}70%,100%{filter:none}}
 @media(max-width:680px){.simulation-hud{top:62px;width:calc(100vw - 24px);max-width:450px;padding:6px 8px 2px;gap:3px}.compass-top,.simulation-hud #room-name{font-size:10px}.compass-belt{height:37px}.compass-mark{font-size:10px;min-width:34px}.compass-selection{grid-template-columns:40px 1fr 40px}.compass-selection button{min-height:36px}#compass-target{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html.gallery-intro-running .simulation-hud{animation:none!important}}
+
+/* Genesis must keep its timeline even when a GPU cannot copy the framebuffer. */
+#gallery-intro[data-render-mode="fade"]{background:rgba(0,0,0,var(--genesis-black,1))}
