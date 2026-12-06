@@ -136,6 +136,9 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
   const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs'];
   const fixtures=new Map();
   for(const name of [...cssFiles,...moduleFiles])fixtures.set('/'+name,await readFile(new URL(name,root),'utf8'));
+  // The integration branch shares camera presets via view-v44. Serve its
+  // real source when present; workers retain their frozen baseline imports.
+  try{fixtures.set('/view-v44.mjs',await readFile(new URL('view-v44.mjs',root),'utf8'))}catch(error){if(error.code!=='ENOENT')throw error}
   // Use the actual project typeface when available. No network or third-party assets.
   for(const name of ['ApfelGrotezk-Regular.woff2','OrticaLinear-Light.woff2']){
     const path='/assets/fonts/collletttivo/'+name;
@@ -234,9 +237,20 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         const actual=await markState();
         assert.equal(actual.target,'random',JSON.stringify({width,yaw,actual}));
         assert(await hud.locator('[data-destination="random"]').isVisible(),JSON.stringify({width,yaw,actual}));
+        const intervals=await hud.locator('.compass-mark:visible').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,right:r.right}}).sort((a,b)=>a.x-b.x));
+        for(let j=1;j<intervals.length;j++)assert(intervals[j].x>=intervals[j-1].right+5.5,JSON.stringify({width,yaw,intervals}));
       }
       await page.evaluate(()=>{document.activeElement?.blur();window.compassFixture.state.yaw=0;window.compassFixture.update()});
       console.log('VISUAL_COMPASS_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+      if(width===1100){
+        // Resize the same mounted HUD instead of relying on clean page loads.
+        await page.setViewportSize({width:360,height:620});
+        await page.waitForFunction(()=>document.querySelector('#simulation-compass').getBoundingClientRect().width<360);
+        const resized=await hud.boundingBox();assert(resized.x>=0&&resized.x+resized.width<=360);
+        await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
+        assert.equal(await hud.locator('#compass-prev').evaluate(e=>getComputedStyle(e).fontSize),'24px');
+        assert.equal(await hud.locator('.compass-needle').evaluate(e=>getComputedStyle(e).forcedColorAdjust),'none');
+      }
     }finally{await page.close()}
   }
   assert.deepEqual(errors,[]);

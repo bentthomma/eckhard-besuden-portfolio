@@ -156,6 +156,16 @@ html.gallery-intro-running:not([data-genesis-top="visible"]) #simulation-compass
 #simulation-compass #compass-prev:hover::after,
 #simulation-compass #compass-next:hover::after { width: 10px; height: 17px; }
 @media (forced-colors: active) {
+  #simulation-compass.simulation-hud {
+    --hud-ink: CanvasText; --hud-key: Canvas;
+    color: CanvasText; text-shadow: none;
+  }
+  #simulation-compass :is(.compass-ticks,.compass-needle,.compass-mark i) {
+    forced-color-adjust: none;
+  }
+  #simulation-compass :is(.compass-mark span,.compass-selection button) {
+    -webkit-text-stroke: 0; text-shadow: none;
+  }
   #simulation-compass #compass-prev, #simulation-compass #compass-next {
     font-size: 24px;
   }
