@@ -54,7 +54,7 @@ function dimensions(){
  // Match the central width of the justified exhibition layout.
  const {width:introWidth,height:introHeight}=identitySize(g);
  const veil=document.getElementById('canvas-veil'),cut=document.getElementById('canvas-cutout');
- if(veil&&cut){const w=g.w,h=g.h,cx=w/2,cy=h/2,r=Math.hypot(cx,cy)*1.12;veil.setAttribute('viewBox',`0 0 ${w} ${h}`);for(const n of veil.querySelectorAll('rect,mask')){n.setAttribute('width',w);n.setAttribute('height',h);}cut.setAttribute('d',`M ${cx} ${cy-r} a ${r} ${r} 0 1 1 0 ${2*r} a ${r} ${r} 0 1 1 0 ${-2*r} Z`);}
+ if(veil&&cut){const w=g.w,h=g.h,cx=w/2,cy=h/2,r=Math.hypot(cx,cy)*1.18;veil.setAttribute('viewBox',`0 0 ${w} ${h}`);for(const n of veil.querySelectorAll('rect,mask,foreignObject')){n.setAttribute('width',w);n.setAttribute('height',h);}cut.setAttribute('d',`M ${cx} ${cy-r} a ${r} ${r} 0 1 1 0 ${2*r} a ${r} ${r} 0 1 1 0 ${-2*r} Z`);}
  root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');
  root.style.setProperty('--preview-identity-h',Math.max(1,introHeight-pad*2)+'px');
 }

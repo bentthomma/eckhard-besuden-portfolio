@@ -4,7 +4,7 @@
 #canvas-veil{display:none;position:fixed;inset:0;z-index:50;width:100%;height:100%;pointer-events:none}
 .canvas-preview:not(.canvas-complete) #canvas-veil{display:block}
 .canvas-preview #canvas-cutout{transform-box:view-box;transform-origin:50% 50%;transform:scale(0)}
-.canvas-running:not(.canvas-complete) #canvas-cutout{animation:canvas-open var(--intro-canvas-duration,2800ms) var(--motion-ease) both}
+.canvas-running:not(.canvas-complete) #canvas-cutout{animation:canvas-open var(--intro-canvas-duration,2800ms) var(--motion-ease) var(--intro-canvas-start,3200ms) both}
 @keyframes canvas-open{from{transform:scale(0)}to{transform:scale(1)}}
 .canvas-preview #initial-identity{background:transparent}
 
@@ -17,7 +17,7 @@
 .canvas-preview .world-art.loaded{animation:none!important;transform:none}
 .canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:opacity var(--motion-load,480ms) var(--motion-ease)}
 .canvas-preview:not(.canvas-complete) .gallery-dock .dock-pill{opacity:0}
-.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) var(--motion-ease) calc(var(--intro-dock-start,7200ms) - var(--motion-elapsed)) both}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) var(--motion-ease) calc(var(--intro-dock-start,10400ms) - var(--motion-elapsed)) both}
 @keyframes canvas-pill{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}
 .canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}
@@ -56,7 +56,7 @@
 /* The art-space box is only an anchor. The paper is sized by the live text's
    intrinsic dimensions, plus an em-based margin. Neither width nor height of
    the white silhouette is independently assigned. */
-.world-intro{--identity-type-size:clamp(20px,min(12.9vw,12.6vh),112px)}
+:root{--identity-type-size:clamp(20px,min(12.9vw,12.6vh),112px)}
 .spatial-stage .world-intro{z-index:3;isolation:isolate;overflow:visible;background:transparent;padding:0;pointer-events:none;opacity:1;visibility:visible}
 .world-intro .module-copy,
 .canvas-preview #initial-identity .module-copy,
@@ -85,3 +85,10 @@
 .space-fullscreen .spatial-stage .world-art{box-shadow:0 1px 2px #26211b12,0 3px 8px #26211b0b;outline-color:#26211b0b}
 #spatial-banner:empty{display:none!important}
 @media(max-height:460px){.world-intro .module-eyebrow{margin:3px 0}.world-intro .module-line{font-size:10px}}
+
+/* White wordmark shares the black surface's exact mask. */
+.dark-intro{width:100%;height:100%;display:grid;place-items:center;text-align:center;pointer-events:none;color:#fff}
+.dark-intro-wordmark{font:300 var(--identity-type-size)/.99 var(--serif);letter-spacing:-.047em;text-transform:uppercase;opacity:0}
+.dark-intro-wordmark span{display:block;white-space:nowrap}
+.canvas-running .dark-intro-wordmark{animation:dark-wordmark var(--intro-dark-duration,1320ms) var(--motion-ease) var(--intro-dark-start,180ms) both}
+@keyframes dark-wordmark{from{opacity:0}to{opacity:1}}
