@@ -330,6 +330,59 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         assert.equal(result.idleWrites,0,JSON.stringify(result));
         assert(result.yaw>Math.PI*4,JSON.stringify(result));
         console.log('COMPASS_MOTION_METRICS:'+JSON.stringify(result));
+        // Repeat rapid camera rotation with every destination selected, both
+        // along a moving path and across the antipode. No native lock request
+        // is made here; that belongs to the full integration browser test.
+        const all=await page.evaluate(async()=>{
+          const {DESTINATIONS,compassProjection}=await import('/simulation-compass.mjs');
+          const {manualStep}=await import('/manual-motion.mjs');
+          const {angularStep,segmentClear,walkable}=await import('/walk-core.mjs');
+          const f=window.compassFixture,root=document.querySelector('#simulation-compass');
+          const stage=document.querySelector('#stage'),readout=document.querySelector('#compass-target');
+          let samples=0,maxError=0,minGap=Infinity;
+          const targets=[];
+          for(const d of DESTINATIONS){
+            stage.dataset.mouseLook='off';f.state.context={};f.state.position={x:0,z:8.55};f.state.yaw=0;
+            f.compass.select(d.id);f.update();
+            targets.push(root.dataset.target);
+            let velocity={x:0,z:0},yaw=0,yawVelocity=0,goalYaw=0;
+            const keys=new Set(['KeyW','KeyD','ShiftLeft']);
+            stage.dataset.mouseLook='relative';
+            for(let i=0;i<144;i++){
+              goalYaw+=.07;
+              const a=angularStep(yaw,goalYaw,yawVelocity,1/60,{response:.095,maxRate:6.4});
+              yaw=a.value;yawVelocity=a.velocity;
+              const old=f.state.position,step=manualStep(old,velocity,keys,yaw,1/60);
+              if(!walkable(step.position)||!segmentClear(old,step.position))throw Error('unsafe sample');
+              velocity=step.velocity;f.state.position=step.position;f.state.yaw=yaw;
+              f.state.context={pitch:.25*Math.sin(i/18),lookActive:true};f.update();
+              const active=root.querySelector('[data-active="true"]');
+              if(active.hidden||root.dataset.target!==d.id||active.getAttribute('aria-disabled')!=='true'||getComputedStyle(active).visibility!=='visible')throw Error('missing selected cue '+d.id+' at '+i);
+              if(root.dataset.distance==='')throw Error('missing route distance '+d.id);
+              const rail=root.querySelector('#compass-marks').getBoundingClientRect(),pin=active.querySelector('i').getBoundingClientRect();
+              const expected=rail.left+rail.width*compassProjection(Number(root.dataset.displayBearing))/100;
+              maxError=Math.max(maxError,Math.abs(pin.left+pin.width/2-expected));
+              const boxes=[...root.querySelectorAll('.compass-mark:not([hidden])')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.x-b.x);
+              for(let j=1;j<boxes.length;j++)minGap=Math.min(minGap,boxes[j].x-boxes[j-1].right);
+              samples++;
+            }
+          }
+          stage.dataset.mouseLook='off';f.state.context={};f.state.position={x:0,z:8.55};f.state.yaw=0;f.compass.select('random');f.update();
+          if(readout.getAttribute('aria-disabled')!=='false')throw Error('readout did not become available');
+          const other=root.querySelector('.compass-mark[data-active="false"]:not([hidden])');
+          if(!other)throw Error('no alternate focus target');
+          other.focus();stage.dataset.mouseLook='relative';f.state.context={lookActive:true};
+          // Rotate until that particular nonselected label leaves the belt.
+          for(let i=1;i<=24&&!other.hidden;i++){f.state.yaw=i*Math.PI/12;f.update()}
+          if(!other.hidden||document.activeElement!==readout)throw Error('lost focus during rotation');
+          stage.dataset.mouseLook='off';f.state.context={};f.update();
+          if(document.activeElement!==readout||readout.getAttribute('aria-disabled')!=='false')throw Error('lost focus after release');
+          return{targets,samples,maxError,minGap};
+        });
+        assert.deepEqual(all.targets,['center','random','new','water','collection','search']);
+        assert.equal(all.samples,864);
+        assert(all.maxError<.2,JSON.stringify(all));assert(all.minGap>=5.5,JSON.stringify(all));
+        console.log('COMPASS_ALL_TARGETS_MOTION:'+JSON.stringify(all));
         // Resize the same mounted HUD instead of relying on clean page loads.
         await page.setViewportSize({width:360,height:620});
         await page.waitForFunction(()=>document.querySelector('#simulation-compass').getBoundingClientRect().width<360);
