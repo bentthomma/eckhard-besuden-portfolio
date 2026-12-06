@@ -60,3 +60,20 @@
 @media(prefers-reduced-motion:reduce){.spatial-stage .world-intro{transition:none!important}}
 
 .canvas-running:not(.canvas-complete) .spatial-stage .world-intro{background-color:var(--paper)}
+
+/* V1: brighter gallery paper and a soft, permanent title island. The mask
+   belongs to the paper only, so letters never lose contrast at its rim. */
+.space-fullscreen{--paper:#fff}
+.spatial-stage .world-intro,
+.canvas-preview .spatial-stage .world-intro,
+.canvas-running:not(.canvas-complete) .spatial-stage .world-intro{
+ background:transparent;-webkit-mask-image:none;mask-image:none
+}
+.spatial-stage .world-intro::before{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:#fff;
+ -webkit-mask-image:radial-gradient(circle closest-side,#000 0%,#000 82%,rgba(0,0,0,.72) 91%,transparent 100%);
+ mask-image:radial-gradient(circle closest-side,#000 0%,#000 82%,rgba(0,0,0,.72) 91%,transparent 100%);
+}
+.spatial-stage .world-intro .module-copy{position:relative}
+.space-fullscreen .spatial-stage .world-art{box-shadow:0 1px 2px #26211b12,0 3px 8px #26211b0b;outline-color:#26211b0b}
+#spatial-banner:empty{display:none!important}

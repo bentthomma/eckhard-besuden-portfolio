@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {geometry,screenBox,LIMITS} from './components/world-layout.mjs';
-import {packWorld,packedWindow,packedAnchor,rebasePacked,visibleArtArea,openingEdgeDistances} from './components/packed-world.mjs';
+import {packWorld,packedWindow,packedAnchor,rebasePacked,visibleArtArea,openingEdgeDistances,editorialClearance,identityDiameter} from './components/packed-world.mjs';
 const works=Array.from({length:758},(_,i)=>({file:i+'.jpg',category:'abstract',width:160+(i%7)*75,height:140+(i%5)*90}));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
 test('all originals appear once in the finite periodic layout',()=>{const w=packWorld(works,geometry(1440,900));const ids=w.items.filter(i=>i.cell.kind==='work').map(i=>i.cell.index);assert.equal(ids.length,758);assert.equal(new Set(ids).size,758);});
@@ -16,7 +16,7 @@ test('opening edge checks account for a designed gutter without masking larger v
 test('opening is exclusively artwork and the title, including the periodic seam',()=>{
  for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1440,900],[2560,1080]]){
   const g=geometry(w,h),world=packWorld(works,g);
-  for(const cy of [-h*.29,0,h*.29,world.periodY,-world.periodY]){
+  for(const cy of [-h*1.95,-h,-h*.29,0,h*.29,h,h*1.95,world.periodY,-world.periodY]){
    const visible=packedWindow(world,{x:0,y:cy},0,1000).filter(i=>i.visible);
    assert.ok(visible.every(i=>i.cell.kind==='work'||i.cell.id==='intro'));
   }
@@ -24,7 +24,9 @@ test('opening is exclusively artwork and the title, including the periodic seam'
   for(const id of ['about','exhibitions','partner','contact'])assert.ok(packedAnchor(world,id,{x:0,y:0}));
   const b=world.items.find(i=>i.cell.id==='contact').box;
   const clearance=Math.min(...[-world.periodY,0,world.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));
-  assert.ok(clearance>=h*1.75-1e-6,'contact too close '+clearance);
+  assert.ok(clearance>=h*editorialClearance('contact')-1e-6,'contact too close '+clearance);
+  for(const item of world.items.filter(i=>i.cell.kind==='module'&&i.cell.id!=='intro')){const b=item.box;const d=Math.min(...[-world.periodY,0,world.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));assert.ok(d>=h*editorialClearance(item.cell.id)-1e-6,item.cell.id+' too close');}
+  near(world.intro.box.width,identityDiameter(g));assert.ok(world.gap>=7&&world.gap<=16);
  }
 });
 test('small catalogues remain full of artworks without invented module anchors',()=>{

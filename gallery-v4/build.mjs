@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir,cp,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
-import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances} from './components/packed-world.mjs';
+import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances,editorialClearance} from './components/packed-world.mjs';
 const root=process.cwd(), out=path.join(root,'dist');
 const rawSource=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(rawSource)||!rawSource.length)throw new Error('No artwork metadata');
@@ -49,7 +49,8 @@ for(const [w,h] of viewports){
  const contacts=packed.items.filter(i=>i.cell.id==='contact');
  if(contacts.length!==1)throw Error('Expected exactly one contact island');
  const cb=contacts[0].box,contactClearance=Math.min(...[-packed.periodY,0,packed.periodY].map(y=>Math.max(0,cb.y+y,-(cb.y+cb.height+y))));
- if(contactClearance<h*1.75-1e-6)throw Error('Contact too close to opening '+w+'x'+h);
+ if(contactClearance<h*editorialClearance('contact')-1e-6)throw Error('Contact too close to opening '+w+'x'+h);
+ for(const item of packed.items.filter(i=>i.cell.kind==='module'&&i.cell.id!=='intro')){const b=item.box;const clearance=Math.min(...[-packed.periodY,0,packed.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));if(clearance<h*editorialClearance(item.cell.id)-1e-6)throw Error('Editorial island too close: '+item.cell.id+' '+w+'x'+h);}
  const edgeDistances=openingEdgeDistances(packedItems,g,camera);
  if(!boxes.length||Object.values(edgeDistances).some(d=>d>packed.gap+1e-6))throw Error('Packed opening leaves more than one designed gutter at '+w+'x'+h+': '+JSON.stringify(edgeDistances));
  checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{edgeDistances,openingEditorial:openingEditorial.length,contactClearance,visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});

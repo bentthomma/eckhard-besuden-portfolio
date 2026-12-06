@@ -1,5 +1,6 @@
 import {INTRO,elapsedAt,entryOffset} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
+import {identityDiameter} from './packed-world.mjs';
 import {titleFrontFrames} from './title-front.mjs';
 const root=document.documentElement;
 let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
@@ -41,7 +42,7 @@ export function alignArtwork(el,box,g){
 function dimensions(){
  const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(6,Math.min(18,window.innerWidth*.012));
  // Match the central width of the justified exhibition layout.
- const introWidth=Math.min(g.w*.61,g.h*.59,430);
+ const introWidth=identityDiameter(g);
  const veil=document.getElementById('canvas-veil'),cut=document.getElementById('canvas-cutout');
  if(veil&&cut){const w=g.w,h=g.h,cx=w/2,cy=h/2,r=Math.hypot(cx,cy)*1.12;veil.setAttribute('viewBox',`0 0 ${w} ${h}`);for(const n of veil.querySelectorAll('rect,mask')){n.setAttribute('width',w);n.setAttribute('height',h);}cut.setAttribute('d',`M ${cx} ${cy-r} a ${r} ${r} 0 1 1 0 ${2*r} a ${r} ${r} 0 1 1 0 ${-2*r} Z`);}
  root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');

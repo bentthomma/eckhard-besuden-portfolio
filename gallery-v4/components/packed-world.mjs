@@ -1,11 +1,14 @@
 import {clamp} from '../gallery-core.mjs';
 import {MODULES,screenBox,intersects} from './world-layout.mjs';
+// Opening protection is measured in full viewport heights from the title, including the repeating seam.
+export const editorialClearance=id=>id==='contact'?5:id==='partner'?4:2.5;
+export const identityDiameter=g=>Math.min(g.w*.66,g.h*.64,480);
 // Justified artwork rows, laid out once per catalogue or viewport change.
 // Exact aspect ratios, no crops; one shared gutter in both axes.
 export function packWorld(works,g,{identity=true}={}){
- const gap=clamp(Math.min(g.w,g.h)*.012,5,11),naturalH=clamp(Math.min(g.h*.37,g.w*.72),112,420);
+ const gap=clamp(Math.min(g.w,g.h)*.018,7,16),naturalH=clamp(Math.min(g.h*.37,g.w*.72),112,420);
  const periodX=Math.max(g.w*3.25,naturalH*10.5);
- const introWidth=Math.min(g.w*.61,g.h*.59,430);
+ const introWidth=identityDiameter(g);
  const cells=[];
  // Keep the opening art-first. The contact island is deliberately rare.
  const editorial=MODULES.filter(id=>id!=='contact');
@@ -14,7 +17,7 @@ export function packWorld(works,g,{identity=true}={}){
  for(let i=0;i<works.length;i++){
   const work=works[i],ratio=Number(work.width)/Number(work.height);
   cells.push({kind:'work',work,index:i,ratio:Number.isFinite(ratio)&&ratio>0?ratio:1});
-  if(i>=23&&(i-23)%12===0&&i<works.length-24)cells.push({kind:'module',id:editorial[Math.floor((i-23)/12)%editorial.length],ratio:g.w<600?1.18:1.6});
+  if(i>=47&&(i-47)%12===0&&i<works.length-48)cells.push({kind:'module',id:editorial[Math.floor((i-47)/12)%editorial.length],ratio:g.w<600?1.18:1.6});
   if(i===contactAfter&&works.length>=48)cells.push({kind:'module',id:'contact',ratio:g.w<600?1.18:1.6});
  }
  if(!cells.length)return {rows:[],periodX,periodY:1,items:[],anchors:new Map(),gap,g};
@@ -49,7 +52,7 @@ export function packWorld(works,g,{identity=true}={}){
   for(const band of bands){
    const bottom=top+band.height;
    const distance=Math.min(...[-period,0,period].map(shift=>Math.max(0,top+shift,-bottom-shift)));
-   const cells=band.cells.filter(cell=>cell.kind==='work'||cell.id==='intro'||distance>=g.h*(cell.id==='contact'?1.75:.80));
+   const cells=band.cells.filter(cell=>cell.kind==='work'||cell.id==='intro'||distance>=g.h*editorialClearance(cell.id));
    if(cells.length!==band.cells.length)changed=true;
    if(cells.length)kept.push(cells);
    top=bottom+gap;

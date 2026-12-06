@@ -64,7 +64,7 @@ function setDockPanel(next,{focus=false}={}){
  if(focus){if(target){const first=next==='menu'?nav.querySelector('[aria-current=page]'):search;first?.focus({preventScroll:true});}else if(previous==='menu')focusDockButton(dockMore);else if(previous==='filter')focusDockButton(dockSearch);}
 }
 function setupDock(){
- dockMenu.append($('.wordmark'),nav,$('#language'),$('#spatial-banner'));
+ dockMenu.append($('.wordmark'),nav,$('#language'));
  dockFilter.append($('.tools'),$('#view-tools'));
  syncPreviewElement(dock);dock.hidden=false;document.documentElement.classList.add('dock-ready');updateDockPage();
  if(new URLSearchParams(location.search).get('pill')==='damico'){
@@ -112,7 +112,7 @@ function renderMore(){
  if(first)wallA=makeWall();else if(!wallB)wallB=makeWall();
  const wall=first?wallA:wallB,fragment=document.createDocumentFragment();
  for(;shown<end;shown++)fragment.append(createTile(view[shown]));
- wall.append(fragment);layoutWall(wall);if(first&&category.value==='all'&&!search.value.trim())installBanner();updateCount();checkMore();
+ wall.append(fragment);layoutWall(wall);if(shown===view.length&&category.value==='all'&&!search.value.trim()&&!gallery.querySelector('.partner'))installBanner();updateCount();checkMore();
 }
 function checkMore(){if(loadQueued||mode!=='wall'||page!=='works'||shown>=view.length||!all.length||!('IntersectionObserver' in window))return;loadQueued=true;requestAnimationFrame(()=>{loadQueued=false;if(mode==='wall'&&page==='works'&&shown<view.length&&rect(sentinel).top<innerHeight+400)renderMore();});}
 function filter(){
@@ -195,7 +195,7 @@ async function init(){
  installMotionPreview({onFinish:()=>spatial.finishIntro(),reduced});document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();byKey=new Map(all.map(w=>[workKey(w),w]));view=all;wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;
  gallery.querySelectorAll('.art').forEach(b=>tileMap.set(b.dataset.key,b));if(wallA){resize?.observe(wallA);layoutWall(wallA);}updateCategories();
- if(shown)installBanner();updateCount();const banner=$('#partner-template').content.cloneNode(true);$('#spatial-banner').append(banner);spatial.setWorks(view);$('#view-tools').hidden=false;setupDock();setMode('space');document.getElementById('initial-identity')?.remove();if(reduced.matches)spatial.finishIntro();if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))checkMore();},{rootMargin:'400px'});observer.observe(sentinel);}
+ if(shown&&shown===view.length)installBanner();updateCount();spatial.setWorks(view);$('#view-tools').hidden=false;setupDock();setMode('space');document.getElementById('initial-identity')?.remove();if(reduced.matches)spatial.finishIntro();if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))checkMore();},{rootMargin:'400px'});observer.observe(sentinel);}
  route();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact'].includes(lab))navigate(lab);if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');
  }catch(e){console.error(e);finishPreview();document.getElementById('initial-identity')?.remove();text(count,t('Galerie konnte nicht geladen werden.','Gallery could not be loaded.'));more.hidden=true;}
 }
