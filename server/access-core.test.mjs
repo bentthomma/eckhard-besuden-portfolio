@@ -31,3 +31,35 @@ test('invitation rename and remove validate input and report the database result
  assert.match(queries.at(-1).q,/studio_access.remove_person_access\(\$1,\$2::uuid\)/);
  assert.deepEqual(queries.at(-1).params,[hash,id]);
 });
+
+test('explicit invitation always requires PIN even with an owner or artist session',async()=>{
+ const {artistStage}=await import('../studio/access-ui.mjs');
+ const key=newCode();
+ for(const role of ['owner','artist']){
+  assert.equal(artistStage({authenticated:true,role},key),'access-login');
+  assert.equal(artistStage({authenticated:true,role,enrolling:true},key),'access-login');
+ }
+ assert.equal(artistStage({authenticated:true},'invalid'),'access-missing');
+ assert.equal(artistStage({authenticated:true}),'access-connected');
+ assert.equal(artistStage({authenticated:true,enrolling:true}),'device-setup');
+ assert.equal(artistStage({registered:true}),'device-unlock');
+ assert.equal(artistStage({},key),'access-login');
+});
+test('PIN verifiers use independent secret and memory-hard version 2 derivation',async()=>{
+ const {hardenPin}=await import('./access-core.mjs');
+ const legacy=newCode(),secret=newCode();
+ const a=await hardenPin(legacy,secret);
+ assert.match(a,CODE);assert.notEqual(a,legacy);
+ assert.equal(await hardenPin(legacy,secret),a);
+ assert.notEqual(await hardenPin(legacy,newCode()),a);
+ await assert.rejects(hardenPin(legacy,'bad'));
+});
+test('device setup requires matching PINs and a server-issued challenge',async()=>{
+ const {deviceAction}=await import('./device-access.mjs'),{ENROL_COOKIE,namedCookie}=await import('./access-core.mjs');
+ const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
+ const queries=[],sql={query:async(q,p)=>{queries.push(q);return [{attempts:1}]}};
+ const info={network:null};
+ assert.equal((await deviceAction({headers:{}},res,sql,'enrol-finish',{pin:'0123',confirmPin:'0123'},info)).code,401);
+ assert.equal((await deviceAction({headers:{cookie:namedCookie(ENROL_COOKIE,newToken(),600)}},res,sql,'enrol-finish',{pin:'0123',confirmPin:'0124'},info)).code,400);
+ assert.ok(queries.every(q=>q.includes('rate_limits')));
+});

@@ -116,7 +116,7 @@ test('invitation creation clears errors without displaying fallback error and pr
  assert.match(u,/e==null\?'':e.message\|\|'Bitte erneut versuchen\.'/);
  assert.match(u,/error\(id,null\)/);
  const mutation=u.slice(u.indexOf('async function ownerRun('),u.indexOf('async function copy(id)'));assert.ok(mutation.includes('if(result.linkKey)revealReceipt(result);'));assert.ok(mutation.includes('try{await loadOwner()'));assert.ok(mutation.indexOf('if(result.linkKey)revealReceipt(result);')<mutation.indexOf('try{await loadOwner()'));
- assert.match(u,/if\(stage!=='owner-panel'\)show\('owner-panel'/);
+ assert.match(u,/if\(!wasOpen\)show\('owner-panel'/);
  assert.match(h,/id="issued-link-fallback" hidden/);
  assert.match(u,/if\(id==='issued-link'\)\$\('issued-link-fallback'\).hidden=false/);
  assert.match(h,/id="issued-status"[^>]*role="status"/);
@@ -130,4 +130,16 @@ test('invitation edit is explicit and deletion requires confirmation',()=>{
  assert.match(u,/ownerRun\('invite-delete',\{id:editingInvite.id,confirm:true\}\)/);
  assert.doesNotMatch(u,/i.enabled\?'Abschalten':'Aktivieren'/);
  assert.match(s,/'invite-rename','invite-delete'/);
+});
+
+test('device list refresh is bounded, visibility-aware and does not re-enter the owner panel',()=>{
+ const u=readFileSync('studio/access-ui.mjs','utf8');
+ assert.match(u,/const refreshInterval=5000/);
+ assert.match(u,/stage==='owner-panel'&&!document.hidden\)ownerTimer=setTimeout/);
+ assert.match(u,/if\(busy\|\|ownerPolling\)/);
+ assert.match(u,/epoch!==ownerEpoch/);
+ assert.match(u,/if\(wasOpen&&signature===ownerSignature\)return/);
+ assert.match(u,/if\(document.hidden\)stopOwnerRefresh/);
+ assert.match(u,/if\(next==='access-connected'\)\{connected\(\);return\}/);
+ assert.match(u,/confirmPin:\$\('device-confirm'\)\.value/);
 });

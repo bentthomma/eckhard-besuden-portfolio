@@ -68,3 +68,5 @@
 #invite-delete-confirmation .access-note{font-size:14px;line-height:1.55}
 @media(hover:hover) and (pointer:fine){.access-shell .access-delete-primary:hover:not(:disabled){background:#7e4038!important}}
 @media(max-width:520px){.invite-edit{padding:12px}.invite-edit-actions{gap:3px}}
+
+#device-live-status{margin:4px 0 10px;font-size:12px;color:var(--access-muted)}

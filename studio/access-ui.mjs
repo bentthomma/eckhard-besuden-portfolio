@@ -1,6 +1,14 @@
 const PIN=/^[0-9]{4}$/,KEY=/^[a-f0-9]{64}$/;
 const V1='https://eckhard-besuden.vercel.app';
 const roles=['artist','owner'];
+// An explicit invitation is never satisfied by an unrelated existing session.
+export function artistStage(state,invitation=''){
+ if(invitation)return KEY.test(invitation)?'access-login':'access-missing';
+ if(state?.enrolling)return 'device-setup';
+ if(state?.authenticated)return 'access-connected';
+ if(state?.registered)return 'device-unlock';
+ return 'access-missing'
+}
 function parseKey(){const raw=location.hash.slice(1);if(raw.startsWith('einladung='))return raw.slice(10);return new URLSearchParams(raw).get('key')||''}
 export async function accessRequest(op,body){
  const r=await fetch('/api/studio-access?op='+op,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),credentials:'same-origin',cache:'no-store'});
@@ -13,6 +21,8 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
  let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null,editingInvite=null;
  let key=KEY.test(linkKey)?linkKey:'';
+ let ownerTimer=0,ownerEpoch=0,ownerSignature='',ownerPolling=false;
+ const refreshInterval=5000;
  const controls=[...root.querySelectorAll('[data-pin-control]')];
  const fields=controls.map(n=>n.querySelector('input'));
  function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
@@ -25,7 +35,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  for(const n of controls){const field=n.querySelector('input');field.addEventListener('input',()=>{if(!(role==='owner'&&recovery&&field.id==='access-code'))field.value=field.value.replace(/\D/g,'').slice(0,4);paint(n);updateButtons()});paint(n)}
  const views=['access-loading','access-missing','access-login','device-setup','device-unlock','access-connected','owner-panel'];
  function show(id,{focus=true}={}){
-  if(disposed)return;animation?.cancel();stage=id;for(const v of views)if($(v))$(v).hidden=v!==id;
+  if(disposed)return;animation?.cancel();stage=id;if(role==='owner'&&id!=='owner-panel'){stopOwnerRefresh();ownerSignature=''}for(const v of views)if($(v))$(v).hidden=v!==id;
   clearFields();
   const node=$(id);if(node?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animation=node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
   if(focus&&matchMedia('(pointer:fine)').matches)node?.querySelector('input:not([readonly])')?.focus({preventScroll:true})
@@ -38,10 +48,10 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  }
  async function run(id,fn){
   if(busy||disposed)return;
-  busy=true;updateButtons();updateOwnerButtons();error(id,null);
+  busy=true;if(role==='owner'){ownerEpoch++;stopOwnerRefresh()}updateButtons();updateOwnerButtons();error(id,null);
   if(id==='owner-error')status();
   try{await fn()}catch(e){if(!disposed)error(id,e)}
-  finally{busy=false;if(!disposed){updateButtons();updateOwnerButtons()}}
+  finally{busy=false;if(!disposed){updateButtons();updateOwnerButtons();scheduleOwnerRefresh()}}
  }
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
  function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
@@ -54,15 +64,55 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   else{await accessRequest('enrol-start',{linkKey:key,pin:code});if(disposed)return;clearLink();show('device-setup')}
  })});
  if(role==='artist'){
-  $('device-setup').addEventListener('submit',e=>{e.preventDefault();run('device-error',async()=>{const pin=$('device-pin').value;if(!PIN.test(pin)||pin!==$('device-confirm').value)throw Error('Die PINs müssen übereinstimmen.');await accessRequest('enrol-finish',{pin});connected()})});
+  $('device-setup').addEventListener('submit',e=>{e.preventDefault();run('device-error',async()=>{const pin=$('device-pin').value;if(!PIN.test(pin)||pin!==$('device-confirm').value)throw Error('Die PINs müssen übereinstimmen.');await accessRequest('enrol-finish',{pin,confirmPin:$('device-confirm').value});connected()})});
   $('device-unlock').addEventListener('submit',e=>{e.preventDefault();run('unlock-error',async()=>{await accessRequest('device-unlock',{pin:$('unlock-pin').value});connected()})});
   $('change-device').onclick=()=>{if(key)show('access-login');else show('access-missing')};
  }else $('recovery-toggle').onclick=()=>{recovery=!recovery;recoveryMode();$('access-code').focus()};
  function row(name,description,actions){const r=document.createElement('div');r.className='owner-row';const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
  const stamp=s=>s?new Date(s).toLocaleDateString('de-DE'):'–';
- async function loadOwner(){
-  owner=await accessRequest('manage');if(stage!=='owner-panel')show('owner-panel',{focus:false});
-  const invites=$('invite-list'),devices=$('device-list');invites.replaceChildren();devices.replaceChildren();
+ function stopOwnerRefresh(){clearTimeout(ownerTimer);ownerTimer=0}
+ function scheduleOwnerRefresh(delay=refreshInterval){
+  stopOwnerRefresh();
+  if(role==='owner'&&!disposed&&stage==='owner-panel'&&!document.hidden)ownerTimer=setTimeout(refreshOwner,delay)
+ }
+ function liveStatus(message=''){
+  if($('device-live-status')){$('device-live-status').textContent=message;$('device-live-status').hidden=!message}
+ }
+ function onOwnerVisibility(){
+  if(document.hidden)stopOwnerRefresh();
+  else if(stage==='owner-panel')refreshOwner()
+ }
+ async function refreshOwner(){
+  if(disposed||role!=='owner'||stage!=='owner-panel'||document.hidden)return;
+  if(busy||ownerPolling){scheduleOwnerRefresh();return}
+  ownerPolling=true;const epoch=ownerEpoch;
+  try{
+   await loadOwner({background:true,epoch});
+   if(epoch===ownerEpoch)liveStatus()
+  }catch(e){
+   if(disposed||epoch!==ownerEpoch||stage!=='owner-panel')return;
+   if(e.status===401||e.status===403){
+    ownerEpoch++;owner=null;closeInviteEditor();
+    for(const id of ['issued-link','issued-pin','existing-link','invite-pin'])$(id).value='';
+    for(const id of ['issued-invite','existing-link-box','invite-form'])$(id).hidden=true;
+    show('access-login');recoveryMode();error('access-error',{message:'Deine Verwaltungssitzung ist abgelaufen.'});
+   }else liveStatus('Aktualisierung fehlgeschlagen. Erneuter Versuch …')
+  }finally{ownerPolling=false;scheduleOwnerRefresh()}
+ }
+ async function loadOwner({background=false,epoch=ownerEpoch}={}){
+  const next=await accessRequest('manage');
+  if(disposed||epoch!==ownerEpoch||background&&(busy||stage!=='owner-panel'))return;
+  const wasOpen=stage==='owner-panel';owner=next;
+  if(!wasOpen)show('owner-panel',{focus:false});
+  scheduleOwnerRefresh();
+  const signature=JSON.stringify([owner.invitations,owner.connected_devices,owner.devices]);
+  if(wasOpen&&signature===ownerSignature)return;
+  ownerSignature=signature;
+  const invites=$('invite-list'),devices=$('device-list');
+  // Keep focused controls stable on background refresh; never replay the page reveal.
+  const focused=document.activeElement,focusRow=focused?.closest?.('.owner-row');
+  if(background&&focusRow&&root.contains(focusRow)){ownerSignature='';return}
+  invites.replaceChildren();devices.replaceChildren();
   for(const i of owner.invitations||[]){
    const blocked=i.attempts>=5,actions=[];
    if(i.link_available&&i.enabled)actions.push(['Link kopieren',()=>copyInvitation(i)]);
@@ -171,15 +221,16 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  async function boot(){
   try{state=await accessRequest('session');if(disposed)return;
    if(role==='owner'){if(state.authenticated&&state.role==='owner')await loadOwner();else{show('access-login');recoveryMode()}return}
-   if(state.authenticated){connected();return}
-   if(state.enrolling&&!key){show('device-setup');return}
-   if(state.registered&&!key){show('device-unlock');if(state.locked)error('unlock-error',{message:'Dieser Browser ist gesperrt. Bitte bei Ben melden.'});return}
-   show(key?'access-login':'access-missing')
+   const next=artistStage(state,linkKey);
+   if(next==='access-connected'){connected();return}
+   show(next);
+   if(next==='device-unlock'&&state.locked)error('unlock-error',{message:'Dieser Browser ist gesperrt. Bitte bei Ben melden.'})
   }catch(e){if(role==='owner'){show('access-login');recoveryMode();error('access-error',e)}else{show(key?'access-login':'access-missing');if(key)error('access-error',e)}}
  }
- const controller={dispose(){disposed=true;animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
+ if(role==='owner'){document.addEventListener('visibilitychange',onOwnerVisibility);window.addEventListener('focus',onOwnerVisibility);window.addEventListener('pageshow',onOwnerVisibility)}
+ const controller={dispose(){disposed=true;ownerEpoch++;stopOwnerRefresh();document.removeEventListener('visibilitychange',onOwnerVisibility);window.removeEventListener('focus',onOwnerVisibility);window.removeEventListener('pageshow',onOwnerVisibility);animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
  root._besudenAccess=controller;boot();return controller
 }
-if(document.documentElement.dataset.accessRole){
+if(typeof document!=='undefined'&&document.documentElement.dataset.accessRole){
  const role=document.documentElement.dataset.accessRole,root=document.querySelector('.access-shell');if(root)mountAccess(root,{role,onConnected:role==='artist'?()=>{if(!location.hostname.includes('-studio.'))location.assign('/#works')}:undefined})
 }

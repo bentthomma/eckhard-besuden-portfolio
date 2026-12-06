@@ -19,7 +19,7 @@ async function openEnrollment({key='',unlock=false}={}){
 }
 function handleInvite(){const key=inviteKey();if(key){openEnrollment({key})}else if(location.hash==='#studio-verbinden'){openEnrollment({unlock:false})}}
 modal?.querySelector('.access-modal-close')?.addEventListener('click',()=>modal.close());
-modal?.addEventListener('close',()=>{mount?.dispose();mount=null;const shell=modal.querySelector('.access-shell');if(shell){const fresh=shell.cloneNode(true);for(const field of fresh.querySelectorAll('input'))field.value='';shell.replaceWith(fresh)}if(inviteKey())history.replaceState(history.state,'',location.pathname+'#works')});
+modal?.addEventListener('close',()=>{mount?.dispose();mount=null;const shell=modal.querySelector('.access-shell');if(shell){const fresh=shell.cloneNode(true);for(const field of fresh.querySelectorAll('input'))field.value='';shell.replaceWith(fresh)}if(inviteKey())history.replaceState(history.state,'',location.pathname+'#works');refreshAccess()});
 button?.addEventListener('click',async()=>{await refreshAccess();if(session?.authenticated)location.assign('/atelier/');else if(session?.registered)openEnrollment({unlock:true})});
 refreshAccess();handleInvite();window.addEventListener('hashchange',handleInvite);window.addEventListener('pageshow',refreshAccess);window.addEventListener('focus',refreshAccess);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()});
