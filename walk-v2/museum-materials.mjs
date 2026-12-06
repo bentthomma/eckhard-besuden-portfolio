@@ -157,9 +157,9 @@ diffuseColor.rgb=museumShoulder(diffuseColor.rgb);`);
   m.onBeforeCompile=shader=>{
    shader.uniforms.revealBase={value:ROOM_HEIGHTS[room]};
    shader.uniforms.revealDepth={value:-LIGHT_Y};
-   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying float vRevealY;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\\nvRevealY=(modelMatrix*vec4(position,1.0)).y;');
-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nuniform float revealBase;\\nuniform float revealDepth;\\nvarying float vRevealY;')
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying float vRevealY;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvRevealY=(modelMatrix*vec4(position,1.0)).y;');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float revealBase;\nuniform float revealDepth;\nvarying float vRevealY;')
     .replace('#include <map_fragment>',`#include <map_fragment>
 float revealT=smoothstep(0.0,1.0,clamp((vRevealY-revealBase)/revealDepth,0.0,1.0));
 diffuseColor.rgb*=mix(vec3(.34,.337,.329),vec3(.70,.694,.676),revealT);`);
