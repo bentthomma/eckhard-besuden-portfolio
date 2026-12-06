@@ -11,3 +11,6 @@ export function previewRect(w,h,ratio){const compact=w<=760||h<=500,margin=compa
 export function flipTransform(from,to){return 'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')'}
 
 export const MOTION=Object.freeze({entry:2200,open:920,close:760,phase:380,curve:"cubic-bezier(.42,0,.22,1)"});
+
+// Original website is the comparison baseline; never count it as a new design.
+export function displayPreviews(data){return [data.legacy,...customerPreviews(data)]}

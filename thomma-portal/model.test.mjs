@@ -20,3 +20,6 @@ test('typography provenance: original wordmark and regenerated first display pro
 import {latestUpdate,groupedReferences} from './dossier.mjs';
 test('legacy website is a separate comparison, not an active customer design',()=>{assert.equal(data.legacy.label,'V2016');assert.equal(data.legacy.preview,'https://www.eckhard-besuden.de/');assert.equal(customerPreviews(data).length,3);assert(!customerPreviews(data).some(i=>i.id===data.legacy.id))});
 test('dossier groups all sources once and prioritizes latest deployed change',()=>{const refs=data.dossier.themes.flatMap(t=>groupedReferences(data,t.id));assert.equal(refs.length,12);assert.equal(new Set(refs.map(r=>r.url)).size,12);assert.equal(latestUpdate(data).id,'v1');assert.equal(data.dossier.scope.length,3)});
+
+import {displayPreviews} from './model.mjs';
+test('original V2016 is the first visible comparison and all four previews are unique',()=>{const p=displayPreviews(data);assert.deepEqual(p.map(x=>x.id),['v2016','v1','v2','admin-demo']);assert.equal(new Set(p.map(x=>x.preview)).size,4);assert.equal(customerPreviews(data).length,3)});
