@@ -10,5 +10,8 @@ export function titleFrontClip(box,radius,organic=true){
 }
 export function titleFrontFrames(box,g,organic=true){return [{clipPath:titleFrontClip(box,.001,organic)},{clipPath:titleFrontClip(box,titleFrontRadius(g),organic)}];}
 
-// Production reveal uses one viewport-sized surface, not one mask per artwork.
-export function sharedFrontFrames(g){return [{clipPath:'circle(0px at 50% 50%)'},{clipPath:`circle(${titleFrontRadius(g)}px at 50% 50%)`}];}
+// One soft alpha mask, not a hard clipping edge. Its opaque core must cover
+// the furthest viewport corner before the browser removes the mask.
+export const SOFT_FRONT_SOLID=.70;
+export function softFrontDiameter(g){return Math.ceil(2*(Math.hypot(g.w/2,g.h/2)+16)/SOFT_FRONT_SOLID);}
+export function sharedFrontFrames(g){const d=softFrontDiameter(g);return [{maskSize:'0px 0px'},{maskSize:`${d}px ${d}px`}];}
