@@ -310,53 +310,119 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 @media (hover:none) and (pointer:coarse){.gallery-controls .wheel-mode{display:none}.gallery-controls button{min-width:38px;padding:0 6px}.gallery-controls #gallery-scale-reset{min-width:42px}}
 @media(max-width:560px){.gallery-controls .wheel-mode span{display:none}.gallery-controls button{min-width:35px;padding:0 5px}.gallery-controls #gallery-scale-reset{min-width:42px}.gallery-controls{gap:1px}}
 @media(max-width:370px) and (hover:none) and (pointer:coarse){.gallery-controls .guide-help{min-width:32px}.gallery-controls .gallery-scale{gap:0}.gallery-controls #gallery-scale-reset{min-width:38px}}
-/* Once-only guide with a real artwork demonstration and pause control. */
-#gallery-guide{position:fixed;inset:0;margin:0;padding:clamp(16px,4vw,42px);border:0;background:transparent;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;color:var(--ink);box-sizing:border-box}
-#gallery-guide[open]{display:grid;place-items:center}
-#gallery-guide::backdrop{background:#29272440;animation:guide-backdrop var(--motion-panel) var(--motion-ease) both}
+/* The guide is a compact, single demonstration with three selectable
+   gestures. The real artwork proportions stay intact in its miniature wall. */
+#gallery-guide{position:fixed;inset:0;margin:0;padding:max(70px,calc(env(safe-area-inset-top) + 66px)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border:0;background:transparent;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;color:var(--ink);box-sizing:border-box}
+#gallery-guide[open]{display:grid;place-items:safe center}
+#gallery-guide::backdrop{background:#2927244d;animation:guide-backdrop var(--motion-panel) var(--motion-ease) both}
 @keyframes guide-backdrop{from{opacity:0}to{opacity:1}}
-.guide-panel{position:relative;box-sizing:border-box;max-width:880px;width:100%;background:#f9f8f5;border-radius:30px;padding:clamp(24px,4vw,46px);box-shadow:0 22px 80px #29272424;font-family:var(--sans)}
-.guide-panel h2{font:300 clamp(32px,4.2vw,50px)/1.05 var(--serif);letter-spacing:-.04em;margin:0 30px 28px 0}
-.guide-close{position:absolute;right:12px;top:12px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit}
-.guide-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);gap:clamp(18px,3vw,38px);align-items:center}
-.guide-instructions{display:grid;gap:20px}
-.guide-step{display:flex;align-items:center;gap:13px;min-width:0}
-.guide-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border:1px solid #d9d4ca;border-radius:17px;color:#514b42}
-.guide-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
-.guide-step strong{font:600 15px/1.3 var(--sans)}
-.guide-step p{margin:3px 0 0;font:14px/1.42 var(--sans);color:var(--muted)}
-#gallery-guide[data-device=touch] .guide-mouse,#gallery-guide[data-device=mouse] .guide-touch{display:none}
-.guide-demo{position:relative;width:100%;aspect-ratio:1.2;border:1px solid #e1dcd4;border-radius:20px;overflow:hidden;background:white;isolation:isolate}
-.guide-demo-art{position:absolute;inset:-12%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;transform-origin:center}
-.guide-demo-art img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
-.guide-demo::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 12px 4px #fff}
-.guide-demo-cursor{position:absolute;left:58%;top:49%;width:28px;height:28px;z-index:2;pointer-events:none}
-.guide-demo-touch{position:absolute;inset:0;z-index:2;pointer-events:none}
-.guide-demo-touch i{position:absolute;left:42%;top:50%;width:19px;height:19px;border-radius:50%;border:2px solid white;background:#514b42a0}
-.guide-demo-touch i+i{left:58%}
-.guide-demo-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font:11px/1.3 var(--sans);color:var(--muted)}
-#guide-play{border:1px solid #d5d0c8;border-radius:999px;background:transparent;padding:8px 12px;min-height:36px;font:12px var(--sans);color:var(--ink)}
-#guide-dismiss{display:block;width:fit-content;min-height:50px;margin:28px 0 0 auto;padding:0 22px;border:0;border-radius:999px;background:#292724;color:white;font:15px var(--sans)}
-#gallery-guide[open] .guide-demo-art{animation:guide-camera 8s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-demo-cursor{animation:guide-cursor 8s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-demo-touch i{animation:guide-demo-left 8s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-demo-touch i+i{animation:guide-demo-right 8s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-move svg{animation:guide-move 4s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-pinch-left{animation:guide-finger-left 4s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-pinch-right{animation:guide-finger-right 4s var(--motion-ease) infinite}
-#gallery-guide[open] .guide-click-ring{transform-origin:24px 22px;animation:guide-click 4s var(--motion-ease) infinite}
-#gallery-guide[data-playing=false] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-move svg,.guide-pinch-left,.guide-pinch-right,.guide-click-ring){animation-play-state:paused}
-@keyframes guide-camera{0%,8%{transform:none}25%{transform:translate(-7%,5%)}46%,56%{transform:translate(-7%,5%) scale(1.42)}79%,88%{transform:scale(.83)}100%{transform:none}}
-@keyframes guide-cursor{0%,8%{transform:none}25%{transform:translate(-24px,18px)}46%,56%{transform:translate(-24px,18px) scale(1.05)}79%,88%{transform:translate(12px,-12px)}100%{transform:none}}
-@keyframes guide-demo-left{0%,25%,100%{transform:none}46%,56%{transform:translate(-26px,19px)}79%,88%{transform:translate(6px,-4px)}}
-@keyframes guide-demo-right{0%,25%,100%{transform:none}46%,56%{transform:translate(26px,-19px)}79%,88%{transform:translate(-6px,4px)}}
-@keyframes guide-move{0%,100%{transform:none}35%{transform:translate(3px,-3px)}70%{transform:translate(-3px,3px)}}
-@keyframes guide-finger-left{0%,100%{transform:none}45%,65%{transform:translate(-3px,3px)}}
-@keyframes guide-finger-right{0%,100%{transform:none}45%,65%{transform:translate(3px,-3px)}}
-@keyframes guide-click{0%,30%,100%{opacity:0;transform:scale(.65)}50%{opacity:1;transform:scale(1)}75%{opacity:0;transform:scale(1.35)}}
-@media(max-width:650px){.guide-layout{grid-template-columns:1fr;gap:20px}.guide-panel{padding:22px 20px;border-radius:24px}.guide-panel h2{font-size:32px;margin-bottom:22px}.guide-instructions{gap:13px}.guide-demo{aspect-ratio:1.9}.guide-step p{font-size:13px}.guide-icon{width:45px;height:45px}#gallery-guide{padding:64px 12px 20px;place-items:start center}#gallery-guide[open]{align-items:start}#guide-dismiss{width:100%;margin-top:22px}}
-@media(max-height:480px) and (orientation:landscape){#gallery-guide{padding:12px}.guide-panel{padding:18px 22px}.guide-panel h2{font-size:30px;margin-bottom:14px}.guide-instructions{gap:8px}.guide-demo{aspect-ratio:1.85}#guide-dismiss{margin-top:14px}}
-@media(prefers-reduced-motion:reduce){#gallery-guide[open] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-move svg,.guide-pinch-left,.guide-pinch-right,.guide-click-ring),#gallery-guide::backdrop{animation:none!important}.gallery-controls,.gallery-controls button{transition:none!important}}
+#gallery-guide .guide-panel{position:relative;box-sizing:border-box;width:100%;max-width:790px;background:#fbfaf7;border:1px solid #e6e1d9;border-radius:24px;padding:clamp(20px,3vw,32px);box-shadow:0 14px 56px #2927241c;font-family:var(--sans)}
+#gallery-guide .guide-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:0;border:0;background:none}
+#gallery-guide h2{font:300 clamp(29px,3.3vw,40px)/1.08 var(--serif);letter-spacing:-.045em;margin:0;color:var(--ink)}
+#guide-title:focus{outline:none}
+#gallery-guide .guide-close,#guide-play{flex:none;display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink)}
+#gallery-guide .guide-close svg,#guide-play svg,#guide-dismiss svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#gallery-guide .guide-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(200px,1fr);gap:18px;align-items:center}
+#gallery-guide .guide-demo{position:relative;width:100%;aspect-ratio:1.6;overflow:hidden;background:#fff;border:1px solid #e1dcd4;border-radius:12px;isolation:isolate}
+.guide-demo-art{position:absolute;left:50%;top:50%;width:154%;aspect-ratio:1.6;transform:translate(-50%,-50%);transform-origin:center}
+.guide-demo-art img{position:absolute;display:block;object-fit:contain;pointer-events:none;max-width:none;max-height:none}
+.guide-demo-mode{position:absolute;top:9px;left:9px;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #dedbd4;background:#fbfaf7;border-radius:999px;z-index:2;font:10px/1 var(--sans)}
+.guide-demo-mode span{padding:6px 8px;border-radius:999px}
+#gallery-guide:not([data-step=zoom]) .guide-demo-mode span:first-child,#gallery-guide[data-step=zoom] .guide-demo-mode span:last-child{background:#292724;color:white}
+.guide-demo-cursor{position:absolute;left:52%;top:48%;width:27px;height:27px;z-index:4;pointer-events:none}
+.guide-demo-touch{position:absolute;inset:0;z-index:4;pointer-events:none}
+.guide-demo-touch i{position:absolute;left:46%;top:50%;width:18px;height:18px;border-radius:50%;border:2px solid white;background:#292724a0;transform:translate(-50%,-50%)}
+.guide-demo-touch i+i{left:58%;opacity:0}
+.guide-demo-detail{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:10px;align-items:center;padding:18px;background:#fbfaf7;z-index:3;opacity:0;pointer-events:none}
+.guide-demo-detail img{width:100%;height:100%;min-height:0;object-fit:contain}
+.guide-demo-detail strong{display:block;font:300 clamp(11px,1.5vw,20px)/1.15 var(--serif);overflow-wrap:anywhere}
+.guide-demo-detail span{display:block;margin-top:6px;font:10px var(--sans);color:var(--muted)}
+.guide-demo-ring{position:absolute;z-index:5;left:var(--guide-target-x,52%);top:var(--guide-target-y,48%);width:24px;height:24px;border:2px solid white;box-shadow:0 0 0 1px #29272460;border-radius:50%;opacity:0;transform:translate(-50%,-50%);pointer-events:none}
+#gallery-guide .guide-instructions{display:grid;gap:4px;min-width:0}
+#gallery-guide .guide-step{display:flex;align-items:center;gap:10px;min-height:72px;width:100%;min-width:0;padding:10px;border:1px solid transparent;border-radius:12px;text-align:left;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+#gallery-guide .guide-step[aria-pressed=true]{background:#efede7;border-color:#e4e0d8}
+#gallery-guide .guide-icon{flex:none;width:30px;height:32px;display:grid;place-items:center;color:#514b42}
+#gallery-guide .guide-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.guide-step-copy{min-width:0;display:grid;gap:4px}
+.guide-step-copy strong{font:500 15px/1.25 var(--sans)}
+.guide-step-copy>span{font:13px/1.35 var(--sans);color:var(--muted)}
+#gallery-guide[data-device=touch] .guide-mouse,#gallery-guide[data-device=mouse] .guide-touch{display:none!important}
+#gallery-guide .guide-instruction{display:none}
+#gallery-guide .guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid #e4dfd6;background:transparent}
+.guide-playback{display:flex;align-items:center;gap:6px;color:var(--muted)}
+#guide-position{font:12px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+#guide-play .guide-play-icon,#gallery-guide[data-autoplay=false] #guide-play .guide-pause-icon{display:none}
+#gallery-guide[data-autoplay=false] #guide-play .guide-play-icon{display:block}
+#guide-play:disabled{opacity:.35}
+#guide-dismiss{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;max-width:100%;padding:0 20px;margin:0;border:0;border-radius:999px;background:#292724;color:#fff;font:15px/1.25 var(--sans)}
+#guide-dismiss svg{width:18px;height:18px}
+#gallery-guide button{transition:background-color var(--motion-press) var(--motion-ease),transform var(--motion-press) var(--motion-ease)}
+#gallery-guide button:active{transform:scale(.98)}
+#gallery-guide button:focus-visible{outline:2px solid #504a43;outline-offset:2px}
+@media(hover:hover){#gallery-guide .guide-step:not([aria-pressed=true]):hover,#gallery-guide .guide-close:hover,#guide-play:not(:disabled):hover{background:#f1eee8}}
+/* Each scene has its own animation name and finite length. The controller
+   advances the selected explanation with the same clock, not unrelated loops. */
+#gallery-guide[open][data-step=move] .guide-demo-art{animation:guide-move-wall 3600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=move] .guide-demo-cursor{animation:guide-move-pointer 3600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=move] .guide-demo-touch i:first-child{animation:guide-move-finger 3600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=zoom] .guide-demo-art{animation:guide-zoom-wall 4400ms var(--motion-ease) both}
+#gallery-guide[open][data-step=zoom] .guide-demo-cursor{animation:guide-zoom-pointer 4400ms var(--motion-ease) both}
+#gallery-guide[open][data-step=zoom] .guide-demo-touch i{animation:guide-pinch-a 4400ms var(--motion-ease) both}
+#gallery-guide[open][data-step=zoom] .guide-demo-touch i+i{animation:guide-pinch-b 4400ms var(--motion-ease) both;opacity:1}
+#gallery-guide[open][data-step=open] .guide-demo-detail{animation:guide-open-art 3500ms var(--motion-ease) both}
+#gallery-guide[open][data-step=open] .guide-demo-cursor{left:var(--guide-target-x,52%);top:var(--guide-target-y,48%);animation:guide-open-pointer 3500ms var(--motion-ease) both}
+#gallery-guide[open][data-step=open] .guide-demo-touch i:first-child{left:var(--guide-target-x,52%);top:var(--guide-target-y,48%);animation:guide-open-pointer 3500ms var(--motion-ease) both}
+#gallery-guide[open][data-step=open] .guide-demo-ring{animation:guide-click 3500ms var(--motion-ease) both}
+#gallery-guide[open][data-step=move] .guide-move svg{animation:guide-icon-move 3600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=zoom] .guide-pinch svg{animation:guide-icon-zoom 4400ms var(--motion-ease) both}
+#gallery-guide[open][data-step=open] .guide-select svg{animation:guide-icon-zoom 3500ms var(--motion-ease) both}
+#gallery-guide[data-playing=false] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-demo-detail,.guide-demo-ring,.guide-icon svg){animation-play-state:paused}
+@keyframes guide-move-wall{0%,10%,100%{transform:translate(-50%,-50%)}42%,66%{transform:translate(-60%,-43%)}}
+@keyframes guide-move-pointer{0%,10%,100%{transform:none}42%,66%{transform:translate(-42px,25px)}}
+@keyframes guide-move-finger{0%,10%,100%{transform:translate(-50%,-50%)}42%,66%{transform:translate(calc(-50% - 42px),calc(-50% + 25px))}}
+@keyframes guide-zoom-wall{0%,10%,100%{transform:translate(-50%,-50%) scale(1)}40%,48%{transform:translate(-50%,-50%) scale(1.42)}76%,84%{transform:translate(-50%,-50%) scale(.83)}}
+@keyframes guide-zoom-pointer{0%,10%,100%{transform:none}40%,48%{transform:translate(-4px,4px)}76%,84%{transform:translate(5px,-5px)}}
+@keyframes guide-pinch-a{0%,10%,100%{transform:translate(-50%,-50%)}40%,48%{transform:translate(calc(-50% - 27px),calc(-50% + 20px))}76%,84%{transform:translate(calc(-50% + 5px),calc(-50% - 3px))}}
+@keyframes guide-pinch-b{0%,10%,100%{transform:translate(-50%,-50%)}40%,48%{transform:translate(calc(-50% + 27px),calc(-50% - 20px))}76%,84%{transform:translate(calc(-50% - 5px),calc(-50% + 3px))}}
+@keyframes guide-open-art{0%,27%,100%{opacity:0;transform:scale(.985)}45%,83%{opacity:1;transform:scale(1)}}
+@keyframes guide-open-pointer{0%{transform:translate(20px,12px);opacity:1}18%,31%{transform:none;opacity:1}45%,92%{opacity:0}100%{opacity:1}}
+@keyframes guide-click{0%,16%,42%,100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}26%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes guide-icon-move{0%,100%{transform:none}42%,66%{transform:translate(-2px,2px)}}
+@keyframes guide-icon-zoom{0%,100%{transform:none}40%,60%{transform:scale(1.1)}}
+@media(max-width:650px){
+ #gallery-guide{padding-left:12px;padding-right:12px;padding-bottom:12px}
+ #gallery-guide .guide-panel{padding:16px;border-radius:20px;max-width:460px}
+ #gallery-guide .guide-heading{margin-bottom:12px}
+ #gallery-guide h2{font-size:clamp(26px,6.4vw,32px)}
+ #gallery-guide .guide-layout{grid-template-columns:1fr;gap:12px}
+ #gallery-guide .guide-instructions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #gallery-guide .guide-step{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;min-height:62px;text-align:center;border-radius:10px}
+ #gallery-guide .guide-step-copy>span{display:none}
+ #gallery-guide .guide-step-copy strong{font-size:13px}
+ #gallery-guide .guide-icon{height:26px}
+ #gallery-guide .guide-instruction{display:block;min-height:2.8em;margin:10px 3px 0;text-align:center;font:13px/1.4 var(--sans);color:var(--muted)}
+ #gallery-guide .guide-footer{margin-top:8px;padding-top:8px}
+ #guide-dismiss{padding:0 15px;gap:8px;min-height:48px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #gallery-guide{padding-top:62px;padding-bottom:8px}
+ #gallery-guide .guide-panel{max-width:720px;padding:12px 18px}
+ #gallery-guide .guide-heading{margin-bottom:8px}
+ #gallery-guide h2{font-size:29px}
+ #gallery-guide .guide-layout{grid-template-columns:minmax(0,1fr) minmax(190px,.9fr);gap:12px}
+ #gallery-guide .guide-demo{width:100%;max-width:320px;aspect-ratio:1.6}
+ #gallery-guide .guide-instructions{grid-template-columns:1fr;gap:2px}
+ #gallery-guide .guide-step{flex-direction:row;justify-content:flex-start;min-height:48px;padding:6px 8px;text-align:left}
+ #gallery-guide .guide-step-copy>span{display:block;font-size:12px}
+ #gallery-guide .guide-instruction{display:none}
+ #gallery-guide .guide-footer{margin-top:8px;padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gallery-guide[open] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-demo-detail,.guide-demo-ring,.guide-icon svg),#gallery-guide::backdrop{animation:none!important}
+ #gallery-guide[data-step=zoom] .guide-demo-art{transform:translate(-50%,-50%) scale(1.3)}
+ #gallery-guide[data-step=open] .guide-demo-detail{opacity:1}
+ #gallery-guide button,.gallery-controls,.gallery-controls button{transition:none!important}
+}
 
 /* A very narrow mouse viewport still keeps its two top-corner capsules clear. */
 @media(max-width:400px) and (hover:hover){.gallery-controls{top:max(76px,calc(env(safe-area-inset-top) + 62px))}}
