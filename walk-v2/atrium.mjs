@@ -4,7 +4,7 @@ import {ATRIUM,lineOfSight} from './walk-core.mjs';
 
 const TAU=2*Math.PI;
 function rng(seed){return ()=>((seed=seed*16807%2147483647)/2147483647)}
-export const ATRIUM_DETAIL=Object.freeze({waterHz:24,leafCount:320,branchCount:14,stoneSize:256,oakWidth:512,oakHeight:128});
+export const ATRIUM_DETAIL=Object.freeze({waterHz:24,leafCount:480,branchCount:20,stoneSize:256,oakWidth:512,oakHeight:128});
 
 // Narrow indoor multi-stem tree: a clear stem, irregular clusters, tapered tips.
 // Keep even the leaf tips inside the existing square navigation footprint.
@@ -13,21 +13,21 @@ export function foliageLayout(index,r){
  const n=ATRIUM_DETAIL.branchCount,phase=random()*TAU;
  for(let i=0;i<n;i++){
   const t=i/(n-1),angle=phase+i*2.399963+(.5-random())*.42;
-  const radius=r*(.38+.36*Math.sin(Math.PI*t))*(.78+.22*random());
-  const y=1.48+t*1.02+(.5-random())*.085;
+  const radius=r*(.37+.47*Math.pow(Math.sin(Math.PI*t),.75))*(.8+.2*random());
+  const y=1.49+t*1.01+(.5-random())*.11;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   clusters.push({x,y,z,angle});
   branches.push({from:[0,y-.24,0],to:[x,y,z],radius:.014-.008*t});
  }
  for(let i=0;i<ATRIUM_DETAIL.leafCount;i++){
-  const c=clusters[i%n],angle=random()*TAU,spread=Math.sqrt(random())*r*.33;
+  const c=clusters[i%n],angle=random()*TAU,spread=Math.sqrt(random())*r*.48;
   let x=c.x+Math.cos(angle)*spread,z=c.z+Math.sin(angle)*spread;
-  const length=.076+random()*.044,width=.027+random()*.012;
-  const limit=r-length*.6-.008,rad=Math.hypot(x,z);
+  const length=.087+random()*.041,width=.043+random()*.029;
+  const limit=r-Math.hypot(length,width)/2-.008,rad=Math.hypot(x,z);
   if(rad>limit){x*=limit/rad;z*=limit/rad}
   leaves.push({x,y:c.y+(random()-.5)*.28,z,length,width,
-   yaw:c.angle+(random()-.5)*2.5,pitch:(random()-.5)*1.15,roll:(random()-.5)*.6,
-   hue:.22+random()*.055,saturation:.25+random()*.19,lightness:.24+random()*.18});
+   yaw:c.angle+(random()-.5)*3.5,pitch:(random()-.5)*1.65,roll:(random()-.5)*1.5,
+   hue:.21+random()*.067,saturation:.28+random()*.24,lightness:.31+random()*.20});
  }
  return {leaves,branches};
 }
@@ -41,7 +41,7 @@ const vertex=/* glsl */`
 `;
 const waterCommon=/* glsl */`
  uniform float t; varying vec2 v; varying vec3 world;
- float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float filmNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
  float fresnel(vec3 n,vec3 eye){return .02+.98*pow(1.-clamp(dot(n,eye),0.,1.),5.);}
@@ -51,21 +51,28 @@ export const verticalWater=waterCommon+/* glsl */`
   // v.y increases upwards. Positive time in the advected coordinate moves
   // the texture downwards. The warp is correlated along each narrow stream.
   float y=v.y+t*.24;
-  float warp=(filmNoise(vec2(v.x*20.,y*7.))-.5)*.009;
+  float pockets=filmNoise(vec2(v.x*13.,y*5.));
+  float warp=(pockets-.5)*.018+sin(y*23.+v.x*41.)*.002;
   float u=v.x+warp;
-  float ribbons=filmNoise(vec2(u*115.,y*4.));
-  float fine=filmNoise(vec2(u*290.,y*12.));
-  float run=filmNoise(vec2(u*46.,y*21.));
-  float film=.45*ribbons+.35*fine+.20*run;
-  float crest=pow(clamp((film-.32)*1.55,0.,1.),3.);
-  vec3 n=normalize(vec3(-1.,(run-.5)*.10,(fine-ribbons)*.19));
+  float ribbons=filmNoise(vec2(u*91.,y*6.));
+  float fine=filmNoise(vec2(u*237.,y*19.));
+  // Filter the finest streams at a distance, so the film does not shimmer.
+  fine=mix(fine,.5,smoothstep(.35,1.25,fwidth(u*237.)));
+  float run=filmNoise(vec2(u*38.,y*27.));
+  float film=.46*ribbons+.29*fine+.25*run;
+  float crest=smoothstep(.58,.86,film)*(.32+.68*pockets);
+  vec3 n=normalize(vec3(-1.,(run-.5)*.14,(fine-ribbons)*.23));
   vec3 eye=normalize(cameraPosition-world);
   float f=fresnel(n,eye);
-  float spec=pow(max(dot(n,normalize(eye+normalize(vec3(-.8,.9,.2)))),0.),24.);
-  float impact=exp(-v.y*28.)*(.5+.5*filmNoise(vec2(u*65.,t*2.)));
-  vec3 stone=vec3(.055,.065,.064)*( .80+.35*ribbons);
-  vec3 c=mix(stone,vec3(.31,.36,.36),.12+f*.62);
-  c+=vec3(.38,.43,.42)*(crest*.55+spec*.18+impact*.27);
+  vec3 reflected=reflect(-eye,n);
+  float softLight=smoothstep(.0,.85,reflected.y)*(.58+.42*pockets);
+  float spec=pow(max(dot(n,normalize(eye+normalize(vec3(-.8,.9,.2)))),0.),38.);
+  float impact=exp(-v.y*35.)*(.35+.65*filmNoise(vec2(u*65.,t*2.)));
+  // A dark wet stone substrate shows through the thin irregular film.
+  float substrate=filmNoise(vec2(v.x*17.,v.y*21.));
+  vec3 stone=vec3(.038,.046,.044)*(.72+.60*substrate);
+  vec3 c=mix(stone,vec3(.32,.36,.35),.07+f*.55+softLight*.12);
+  c+=vec3(.42,.47,.45)*(crest*.52+spec*.16+impact*.29);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -87,10 +94,15 @@ export const poolWater=waterCommon+/* glsl */`
   float spec=pow(max(dot(n,normalize(eye+normalize(vec3(-.28,1.,.22)))),0.),75.);
   float cloud=filmNoise(vec2(v.x*5.,v.y*7.));
   vec3 bed=mix(vec3(.041,.052,.051),vec3(.063,.078,.075),cloud);
-  vec3 reflected=vec3(.30,.34,.34)+vec3(.11)*smoothstep(.15,.9,reflect(-eye,n).y);
+  vec3 reflectedRay=reflect(-eye,n);
+  // Soft broad ceiling reflection. This is an optical cue, not a rendered mirror.
+  float ceiling=smoothstep(.36,.89,reflectedRay.y);
+  float aperture=smoothstep(.17,.65,1.-abs(reflectedRay.z))*ceiling;
+  vec3 reflected=mix(vec3(.14,.17,.16),vec3(.53,.55,.51),aperture);
   vec3 c=mix(bed,reflected,f)+vec3(.34,.37,.36)*spec*.32;
-  float foam=exp(-d*20.)*filmNoise(vec2(v.y*85.,t*2.));
-  c+=vec3(.18,.21,.20)*foam;
+  float foam=exp(-d*24.)*filmNoise(vec2(v.y*85.,t*2.));
+  float ripples=pow(.5+.5*cos(p),10.)*envelope;
+  c+=vec3(.16,.20,.19)*(foam*.85+ripples*.11);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -136,6 +148,29 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   ctx.putImageData(im,0,0);
   return material('MeshBasicMaterial',{map:texture(c),transparent:true,depthWrite:false,toneMapped:false});
  }
+ // A small real bevel (not a normal-map trick) retains the exact box bounds.
+ // Use a six-by-six face grid with two subdivisions per rounded transition.
+ // The private geometry is in physical metres, so normals remain undistorted.
+ function bevelBox(o,w,h,d,r){
+  const g=geo(new T.BoxGeometry(1,1,1,5,5,5)),p=g.getAttribute('position'),n=g.getAttribute('normal'),uv=g.getAttribute('uv');
+  const halves=[w/2,h/2,d/2],k=.292893218;
+  const grids=halves.map(v=>[-v,-v+r*k,-v+r,v-r,v-r*k,v]);
+  for(let i=0;i<p.count;i++){
+   const raw=[p.getX(i),p.getY(i),p.getZ(i)],q=raw.map((v,j)=>grids[j][Math.round((v+.5)*5)]);
+   const inner=q.map((v,j)=>Math.max(-halves[j]+r,Math.min(halves[j]-r,v)));
+   const dx=q[0]-inner[0],dy=q[1]-inner[1],dz=q[2]-inner[2],len=Math.hypot(dx,dy,dz);
+   if(len===0)throw Error('Invalid bevel surface');
+   p.setXYZ(i,inner[0]+dx*r/len,inner[1]+dy*r/len,inner[2]+dz*r/len);
+   // Keep the original BoxGeometry face orientation but remap UVs by metres.
+   const axis=[n.getX(i),n.getY(i),n.getZ(i)],face=axis.findIndex(v=>Math.abs(v)>.5),sgn=axis[face];
+   if(face===0)uv.setXY(i,.5-sgn*p.getZ(i)/d,.5+p.getY(i)/h);
+   if(face===1)uv.setXY(i,.5+p.getX(i)/w,.5-sgn*p.getZ(i)/d);
+   if(face===2)uv.setXY(i,.5+sgn*p.getX(i)/w,.5+p.getY(i)/h);
+   n.setXYZ(i,dx/len,dy/len,dz/len);
+  }
+  p.needsUpdate=true;n.needsUpdate=true;uv.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
+  o.geometry=g;o.scale.set(1,1,1);return o;
+ }
  const benches=ATRIUM.benches.filter(b=>b.room===room);
  const shadowMat=room===0||benches.length?contactMaterial():null;
  function contact(x,z,w,d,level=.007){
@@ -159,13 +194,13 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const u=x/size,v=y/size,cloud=sample(grids[0],u,v),grain=sample(grids[1],u,v),fine=sample(grids[2],u,v);
    const pore=random()<.055?random()*12:0;
-   const delta=(cloud-.5)*13+(grain-.5)*8+(fine-.5)*4-pore;
-   const k=(y*size+x)*4;im.data[k]=219+delta;im.data[k+1]=211+delta;im.data[k+2]=196+delta;im.data[k+3]=255;
+   const delta=(cloud-.5)*10+(grain-.5)*7+(fine-.5)*4-pore*.82;
+   const k=(y*size+x)*4;im.data[k]=225+delta;im.data[k+1]=218+delta;im.data[k+2]=205+delta;im.data[k+3]=255;
    const h=128+(grain-.5)*20+(fine-.5)*25-pore*2;
    bm.data[k]=bm.data[k+1]=bm.data[k+2]=h;bm.data[k+3]=255;
   }
   ctx.putImageData(im,0,0);bx.putImageData(bm,0,0);
-  return material('MeshStandardMaterial',{map:texture(c,true,true),bumpMap:texture(bump,false,true),bumpScale:.0025,roughness:.83,
+  return material('MeshStandardMaterial',{map:texture(c,true,true),bumpMap:texture(bump,false,true),bumpScale:.003,roughness:.79,
    emissive:0x9c8f78,emissiveIntensity:.09});
  }
  // Longitudinal oak with continuous slow grain variation, fine pore detail,
@@ -178,10 +213,10 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
    const yy=y+warp+h,iy=Math.floor(yy),f=yy-iy;
    const g=rows[iy%h]*(1-f)+rows[(iy+1)%h]*f;
    const long=Math.sin(v*TAU*7+Math.sin(u*TAU+v*3)*.9);
-   const grain=(g-.5)*15+long*4+(random()-.5)*3;
-   const k=(y*w+x)*4;im.data[k]=174+grain;im.data[k+1]=137+grain*.9;im.data[k+2]=96+grain*.8;im.data[k+3]=255;
+   const grain=(g-.5)*10+long*2.4+(random()-.5)*3;
+   const k=(y*w+x)*4;im.data[k]=190+grain;im.data[k+1]=157+grain*.9;im.data[k+2]=119+grain*.8;im.data[k+3]=255;
   }
-  ctx.putImageData(im,0,0);return material('MeshStandardMaterial',{map:texture(c),roughness:.56});
+  ctx.putImageData(im,0,0);return material('MeshStandardMaterial',{map:texture(c),roughness:.54});
  }
  function waterPlane(w,h,fragment,x,y,z,rx,ry,uniforms={}){
   const m=material('ShaderMaterial',{uniforms:{t:{value:0},...uniforms},vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide,toneMapped:true});
@@ -218,10 +253,10 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   waterPlane(waterWidth,p.d-.196,poolWater,p.x,surface,p.z,-Math.PI/2,0,{fallU:{value:.5+(fallX-p.x)/waterWidth},poolSpan:{value:waterWidth}});
   const wash=new T.PointLight(0xd8ebe6,1.6,6,2);wash.position.set(3.4,2.9,p.z);group.add(wash);
 
-  const potMat=material('MeshStandardMaterial',{color:0x99978b,roughness:.91});
+  const potMat=material('MeshStandardMaterial',{color:0xb1ada0,roughness:.87});
   const soilMat=material('MeshStandardMaterial',{color:0x514a3f,roughness:1});
-  const bark=material('MeshStandardMaterial',{color:0x665741,roughness:.95});
-  const leafMat=material('MeshStandardMaterial',{color:0xffffff,roughness:.76,side:T.DoubleSide});
+  const bark=material('MeshStandardMaterial',{color:0x796a56,roughness:.95});
+  const leafMat=material('MeshStandardMaterial',{color:0xffffff,roughness:.68,side:T.DoubleSide});
   // A gently folded, pointed leaf with central ridge, 6 triangles. Unlike
   // tiny ellipsoids it presents a thin lamina at oblique viewing angles.
   const leafGeo=geo(new T.BufferGeometry());
@@ -238,7 +273,7 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
     new T.Vector2(p.r*.86,.475),new T.Vector2(p.r*.77,.44)
    ],32),potMat);pot.position.set(p.x,0,p.z);
    const soil=mesh(new T.CylinderGeometry(p.r*.86,p.r*.86,.035,24),soilMat);soil.position.set(p.x,.4725,p.z);
-   const trunk=mesh(new T.CylinderGeometry(.024,.048,1.94,10),bark);trunk.position.set(p.x,1.46,p.z);
+   const trunk=mesh(new T.CylinderGeometry(.015,.041,1.94,10),bark);trunk.position.set(p.x,1.46,p.z);
    const layout=foliageLayout(index,p.r);
    const twigs=track(new T.InstancedMesh(twigGeo,bark,layout.branches.length));
    layout.branches.forEach((b,i)=>{
@@ -259,19 +294,19 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   }
  }
  if(benches.length){
-  const wood=oak(),edge=material('MeshStandardMaterial',{color:0x79634a,roughness:.76});
+  const wood=oak(),edge=material('MeshStandardMaterial',{color:0x9b8467,roughness:.68});
   const joint=material('MeshStandardMaterial',{color:0x524637,roughness:.82});
   for(const b of benches){
    contact(b.x,b.z,b.w+.38,b.d+.40);
    for(const x of [b.x-b.w*.34,b.x+b.w*.34]){
     contact(x,b.z,.32,b.d+.12,.008);
-    add(.13,.38,b.d-.12,x,.19,b.z,edge,'wall');
+    bevelBox(add(.13,.38,b.d-.12,x,.19,b.z,edge,'wall'),.13,.38,b.d-.12,.008);
     add(.105,.018,b.d-.15,x,.009,b.z,joint);
    }
    add(b.w-.22,.032,b.d-.10,b.x,.364,b.z,edge);
-   const seat=add(b.w,.115,b.d,b.x,.4375,b.z,wood,'seat');seat.userData.seat=b;
+   const seat=bevelBox(add(b.w,.115,b.d,b.x,.4375,b.z,wood,'seat'),b.w,.115,b.d,.012);seat.userData.seat=b;
    // Hairline joints in a flush long-grain seat; no separate hit target.
-   for(const side of [-1,1])add(b.w-.035,.0015,.0035,b.x,.4953,b.z+side*b.d*.28,joint);
+   for(const side of [-1,1])add(b.w-.045,.0008,.002,b.x,.4951,b.z+side*b.d*.28,joint);
   }
  }
  group.updateMatrixWorld(true);
