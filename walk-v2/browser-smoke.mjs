@@ -1,6 +1,7 @@
 // Run after build: node walk-v2/browser-smoke.mjs
 import {chromium} from 'playwright';
-import {exhibitionView,cameraFov} from './view-v44.mjs';
+import {exhibitionView,cameraFov,seatedComposition} from './view-v44.mjs';
+import {ATRIUM,benchApproach} from './walk-core.mjs';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -144,7 +145,15 @@ try{
  await living.goto(origin+'/?stats=1');await living.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.motion==='idle');
  await living.waitForFunction(()=>document.documentElement.dataset.intro==='done');if(await living.locator('#start').isVisible())await living.locator('#start').click();await living.locator('#home').click();await living.locator('[data-seat="central"]').click();await living.waitForFunction(()=>document.querySelector('#stage').dataset.seated==='central'&&Number(document.querySelector('#stage').dataset.eyeHeight)<1.2);
  await living.locator('#render-stats').evaluate(e=>e.style.visibility='hidden');
- async function seatedOptics(p){return p.locator('#stage').evaluate(e=>{const d=e.dataset;return{base:+d.standingFov,fov:+d.cameraFov,target:+d.seatTargetFov,blend:+d.seatBlend}})}
+ async function seatedOptics(p){
+  const v=await p.locator('#stage').evaluate(e=>{const d=e.dataset;return{base:+d.standingFov,fov:+d.cameraFov,target:+d.seatTargetFov,blend:+d.seatBlend,w:+d.seatWorkWidth,h:+d.seatWorkHeight,viewX:+d.viewX,viewZ:+d.viewZ,eye:+d.eyeHeight,x:+d.x,z:+d.z}});
+  const b=ATRIUM.benches.find(b=>b.id==='central'),anchor=benchApproach(b),viewport=p.viewportSize();
+  assert(v.w>0&&v.h>0,'Seated optics must use actual artwork dimensions');
+  const expected=seatedComposition(b,v.base,viewport.width/viewport.height,{w:v.w,h:v.h},{maxFov:96,frame:{x:.90,top:.64,bottom:.57}});
+  assert(Math.abs(v.target-expected.fov)<.002);
+  assert(Math.hypot(v.x-anchor.x,v.z-anchor.z)<.002&&Math.hypot(v.viewX-b.x,v.viewZ-b.z)<.002&&Math.abs(v.eye-1.12)<.002);
+  return v
+ }
  const desktopSeat=await seatedOptics(living);assert.equal(desktopSeat.blend,1);assert(desktopSeat.fov>=desktopSeat.base&&desktopSeat.fov<=96.0001);assert(Math.abs(desktopSeat.fov-desktopSeat.target)<.001);await visualCapture(living,'SEATED');
  // Resize an already seated viewpoint: neither physical position nor gaze
  // may snap when the temporary lens is recalculated.
@@ -153,13 +162,13 @@ try{
  const resized=await state(living);assert(Math.hypot(resized.x-seatPose.x,resized.z-seatPose.z)<.002);assert(Math.abs(resized.yaw-seatPose.yaw)<.002&&Math.abs(resized.pitch-seatPose.pitch)<.002);
  await living.locator('#stand-up').click();await living.waitForFunction(()=>{const d=document.querySelector('#stage').dataset;return !d.seated&&+d.seatBlend===0&&+d.eyeHeight>1.6&&Math.abs(+d.cameraFov-+d.standingFov)<.001});
  await living.locator('#home').click();await living.locator('[data-seat="central"]').click();await living.waitForFunction(()=>{const d=document.querySelector('#stage').dataset;return d.seated==='central'&&+d.seatBlend===1&&Math.abs(+d.cameraFov-+d.seatTargetFov)<.001});
- const portraitSeat=await seatedOptics(living);assert(portraitSeat.fov>=portraitSeat.base&&portraitSeat.fov<=96.0001);assert(portraitSeat.fov>portraitSeat.base+.01||desktopSeat.fov>desktopSeat.base+.01,'Expected lens widening at one tested aspect for the actual artwork');
+ const portraitSeat=await seatedOptics(living);assert(portraitSeat.fov>=portraitSeat.base&&portraitSeat.fov<=96.0001);assert(Math.abs(portraitSeat.fov-portraitSeat.target)<.001);
  await visualCapture(living,'SEATED_PORTRAIT');await living.locator('#stand-up').click();await living.setViewportSize({width:1100,height:760});
  await living.waitForFunction(()=>{const d=document.querySelector('#stage').dataset;return !d.seated&&+d.seatBlend===0&&+d.eyeHeight>1.6&&Math.abs(+d.cameraFov-+d.standingFov)<.001});
  console.log('PASS physical seat, bounded seated lens, portrait composition, resize retains gaze, standing lens restored');
  await living.locator('#pill-search').click();await living.locator('#quick-search').fill('2017');await living.waitForFunction(()=>document.querySelectorAll('.gn-result').length>0);await living.locator('.gn-result').first().click();await living.waitForFunction(()=>!!document.querySelector('#stage').dataset.searchCurrent&&Number(document.querySelector('#stage').dataset.z)<-14,{},{timeout:30000});
  const chosen=await living.locator('#stage').getAttribute('data-search-current');assert(chosen);assert(await living.locator('#focus').isHidden());
- await living.waitForFunction(()=>{const d=document.querySelector('#stage').dataset,c=document.querySelector('#simulation-compass').dataset;if(!d.searchGoal)return false;const q=JSON.parse(d.searchGoal);return d.motion==='idle'&&c.target==='search'&&Math.hypot(+d.x-q.x,+d.z-q.z)<.04&&Number(c.distance)<.45});
+ await living.waitForFunction(()=>{const d=document.querySelector('#stage').dataset,c=document.querySelector('#simulation-compass').dataset;if(!d.searchGoal)return false;const q=JSON.parse(d.searchGoal);return d.motion==='idle'&&c.target==='search'&&Math.hypot(+d.x-q.x,+d.z-q.z)<.04&&c.distance!==''&&Number(c.distance)<.45});
  await visualCapture(living,'SEARCH_WALL');console.log('PASS personal Search Wall and compass share actual artwork viewpoint; no artwork popup');
  await living.goto(origin+'/?stats=1&collectiontest=1');await living.waitForFunction(()=>document.documentElement.dataset.intro==='done');if(await living.locator('#start').isVisible())await living.locator('#start').click();await living.waitForFunction(()=>Number(document.querySelector('#stage').dataset.collectionSwaps)>=2,null,{timeout:45000});const live=await living.locator('#stage').evaluate(e=>({...e.dataset}));assert.equal(live.maxBlank,'0');assert(Number(live.artPeak)<=Number(live.artBudget));console.log('PASS regular collection cycles sequentially without blank textures');
  await livingContext.close();
