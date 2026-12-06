@@ -1,4 +1,4 @@
-// Port of UI-Bibliothek/Pille/v9/index.html (blob 3760aaf7765829a2c1d185eb888f4f2fe47aa32d). Renderer, spring, orbit, ring, haptics and timing preserved; Besuden host adapter and palette only.
+// Port of UI-Bibliothek/Pille/v9/index.html (blob 3760aaf7765829a2c1d185eb888f4f2fe47aa32d). Renderer, spring, orbit, ring, haptics and timing preserved; Besuden light visual skin and host adapter.
 (() => {
 'use strict';
 const root=document.querySelector('#nav'),home=document.getElementById('pill-center'),modules=document.getElementById('pill-modules'),shade=document.getElementById('pill-shade');
@@ -8,11 +8,11 @@ const orbit=['werke','termine','website','verlauf','optionen','neu'];
 const bands=[['werke',-145,-75],['termine',-75,-41],['website',-41,0],['verlauf',0,41],['optionen',41,75],['neu',75,145]];
 const DEAD=15,RETURN=9,HYST=5,HOLD=320,STABLE=40,HAPTIC_GAP=75;
 const defaults=Object.freeze({enter:220,stagger:45,exit:200,ring:260,magnet:27,return:18,damping:.83,bend:12,touch:7,detent:10,confirm:16,tab:200});
-const tune={...defaults},EXIT_STAGGER=22,FEEDBACK=70,TRACE=550,OUTLINE_FADE=170;
-const C={surface:'#252520',outline:'#393932',cream:'#FAF9F6',white:'#FFFFFF',ink:'#181818',muted:'#E0DFDA'};
+const tune={...defaults},EXIT_STAGGER=22,FEEDBACK=70;
+const C={surface:'#F8F7F3',outline:'#B7B5AB',glyph:'#34372F',selection:'#E5E8DF',ring:'#747D68',ink:'#34372F',muted:'#5D6156',active:'#4C5841'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const options=new URLSearchParams(location.search),outlineEnabled=options.get('outline')!=='0',hapticEnabled=options.get('haptic')!=='0';
+const options=new URLSearchParams(location.search),hapticEnabled=options.get('haptic')!=='0';
 const canvas=root.querySelector('canvas'),ctx=typeof Path2D==='function'?canvas.getContext('2d',{alpha:true}):null;
 if(!ctx){
   canvas.hidden=true;root.classList.add('static-fallback');let opened=false;
@@ -37,13 +37,12 @@ const items=Object.fromEntries(buttons.map(b=>{
     if(n.tagName.toLowerCase()==='path')path.addPath(new Path2D(n.getAttribute('d')));
     else rounded(path,Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width')),Number(n.getAttribute('height')),Number(n.getAttribute('rx')||0));
   }
-  return [name,{name,b,path,secondary,label:b.querySelector('span')?.textContent||'',font:'500 '+(secondary?11:10)+'px system-ui, sans-serif',g:{},p:secondary?0:1,from:0,to:0,start:0,duration:0,x:0,y:0,size:0,labelY:0,alpha:1,halfLabel:0,labelPad:9}];
+  return [name,{name,b,path,secondary,label:b.querySelector('span')?.textContent||'',font:'400 '+(secondary?11:10)+'px StudioInter, system-ui, sans-serif',g:{},p:secondary?0:1,from:0,to:0,start:0,duration:0,x:0,y:0,size:0,labelY:0,alpha:1,halfLabel:0,labelPad:9}];
 }));
 const ordered=order.map(n=>items[n]),satellites=extra.map(n=>items[n]),visible=[];
 let width=340,density=1,primaryGap=8,staticPath,dprQuery=null;
-let capsuleWidth=180,capsule=0,capsulePerimeter=0,satelliteClip=null,carry=null,arrivalAt=-Infinity,detentAt=-Infinity,pendingDetent=null,ringP=0,ringAt=-Infinity,ringFrom=0;
+let capsuleWidth=180,capsule=0,satelliteClip=null,carry=null,arrivalAt=-Infinity,detentAt=-Infinity,pendingDetent=null,ringP=0,ringAt=-Infinity,ringFrom=0;
 let opened=false,sector='neutral',target='home',press=null,holdTimer=0,feedbackTimer=0,suppress=false,lastHaptic=-Infinity,frameId=0,lastFrame=0,returnAt=0,hidden=document.hidden,disposed=false,inFrame=false,directPress=null,lastDirect=null,hovered=null,activeTab='home';
-const outline={mode:'idle',p:0,alpha:0,from:0,fromAlpha:0,at:0,speed:1/TRACE};
 const abort=new AbortController(),listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:abort.signal});
 const channels={x:{p:170,v:0,to:170,omega:23},y:{p:166,v:0,to:166,omega:23},w:{p:48,v:0,to:48,omega:20},h:{p:48,v:0,to:48,omega:20},r:{p:24,v:0,to:24,omega:20},orbit:{p:2.5,v:0,to:2.5,omega:24,eps:.001},arc:{p:0,v:0,to:0,omega:23,eps:.001},press:{p:1,v:0,to:1,omega:38,eps:.0005},fill:{p:1,v:0,to:1,omega:52,eps:.002}};
 const movers=Object.values(channels),arcSegments=[],outer={x:0,y:0};
@@ -62,7 +61,7 @@ function exactPath(x,y,w,h,r){
   p.moveTo(x+w/2,y);p.arcTo(x+w,y,x+w,y+h,r);p.arcTo(x+w,y+h,x,y+h,r);
   p.arcTo(x,y+h,x,y,r);p.arcTo(x,y,x+w,y,r);p.lineTo(x+w/2,y);p.closePath();return p;
 }
-function setCapsule(w){capsuleWidth=Math.min(180,width);capsule=staticPath;capsulePerimeter=2*(capsuleWidth-66)+Math.PI*65;}
+function setCapsule(w){capsuleWidth=Math.min(180,width);capsule=staticPath;}
 function setReady(item,on){
   if(item.ready===on)return;item.ready=on;item.b.dataset.ready=String(on);
   if(!item.secondary&&item.name!=='home')item.b.tabIndex=on?0:-1;
@@ -93,7 +92,7 @@ function selectionGeometry(){
 }
 function itemPose(item){
   const p=item.p,g=item.g,cx=width/2;
-  if(!item.secondary)return {x:g.x,y:g.y-(item.label?8:0),size:item.name==='home'?24:23};
+  if(!item.secondary)return {x:g.x,y:g.y-(item.label&&item.labelAlpha>.001?7:0),size:item.name==='home'?22:23};
   const t=clamp(p,0,1),bend=tune.bend*Math.sin(Math.PI*t);
   return {x:mix(cx,g.x,p),y:mix(166,g.y,p)-bend,size:23*mix(.82,1,t)};
 }
@@ -105,7 +104,7 @@ function beginCarry(action){
   const q=clamp(p,0,1),vel=item.v||0;
   const vx=p<.15?0:(item.g.x-width/2)*vel,vy=p<.15?0:(item.g.y-166-tune.bend*Math.PI*Math.cos(Math.PI*q))*vel;
   carry={name:action,x:{p:pose.x,v:clamp(vx,-420,420),to:width/2},y:{p:pose.y,v:clamp(vy,-420,420),to:166},size:{p:pose.size,v:0,to:18},alpha:1,at:now};
-  setOpen(false);item.p=0;item.v=0;item.duration=0;setTarget('home');finishOutline(true);animate();
+  setOpen(false);item.p=0;item.v=0;item.duration=0;setTarget('home');animate();
 }
 function stepCarry(dt,now){
   if(!carry)return false;
@@ -192,67 +191,17 @@ function reveal(item,to,delay,now){
 function setOpen(on){
   if(opened===on)return;
   opened=on;root.dataset.open=String(on);shade.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));
-  if(on)beginOutline();
   syncHitTargets(on);const now=performance.now();
   for(let i=0;i<satellites.length;i++)reveal(satellites[i],on?1:0,on?i*tune.stagger:(satellites.length-1-i)*EXIT_STAGGER,now);
   updateHitTargets();updateDestinations();animate();
 }
-function resetOutline(){Object.assign(outline,{mode:'idle',p:0,alpha:0,from:0,fromAlpha:0,at:0,speed:1/TRACE})}
-function beginFade(now){outline.mode='fade';outline.fromAlpha=outline.alpha;outline.at=now}
-function advanceOutline(now){
-  if(!outlineEnabled||reduced.matches)return false;
-  if(outline.mode==='draw'||outline.mode==='finish'){
-    const elapsed=Math.max(0,now-outline.at);
-    outline.p=clamp(outline.from+elapsed*outline.speed,0,1);
-    outline.alpha=mix(outline.fromAlpha,1,clamp(elapsed/70,0,1));
-    if(outline.p<1||outline.alpha<1)return true;
-    if(outline.mode==='finish'){beginFade(now);return true}
-    outline.mode='held';return false;
-  }
-  if(outline.mode==='fade'){
-    const t=clamp((now-outline.at)/OUTLINE_FADE,0,1);
-    outline.alpha=outline.fromAlpha*(1-t*t*(3-2*t));
-    if(t<1)return true;resetOutline();
-  }
-  return false;
-}
-function beginOutline(){
-  if(!outlineEnabled||hidden||disposed)return;
-  if(reduced.matches){animate();return}
-  const now=performance.now();advanceOutline(now);
-  if(outline.mode==='draw'||outline.mode==='held')return;
-  // Re-enter at the current length, never restart at zero mid-gesture.
-  outline.from=outline.p;outline.fromAlpha=outline.mode==='idle'?1:outline.alpha;
-  outline.at=now;outline.speed=1/TRACE;outline.mode='draw';animate();
-}
-function finishOutline(complete){
-  if(!outlineEnabled||hidden||disposed)return;
-  if(reduced.matches){animate();return}
-  const now=performance.now();advanceOutline(now);
-  if(complete){
-    if(outline.mode==='idle'||outline.mode==='fade')beginOutline();
-    if(outline.mode==='finish')return;
-    if(outline.p>=1&&outline.alpha>=1)beginFade(now);
-    else outline.mode='finish';
-  }else if(outline.mode!=='idle'&&outline.mode!=='fade')beginFade(now);
-  animate();
-}
-function paintOutline(){
-  // Never a grey base stroke beneath a growing white line. One stroke, one path.
-  const active=outlineEnabled&&(reduced.matches?!!(opened||press||directPress):outline.mode!=='idle');
-  if(!active){ctx.strokeStyle=C.outline;ctx.lineWidth=1;ctx.stroke(capsule);return}
-  const p=reduced.matches?1:outline.p,alpha=reduced.matches?1:outline.alpha;
-  if(p<=0||alpha<=0)return;
-  ctx.save();ctx.strokeStyle=C.white;ctx.lineWidth=1.35;ctx.lineCap='round';ctx.globalAlpha=alpha;
-  if(p<1){ctx.setLineDash([p*capsulePerimeter,capsulePerimeter+2]);ctx.lineDashOffset=0}
-  ctx.stroke(capsule);ctx.restore();
-}
+function paintOutline(){ctx.strokeStyle=C.outline;ctx.lineWidth=1;ctx.stroke(capsule);}
 
 function prepare(item){
   const {g,secondary,p}=item,phase=secondary?clamp(p,0,1):1;
   if(carry?.name===item.name&&!opened)return false;
   item.alpha=secondary?clamp(phase/.65,0,1):1;
-  item.labelAlpha=secondary?item.alpha*clamp((phase-.48)/.52,0,1):1;
+  item.labelAlpha=secondary?item.alpha*clamp((phase-.48)/.52,0,1):Number(opened||item.name===activeTab||item.name===target);
   if(item.alpha<=.001)return false;
   const pose=itemPose(item);item.x=pose.x;item.y=pose.y;item.size=pose.size*(item.name==='home'?channels.press.p:1);
   item.labelY=(secondary?pose.y:g.y)+(secondary?40*mix(.82,1,phase):16);
@@ -263,19 +212,19 @@ function paintGlyph(item,dark,icon=true,label=true,ink=C.ink){
   ctx.globalAlpha=alpha;
   if(icon){
     ctx.save();ctx.translate(x-size/2,y-size/2);ctx.scale(size/24,size/24);
-    ctx.strokeStyle=dark?ink:C.cream;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(item.path);ctx.restore();
+    ctx.strokeStyle=dark?ink:C.glyph;ctx.lineWidth=1.55;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(item.path);ctx.restore();
   }
-  if(label&&item.label&&item.labelAlpha>.001){ctx.globalAlpha=item.labelAlpha;ctx.font=item.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=dark?ink:item.secondary&&target===item.name?C.cream:C.muted;ctx.fillText(item.label,x,item.labelY)}
+  if(label&&item.label&&item.labelAlpha>.001){ctx.globalAlpha=item.labelAlpha;ctx.font=item.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=dark?ink:item.name===activeTab||item.secondary&&target===item.name?C.active:C.muted;ctx.fillText(item.label,x,item.labelY)}
   ctx.globalAlpha=1;
 }
 function intersects(x,y,rx,ry,l,t,r,b){return x+rx>=l&&x-rx<=r&&y+ry>=t&&y-ry<=b}
 function drawCarried(c){
   ctx.save();ctx.globalAlpha=c.alpha;ctx.translate(c.x.p-c.size.p/2,c.y.p-c.size.p/2);ctx.scale(c.size.p/24,c.size.p/24);
-  ctx.strokeStyle=C.cream;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(items[c.name].path);ctx.restore();
+  ctx.strokeStyle=C.glyph;ctx.lineWidth=1.55;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(items[c.name].path);ctx.restore();
 }
 function draw(now=performance.now()){
   if(hidden||disposed)return;
-  const g=selectionGeometry(),bump=now-detentAt<115?1-.035*Math.sin(Math.PI*clamp((now-detentAt)/115,0,1)):1;
+  const g=selectionGeometry(),bump=1;
   const {x,y}=g,w=g.w*bump,h=g.h*bump,r=Math.min(g.r*bump,w/2,h/2),l=x-w/2,t=y-h/2,right=l+w,bottom=t+h;
   const selection=exactPath(l,t,w,h,r);
   ctx.setTransform(canvas.width/width,0,0,canvas.height/200,0,0);ctx.clearRect(0,0,width,200);
@@ -295,14 +244,14 @@ function draw(now=performance.now()){
     const hs=24*absorb*channels.press.p;
     // Fade only the already-existing moving ring; never a second travelling white fill.
     const alpha=clamp(1-fill,0,1),p=ringProgress(now);
-    if(alpha>.005&&p>.001&&Math.hypot(x-width/2,y-166)>4){const len=2*(w+h-4*r)+2*Math.PI*r;ctx.save();ctx.strokeStyle=C.white;ctx.lineWidth=1.55;ctx.globalAlpha=alpha;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*len,len+2]);ctx.stroke(selection);ctx.restore();}
-    if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.cream;ctx.beginPath();ctx.arc(width/2,166,hs,0,2*Math.PI);ctx.fill();ctx.restore();
-      const ink=fill>=.999?C.ink:'rgb('+Math.round(mix(247,24,fill))+','+Math.round(mix(246,24,fill))+','+Math.round(mix(242,24,fill))+')';paintGlyph(items.home,true,true,false,ink);}
+    if(alpha>.005&&p>.001&&Math.hypot(x-width/2,y-166)>4){const len=2*(w+h-4*r)+2*Math.PI*r;ctx.save();ctx.strokeStyle=C.ring;ctx.lineWidth=1.55;ctx.globalAlpha=alpha;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*len,len+2]);ctx.stroke(selection);ctx.restore();}
+    if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.selection;ctx.beginPath();ctx.arc(width/2,166,hs,0,2*Math.PI);ctx.fill();ctx.restore();
+      const ink=C.ink;paintGlyph(items.home,true,true,false,ink);}
   }else{
-    if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.cream;ctx.fill(selection);ctx.restore();
-      const ink=fill>=.999?C.ink:'rgb('+Math.round(mix(247,24,fill))+','+Math.round(mix(246,24,fill))+','+Math.round(mix(242,24,fill))+')';
+    if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.selection;ctx.fill(selection);ctx.restore();
+      const ink=C.ink;
       ctx.save();ctx.clip(selection);for(const item of visible){const half=item.size/2+3,iconHit=intersects(item.x,item.y,half,half,l,t,right,bottom),labelHit=!!item.label&&intersects(item.x,item.labelY,item.halfLabel,item.labelPad,l,t,right,bottom);if(iconHit||labelHit){if(item.secondary){ctx.save();ctx.clip(satelliteClip,'evenodd');paintGlyph(item,true,iconHit,labelHit,ink);ctx.restore();}else paintGlyph(item,true,iconHit,labelHit,ink)}}ctx.restore();}
-    if(fill<.999){const p=ringProgress(now),length=2*(w+h-4*r)+2*Math.PI*r;if(p>.001){ctx.save();ctx.strokeStyle=C.white;ctx.lineWidth=1.55;ctx.globalAlpha=1-fill;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*length,length+2]);ctx.stroke(selection);ctx.restore();}}
+    if(fill<.999){const p=ringProgress(now),length=2*(w+h-4*r)+2*Math.PI*r;if(p>.001){ctx.save();ctx.strokeStyle=C.ring;ctx.lineWidth=1.55;ctx.globalAlpha=1-fill;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*length,length+2]);ctx.stroke(selection);ctx.restore();}}
   }
   updateHitTargets();
 }
@@ -325,15 +274,15 @@ function frame(now){
     else if(now>=d.at&&now-lastHaptic>=HAPTIC_GAP&&Math.hypot(pos.x-g.x,pos.y-g.y)<11){pendingDetent=null;detentAt=now;haptic(tune.detent);active=true;}
     else if(now-d.at>450)pendingDetent=null;else active=true;
   }
-  if(now-detentAt<115||now-arrivalAt<150)active=true;
-  if(advanceOutline(now))active=true;
+  if(now-arrivalAt<150)active=true;
+  
   if(channels.fill.p>=.999&&channels.fill.to===1)resetRing();
   draw(now);inFrame=false;
   if(active)frameId=requestAnimationFrame(frame);else lastFrame=0;
 }
 function animate(){
   if(hidden||disposed||inFrame)return;
-  if(reduced.matches){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;carry=null;pendingDetent=null;resetRing();resetOutline();snap();return}
+  if(reduced.matches){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;carry=null;pendingDetent=null;resetRing();snap();return}
   if(!frameId){if(!lastFrame)lastFrame=performance.now();frameId=requestAnimationFrame(frame)}
 }
 function haptic(ms,force=false){
@@ -364,13 +313,13 @@ const demoPanels=new Map();
 function stopTabAnimation(){}
 function activateTab(name){
  if(!(name in tabNames))return;
- activeTab=name;root.dataset.activeTab=name;
+ activeTab=name;root.dataset.activeTab=name;animate();
  for(const b of buttons){if(nameOf(b)===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 }
 listen(root,'studio:pill-screen',e=>activateTab(e.detail.action));
 function tapMenu(){
  stopReturn();hovered=null;setTarget('home');
- setOpen(!opened);if(opened){beginOutline();animate()}else finishOutline(false);
+ setOpen(!opened);if(opened)animate();
  haptic(tune.confirm,true);
 }
 function emit(action){
@@ -383,10 +332,10 @@ function emit(action){
   if(!accepted){close();return}
   if(hidden||disposed)return;
   clearFeedback();haptic(tune.confirm,true);
-  if(reduced.matches){setOpen(false);setTarget('home');finishOutline(true);return}
-  if(extra.includes(action)&&changed){beginOutline();beginCarry(action);return;}
+  if(reduced.matches){setOpen(false);setTarget('home');return}
+  if(extra.includes(action)&&changed){beginCarry(action);return;}
   // Home/overlay/same-tab actions acknowledge immediately and do not play a show sequence.
-  finishOutline(true);
+  
   if(action==='home'){setOpen(false);setTarget('home');return}
   returnAt=performance.now()+FEEDBACK;animate();
 }
@@ -403,7 +352,7 @@ function start(e){
   if(hidden||disposed||press||directPress||!e.isPrimary||e.button!==0)return;
   stopReturn();hovered=null;suppress=false;setTarget('home');sector='neutral';
   press={id:e.pointerId,x:e.clientX,y:e.clientY,start:opened,moved:false,held:false,aimed:false,fx:0,fy:0,last:performance.now()};
-  root.dataset.pressed='true';home.setPointerCapture(e.pointerId);updateDestinations();beginOutline();resetRing();haptic(tune.touch);animate();
+  root.dataset.pressed='true';home.setPointerCapture(e.pointerId);updateDestinations();resetRing();haptic(tune.touch);animate();
   if(!opened)holdTimer=setTimeout(()=>{holdTimer=0;if(press&&!press.moved){press.held=true;setOpen(true)}},HOLD);
 }
 function move(e,final=false){
@@ -422,14 +371,14 @@ function end(e){
   const p=press;move(e,true);const result=sector;suppress=true;reset();
   if(p.moved){
     if(result==='werke'||result==='neu'||extra.includes(result)){emit(result);return}
-    setTarget('home');if(result==='close'||(result==='neutral'&&!p.start))setOpen(false);else if(result==='open')setOpen(true);if(opened)beginOutline();else finishOutline(false);return;
+    setTarget('home');if(result==='close'||(result==='neutral'&&!p.start))setOpen(false);else if(result==='open')setOpen(true);return;
   }
   if(p.held){setTarget('home');setOpen(true);return}emit('home');
 }
-function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;stopReturn();reset();suppress=true;setTarget('home');setOpen(before);if(before)beginOutline();else finishOutline(false)}
+function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;stopReturn();reset();suppress=true;setTarget('home');setOpen(before);finishOutline(false)}
 function close(){stopReturn();hovered=null;reset();clearDirect();setTarget('home');setOpen(false);finishOutline(false)}
 function suspend(){
-  hidden=true;stopReturn();carry=null;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();resetOutline();opened=false;target='home';root.dataset.open='false';shade.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
+  hidden=true;stopReturn();carry=null;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();opened=false;target='home';root.dataset.open='false';shade.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
   for(const item of satellites){item.p=0;item.to=0;item.duration=0;item.v=0}
   updateDestinations();if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;
   try{if(typeof navigator.vibrate==='function')navigator.vibrate(0)}catch(_){}
@@ -453,13 +402,13 @@ function clearDirect(){
   lastDirect={b:p.b,time:performance.now()};updateDestinations();animate();
   try{if(p.b.hasPointerCapture(p.id))p.b.releasePointerCapture(p.id)}catch(_){}
 }
-function restoreAfterDirect(){hovered=null;setTarget('home');if(opened)beginOutline();else finishOutline(false)}
+function restoreAfterDirect(){hovered=null;setTarget('home');finishOutline(false)}
 for(const b of buttons){
   if(b===home)continue;const name=nameOf(b);
   listen(b,'pointerdown',e=>{
     if(hidden||press||directPress||!e.isPrimary||e.button!==0||extra.includes(name)&&!opened)return;
     stopReturn();hovered=null;directPress={b,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
-    b.setPointerCapture(e.pointerId);resetRing();setTarget(name);beginOutline();haptic(tune.touch);
+    b.setPointerCapture(e.pointerId);resetRing();setTarget(name);haptic(tune.touch);
   });
   listen(b,'pointermove',e=>{if(directPress?.b===b&&directPress.id===e.pointerId&&Math.hypot(e.clientX-directPress.x,e.clientY-directPress.y)>DEAD)directPress.moved=true});
   listen(b,'pointerup',e=>{
