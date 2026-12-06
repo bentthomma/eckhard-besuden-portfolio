@@ -144,11 +144,13 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
     const path='/assets/fonts/collletttivo/'+name;
     try{fixtures.set(path,await readFile(new URL('..'+path,root)))}catch{}
   }
+  const artPath='/assets/bilder/schluesselwerke/Bild2-2020Seehasgrossultramarinblau.jpg';
+  fixtures.set(artPath,await readFile(new URL('..'+artPath,root)));
   const background='linear-gradient(90deg,#ece9e0 0 50%,#232820 50% 100%)';
   const html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+cssFiles.map(x=>'<link rel="stylesheet" href="/'+x+'">').join('')+'</head><body><main id="museum"><div id="stage" style="background:'+background+'"></div>'+header+'</main></body></html>';
   const errors=[];
-  for(const width of [1100,390,320]){
-    const page=await browser.newPage({viewport:{width,height:width===1100?520:580},deviceScaleFactor:1,hasTouch:width<800,reducedMotion:'reduce'});
+  for(const width of [1100,820,412,390,320]){
+    const page=await browser.newPage({viewport:{width,height:width===1100?520:width===820?380:width===412?824:580},deviceScaleFactor:1,hasTouch:width<800,reducedMotion:'reduce'});
     try{
       page.on('pageerror',e=>errors.push(e.message));
       await page.route('**/*',async route=>{
@@ -158,7 +160,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         if(path==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
         const data=fixtures.get(path);
         if(data===undefined)return route.fulfill({status:404,body:'Not found'});
-        return route.fulfill({contentType:path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':'font/woff2',body:data});
+        return route.fulfill({contentType:path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':'font/woff2',body:data});
       });
       await page.goto('http://compass.test/');
       await page.evaluate(async()=>{
@@ -257,6 +259,18 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       assert(Math.abs(Number(await hud.getAttribute('data-distance'))-.9)<.01);
       assert.equal(await hud.locator('#compass-target').textContent(),'Random · Blickpunkt 1 m');
       assert.equal(await hud.locator('[data-destination="random"] span').isVisible(),false);
+      if(width===1100||width===412){
+        // Actual original artwork, used only as a high-frequency contrast
+        // fixture. This is not a fake WebGL gallery screenshot.
+        await page.evaluate(async path=>{
+          const img=new Image();img.src=path;await img.decode();
+          const stage=document.querySelector('#stage');
+          stage.style.backgroundImage='url("'+path+'")';
+          stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
+        },artPath);
+        console.log('VISUAL_COMPASS_ART_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+        await page.locator('#stage').evaluate((stage,bg)=>{stage.style.background=bg},background);
+      }
       console.log('VISUAL_COMPASS_EXHIBIT_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
       await page.evaluate(()=>{const f=window.compassFixture;f.state.yaw+=Math.PI;f.update()});
       assert.equal(await hud.getAttribute('data-guide-mode'),'route');

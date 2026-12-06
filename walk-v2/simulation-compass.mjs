@@ -27,7 +27,7 @@ export function destinationSubject(id){
   return null;
 }
 const finiteXZ=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
-export function subjectInView(position,yaw,fov,aspect,subject,pitch=0){
+export function subjectInView(position,yaw,fov,aspect,subject,pitch=0,margin=.94){
   if(!finiteXZ(position)||!finiteXZ(subject)||!Number.isFinite(subject.y))return false;
   if(!lineOfSight(position,subject))return false;
   const dx=subject.x-position.x,dz=subject.z-position.z;
@@ -37,8 +37,8 @@ export function subjectInView(position,yaw,fov,aspect,subject,pitch=0){
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const forward=dx*sy-dz*cy,depth=forward*cp+dy*sp;
   const v=Math.tan(fov*Math.PI/360),h=v*aspect;
-  return depth>.10&&v>0&&h>0&&Math.abs(dx*cy+dz*sy)<=depth*h*.94&&
-    Math.abs(dy*cp-forward*sp)<=depth*v*.94;
+  return depth>.10&&v>0&&h>0&&Math.abs(dx*cy+dz*sy)<=depth*h*margin&&
+    Math.abs(dy*cp-forward*sp)<=depth*v*margin;
 }
 // A route diamond always means the next walkable segment. A frame is the
 // physical exhibit, not the viewpoint. Neither changes the measured route.
@@ -47,7 +47,7 @@ export function guidanceCue(position,yaw,fov,aspect,guide,subject,context={},was
   const arrived=guide.distance<.45;
   const routeBearing=guide.distance>.02?bearing(position,yaw,guide.next):null;
   const eye=finiteXZ(context.viewPosition)?context.viewPosition:position;
-  const visible=subjectInView(eye,yaw,fov,aspect,subject,Number.isFinite(context.pitch)?context.pitch:0);
+  const visible=subjectInView(eye,yaw,fov,aspect,subject,Number.isFinite(context.pitch)?context.pitch:0,wasExhibit?.98:.90);
   const near=guide.distance<=(wasExhibit?3:2.5);
   if(visible&&(arrived||(near&&Math.abs(routeBearing)>=(wasExhibit?45:60)))){
     return{mode:'exhibit',angle:bearing(eye,yaw,subject),routeBearing};
