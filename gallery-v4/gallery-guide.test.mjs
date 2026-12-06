@@ -27,5 +27,5 @@ test('paused scene selection shows the useful example, and localized CTA keeps i
  assert.match(guide,/if\(!sequence.isPlaying\(\)\)dialog.dataset.staticPreview='true'/);
  assert.match(css,/\[data-static-preview=true\]\[data-step=open\] \.guide-demo-detail\{opacity:1\}/);
  assert.match(html,/<button id="guide-dismiss" type="button"><span data-de="Entdecken" data-en="Start exploring">Entdecken<\/span><svg/);
- assert.match(css,/max-width:min\(280px,calc\(\(100dvh - 215px\)\*1.6\)\)/);
+ assert.match(css,/grid-template-areas:"demo head" "demo steps" "demo instruction" "demo foot"/);
 });

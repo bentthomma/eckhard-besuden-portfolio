@@ -405,17 +405,20 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
  #guide-dismiss{padding:0 15px;gap:8px;min-height:48px}
 }
 @media(max-height:480px) and (orientation:landscape){
- #gallery-guide{padding-top:62px;padding-bottom:8px}
- #gallery-guide .guide-panel{max-width:720px;padding:12px 18px}
- #gallery-guide .guide-heading{margin-bottom:8px}
- #gallery-guide h2{font-size:29px}
- #gallery-guide .guide-layout{grid-template-columns:minmax(0,1fr) minmax(190px,.9fr);gap:12px}
- #gallery-guide .guide-demo{width:100%;max-width:min(280px,calc((100dvh - 215px)*1.6));aspect-ratio:1.6;justify-self:center}
- #gallery-guide .guide-instructions{grid-template-columns:1fr;gap:2px}
- #gallery-guide .guide-step{flex-direction:row;justify-content:flex-start;min-height:48px;padding:6px 8px;text-align:left}
- #gallery-guide .guide-step-copy>span{display:block;font-size:12px}
- #gallery-guide .guide-instruction{display:none}
- #gallery-guide .guide-footer{margin-top:6px;padding-top:2px}
+ #gallery-guide{padding-top:max(74px,calc(env(safe-area-inset-top) + 70px));padding-bottom:8px}
+ #gallery-guide .guide-panel{max-width:740px;padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,1fr);grid-template-areas:"demo head" "demo steps" "demo instruction" "demo foot";column-gap:16px;row-gap:5px;align-items:center}
+ #gallery-guide .guide-heading{grid-area:head;margin:0}
+ #gallery-guide h2{font-size:clamp(23px,4vw,29px)}
+ #gallery-guide .guide-layout{display:contents}
+ #gallery-guide .guide-demo{grid-area:demo;width:100%;max-width:min(340px,calc((100dvh - 118px)*1.6));aspect-ratio:1.6;justify-self:center}
+ #gallery-guide .guide-instructions{grid-area:steps;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #gallery-guide .guide-step{flex-direction:column;justify-content:center;min-height:58px;padding:5px 2px;text-align:center;gap:3px}
+ #gallery-guide .guide-step-copy>span{display:none}
+ #gallery-guide .guide-step-copy strong{font-size:12px}
+ #gallery-guide .guide-icon{height:25px}
+ #gallery-guide .guide-instruction{grid-area:instruction;display:block;min-height:2.7em;margin:0 3px;text-align:center;font:12px/1.35 var(--sans);color:var(--muted)}
+ #gallery-guide .guide-footer{grid-area:foot;margin:0;padding-top:4px;gap:6px}
+ #guide-dismiss{min-height:48px;padding:0 12px;gap:7px}
 }
 /* A manually selected paused scene shows its useful representative pose.
    Ordinary pause/resume still retains the current animation frame. */
