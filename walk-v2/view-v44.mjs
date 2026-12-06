@@ -111,15 +111,26 @@ export function exhibitionView(kind,fov,aspect){
 export function roomView(room,fov,aspect){
  if(room===0){const {point,slot}=entranceView(fov,aspect);return {point,slot}}
  if(room!==1&&room!==2)return {point:center(room),slot:null};
- const a=ratio(aspect),s=exhibitSlot(room,1),t=smooth((a-.70)/.65);
- const point={x:lerp(-1.52,1.73,t),z:s.z+lerp(.02,.36,t)};
- // Move smoothly around the front of the collection bench when the two
- // optical aisles blend. Never select a point grazing its clearance edge.
+ const a=ratio(aspect),s=exhibitSlot(room,1),t=smooth((a-.70)/.65),v=halfV(fov),h=v*a;
+ const sequence=[0,1,2].map(i=>exhibitSlot(room,i));
+ const lo=Math.min(...sequence.map(q=>q.z-q.maxW/2)),hi=Math.max(...sequence.map(q=>q.z+q.maxW/2));
+ // Match the actual width of the three-work sequence rather than a fixed
+ // world-space camera distance. On a phone the middle work is the subject.
+ const single=clamp(Math.max(s.maxW/(2*h*.82),s.maxH/(2*v*.67)),2.45,7.5);
+ const group=clamp(Math.max((hi-lo)/(2*h*.83),s.maxH/(2*v*.67)),2.9,9.05);
+ const d=lerp(single,group,t),point={x:s.x+d,z:s.z+.04};
+ // The viewing path around the collection bench is continuous and leaves
+ // a margin on both sides of its real collision rectangle.
  if(room===1){const b=ATRIUM.benches.find(b=>b.room===room);
-  const influence=1-smooth((Math.abs(point.x-b.x)-(b.w/2+.36))/.15);
+  const influence=1-smooth((Math.abs(point.x-b.x)-(b.w/2+.36))/.22);
   point.z=lerp(point.z,Math.max(point.z,b.z+b.d/2+.43),influence);
  }
- return {point,slot:{...s,y:lerp(1.52,1.60,t),z:s.z-lerp(0,.10,t)}};
+ // An oblique position sees unequal angular halves of a symmetric wall.
+ // Bisect the actual bearings, then intersect the viewing ray with the wall.
+ const middle=(cameraYaw(point,{x:s.x,z:lo})+cameraYaw(point,{x:s.x,z:hi}))/2;
+ const yaw=lerp(cameraYaw(point,s),middle,t);
+ const z=point.z+d*Math.cos(yaw)/Math.sin(yaw);
+ return {point,slot:{...s,y:s.y+.06*t,z}};
 }
 
 // The consumer currently computes look-at before the seat-height transition.
