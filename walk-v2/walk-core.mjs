@@ -15,3 +15,6 @@ export function slots(i){const {front,back}=bounds(i),result=[];for(const [side,
 export function viewingPoint(slot,d=2.55){return clampFloor({x:slot.x+slot.nx*d,z:slot.z+slot.nz*d})}
 export function fit(w,h,mw,mh){const a=w>0&&h>0?w/h:1;const height=Math.min(mh,mw/a);return {w:height*a,h:height}}
 export function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+
+export function pointerMode(type,button){if(type==='mouse')return button===2?'look':button===0?'select':null;return button===0?'touch':null}
+export function pointerAction(mode,moved,cancel=false){return !cancel&&!moved&&(mode==='select'||mode==='touch')?'select':'none'}

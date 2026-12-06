@@ -2,7 +2,7 @@
 Three 10 × 10 m rooms, offset 2.6 m doorways, 3.8 m ceiling, 30 unique original paintings (10 per room). Curatorial selection is automatic and provisional. Image display preserves the original aspect ratio; wall size is illustrative, not necessarily the artwork's actual dimensions.
 
 ## Experience
-Only mouse or touch: drag to look, click/tap floor to walk with wall-aware routing, click/tap a painting to approach and face it, then open full image. The bottom dock offers room map, archive, info. No joystick, no keyboard movement. No invented artwork prices. No physical reconstruction of a real Besuden gallery.
+Only mouse or touch: hold right mouse button and drag to look; left-click to select or walk; touch drag to look and tap to select or walk with wall-aware routing, click/tap a painting to approach and face it, then open full image. The bottom dock offers room map, archive, info. No joystick, no keyboard movement. No invented artwork prices. No physical reconstruction of a real Besuden gallery.
 
 ## Loading
 Small 30-work manifest first; 758-work metadata fetched only on archive open. Room groups created for the active room or a visible/nearby portal; removed after short grace. Original image textures requested only when the front-facing painting bounds intersect the camera frustum and a sampled ray clears intervening walls. Maximum 3 concurrent requests, abort on sustained loss of visibility, dispose textures and room geometry after grace. No tracking or external services. Browser HTTP cache may retain previously viewed files; GPU room/texture unloading is independent. Static archive remains available when WebGL is unsupported.
