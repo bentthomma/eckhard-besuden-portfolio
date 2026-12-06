@@ -148,6 +148,25 @@ diffuseColor.rgb=museumShoulder(diffuseColor.rgb);`);
   m.customProgramCacheKey=()=>floor?'museum-v44c-floor':face==='ceiling'?'museum-v44c-ceiling':'museum-v44c-wall';
   materials.set(key,m);return m
  }
+ // Optional finish for the integrator's corrected ceilingRevealBoxes.
+ // World-height gradient stands in for diffuse light from the adjacent
+ // luminous panel. No extra light, texture, shadow map or render pass.
+ function revealMaterial(room){
+  const key=room+':reveal';if(materials.has(key))return materials.get(key);
+  const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
+  m.onBeforeCompile=shader=>{
+   shader.uniforms.revealBase={value:ROOM_HEIGHTS[room]};
+   shader.uniforms.revealDepth={value:-LIGHT_Y};
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying float vRevealY;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\\nvRevealY=(modelMatrix*vec4(position,1.0)).y;');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nuniform float revealBase;\\nuniform float revealDepth;\\nvarying float vRevealY;')
+    .replace('#include <map_fragment>',`#include <map_fragment>
+float revealT=smoothstep(0.0,1.0,clamp((vRevealY-revealBase)/revealDepth,0.0,1.0));
+diffuseColor.rgb*=mix(vec3(.34,.337,.329),vec3(.70,.694,.676),revealT);`);
+  };
+  m.customProgramCacheKey=()=>'museum-v44-reveal';
+  materials.set(key,m);return m;
+ }
  // The visible surface uses actual full-world UVs; partition slabs sample their
  // corresponding section of the SAME baked wall rather than repeating it.
  function surface(parent,room,face,{x,y,z,w,h,rotationX=0,rotationY=0,rotationZ=0}){
@@ -168,5 +187,5 @@ diffuseColor.rgb=museumShoulder(diffuseColor.rgb);`);
   return material;
  }
  function dispose(){featureTexture?.dispose();for(const m of featureMaterials)m.dispose();featureMaterials.clear();light.dispose();for(const p of Object.values(packs))for(const t of Object.values(p))t.dispose();for(const m of materials.values())m.dispose();for(const g of geometries)g.dispose();}
- return{surface,featureMaterial,dispose,manifest:data};
+ return{surface,featureMaterial,revealMaterial,dispose,manifest:data};
 }
