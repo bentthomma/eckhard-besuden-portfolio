@@ -8,3 +8,7 @@ test('real controls exist for both separate channels and previews',()=>{for(cons
 test('local test disclosure remains explicit',()=>{assert.match(html,/Testansicht · lokal/);assert.match(html,/Nur in diesem Browser\. Kein echter Beitrag\./);assert.match(html,/Simulation/)});
 test('native motion preference and stable work overview',()=>{assert.match(css,/prefers-reduced-motion/);assert.doesNotMatch(css,/\.screen\{[^}]*animation:/)});
 test('no external publishing network request from studio UI',()=>assert.doesNotMatch(js,/graph\.instagram|graph\.facebook|https:\/\/api\.instagram/));
+
+test('V9 port uses exact capsule and spring timing; tap alternative present',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.match(p,/enter:220,stagger:45,exit:200,ring:260/);assert.match(p,/capsuleWidth=180/);assert.match(p,/function integrate\(/);assert.match(p,/function tapMenu\(/);assert.match(p,/studio:pill-action/);assert.match(html,/id="pill-center"/);assert.match(html,/data-version="v9"/)});
+test('motion module provides cancellable crossfade and image flight',()=>{const p=readFileSync('studio/motion.mjs','utf8');assert.match(p,/tab:200,dialogOpen:250,dialogClose:170/);assert.match(p,/settleScene\(/);assert.match(p,/cleanupFlight\(/);assert.match(p,/visibilitychange/);assert.match(css,/overlay 170ms allow-discrete/)});
+test('module targets are unique and direct',()=>{const keys=[...html.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(keys,['termine','website','verlauf','optionen','werke','neu']);assert.match(js,/studio:pill-action/)});

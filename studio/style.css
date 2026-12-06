@@ -43,3 +43,18 @@ dialog{max-width:min(100% - 24px,510px);width:100%;max-height:calc(100dvh - 36px
 .studio-pill.static-fallback .pill-secondary .pill-action{position:static;transform:none;width:auto;height:48px}
 @media(max-width:240px){.pill-primary{gap:2px}}
 @media(prefers-reduced-motion:reduce){.pill-shade{transition:none}}
+
+/* Motion contract: native top-layer, same origin on open and close, no artificial delays. */
+#main{isolation:isolate}.screen[aria-hidden=true]:not([hidden]){pointer-events:none}.screen{position:relative;z-index:2}
+.review-stage{position:relative}.review-stage .sheet-ghost{display:block!important;pointer-events:none!important}
+dialog{opacity:0;transform:translateY(5px) scale(.96);transition:opacity 150ms ease,transform 170ms cubic-bezier(.4,0,.8,.4),display 170ms allow-discrete,overlay 170ms allow-discrete}
+dialog[open]{opacity:1;transform:none;animation:none;transition:opacity 200ms ease,transform 250ms cubic-bezier(.2,.78,.24,1),display 250ms allow-discrete,overlay 250ms allow-discrete}
+dialog:not([open]){pointer-events:none}
+dialog::backdrop{background:#17171373;opacity:0;animation:none;transition:opacity 170ms ease,display 170ms allow-discrete,overlay 170ms allow-discrete}
+dialog[open]::backdrop{opacity:1;transition-duration:240ms}
+dialog:not([open])::backdrop{pointer-events:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(5px) scale(.96)}dialog[open]::backdrop{opacity:0}}
+@media(max-width:600px){dialog.sheet{transform:translateY(24px)}dialog.sheet[open]{transform:none}@starting-style{dialog.sheet[open]{opacity:0;transform:translateY(24px)}}}
+@supports not (transition-behavior:allow-discrete){dialog[open]{animation:dialog-in 250ms cubic-bezier(.2,.78,.24,1) both}dialog[open]::backdrop{animation:fade 240ms ease both}}
+@media(prefers-reduced-motion:reduce){dialog,dialog[open],dialog::backdrop,dialog[open]::backdrop{animation:none!important;transition:none!important;transform:none!important}}
+.studio-pill.static-fallback .pill-primary .pill-action{pointer-events:auto}

@@ -378,6 +378,7 @@ function emit(action){
   stopReturn();hovered=null;setTarget(action);
   if(action==='home'){tapMenu();return}if(action in tabNames)activateTab(action);
   root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,detail:{action,version:'v9'}}));
+  if(hidden||disposed)return;
   clearFeedback();haptic(tune.confirm,true);
   if(reduced.matches){setOpen(false);setTarget('home');finishOutline(true);return}
   if(extra.includes(action)&&changed){beginOutline();beginCarry(action);return;}
