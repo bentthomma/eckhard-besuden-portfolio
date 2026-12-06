@@ -5,5 +5,8 @@
   "dependencies": {
     "three": "0.180.0",
     "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
   }
 }
