@@ -6,7 +6,9 @@ const wordmarkAnimations=new WeakMap();
 export const previewEnabled=()=>root.classList.contains('canvas-preview');
 export function previewWordmark(){
  const h=document.createElement('h1');h.className='preview-wordmark';
- const img=document.createElement('img');img.src='/lab/wordmark-selected.png';img.alt='Eckhard Besuden';img.width=440;img.height=223;img.decoding='async';h.append(img);return h;
+ if(root.classList.contains('reference-wordmark')){const img=document.createElement('img');img.src='/lab/wordmark-selected.png';img.alt='Eckhard Besuden';img.width=440;img.height=223;img.decoding='async';h.append(img);}
+ else{h.classList.add('temporary-wordmark');h.textContent='Eckhard Besuden';}
+ return h;
 }
 export function preparePreviewIdentity(el){
  if(!previewEnabled()||!el)return;
@@ -27,9 +29,11 @@ export function alignWordmark(el){
  a.startTime=timelineStart;wordmarkAnimations.set(h,a);
 }
 function dimensions(){
- const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(4,Math.min(22,window.innerWidth*.013));
- root.style.setProperty('--preview-identity-w',Math.max(1,g.cw-g.identityGap*2-pad*2)+'px');
- root.style.setProperty('--preview-identity-h',Math.max(1,g.ch-g.identityGap*2-pad*2)+'px');
+ const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(6,Math.min(18,window.innerWidth*.012));
+ // Match the central width of the justified exhibition layout.
+ const introWidth=Math.min(g.w*(g.w<600?.60:.44),520);
+ root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');
+ root.style.setProperty('--preview-identity-h',Math.max(1,Math.min(g.h*.37,g.w*.72)-pad*2)+'px');
 }
 export function finishPreview(){
  if(!previewEnabled()||finished)return;
@@ -43,6 +47,7 @@ export function installMotionPreview({onFinish,reduced}){
  if(!previewEnabled())return;
  finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
  started=performance.now();timelineStart=document.timeline?.currentTime??null;root.style.setProperty('--motion-elapsed','0ms');
+ for(const [name,phase] of Object.entries(INTRO)){if(typeof phase==='object'){root.style.setProperty('--intro-'+name+'-start',phase.start+'ms');root.style.setProperty('--intro-'+name+'-duration',phase.duration+'ms');}}
  preparePreviewIdentity(document.getElementById('initial-identity'));
  if(reduced.matches||timelineStart===null||!Element.prototype.animate||!CSS.supports('clip-path','polygon(0% 0%,100% 0%,100% 100%,0% 100%)')){finishPreview();return;}
  root.classList.add('canvas-running');

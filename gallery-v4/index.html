@@ -16,7 +16,14 @@
 <link rel="stylesheet" href="/components/intro.css">
 <link rel="stylesheet" href="/components/edge.css">
 <link rel="stylesheet" href="/components/dock.css">
-<script>const galleryParams=new URLSearchParams(location.search);if(galleryParams.get("motion")==="canvas")document.documentElement.classList.add("canvas-preview");if(galleryParams.get("identity")==="off")document.documentElement.classList.add("identity-off")</script>
+<script>
+const galleryParams=new URLSearchParams(location.search),galleryRoot=document.documentElement;
+if(galleryParams.get("motion")==="canvas"||(!galleryParams.has("motion")&&!galleryParams.has("lab")&&!location.hash))galleryRoot.classList.add("canvas-preview");
+if(galleryParams.get("wordmark")==="reference")galleryRoot.classList.add("reference-wordmark");
+if(galleryParams.get("identity")==="off")galleryRoot.classList.add("identity-off");
+// If the module cannot initialise, never leave a permanent black veil.
+setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoot.classList.contains("canvas-running")&&!galleryRoot.classList.contains("canvas-complete")){galleryRoot.classList.add("canvas-complete");document.getElementById("canvas-veil")?.remove()}},6000);
+</script>
 <link rel="stylesheet" href="/components/canvas-preview.css">
 <script type="module" src="/gallery.js"></script>
 </head>

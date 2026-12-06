@@ -20,3 +20,5 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 - Reale Startgeometrie im Build: `/lab/opening-geometry.json`.
 
 **Feste V1-Vorschau:** https://eckhard-besuden-v1.vercel.app — Branch `v4-exhibition-space`, automatische Aktualisierung nach erfolgreichem Build. Keine commitabhängigen Vorschau-URLs für V1 weitergeben.
+
+- V1 Opening: 2,8 s Leinwand-Reveal; vollständige Intro-Timeline 5,8 s (sofort unterbrechbar). Die Besuden-Display-Schriftdateien fehlen noch; Rasterreferenz nur im Lab.
