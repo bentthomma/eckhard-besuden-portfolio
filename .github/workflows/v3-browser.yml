@@ -9,6 +9,7 @@ on:
       - qa/v3-5-streaming
       - qa/v3-6-graphics
       - qa/v3-7-walls
+      - qa/v3-8-architecture
   workflow_dispatch:
 permissions:
   contents: read
