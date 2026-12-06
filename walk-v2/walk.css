@@ -4,3 +4,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .touch-copy{display:none}@media(hover:none) and (pointer:coarse){.mouse-copy{display:none}.touch-copy{display:inline}}#stage canvas{cursor:default}#stage canvas.dragging{cursor:grabbing}
+
+.hint.quiet{opacity:0;transition:opacity .75s var(--ease)}

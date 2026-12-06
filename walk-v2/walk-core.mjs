@@ -18,3 +18,9 @@ export function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 
 export function pointerMode(type,button){if(type==='mouse')return button===2?'look':button===0?'select':null;return button===0?'touch':null}
 export function pointerAction(mode,moved,cancel=false){return !cancel&&!moved&&(mode==='select'||mode==='touch')?'select':'none'}
+
+export const EYE_HEIGHT=1.62, WALK_SPEED=1.45;
+export function lookDelta(mode,dx,dy,sensitivity){const sign=mode==='look'?1:-1;return {yaw:sign*dx*sensitivity,pitch:-sign*dy*sensitivity};}
+export function viewingDistance(size,fov,aspect){const halfVertical=Math.tan(fov*Math.PI/360),halfHorizontal=halfVertical*Math.max(.25,aspect);return clamp(Math.max(size.w/(2*halfHorizontal*.76),size.h/(2*halfVertical*.74)),1.25,5.35);}
+export function chooseTexture(variants,pixels,existing=null){if(!Array.isArray(variants)||!variants.length)return null;const sorted=variants.slice().sort((a,b)=>a.edge-b.edge),required=Math.max(1,pixels)*1.12;const selected=sorted.find(v=>v.edge>=required)||sorted.at(-1);if(existing&&existing.edge>=selected.edge)return existing;if(existing&&required<=existing.edge*1.15)return existing;return selected;}
+export function walkVelocity(previous,remaining,dt){const desired=Math.min(WALK_SPEED,Math.sqrt(Math.max(0,remaining)*2*1.25));return previous+(desired-previous)*(1-Math.exp(-Math.max(0,dt)*5));}
