@@ -7,5 +7,5 @@ export function normalize(s){return String(s??"").normalize("NFD").replace(/\p{D
 export function detailMatch(item,kind,query,developer){if(item.kind==="version"||item.kind==="admin")return false;if(!developer&&["history","study"].includes(item.kind))return false;if(kind!=="all"&&item.kind!==kind)return false;return !query||normalize([item.title,item.description,item.label,developer?item.branch:""].join(" ")).includes(normalize(query.trim()))}
 
 // Expanded preview preserves the original iframe and its aspect ratio.
-export function previewRect(w,h,ratio){const margin=w<=760?12:36,bar=w<=760?54:56,availW=Math.max(1,w-2*margin),availH=Math.max(1,h-2*margin-bar);const width=Math.min(availW,availH*ratio),height=width/ratio+bar;return {left:(w-width)/2,top:(h-height)/2,width,height}}
+export function previewRect(w,h,ratio){const compact=w<=760||h<=500,margin=compact?12:36,bar=w<=760?54:56,availW=Math.max(1,w-2*margin),availH=Math.max(1,h-2*margin-bar);if(compact)return {left:margin,top:margin,width:availW,height:Math.max(1,h-2*margin)};const width=Math.min(availW,availH*ratio),height=width/ratio+bar;return {left:(w-width)/2,top:(h-height)/2,width,height}}
 export function flipTransform(from,to){return 'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')'}

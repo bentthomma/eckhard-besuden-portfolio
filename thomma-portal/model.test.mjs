@@ -8,3 +8,5 @@ test('archive count and source identity',()=>{assert.equal(data.archive.categori
 
 test('three previews and four meaningful project phases',()=>{assert.equal(customerPreviews(data).length,3);assert.equal(data.phases.length,4);assert(data.phases.some(p=>p.id===data.currentPhase));const ids=new Set(data.items.map(i=>i.id));for(const p of data.phases){assert(p.tasks.length>=2);for(const id of p.items)assert(ids.has(id))}});
 test('expanded preview geometry fits desktop and mobile without overflow',()=>{for(const [w,h] of [[1920,1080],[1440,900],[1024,768],[390,844],[320,568],[844,390]]){const r=previewRect(w,h,1.38);assert(r.left>=0&&r.top>=0&&r.left+r.width<=w+.001&&r.top+r.height<=h+.001);assert(r.width>0&&r.height>0)}assert.equal(flipTransform({left:10,top:20,width:100,height:80},{left:30,top:40,width:200,height:160}),'translate(-20px,-20px) scale(0.5,0.5)')});
+
+test('mobile expanded previews use nearly the full usable viewport',()=>{const r=previewRect(390,844,1.5);assert.equal(r.width,366);assert.equal(r.height,820);const landscape=previewRect(844,390,1.5);assert.equal(landscape.width,820);assert.equal(landscape.height,366)});
