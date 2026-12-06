@@ -89,7 +89,7 @@ export async function handle(req,res){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
     const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
    }
-   if(!row)return redirect(res,'/einladung/');
+   if(!row)return redirect(res,origin==='https://eckhard-besuden.vercel.app'||origin==='https://eckhard-besuden-v1.vercel.app'?'/#studio-verbinden':'/einladung/');
    const page=await readFile(join(process.cwd(),'studio/index.html'),'utf8');
    res.setHeader('Content-Type','text/html; charset=utf-8');
    res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'");

@@ -1,7 +1,7 @@
 const PIN=/^[0-9]{4}$/,KEY=/^[a-f0-9]{64}$/;
 const V1='https://eckhard-besuden.vercel.app';
 const roles=['artist','owner'];
-function parseKey(){const raw=location.hash.slice(1);if(raw.startsWith('einladung='))return raw.slice(11);return new URLSearchParams(raw).get('key')||''}
+function parseKey(){const raw=location.hash.slice(1);if(raw.startsWith('einladung='))return raw.slice(10);return new URLSearchParams(raw).get('key')||''}
 export async function accessRequest(op,body){
  const r=await fetch('/api/studio-access?op='+op,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),credentials:'same-origin',cache:'no-store'});
  let d;try{d=await r.json()}catch{throw Error('Zugang derzeit nicht verfügbar.')}
@@ -18,7 +18,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
  function updateButtons(){
   if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='owner'&&!recovery&&!key)||(role==='artist'&&!key);
-  if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||!PIN.test($('device-confirm').value)||$('device-pin').value!==$('device-confirm').value;
+  if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||!PIN.test($('device-confirm').value);
   if($('unlock-submit'))$('unlock-submit').disabled=busy||!PIN.test($('unlock-pin').value)
  }
  function clearFields(){for(const field of fields)field.value='';for(const n of controls)paint(n);updateButtons()}
@@ -33,14 +33,14 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function error(id,e){if($(id))text(id,e?.message||'Bitte erneut versuchen.')}
  async function run(id,fn){if(busy||disposed)return;busy=true;updateButtons();error(id,{message:''});try{await fn()}catch(e){error(id,e)}finally{busy=false;if(!disposed)updateButtons()}}
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
- function connected(){clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
+ function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
  function recoveryMode(){
   const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Dein Zugang');text('owner-login-copy',recovery?'Dein bisheriger Verwaltungscode.':'Deine vierstellige PIN.');text('recovery-toggle',recovery?'Zurück zur PIN':'Zugang wiederherstellen');$('access-link-hint').hidden=Boolean(key||recovery);clearFields()
  }
  $('access-login').addEventListener('submit',e=>{e.preventDefault();run('access-error',async()=>{
   const code=$('access-code').value;
   if(role==='owner'){await accessRequest('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});clearLink();await loadOwner()}
-  else{await accessRequest('enrol-start',{linkKey:key,pin:code});clearLink();show('device-setup')}
+  else{await accessRequest('enrol-start',{linkKey:key,pin:code});if(disposed)return;clearLink();show('device-setup')}
  })});
  if(role==='artist'){
   $('device-setup').addEventListener('submit',e=>{e.preventDefault();run('device-error',async()=>{const pin=$('device-pin').value;if(!PIN.test(pin)||pin!==$('device-confirm').value)throw Error('Die PINs müssen übereinstimmen.');await accessRequest('enrol-finish',{pin});connected()})});
@@ -73,7 +73,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   try{state=await accessRequest('session');if(disposed)return;
    if(role==='owner'){if(state.authenticated&&state.role==='owner')await loadOwner();else{show('access-login');recoveryMode()}return}
    if(state.authenticated){connected();return}
-   if(state.enrolling){show('device-setup');return}
+   if(state.enrolling&&!key){show('device-setup');return}
    if(state.registered&&!key){show('device-unlock');if(state.locked)error('unlock-error',{message:'Dieser Browser ist gesperrt. Bitte bei Ben melden.'});return}
    show(key?'access-login':'access-missing')
   }catch(e){if(role==='owner'){show('access-login');recoveryMode();error('access-error',e)}else{show(key?'access-login':'access-missing');if(key)error('access-error',e)}}
