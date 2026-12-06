@@ -3,6 +3,13 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const phase=(t,a,b)=>ease((t-a)/(b-a));
 export const GENESIS_END=6400, REDUCED_GENESIS_END=1350;
+// Leave headroom below the framebuffer-copy hard limit for rounding and GPU memory.
+export const GENESIS_RENDER_PIXELS=8000000;
+export function genesisRenderRatio(width,height,requested,maxTextureSize=8192){
+ if(!(width>0&&height>0&&requested>0))return 1;
+ const edge=Math.max(1,maxTextureSize-2);
+ return Math.min(requested,edge/width,edge/height,Math.sqrt(GENESIS_RENDER_PIXELS/(width*height)));
+}
 export function genesisState(elapsed,reduced=false){
  if(reduced){const t=clamp(elapsed,0,REDUCED_GENESIS_END);return{coverage:0,fine:0,micro:0,exact:phase(t,300,900),title:1-phase(t,300,760),subtitle:1-phase(t,300,650),dock:phase(t,900,1100),top:phase(t,960,1220),hint:phase(t,1100,1350),phase:t<300?'seed':t<900?'resolve':t<1350?'interface':'done',done:t>=REDUCED_GENESIS_END}}
  const t=clamp(elapsed,0,GENESIS_END);
@@ -12,18 +19,19 @@ export function genesisState(elapsed,reduced=false){
 }
 export function galleryIntro({stage,request,reduced,audio,onFinish=()=>{}}){
  const root=document.getElementById('gallery-intro'),title=document.getElementById('intro-title'),subtitle=document.getElementById('genesis-caption'),body=document.documentElement,status=document.getElementById('genesis-status'),progress=document.getElementById('genesis-progress'),skip=document.getElementById('genesis-skip');
- let active=true,start=null,pausedAt=null,state=genesisState(0,reduced.matches),lastPhase='';
+ let active=true,start=null,pausedAt=null,state=genesisState(0,reduced.matches),lastPhase='',fallback=false,blocked=[];
  function themeReady(){document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f0efeb')}
- function finish(){if(!active)return;active=false;themeReady();root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint']){body.style.removeProperty('--intro-'+key);delete body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]}
+ function finish(){if(!active)return;active=false;themeReady();root.hidden=true;delete root.dataset.renderMode;root.style.removeProperty('--genesis-black');for(const [element,wasInert] of blocked)element.inert=wasInert;blocked=[];body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint']){body.style.removeProperty('--intro-'+key);delete body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]}
  body.dataset.intro='done';body.dataset.introProgress='1.0000';skip.hidden=true;document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);skip.removeEventListener('click',finish);audio?.finish(!state.done);onFinish();request()}
  function visibility(){if(document.hidden){pausedAt=performance.now();audio?.pause()}else{if(pausedAt!==null&&start!==null)start+=performance.now()-pausedAt;pausedAt=null;audio?.resume();request()}}
  function motionChange(){if(start!==null&&active){start=performance.now();state=genesisState(0,reduced.matches);request()}}
- function begin(now){if(!active||start!==null)return;start=now;audio?.begin();root.hidden=false;skip.hidden=false;body.classList.add('gallery-intro-running');skip.addEventListener('click',finish);document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
+ function begin(now){if(!active||start!==null)return;start=now;audio?.begin();root.hidden=false;skip.hidden=false;blocked=[stage,document.querySelector('.top'),document.getElementById('gallery-pill')].filter(Boolean).map(element=>[element,element.inert]);for(const [element] of blocked)element.inert=true;body.classList.add('gallery-intro-running');skip.addEventListener('click',finish);document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
  function frame(now){if(!active||start===null)return false;state=genesisState(now-start,reduced.matches);if(state.done){finish();return false}
- title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint']){body.style.setProperty('--intro-'+key,String(state[key]));body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]=state[key]>0?'visible':'hidden'}
+ if(fallback)root.style.setProperty('--genesis-black',String(1-state.exact));title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint']){body.style.setProperty('--intro-'+key,String(state[key]));body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]=state[key]>0?'visible':'hidden'}
  if(lastPhase!==state.phase){lastPhase=state.phase;const labels={seed:'INITIALIZING ENVIRONMENT',construct:'CONSTRUCTING GALLERY',resolve:'RESOLVING ENVIRONMENT',interface:'CALIBRATING INTERFACE'};status.textContent=labels[state.phase];if(state.phase==='construct'||state.phase==='interface')audio?.setPhase(state.phase)}
  const q=Math.min(1,(now-start)/(reduced.matches?REDUCED_GENESIS_END:GENESIS_END));progress.style.transform='scaleX('+q+')';document.getElementById('genesis-percent').textContent=String(Math.floor(q*100)).padStart(2,'0')+'%';root.dataset.phase=state.phase;body.dataset.intro=state.phase;body.dataset.introProgress=q.toFixed(4);return true}
- return{begin,frame,finish,get active(){return active},get state(){return state}};
+ function enableFallback(){fallback=true;root.dataset.renderMode='fade';root.style.setProperty('--genesis-black',String(1-state.exact));request()}
+ return{begin,frame,finish,enableFallback,get active(){return active},get state(){return state}};
 }
 // Material reveal is no longer needed. Keep the identity wrapper for the
 // artwork crossfade/material construction API; no persistent shader overhead.
