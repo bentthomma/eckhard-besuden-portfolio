@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
+import {PerspectiveCamera,Vector3} from 'three';
 import {cameraFov,entranceView,exhibitionView,roomView,seatView} from './view-v44.mjs';
 import {ATRIUM,ENTRANCE,walkable,safeRoute,segmentClear,dist} from './walk-core.mjs';
 test('camera presets retain safe reachable destinations at representative display aspects',()=>{for(const [w,h] of [[320,568],[412,824],[1100,760],[1920,1080],[2560,1080]]){const fov=cameraFov(w,h),aspect=w/h;assert(Number.isFinite(fov)&&fov>=35&&fov<=100);const e=entranceView(fov,aspect);assert(Number.isFinite(e.yaw)&&Number.isFinite(e.pitch));const views=[e,...['new','random','water'].map(k=>exhibitionView(k,fov,aspect)),...[0,1,2].map(i=>roomView(i,fov,aspect)),...ATRIUM.benches.map(b=>seatView(b,fov,aspect))];for(const v of views){assert(walkable(v.point));if(v.slot)assert(Number.isFinite(v.slot.x+v.slot.y+v.slot.z));const route=safeRoute(ENTRANCE,v.point);assert(route.length);let p=ENTRANCE;for(const q of route){assert(segmentClear(p,q));p=q}assert(dist(p,v.point)<.01)}}});
@@ -176,4 +177,36 @@ test('seat lens transition is bounded, monotone and exactly reversible with no p
   assert.equal(seatedLensFov(base,target,-1),base);assert.equal(seatedLensFov(base,target,2),target);
  }
  assert.equal(seatedLensFov(55,NaN,.5),55);assert.equal(seatedLensFov(55,80,NaN),55);
+});
+
+// Compare the analytic composition against the exact Three.js camera matrix
+// used by walk.mjs, not a second implementation of the same projection.
+test('analytic framing agrees with the actual Three.js YXZ camera at standing and seated poses',()=>{
+ const verify=(point,slot,vertices,fov,aspect,eye=EYE_HEIGHT)=>{
+  const cam=new PerspectiveCamera(fov,aspect,.07,42);
+  cam.rotation.order='YXZ';
+  cam.position.set(point.x,eye,point.z);
+  cam.rotation.set(Math.atan2(slot.y-eye,dist(point,slot)),-cameraYaw(point,slot),0,'YXZ');
+  cam.updateMatrixWorld(true);
+  const points=vertices.map(q=>new Vector3(q.x,q.y,q.z).project(cam));
+  const actual={minX:Math.min(...points.map(q=>q.x)),maxX:Math.max(...points.map(q=>q.x)),minY:Math.min(...points.map(q=>q.y)),maxY:Math.max(...points.map(q=>q.y))};
+  const estimated=projectComposition(point,slot,vertices,fov,aspect,eye);
+  assert(estimated);
+  for(const k of Object.keys(actual))assert(Math.abs(actual[k]-estimated[k])<1e-8,k+' differs from Three.js');
+ };
+ for(const [w,h] of displays){
+  const a=w/h,f=cameraFov(w,h),entry=entranceView(f,a),hero=exhibitSlot(0,3);
+  verify(entry.point,entry.slot,artworkCorners(hero,{w:hero.maxW,h:hero.maxH}),f,a);
+  for(const room of [1,2]){
+   const view=roomView(room,f,a),s=exhibitSlot(room,1);
+   verify(view.point,view.slot,artworkCorners(s,{w:s.maxW,h:s.maxH}),f,a);
+  }
+  for(const bench of ATRIUM.benches){
+   for(const maxFov of [f,SEATED_FOV_MAX]){
+    const v=seatedComposition(bench,f,a,undefined,{maxFov}),d=dist(v.eye,v.subject);
+    const target={x:v.eye.x+Math.sin(v.yaw)*d,z:v.eye.z-Math.cos(v.yaw)*d,y:v.eye.y+Math.tan(v.pitch)*d};
+    verify(v.eye,target,artworkCorners(v.subject,{w:v.subject.maxW,h:v.subject.maxH}),v.fov,a,v.eye.y);
+   }
+  }
+ }
 });
