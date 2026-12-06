@@ -24,6 +24,25 @@ try{
  console.log('VISUAL_LEGACY:'+previous.jpeg.toString('base64'));console.log('VISUAL_BAKED:'+modern.jpeg.toString('base64'));
  console.log('PASS identical viewpoint graphics comparison; '+modern.actual.patches+' diffuse-light patches');
  await visual.close();
+ // Genesis must be an actual sampled 3D scene, not a separate generated asset.
+ const genesisContext=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1});
+ const genesisPage=await genesisContext.newPage();genesisPage.on('pageerror',e=>errors.push(e.message));genesisPage.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+ const blackFraction=async image=>{const {data,info}=await sharp(image).resize(160,110).removeAlpha().raw().toBuffer({resolveWithObject:true});let n=0;for(let i=0;i<data.length;i+=info.channels)if(Math.max(data[i],data[i+1],data[i+2])<12)n++;return n/(data.length/info.channels)};
+ await genesisPage.goto(origin+'/?stats=1');
+ await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.genesisActive==='true',{},{timeout:30000});
+ await genesisPage.locator('#render-stats').evaluate(e=>e.style.visibility='hidden');
+ const seedPose=await state(genesisPage),seed=await genesisPage.screenshot(),seedBlack=await blackFraction(seed);assert(seedBlack>.66,'Genesis seed should be almost entirely black, got '+seedBlack);
+ await genesisPage.waitForFunction(()=>document.documentElement.dataset.intro==='resolve'||document.documentElement.dataset.intro==='interface'||document.documentElement.dataset.intro==='done',null,{timeout:12000});
+ const resolving=await genesisPage.screenshot();
+ await genesisPage.waitForFunction(()=>document.documentElement.dataset.intro==='done'&&document.querySelector('#stage').dataset.genesisActive==='false',null,{timeout:12000});
+ await genesisPage.waitForTimeout(250);
+ const final=await genesisPage.screenshot(),finalBlack=await blackFraction(final);assert(finalBlack<.14,'Genesis must finish with the real gallery, black fraction '+finalBlack);
+ assert.deepEqual(await state(genesisPage),seedPose);assert(Number(await genesisPage.locator('#stage').getAttribute('data-genesis-captures'))>=1);
+ for(const [label,image] of [['SEED',seed],['RESOLVE',resolving],['FINAL',final]]){await sharp(image).toFile('v39-genesis-'+label.toLowerCase()+'.png');console.log('VISUAL_GENESIS_'+label+':'+(await sharp(image).resize(700).jpeg({quality:68}).toBuffer()).toString('base64'))}
+ console.log('PASS Genesis black origin '+seedBlack.toFixed(3)+' to real scene '+finalBlack.toFixed(3)+', same camera and temporary pass released');
+ await genesisPage.reload();await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.documentElement.dataset.intro==='done');assert.notEqual(await genesisPage.locator('#stage').getAttribute('data-genesis-active'),'true');
+ await genesisPage.evaluate(()=>sessionStorage.removeItem('besuden-v3.9-genesis'));await genesisPage.reload();await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.genesisActive==='true');await genesisPage.keyboard.press('Shift');await genesisPage.waitForFunction(()=>document.documentElement.dataset.intro==='done'&&document.querySelector('#stage').dataset.genesisActive==='false');
+ console.log('PASS Genesis one-time session and immediate input interruption');await genesisContext.close();
  await ready(page);const a=await state(page);await page.screenshot({path:'v3-entrance.png'});
  await rightDrag(page,115,-25);await page.waitForFunction(y=>Number(document.querySelector('#stage').dataset.yaw)>y+.20,a.yaw);
  const b=await state(page);assert(Math.hypot(b.x-a.x,b.z-a.z)<.01);assert(b.yaw>a.yaw);console.log('PASS right-drag changes camera without moving visitor');
