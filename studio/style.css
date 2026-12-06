@@ -164,3 +164,19 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 @media(max-width:600px){.bar{min-height:83px;padding:13px 12px 12px}.bar .brand .brand-name{font-size:30px}.bar .brand .brand-role{font-size:11px}.bar .brand{gap:4px}}
 @media(max-width:350px){.bar .brand .brand-name{font-size:27px}.bar .brand .brand-role{display:block}}
 @media(prefers-reduced-motion:reduce){.bar .brand,.bar .brand .brand-role,.tile,.tile .thumb,.tile strong,.tool,.quiet,.back,.text-button,.icon-btn,.menu-item,.primary,.secondary{transition:none!important}.tile:hover{transform:none}}
+
+/* Besuden motion refinement: quiet motion, no artificial staging or image masking. */
+.disclosure-body{min-width:0;display:flow-root}
+#description-details>.disclosure-body{padding:0 0 2px}
+#source-details>.disclosure-body{padding:0 0 4px}
+#search-panel,#filter-panel,#optional-fields,.disclosure-body{box-sizing:border-box}
+#search-panel:focus-within,#filter-panel:focus-within{scroll-margin-bottom:var(--studio-dock-clearance)}
+.editor details summary{gap:10px}
+.editor details summary:after{content:'+';flex:none;transition:transform 190ms var(--ease),color 180ms var(--ease)}
+.editor details[open] summary:after{content:'+';transform:rotate(45deg)}
+.editor details summary[aria-expanded=false]:after{transform:none}
+.editor details summary[aria-expanded=true]:after{transform:rotate(45deg)}
+.works-grid .tile{scroll-margin-top:12px}
+.works-heading{margin-bottom:14px}
+@media(min-width:881px){.works-grid{gap:18px 12px}}
+@media(prefers-reduced-motion:reduce){.editor details summary:after{transition:none}}
