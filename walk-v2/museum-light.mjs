@@ -40,7 +40,7 @@ export function atlasLayout(){const blockW=2*(TILE+2*PAD),blockH=TILE+2*PAD+2*(W
 export function atlasUV(layout,room,face,u,v){const t=layout.tiles[room+':'+face];return[(t.x+.5+clamp(u,0,1)*(t.w-1))/layout.width,1-(t.y+.5+(1-clamp(v,0,1))*(t.h-1))/layout.height]}
 export function periodicNoise(x,y,n,seed){const wrap=i=>((i%n)+n)%n,hash=(i,j)=>{let q=Math.imul(wrap(i)+1,374761393)^Math.imul(wrap(j)+1,668265263)^Math.imul(seed,1274126177);q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967295},a=x*n,b=y*n,i=Math.floor(a),j=Math.floor(b),tx=a-i,ty=b-j,s=t=>t*t*(3-2*t),mix=(v,w,t)=>v+(w-v)*t;return mix(mix(hash(i,j),hash(i+1,j),s(tx)),mix(hash(i,j+1),hash(i+1,j+1),s(tx)),s(ty))}
 export function materialSample(kind,u,v){const n=(f,seed)=>periodicNoise(u,v,f,seed)-.5,macro=n(3,13)*.50+n(7,21)*.27+n(17,9)*.17,micro=n(63,7)*.18+n(139,31)*.13+n(269,41)*.09;
- if(kind==='plaster'){const t=macro*.025+micro*.075;return{rgb:[.917+t,.907+t,.881+t],height:macro*.002+micro*.004,roughness:.89+micro*.12}}
+ if(kind==='plaster'){const t=macro*.025+micro*.075;return{rgb:[.946+t,.941+t,.931+t],height:macro*.0015+micro*.0035,roughness:.89+micro*.12}}
  const dx=Math.min(((u*2)%1+1)%1,1-((u*2)%1+1)%1),dy=Math.min(((v*2)%1+1)%1,1-((v*2)%1+1)%1),d=Math.min(dx,dy),seam=Math.exp(-Math.pow(d/.0035,2)),slab=periodicNoise((Math.floor(((u%1+1)%1)*2)+.5)/2,(Math.floor(((v%1+1)%1)*2)+.5)/2,2,29)-.5;
- const m=macro*.115+micro*.07+slab*.034-seam*.11;return{rgb:[.755+m,.739+m,.704+m],height:macro*.018+micro*.009-seam*.012,roughness:.53+macro*.16+seam*.27}
+ const m=macro*.075+micro*.06+slab*.018-seam*.055;return{rgb:[.780+m,.777+m,.764+m],height:macro*.011+micro*.006-seam*.006,roughness:.64+macro*.12+seam*.20}
 }
