@@ -30,8 +30,19 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   const node=$(id);if(node?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animation=node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
   if(focus&&matchMedia('(pointer:fine)').matches)node?.querySelector('input:not([readonly])')?.focus({preventScroll:true})
  }
- function error(id,e){if($(id))text(id,e?.message||'Bitte erneut versuchen.')}
- async function run(id,fn){if(busy||disposed)return;busy=true;updateButtons();error(id,{message:''});try{await fn()}catch(e){error(id,e)}finally{busy=false;if(!disposed)updateButtons()}}
+ function error(id,e){if($(id))text(id,e==null?'':e.message||'Bitte erneut versuchen.')}
+ function status(message=''){if($('owner-status'))text('owner-status',message)}
+ function updateOwnerButtons(){
+  if(role!=='owner')return;
+  for(const b of root.querySelectorAll('#owner-panel button[type=submit],#show-invite-form,#owner-logout,.owner-row-actions button'))b.disabled=busy;
+ }
+ async function run(id,fn){
+  if(busy||disposed)return;
+  busy=true;updateButtons();updateOwnerButtons();error(id,null);
+  if(id==='owner-error')status();
+  try{await fn()}catch(e){if(!disposed)error(id,e)}
+  finally{busy=false;if(!disposed){updateButtons();updateOwnerButtons()}}
+ }
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
  function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
  function recoveryMode(){
@@ -50,23 +61,44 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function row(name,description,actions){const r=document.createElement('div');r.className='owner-row';const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
  const stamp=s=>s?new Date(s).toLocaleDateString('de-DE'):'–';
  async function loadOwner(){
-  owner=await accessRequest('manage');show('owner-panel',{focus:false});
+  owner=await accessRequest('manage');if(stage!=='owner-panel')show('owner-panel',{focus:false});
   const invites=$('invite-list'),devices=$('device-list');invites.replaceChildren();devices.replaceChildren();
-  for(const i of owner.invitations||[]){const blocked=i.attempts>=5;invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Einladung aktiv':'Einladung aus',[[i.enabled?'Abschalten':'Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:!i.enabled})],...(blocked?[['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]]:[])]))}
+  for(const i of owner.invitations||[]){const blocked=i.attempts>=5;invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',[[i.enabled?'Abschalten':'Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:!i.enabled})],...(blocked?[['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]]:[])]))}
   if(!invites.children.length)invites.append(row('Noch keine Einladungen','Mit „Neue Person“ beginnen.',[]));
   const all=owner.connected_devices||[],legacy=owner.devices||[];text('device-count',String(all.filter(d=>d.active).length+legacy.filter(d=>d.active).length)+' verbunden');
   for(const d of all){devices.append(row(d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[]))}
   for(const d of legacy)devices.append(row(d.device,d.browser+' · '+(d.active?'Verbunden':'Abgemeldet'),d.active?[['Sperren',()=>{if(confirm(d.device+' abmelden?'))ownerRun('revoke',{id:d.id})}]]:[]));
   if(!devices.children.length)devices.append(row('Keine Geräte verbunden','',[]))
  }
- async function ownerRun(op,body){await run('owner-error',async()=>{const result=await accessRequest(op,body);await loadOwner();if(result.linkKey){text('issued-name',result.name);$('issued-link').value=V1+'/#einladung='+result.linkKey;$('issued-pin').value=result.pin;$('issued-invite').hidden=false;$('invite-form').hidden=true;$('invite-name').value='';$('invite-pin').value=''}text('owner-status',result.linkKey?'Link und PIN jetzt sichern.':'Gespeichert.')})}
- async function copy(id){try{await navigator.clipboard.writeText($(id).value);text('owner-status','Kopiert.')}catch{$(id).focus();$(id).select();text('owner-status','Bitte manuell kopieren.')}}
+ function revealReceipt(result){
+  text('issued-name',result.name);
+  $('issued-link').value=V1+'/#einladung='+result.linkKey;
+  $('issued-pin').value=result.pin;
+  $('issued-link-fallback').hidden=true;
+  $('issued-invite').hidden=false;$('invite-form').hidden=true;
+  $('invite-name').value='';$('invite-pin').value='';
+  text('issued-status','');
+  const node=$('issued-invite');if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
+ }
+ async function ownerRun(op,body){await run('owner-error',async()=>{
+  const result=await accessRequest(op,body);
+  // Show the one-time credentials as soon as the mutation succeeds. A
+  // failed list refresh must never discard them or imply creation failed.
+  if(result.linkKey)revealReceipt(result);
+  try{await loadOwner();if(!result.linkKey)status('Gespeichert.')}
+  catch(e){status('Gespeichert. Die Übersicht konnte nicht aktualisiert werden.');}
+ })}
+ async function copy(id){
+  const field=$(id);if(!field.value)return;
+  try{await navigator.clipboard.writeText(field.value);text('issued-status',id==='issued-link'?'Link kopiert.':'PIN kopiert.')}
+  catch{if(id==='issued-link')$('issued-link-fallback').hidden=false;field.focus();field.select();text('issued-status','Bitte den markierten Text kopieren.')}
+ }
  if(role==='owner'){
-  $('show-invite-form').onclick=()=>{$('invite-form').hidden=false;$('invite-name').focus()};
+  $('show-invite-form').onclick=()=>{if(!$('issued-invite').hidden){text('issued-status','Bitte sichere zuerst diese Einladung und schliesse sie.');return}$('invite-form').hidden=false;$('invite-name').focus();error('owner-error',null);status()};
   $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true};
   $('invite-form').onsubmit=e=>{e.preventDefault();ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value})};
   $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
-  $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true};
+  $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-link-fallback').hidden=true;$('issued-invite').hidden=true;text('issued-status','');$('show-invite-form').focus({preventScroll:true})};
   $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
  }
  async function boot(){
