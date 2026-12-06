@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {islandAt,hanging} from './islands.mjs';
 import {BASE_EDGE,gpuBytes} from './streaming.mjs';
 import {bakeMuseum} from './bake-museum.mjs';
+import {latestSelection,omittedAt,eligible,NEW_ROOM,NEW_SLOTS,RANDOM_ROOM,RANDOM_SLOT,ART_COUNT} from './wall-model.mjs';
 if(process.env.VERCEL_GIT_COMMIT_REF&&process.env.VERCEL_GIT_COMMIT_REF!=='website-v3')throw Error('Wrong branch for the V3 gallery build');
 await import('../gallery-v2/build.mjs');
 const works=JSON.parse(await readFile('dist/works.json','utf8'));
@@ -11,15 +12,16 @@ if(!Array.isArray(works)||!works.length)throw Error('No artwork archive');
 function jpegSize(b){if(b[0]!==255||b[1]!==216)return null;let p=2;while(p+3<b.length){while(b[p]===255)p++;const mark=b[p++];if(mark===217||mark===218)break;if(mark===1||(mark>=208&&mark<=215))continue;const length=b.readUInt16BE(p);if(length<2||p+length>b.length)break;if([192,193,194,195,196,197,198,199,201,202,203,205,206,207].includes(mark)&&length>=7)return {height:b.readUInt16BE(p+3),width:b.readUInt16BE(p+5)};p+=length;}return null;}
 const keyworks=[{title_de:'Seehas ultramarinblau',year:2020,path:'assets/bilder/schluesselwerke/Bild2-2020Seehasgrossultramarinblau.jpg'},{title_de:'Leningrader Variante',year:2017,path:'assets/bilder/schluesselwerke/Bild4-2017LeningraderVariante.jpg'}];
 for(const w of keyworks){const existing=works.find(x=>x.path===w.path);if(existing)Object.assign(w,existing);else{const size=jpegSize(await readFile(w.path));if(!size)throw Error('Invalid keywork '+w.path);Object.assign(w,size,{category:'schluesselwerke',category_de:'Schlüsselwerke'});}}
-const used=new Set(keyworks.map(x=>x.path)),valid=w=>w.width>0&&w.height>0&&!/(zertifikat|flanell|schirm|testbild|tragebeutel)/i.test(w.file||'');
+const used=new Set(keyworks.map(x=>x.path)),latest=latestSelection(works,3,used),valid=eligible;
+if(latest.works.length!==3)throw Error('Not enough works for New Images');for(const w of latest.works)used.add(w.path);
 function pick(pool,n){const out=[];for(const w of pool){if(out.length>=n)break;if(!valid(w)||used.has(w.path))continue;used.add(w.path);out.push(w);}if(out.length!==n)throw Error('Not enough eligible artwork');return out;}
 const abstract=works.filter(w=>w.category==='abstrakt'),figurative=works.filter(w=>['seebilder','frauen','blumen','tiere','sonstige'].includes(w.category));
-const first=[...keyworks,...pick(works,8)],second=pick(abstract,10),third=pick(figurative,10);
+const first=[...keyworks,...pick(works,8)],second=[...latest.works,...pick(abstract,7)],third=pick(figurative,10);
 const rooms=[first,second,third];if(rooms.flat().length!==30||new Set(rooms.flat().map(w=>w.path)).size!==30)throw Error('Exhibition count/uniqueness failed');
 await mkdir('dist/textures',{recursive:true});
 let variantCount=0,sourceBytes=0,initialBytes=0,smallCount=0;const quality=[],baseTiles=[];let baseGpu=0;
 for(const [i,room] of rooms.entries())for(const [j,w] of room.entries()){
- if(islandAt(i,j))continue;
+ if(islandAt(i,j)||omittedAt(i,j))continue;
  const m=await sharp(w.path).metadata();const swapped=m.orientation>=5&&m.orientation<=8;
  w.width=swapped?m.height:m.width;w.height=swapped?m.width:m.height;
  if(!w.width||!w.height)throw Error('Missing image dimensions '+w.path);
@@ -32,17 +34,19 @@ for(const [i,room] of rooms.entries())for(const [j,w] of room.entries()){
  for(const edge of levels){if(edge===longest&&m.space==='srgb'&&(!m.orientation||m.orientation===1)&&!m.icc){const bytes=(await stat(w.path)).size;w.variants.push({edge,path:w.path,bytes,width:w.width,height:w.height});variantCount++;if(edge===levels[0])initialBytes+=bytes;continue}const path='textures/'+hash+'-v33-'+edge+'.webp';const info=await sharp(w.path).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').webp({quality:edge===longest?96:88,effort:4,lossless:edge===longest}).toFile('dist/'+path);const actual=Math.max(info.width,info.height);if(actual>longest||actual>edge)throw Error('Unexpected image enlargement');w.variants.push({edge:actual,path,bytes:info.size,width:info.width,height:info.height});variantCount++;if(edge===levels[0])initialBytes+=info.size;}
 }
 const atlasWidth=5*BASE_EDGE,atlasHeight=Math.ceil(baseTiles.length/5)*BASE_EDGE;
-if(baseTiles.length!==hanging(rooms).length)throw Error('Base atlas coverage mismatch');
+if(baseTiles.length!==ART_COUNT||baseTiles.length!==hanging(rooms).length)throw Error('Base atlas coverage mismatch');
 const atlas=await sharp({create:{width:atlasWidth,height:atlasHeight,channels:3,background:'#eeeae2'}}).composite(baseTiles).webp({quality:90,effort:5}).toBuffer();
 const atlasPath='textures/base-'+createHash('sha256').update(atlas).digest('hex').slice(0,20)+'.webp';await writeFile('dist/'+atlasPath,atlas);
 for(const w of hanging(rooms))w.base.atlas=atlasPath;
 console.log('V3.5 base atlas: '+baseTiles.length+' works; '+atlas.length+' bytes transferred; '+baseGpu+' estimated GPU bytes including mipmaps. '+atlasWidth+'x'+atlasHeight+' source atlas.');
 console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialBytes+' bytes versus '+sourceBytes+' source bytes for all '+hanging(rooms).length+' exhibited works (not a page load).');
-await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality,baseAtlas:{path:atlasPath,bytes:atlas.length,estimatedGpuBytes:baseGpu,count:baseTiles.length,width:atlasWidth,height:atlasHeight}},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
+await writeFile('dist/rooms.json',JSON.stringify(rooms));
+await writeFile('dist/exhibitions.json',JSON.stringify({latest:{basis:latest.basis,room:NEW_ROOM,slots:NEW_SLOTS,paths:latest.works.map(w=>w.path)},random:{room:RANDOM_ROOM,slot:RANDOM_SLOT,eligible:works.filter(eligible).length}}));
+console.log('Exhibition walls: New Images '+latest.basis+' '+latest.works.map(w=>w.title_de+' ('+w.year+')').join(' / ')+'; random archive pool '+works.filter(eligible).length);await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality,baseAtlas:{path:atlasPath,bytes:atlas.length,estimatedGpuBytes:baseGpu,count:baseTiles.length,width:atlasWidth,height:atlasHeight}},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
 await bakeMuseum();
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
-for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs','streaming.mjs','gallery-textures.mjs','museum-light.mjs','museum-materials.mjs'])await cp('walk-v2/'+f,'dist/'+f);
+for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs','streaming.mjs','gallery-textures.mjs','museum-light.mjs','museum-materials.mjs','wall-model.mjs','random-wall.mjs'])await cp('walk-v2/'+f,'dist/'+f);
 await cp('walk-v2/intro-linen.svg','dist/assets/intro-linen.svg');
 await access('dist/assets/fonts/collletttivo/OrticaLinear-Light.woff2');
 await mkdir('dist/vendor',{recursive:true});

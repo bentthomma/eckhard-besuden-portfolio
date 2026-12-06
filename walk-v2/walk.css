@@ -28,3 +28,5 @@
 
 /* Loading is a real readiness state, not a placeholder animation. */
 .loading #fallback-reload,.loading #fallback-archive{margin-top:8px}.loading #fallback-reload[hidden],.loading #fallback-archive[hidden]{display:none}
+
+#focus-next{min-height:44px;white-space:nowrap}#focus-next[hidden]{display:none}@media(max-width:680px){#focus-next{white-space:normal;font-size:12px;padding-inline:9px}.focus:has(#focus-next:not([hidden])){flex-wrap:wrap}.focus:has(#focus-next:not([hidden]))>div{flex-basis:100%}}

@@ -27,7 +27,8 @@ export function createArtworkStream({renderer,camera,stage,revealUniforms,reduce
  const anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  function makeMaterial(work){const b=work.base,c=document.createElement('canvas');c.width=b.width;c.height=b.height;
  const context=c.getContext('2d',{alpha:false});if(!context)throw Error('Base crop unavailable');context.drawImage(atlas,b.x,b.y,b.width,b.height,0,0,b.width,b.height);
- const base=new T.CanvasTexture(c);base.colorSpace=T.SRGBColorSpace;base.anisotropy=anisotropy;renderer.initTexture(base);baseBytes+=gpuBytes(b.width,b.height);baseCount++;
+ return layerFromCanvas(c)}
+ function layerFromCanvas(c){const bytes=gpuBytes(c.width,c.height);const base=new T.CanvasTexture(c);base.colorSpace=T.SRGBColorSpace;base.anisotropy=anisotropy;renderer.initTexture(base);baseBytes+=bytes;baseCount++;peak=Math.max(peak,usedBytes());
  // A single artwork plane; two texture samplers blend in linear space.
  // The permanent base is also the standard material map, so UVs and color-space
  // flags stay stable even when a detail layer is replaced.
@@ -37,15 +38,25 @@ export function createArtworkStream({renderer,camera,stage,revealUniforms,reduce
    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D besudenFrom;\nuniform sampler2D besudenTo;\nuniform float besudenBlend;').replace('#include <map_fragment>','#ifdef USE_MAP\n diffuseColor *= mix(texture2D(besudenFrom,vMapUv), texture2D(besudenTo,vMapUv), besudenBlend);\n#endif');
  };
  material.customProgramCacheKey=()=> 'besuden-art-crossfade-v35';
- return{base,uniforms,material,detail:null,transition:null,job:null,priority:0,desiredVariant:null,lastUsed:0,lastWanted:0,failUntil:0,failures:0,alive:true,visibleNow:false,predicted:false};
+ return{base,baseAllocation:bytes,uniforms,material,detail:null,transition:null,job:null,priority:0,desiredVariant:null,lastUsed:0,lastWanted:0,failUntil:0,failures:0,alive:true,visibleNow:false,predicted:false};
  }
- function register(a){arts.push(a)}
+ async function prepareWall(work,signal){
+  const response=await fetch(uri(work.path),{signal,cache:'force-cache'});if(!response.ok)throw Error('Random artwork '+response.status);
+  const blob=await response.blob();if(signal.aborted||disposed)throw new DOMException('Cancelled','AbortError');
+  const object=URL.createObjectURL(blob);try{const image=new Image();image.src=object;await image.decode();if(signal.aborted||disposed)throw new DOMException('Cancelled','AbortError');
+   const w=image.naturalWidth,h=image.naturalHeight,scale=Math.min(1,768/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+   const bytes=gpuBytes(c.width,c.height);if(!ensureBudget(bytes,null))throw Error('Random wall image budget');
+   const ctx=c.getContext('2d',{alpha:false});if(!ctx)throw Error('Random wall canvas unavailable');ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,c.width,c.height);
+   const layer=layerFromCanvas(c);return{work:{...work,width:w,height:h,base:{edge:Math.max(c.width,c.height),width:c.width,height:c.height},variants:[]},layer};
+  }finally{URL.revokeObjectURL(object)}
+ }
+ function register(a){if(!arts.includes(a))arts.push(a)}
  function seal(){atlas=null;if(baseBytes>budget)throw Error('Permanent art exceeds texture budget')}
  function freeDetail(d){if(!d)return;d.texture.dispose();d.bitmap?.close?.()}
  function releaseDetail(a){const old=a.detail,next=a.transition?.next;a.detail=null;a.transition=null;
  a.uniforms.from.value=a.base;a.uniforms.to.value=a.base;a.uniforms.blend.value=0;
  freeDetail(old);freeDetail(next);if(old||next)evictions++;request()}
- function disposeArt(a){a.alive=false;if(a.job){a.job.controller.abort();a.job=null}releaseDetail(a);a.base.dispose();a.material.dispose();const i=arts.indexOf(a);if(i>=0)arts.splice(i,1)}
+ function disposeArt(a){if(!a.alive)return;a.alive=false;if(a.job){a.job.controller.abort();a.job=null}releaseDetail(a);a.base.dispose();a.material.dispose();baseBytes=Math.max(0,baseBytes-(a.baseAllocation||0));baseCount=Math.max(0,baseCount-1);const i=arts.indexOf(a);if(i>=0)arts.splice(i,1)}
  function pause(){if(timer){clearTimeout(timer);timer=0}for(const a of arts)if(a.job){a.job.controller.abort();a.job=null}}
  function dispose(){disposed=true;pause();for(const a of [...arts])disposeArt(a)}
  function usedBytes(){return baseBytes+arts.reduce((n,a)=>n+(a.detail?.bytes||0)+(a.transition?.next?.bytes||0)+(a.job?.bytes||0),0)}
@@ -90,5 +101,5 @@ export function createArtworkStream({renderer,camera,stage,revealUniforms,reduce
  document.querySelector('#render-stats').textContent='Grundtexturen: '+baseCount+' / '+arts.length+'\\nSichtbar / voraus: '+visibilityCount+' / '+predictedCount+'\\nDetailtexturen: '+arts.filter(a=>a.detail||a.transition).length+'\\nArt-GPU: '+(bytes/1048576).toFixed(1)+' / '+(budget/1048576)+' MiB\\nAnfragen: '+activeLoads+' / '+limit+' · '+requests+' gesamt\\nVorausladungen: '+predictedRequests+'\\nFehlende Basis im Sichtfeld: '+missing;
  }
  }
- return {makeMaterial,register,seal,disposeArt,pause,dispose,update,advanceFades,visibleFrom};
+ return {makeMaterial,prepareWall,register,seal,disposeArt,pause,dispose,update,advanceFades,visibleFrom};
 }

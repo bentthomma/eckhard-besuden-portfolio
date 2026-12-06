@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
-const root=resolve('dist'),mime={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain'};
+const root=resolve('dist'),mime={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain'};
 const server=createServer(async(req,res)=>{try{const raw=decodeURIComponent(new URL(req.url,'http://localhost').pathname),p=resolve(root,'.'+(raw==='/'?'/index.html':raw));if(!p.startsWith(root+sep))throw Error('Invalid path');const s=await stat(p);if(!s.isFile())throw Error('Not a file');res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});res.end(await readFile(p))}catch{res.writeHead(404);res.end('Not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;const errors=[],origin='http://127.0.0.1:'+server.address().port;
@@ -18,7 +18,7 @@ try{
  async function rightDrag(p,dx,dy){await p.mouse.move(550,310);await p.mouse.down({button:'right'});await p.mouse.move(550+dx,310+dy,{steps:8});await p.mouse.up({button:'right'});}
  // Same-camera comparison. Log small actual browser captures for visual review.
  const visual=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1,reducedMotion:'reduce'});const capture=await visual.newPage();capture.on('pageerror',e=>errors.push(e.message));capture.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
- async function sceneShot(legacy){await capture.goto(origin+'/?stats=1'+(legacy?'&graphics=legacy':''));await capture.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.graphics,null,{timeout:30000});await capture.waitForTimeout(700);const before=await state(capture);const actual=await capture.locator('#stage').evaluate(e=>({graphics:e.dataset.graphics,patches:Number(e.dataset.lightPatches),baseCount:Number(e.dataset.baseCount)}));assert.equal(actual.graphics,legacy?'legacy':'baked');assert.equal(actual.baseCount,25);if(!legacy)assert(actual.patches>300);await capture.locator('#render-stats').evaluate(e=>e.style.visibility='hidden');const image=await capture.screenshot();const jpeg=await sharp(image).resize(700).jpeg({quality:72}).toBuffer();return{image,jpeg,pose:before,actual}}
+ async function sceneShot(legacy){await capture.goto(origin+'/?stats=1'+(legacy?'&graphics=legacy':''));await capture.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.graphics,null,{timeout:30000});await capture.waitForTimeout(700);const before=await state(capture);const actual=await capture.locator('#stage').evaluate(e=>({graphics:e.dataset.graphics,patches:Number(e.dataset.lightPatches),baseCount:Number(e.dataset.baseCount)}));assert.equal(actual.graphics,legacy?'legacy':'baked');assert.equal(actual.baseCount,24);if(!legacy)assert(actual.patches>300);await capture.locator('#render-stats').evaluate(e=>e.style.visibility='hidden');const image=await capture.screenshot();const jpeg=await sharp(image).resize(700).jpeg({quality:72}).toBuffer();return{image,jpeg,pose:before,actual}}
  const previous=await sceneShot(true),modern=await sceneShot(false);assert.deepEqual(previous.pose,modern.pose);assert(!previous.jpeg.equals(modern.jpeg));
  await sharp(previous.image).toFile('v36-before.png');await sharp(modern.image).toFile('v36-after.png');
  console.log('VISUAL_LEGACY:'+previous.jpeg.toString('base64'));console.log('VISUAL_BAKED:'+modern.jpeg.toString('base64'));
@@ -56,7 +56,7 @@ try{
  if(path.startsWith('/textures/base-'))atlasRequests++;
  else if(path.startsWith('/textures/')||path.startsWith('/assets/bilder/')){held++;await gate}
  try{await route.continue()}catch{}});
- await ready(slow);await slow.waitForFunction(()=>Number(document.querySelector('#stage').dataset.baseCount)===25);
+ await ready(slow);await slow.waitForFunction(()=>Number(document.querySelector('#stage').dataset.baseCount)===24);
  // Finish only the one-time intro; no camera/position change.
  await slow.keyboard.press('Shift');await slow.waitForFunction(()=>document.documentElement.dataset.intro==='done');
  const diagnostics=async()=>slow.locator('#stage').evaluate(e=>({...e.dataset}));
@@ -69,12 +69,27 @@ try{
  assert(textured,'Base-only screenshot is unexpectedly flat: '+pixelStats.join(','));
  assert(held>0,'No delayed detail requests were exercised');
  // Fast look across multiple walls while all full-detail requests are blocked.
- for(let i=0;i<5;i++){await slow.mouse.move(130,300);await slow.mouse.down({button:'right'});await slow.mouse.move(610,300,{steps:5});await slow.mouse.up({button:'right'});await slow.waitForTimeout(140);diag=await diagnostics();assert.equal(diag.baseCount,'25');assert.equal(diag.maxBlank,'0');assert.equal(diag.roomGroups,'3');assert(Number(diag.artPeak)<=Number(diag.artBudget))}
+ for(let i=0;i<5;i++){await slow.mouse.move(130,300);await slow.mouse.down({button:'right'});await slow.mouse.move(610,300,{steps:5});await slow.mouse.up({button:'right'});await slow.waitForTimeout(140);diag=await diagnostics();assert.equal(diag.baseCount,'24');assert.equal(diag.maxBlank,'0');assert.equal(diag.roomGroups,'3');assert(Number(diag.artPeak)<=Number(diag.artBudget))}
  await slow.screenshot({path:'v3-base-turn.png'});console.log('PASS cold atlas + five rapid turns with '+held+' held detail requests; screenshot artwork variance '+pixelStats.map(v=>v.toFixed(1)).join(', '));
  // Release the real requests. Refinements may fade in, but base readiness is invariant.
  releaseDetails();await slow.waitForFunction(()=>Number(document.querySelector('#stage').dataset.detailUpgrades)>0,null,{timeout:20000});await slow.waitForTimeout(350);
  diag=await diagnostics();assert.equal(diag.maxBlank,'0');assert(Number(diag.artPeak)<=Number(diag.artBudget));assert(Number(diag.predictedRequests)>0,'No predictive detail request before visibility');
  console.log('PASS predictive detail requests '+diag.predictedRequests+', upgrades '+diag.detailUpgrades+', estimated peak art bytes '+diag.artPeak+' / '+diag.artBudget);
  await slowContext.close();
+ // Live walls: an entirely separate reduced-motion browser context keeps the
+ // long walking test independent and verifies the real content lifecycle.
+ const wallContext=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1,reducedMotion:'reduce'});const wall=await wallContext.newPage();wall.on('pageerror',e=>errors.push(e.message));wall.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+ const wallMeta=await (await wall.request.get(origin+'/exhibitions.json')).json();assert.equal(wallMeta.latest.paths.length,3);assert.equal(wallMeta.latest.basis,'year');assert(wallMeta.random.eligible>500);
+ let releaseWall,blocked=0;const wallGate=new Promise(r=>releaseWall=r);
+ await wall.route('**/assets/bilder/**',async r=>{blocked++;await wallGate;try{await r.continue()}catch{}});
+ await wall.goto(origin+'/?stats=1&walltest=1');await wall.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.randomCurrent,null,{timeout:30000});
+ const wallState=()=>wall.locator('#stage').evaluate(e=>({...e.dataset}));const initial=await wallState();assert.equal(initial.baseCount,'24');assert.equal(initial.newImagesCount,'3');
+ await wall.locator('#home').click();await wall.locator('[data-wall="new"]').click();await wall.waitForFunction(()=>Number(document.querySelector('#stage').dataset.z)<-4);await wall.screenshot({path:'v37-new-images.png'});
+ await wall.locator('#home').click();await wall.locator('[data-wall="random"]').click();await wall.waitForFunction(()=>Number(document.querySelector('#stage').dataset.z)<-14);await wall.waitForFunction(()=>document.querySelector('#stage').dataset.randomPhase==='loading');await wall.waitForTimeout(2300);
+ const waiting=await wallState();assert.equal(waiting.randomCurrent,initial.randomCurrent);assert.equal(waiting.randomSwaps,'0');assert(blocked>0);assert.equal(waiting.maxBlank,'0');console.log('PASS Random Wall keeps original image while candidate requests are blocked');
+ releaseWall();await wall.waitForFunction(()=>Number(document.querySelector('#stage').dataset.randomSwaps)>=1,null,{timeout:20000});const rotated=await wallState();assert.notEqual(rotated.randomCurrent,initial.randomCurrent);assert.equal(rotated.maxBlank,'0');assert(Number(rotated.artPeak)<=Number(rotated.artBudget));
+ await wall.locator('#archive-open').click();await wall.waitForFunction(()=>document.querySelector('#archive-dialog').open);await wall.waitForFunction(()=>document.querySelectorAll('.archive-card').length>0);const frozen=await wallState();await wall.waitForTimeout(2100);assert.equal((await wallState()).randomCurrent,frozen.randomCurrent);await wall.locator('[data-close="archive-dialog"]').click();await wall.waitForTimeout(200);
+ await wall.screenshot({path:'v37-random-wall.png'});console.log('PASS Random Wall swaps a fully prepared real artwork, preserves base continuity and pauses during archive');
+ await wallContext.close();
  assert.deepEqual(errors,[]);console.log('PASS no uncaught browser or WebGL shader errors');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
