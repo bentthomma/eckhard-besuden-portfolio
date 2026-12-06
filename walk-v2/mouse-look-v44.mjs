@@ -12,7 +12,7 @@ export function createMouseLook({doc,canvas,allowed=()=>true,onLook=()=>{},onMod
   if(!locked()||exiting)return;exiting=true;
   try{doc.exitPointerLock?.()}catch{exiting=false}
  }
- function reject(){pending=false;sync()}
+ function reject(){pending=false;sync();if(disposed)cleanupLockListeners()}
  function requestLock(){
   if(disposed||pending||exiting||locked()||!canvas.requestPointerLock||doc.pointerLockElement)return;
   pending=true;
@@ -24,17 +24,18 @@ export function createMouseLook({doc,canvas,allowed=()=>true,onLook=()=>{},onMod
   intent=next;sync();requestLock();return true;
  }
  function end(){
-  intent='off';last=null;sync();exitLock();
+  if(intent!=='off'||locked())last=null;intent='off';sync();exitLock();
  }
+ function cleanupLockListeners(){doc.removeEventListener('pointerlockchange',change);doc.removeEventListener('pointerlockerror',error)}
  function change(){
   pending=false;last=null;
   if(locked()){
    owned=true;
-   if(disposed||intent==='off'||!allowed()){end();return}
+   if(disposed||intent==='off'||!allowed()){end();if(disposed)cleanupLockListeners();return}
    sync();return;
   }
   const unexpected=owned&&!exiting&&intent!=='off';
-  owned=false;exiting=false;
+  owned=false;exiting=false;if(disposed){cleanupLockListeners();return}
   if(unexpected){end();onEscape()}else sync();
  }
  function pointer(e){
@@ -58,7 +59,7 @@ export function createMouseLook({doc,canvas,allowed=()=>true,onLook=()=>{},onMod
   if(e.pointerType==='mouse'&&(swallowed||intent!=='off')){e.preventDefault();e.stopImmediatePropagation()}
  }
  function click(e){
-  if(e.detail!==0&&(swallowed||intent!=='off')){swallowed=false;e.preventDefault();e.stopImmediatePropagation()}
+  if(e.pointerType!=='touch'&&e.pointerType!=='pen'&&e.detail!==0&&(swallowed||intent!=='off')){swallowed=false;e.preventDefault();e.stopImmediatePropagation()}
  }
  function error(){reject()}
  doc.addEventListener('pointerlockchange',change);doc.addEventListener('pointerlockerror',error);
@@ -67,12 +68,8 @@ export function createMouseLook({doc,canvas,allowed=()=>true,onLook=()=>{},onMod
   if(disposed)return;disposed=true;end();
   // A pending request can acquire lock after disposal; retain only the
   // one-shot change/error cleanup until that request is resolved.
-  const cleanup=()=>{doc.removeEventListener('pointerlockchange',change);doc.removeEventListener('pointerlockerror',error)};
   for(const [type,fn] of [['pointermove',pointer],['pointerdown',down],['pointerup',up],['pointercancel',up],['click',click]])doc.removeEventListener(type,fn,true);
-  if(pending){
-   const late=()=>{if(locked())exitLock();cleanup();doc.removeEventListener('pointerlockchange',late);doc.removeEventListener('pointerlockerror',late)};
-   doc.addEventListener('pointerlockchange',late);doc.addEventListener('pointerlockerror',late);
-  }else cleanup();
+  if(!pending)cleanupLockListeners();
  }
  return{beginAuto:()=>begin('auto'),endAuto:()=>{if(intent==='auto')end()},toggleManual:()=>intent==='off'?begin('manual'):(end(),false),end,dispose,get active(){return intent!=='off'},get intent(){return intent},get mode(){return mode}};
 }
