@@ -20,6 +20,7 @@ on:
       - qa/v44-identity
       - qa/v44-compass
       - qa/v44-architecture
+      - qa/v44-lighting
   workflow_dispatch:
 permissions:
   contents: read
