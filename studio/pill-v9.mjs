@@ -1,4 +1,4 @@
-// Port of UI-Bibliothek/Pille/v9/index.html (blob 3760aaf7765829a2c1d185eb888f4f2fe47aa32d). Renderer, spring, orbit, ring, haptics and timing preserved; Besuden light visual skin and host adapter.
+// Port of UI-Bibliothek/Pille/v9/index.html (blob 3760aaf7765829a2c1d185eb888f4f2fe47aa32d). Spring, orbit, directional selection and haptics retained; Besuden paper skin, fixed menu centre and immediate ring-free closure.
 (() => {
 'use strict';
 const root=document.querySelector('#nav'),home=document.getElementById('pill-center'),modules=document.getElementById('pill-modules'),shade=document.getElementById('pill-shade');
@@ -8,7 +8,7 @@ const orbit=['werke','termine','website','verlauf','optionen','neu'];
 const bands=[['werke',-145,-75],['termine',-75,-41],['website',-41,0],['verlauf',0,41],['optionen',41,75],['neu',75,145]];
 const DEAD=15,RETURN=9,HYST=5,HOLD=320,STABLE=40,HAPTIC_GAP=75;
 const defaults=Object.freeze({enter:220,stagger:45,exit:200,ring:260,magnet:27,return:18,damping:.83,bend:12,touch:7,detent:10,confirm:16,tab:200});
-const tune={...defaults},EXIT_STAGGER=22,FEEDBACK=70;
+const tune={...defaults},EXIT_STAGGER=22;
 const C={surface:'#F8F7F3',outline:'#B7B5AB',glyph:'#34372F',selection:'#E5E8DF',ring:'#747D68',ink:'#34372F',muted:'#5D6156',active:'#4C5841'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,10 +39,10 @@ const items=Object.fromEntries(buttons.map(b=>{
   }
   return [name,{name,b,path,secondary,label:b.querySelector('span')?.textContent||'',font:'400 '+(secondary?11:10)+'px StudioInter, system-ui, sans-serif',g:{},p:secondary?0:1,from:0,to:0,start:0,duration:0,x:0,y:0,size:0,labelY:0,alpha:1,halfLabel:0,labelPad:9}];
 }));
-const ordered=order.map(n=>items[n]),satellites=extra.map(n=>items[n]),visible=[];
+const ordered=order.map(n=>items[n]),satellites=extra.map(n=>items[n]);
 let width=340,density=1,primaryGap=8,staticPath,dprQuery=null;
-let capsuleWidth=180,capsule=0,satelliteClip=null,carry=null,arrivalAt=-Infinity,detentAt=-Infinity,pendingDetent=null,ringP=0,ringAt=-Infinity,ringFrom=0;
-let opened=false,sector='neutral',target='home',press=null,holdTimer=0,feedbackTimer=0,suppress=false,lastHaptic=-Infinity,frameId=0,lastFrame=0,returnAt=0,hidden=document.hidden,disposed=false,inFrame=false,directPress=null,lastDirect=null,hovered=null,activeTab='home';
+let capsuleWidth=180,capsule=0,satelliteClip=null,detentAt=-Infinity,pendingDetent=null,ringP=0,ringAt=-Infinity,ringFrom=0;
+let opened=false,sector='neutral',target='home',press=null,holdTimer=0,feedbackTimer=0,suppress=false,lastHaptic=-Infinity,frameId=0,lastFrame=0,hidden=document.hidden,disposed=false,inFrame=false,directPress=null,lastDirect=null,hovered=null,activeTab='home';
 const abort=new AbortController(),listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:abort.signal});
 const channels={x:{p:170,v:0,to:170,omega:23},y:{p:166,v:0,to:166,omega:23},w:{p:48,v:0,to:48,omega:20},h:{p:48,v:0,to:48,omega:20},r:{p:24,v:0,to:24,omega:20},orbit:{p:2.5,v:0,to:2.5,omega:24,eps:.001},arc:{p:0,v:0,to:0,omega:23,eps:.001},press:{p:1,v:0,to:1,omega:38,eps:.0005},fill:{p:1,v:0,to:1,omega:52,eps:.002}};
 const movers=Object.values(channels),arcSegments=[],outer={x:0,y:0};
@@ -96,26 +96,6 @@ function itemPose(item){
   const t=clamp(p,0,1),bend=tune.bend*Math.sin(Math.PI*t);
   return {x:mix(cx,g.x,p),y:mix(166,g.y,p)-bend,size:23*mix(.82,1,t)};
 }
-function beginCarry(action){
-  const item=items[action],now=performance.now(),pose=itemPose(item),p=item.p;
-  // Start from the glyph actually on screen. If a very fast gesture selected an unrevealed icon,
-  // start from its intentional arc position rather than a meaningless zero-length flight.
-  if(p<.15){const g=item.g;pose.x=g.x;pose.y=g.y;pose.size=23;}
-  const q=clamp(p,0,1),vel=item.v||0;
-  const vx=p<.15?0:(item.g.x-width/2)*vel,vy=p<.15?0:(item.g.y-166-tune.bend*Math.PI*Math.cos(Math.PI*q))*vel;
-  carry={name:action,x:{p:pose.x,v:clamp(vx,-420,420),to:width/2},y:{p:pose.y,v:clamp(vy,-420,420),to:166},size:{p:pose.size,v:0,to:18},alpha:1,at:now};
-  setOpen(false);item.p=0;item.v=0;item.duration=0;setTarget('home');animate();
-}
-function stepCarry(dt,now){
-  if(!carry)return false;
-  const c=carry,omega=tune.return;
-  if(c.interruptAt!==undefined){c.alpha=1-ease((now-c.interruptAt)/100);if(c.alpha<=.001){carry=null;return false;}}
-  const x=integrate(c.x,dt,omega,tune.damping,.1),y=integrate(c.y,dt,omega,tune.damping,.1),z=integrate(c.size,dt,omega,1,.05);
-  const dist=Math.hypot(c.x.p-width/2,c.y.p-166);
-  // Home is painted in front. Only retire the glyph once it is inside the opaque disk.
-  if(dist<9&&c.size.p<21.5){if(c.interruptAt===undefined)arrivalAt=now;carry=null;return true;}
-  if(!x&&!y&&!z||now-c.at>1800){carry=null;return false}return true;
-}
 function updateDestinations(){
   const g=items[target].g,i=orbit.indexOf(target);
   channels.x.to=g.x;channels.y.to=g.y;channels.w.to=g.w;channels.h.to=g.h;channels.r.to=g.r;
@@ -159,7 +139,7 @@ function measure(force=false){
     const co=k=>[b[k],.5*(-a[k]+c[k]),.5*(2*a[k]-5*b[k]+4*c[k]-d[k]),.5*(-a[k]+3*b[k]-3*c[k]+d[k])];
     arcSegments.push({x:co('x'),y:co('y')});
   }
-  const shift=(width-oldWidth)/2;channels.x.p+=shift;if(carry){carry.x.p+=shift;carry.x.to=width/2;}updateDestinations();return true;
+  const shift=(width-oldWidth)/2;channels.x.p+=shift;updateDestinations();return true;
 }
 function orbitPoint(value){
   const q=clamp(value,0,5),i=Math.min(4,Math.floor(q)),t=q-i,s=arcSegments[i];
@@ -199,7 +179,6 @@ function paintOutline(){ctx.strokeStyle=C.outline;ctx.lineWidth=1;ctx.stroke(cap
 
 function prepare(item){
   const {g,secondary,p}=item,phase=secondary?clamp(p,0,1):1;
-  if(carry?.name===item.name&&!opened)return false;
   item.alpha=secondary?clamp(phase/.65,0,1):1;
   item.labelAlpha=secondary?item.alpha*clamp((phase-.48)/.52,0,1):Number(opened||item.name===activeTab||item.name===target);
   if(item.alpha<=.001)return false;
@@ -217,64 +196,50 @@ function paintGlyph(item,dark,icon=true,label=true,ink=C.ink){
   if(label&&item.label&&item.labelAlpha>.001){ctx.globalAlpha=item.labelAlpha;ctx.font=item.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=dark?ink:item.name===activeTab||item.secondary&&target===item.name?C.active:C.muted;ctx.fillText(item.label,x,item.labelY)}
   ctx.globalAlpha=1;
 }
-function intersects(x,y,rx,ry,l,t,r,b){return x+rx>=l&&x-rx<=r&&y+ry>=t&&y-ry<=b}
-function drawCarried(c){
-  ctx.save();ctx.globalAlpha=c.alpha;ctx.translate(c.x.p-c.size.p/2,c.y.p-c.size.p/2);ctx.scale(c.size.p/24,c.size.p/24);
-  ctx.strokeStyle=C.glyph;ctx.lineWidth=1.55;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(items[c.name].path);ctx.restore();
-}
 function draw(now=performance.now()){
   if(hidden||disposed)return;
   const g=selectionGeometry(),bump=1;
-  const {x,y}=g,w=g.w*bump,h=g.h*bump,r=Math.min(g.r*bump,w/2,h/2),l=x-w/2,t=y-h/2,right=l+w,bottom=t+h;
-  const selection=exactPath(l,t,w,h,r);
+  const {x,y}=g,w=g.w*bump,h=g.h*bump,r=Math.min(g.r*bump,w/2,h/2),l=x-w/2,t=y-h/2;
   ctx.setTransform(canvas.width/width,0,0,canvas.height/200,0,0);ctx.clearRect(0,0,width,200);
   ctx.fillStyle=C.surface;ctx.fill(capsule);paintOutline();
-  visible.length=0;
-  // Satellites first, then the fixed capsule controls. The returning glyph is behind Home.
+  // A fixed menu centre. No shrinking disc, absorption, travelling fill or closing ring.
+  ctx.fillStyle=C.selection;ctx.beginPath();ctx.arc(width/2,166,24,0,2*Math.PI);ctx.fill();
   ctx.save();ctx.clip(satelliteClip,'evenodd');
-  for(const item of satellites){if(prepare(item)){visible.push(item);paintGlyph(item,false)}}
+  for(const item of satellites)if(prepare(item))paintGlyph(item,false);
   ctx.restore();
-  if(carry)drawCarried(carry);
-  for(const name of ['werke','neu']){const item=items[name];if(prepare(item)){visible.push(item);paintGlyph(item,false)}}
-  prepare(items.home);visible.push(items.home);paintGlyph(items.home,false);
-  const fill=clamp(channels.fill.p,0,1),aim=target!=='home'&&!!(press?.moved||directPress||hovered);
-  // Home is restored independently from the returning glyph; no white travelling disc on commit.
-  if(!aim&&target==='home'&&(carry||now-arrivalAt<150||Math.hypot(x-width/2,y-166)>2)){
-    const absorb=now-arrivalAt<150?1-.035*Math.sin(Math.PI*clamp((now-arrivalAt)/150,0,1)):1;
-    const hs=24*absorb*channels.press.p;
-    // Fade only the already-existing moving ring; never a second travelling white fill.
-    const alpha=clamp(1-fill,0,1),p=ringProgress(now);
-    if(alpha>.005&&p>.001&&Math.hypot(x-width/2,y-166)>4){const len=2*(w+h-4*r)+2*Math.PI*r;ctx.save();ctx.strokeStyle=C.ring;ctx.lineWidth=1.55;ctx.globalAlpha=alpha;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*len,len+2]);ctx.stroke(selection);ctx.restore();}
-    if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.selection;ctx.beginPath();ctx.arc(width/2,166,hs,0,2*Math.PI);ctx.fill();ctx.restore();
-      const ink=C.ink;paintGlyph(items.home,true,true,false,ink);}
-  }else{
-    if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.selection;ctx.fill(selection);ctx.restore();
-      const ink=C.ink;
-      ctx.save();ctx.clip(selection);for(const item of visible){const half=item.size/2+3,iconHit=intersects(item.x,item.y,half,half,l,t,right,bottom),labelHit=!!item.label&&intersects(item.x,item.labelY,item.halfLabel,item.labelPad,l,t,right,bottom);if(iconHit||labelHit){if(item.secondary){ctx.save();ctx.clip(satelliteClip,'evenodd');paintGlyph(item,true,iconHit,labelHit,ink);ctx.restore();}else paintGlyph(item,true,iconHit,labelHit,ink)}}ctx.restore();}
-    if(fill<.999){const p=ringProgress(now),length=2*(w+h-4*r)+2*Math.PI*r;if(p>.001){ctx.save();ctx.strokeStyle=C.ring;ctx.lineWidth=1.55;ctx.globalAlpha=1-fill;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*length,length+2]);ctx.stroke(selection);ctx.restore();}}
+  for(const name of ['werke','neu','home']){const item=items[name];if(prepare(item))paintGlyph(item,false)}
+  // The selector exists ONLY while actively aiming at a function.
+  const aim=target!=='home'&&!!(press?.moved||directPress||hovered);
+  if(aim){
+    const selection=exactPath(l,t,w,h,r),progress=ringProgress(now);
+    if(progress>.001){
+      const length=2*(w+h-4*r)+2*Math.PI*r;
+      ctx.save();ctx.strokeStyle=C.ring;ctx.lineWidth=1.55;ctx.lineCap='round';
+      ctx.globalAlpha=clamp(1-channels.fill.p,0,1);
+      if(progress<.999)ctx.setLineDash([progress*length,length+2]);
+      ctx.stroke(selection);ctx.restore();
+    }
   }
   updateHitTargets();
 }
 function snap(now=performance.now()){
   for(const c of movers){c.p=c.to;c.v=0}
   for(const item of satellites){item.p=item.to;item.duration=0;item.v=0}
-  carry=null;draw(now);
+  draw(now);
 }
 function frame(now){
   frameId=0;if(hidden||disposed)return;inFrame=true;
-  if(returnAt&&now>=returnAt){returnAt=0;setTarget('home');setOpen(false);}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.04):1/60;lastFrame=now;
-  let active=!!returnAt;
+  let active=false;
   for(const c of movers){const omega=c===channels.orbit||c===channels.x||c===channels.y?tune.magnet:c.omega;if(integrate(c,dt,omega,1,c.eps??.09))active=true;}
   for(const item of satellites)if(sample(item,now))active=true;
-  if(stepCarry(dt,now))active=true;
   if(Number.isFinite(ringAt)){ringProgress(now);if(Number.isFinite(ringAt))active=true}
   if(pendingDetent){const d=pendingDetent,g=items[d.name].g,pos=selectionGeometry();
     if(!press||target!==d.name){pendingDetent=null;}
     else if(now>=d.at&&now-lastHaptic>=HAPTIC_GAP&&Math.hypot(pos.x-g.x,pos.y-g.y)<11){pendingDetent=null;detentAt=now;haptic(tune.detent);active=true;}
     else if(now-d.at>450)pendingDetent=null;else active=true;
   }
-  if(now-arrivalAt<150)active=true;
+
   
   if(channels.fill.p>=.999&&channels.fill.to===1)resetRing();
   draw(now);inFrame=false;
@@ -282,7 +247,7 @@ function frame(now){
 }
 function animate(){
   if(hidden||disposed||inFrame)return;
-  if(reduced.matches){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;carry=null;pendingDetent=null;resetRing();snap();return}
+  if(reduced.matches){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;pendingDetent=null;resetRing();snap();return}
   if(!frameId){if(!lastFrame)lastFrame=performance.now();frameId=requestAnimationFrame(frame)}
 }
 function haptic(ms,force=false){
@@ -292,6 +257,7 @@ function haptic(ms,force=false){
 }
 function clearFeedback(){clearTimeout(feedbackTimer);feedbackTimer=0;pendingDetent=null}
 function setTarget(next,feedback=false){
+  if(next==='home')resetRing();
   if(next===target){updateDestinations();animate();return}
   clearFeedback();const prior=orbit.indexOf(target),nextIndex=orbit.indexOf(next);
   if(nextIndex>=0&&channels.arc.p<.002){channels.orbit.p=prior>=0?prior:nextIndex;channels.orbit.v=0}
@@ -306,7 +272,6 @@ function reset(){
   clearTimeout(holdTimer);holdTimer=0;clearFeedback();const id=press?.id;press=null;sector='neutral';root.dataset.pressed='false';
   if(id!==undefined)releaseCapture(id);updateDestinations();animate();
 }
-function stopReturn(){returnAt=0;if(carry&&carry.interruptAt===undefined)carry.interruptAt=performance.now();arrivalAt=-Infinity}
 // Besuden host owns content navigation. Keep the V9 action/return renderer unchanged.
 const tabNames={werke:'Werke',neu:'Neu',termine:'Ausstellungen',website:'Website',verlauf:'Verlauf'};
 const demoPanels=new Map();
@@ -318,26 +283,18 @@ function activateTab(name){
 }
 listen(root,'studio:pill-screen',e=>activateTab(e.detail.action));
 function tapMenu(){
- stopReturn();hovered=null;setTarget('home');
- setOpen(!opened);if(opened)animate();
- haptic(tune.confirm,true);
+  if(opened){close();return}
+  hovered=null;setTarget('home');setOpen(true);haptic(tune.confirm,true);
 }
 function emit(action){
   if(hidden||disposed)return;
-  const changed=extra.includes(action)&&(activeTab!==action||action==='optionen');
-  stopReturn();hovered=null;setTarget(action);
   if(action==='home'){tapMenu();return}
-  // The host confirms the active section only after a successful save/navigation.
+  hovered=null;
   const accepted=root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,cancelable:true,detail:{action,version:'v9'}}));
   if(!accepted){close();return}
   if(hidden||disposed)return;
-  clearFeedback();haptic(tune.confirm,true);
-  if(reduced.matches){setOpen(false);setTarget('home');return}
-  if(extra.includes(action)&&changed){beginCarry(action);return;}
-  // Home/overlay/same-tab actions acknowledge immediately and do not play a show sequence.
-  
-  if(action==='home'){setOpen(false);setTarget('home');return}
-  returnAt=performance.now()+FEEDBACK;animate();
+  // Logical action is immediate; the satellites retract, without any closing circle.
+  clearFeedback();haptic(tune.confirm,true);close();
 }
 function apply(next){
   if(next===sector)return;sector=next;
@@ -350,7 +307,7 @@ function apply(next){
 }
 function start(e){
   if(hidden||disposed||press||directPress||!e.isPrimary||e.button!==0)return;
-  stopReturn();hovered=null;suppress=false;setTarget('home');sector='neutral';
+  hovered=null;suppress=false;setTarget('home');sector='neutral';
   press={id:e.pointerId,x:e.clientX,y:e.clientY,start:opened,moved:false,held:false,aimed:false,fx:0,fy:0,last:performance.now()};
   root.dataset.pressed='true';home.setPointerCapture(e.pointerId);updateDestinations();resetRing();haptic(tune.touch);animate();
   if(!opened)holdTimer=setTimeout(()=>{holdTimer=0;if(press&&!press.moved){press.held=true;setOpen(true)}},HOLD);
@@ -375,10 +332,10 @@ function end(e){
   }
   if(p.held){setTarget('home');setOpen(true);return}emit('home');
 }
-function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;stopReturn();reset();suppress=true;setTarget('home');setOpen(before)}
-function close(){stopReturn();hovered=null;reset();clearDirect();setTarget('home');setOpen(false)}
+function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;reset();suppress=true;setTarget('home');setOpen(before)}
+function close(){hovered=null;reset();clearDirect();setTarget('home');setOpen(false);resetRing();animate()}
 function suspend(){
-  hidden=true;stopReturn();carry=null;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();opened=false;target='home';root.dataset.open='false';shade.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
+  hidden=true;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();opened=false;target='home';root.dataset.open='false';shade.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
   for(const item of satellites){item.p=0;item.to=0;item.duration=0;item.v=0}
   updateDestinations();if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;
   try{if(typeof navigator.vibrate==='function')navigator.vibrate(0)}catch(_){}
@@ -394,7 +351,7 @@ listen(home,'pointerdown',start);listen(home,'pointermove',e=>move(e));listen(ho
 listen(home,'contextmenu',e=>e.preventDefault());
 listen(home,'click',e=>{if(suppress&&e.detail!==0){suppress=false;return}suppress=false;emit('home')});
 listen(home,'keydown',e=>{
-  if(e.key==='ArrowUp'||(e.shiftKey&&(e.key==='Enter'||e.key===' '))){e.preventDefault();stopReturn();setOpen(true);modules.querySelector('button')?.focus({preventScroll:true})}
+  if(e.key==='ArrowUp'||(e.shiftKey&&(e.key==='Enter'||e.key===' '))){e.preventDefault();setOpen(true);modules.querySelector('button')?.focus({preventScroll:true})}
   else if(e.key==='ArrowDown'){e.preventDefault();close()}
 });
 function clearDirect(){
@@ -407,7 +364,7 @@ for(const b of buttons){
   if(b===home)continue;const name=nameOf(b);
   listen(b,'pointerdown',e=>{
     if(hidden||press||directPress||!e.isPrimary||e.button!==0||extra.includes(name)&&!opened)return;
-    stopReturn();hovered=null;directPress={b,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    hovered=null;directPress={b,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
     b.setPointerCapture(e.pointerId);resetRing();setTarget(name);haptic(tune.touch);
   });
   listen(b,'pointermove',e=>{if(directPress?.b===b&&directPress.id===e.pointerId&&Math.hypot(e.clientX-directPress.x,e.clientY-directPress.y)>DEAD)directPress.moved=true});
@@ -418,7 +375,7 @@ for(const b of buttons){
   });
   const cancelDirect=e=>{if(directPress?.b===b&&directPress.id===e.pointerId){clearDirect();restoreAfterDirect()}};
   listen(b,'pointercancel',cancelDirect);listen(b,'lostpointercapture',cancelDirect);
-  listen(b,'pointerenter',e=>{if(e.pointerType==='mouse'&&!press&&!directPress&&!returnAt&&(!extra.includes(name)||opened)){hovered=name;beginRing();setTarget(name)}});
+  listen(b,'pointerenter',e=>{if(e.pointerType==='mouse'&&!press&&!directPress&&(!extra.includes(name)||opened)){hovered=name;beginRing();setTarget(name)}});
   listen(b,'pointerleave',e=>{if(e.pointerType==='mouse'&&hovered===name&&!press&&!directPress){hovered=null;setTarget('home')}});
   listen(b,'click',e=>{if(e.detail!==0&&lastDirect?.b===b&&performance.now()-lastDirect.time<800)return;if(!press&&!directPress&&(!extra.includes(name)||opened))emit(name)});
 }
@@ -427,7 +384,7 @@ listen(document,'keydown',e=>{if(e.key==='Escape'&&(opened||press)&&!document.qu
 listen(root,'studio:pill-visibility',e=>{if(e.detail.visible)resume();else suspend()});
 listen(window,'resize',resized);listen(window,'pagehide',suspend);listen(window,'pageshow',resume);
 listen(document,'visibilitychange',()=>{if(document.hidden)suspend();else resume()});
-listen(reduced,'change',()=>{if(reduced.matches){if(returnAt){returnAt=0;setTarget('home');setOpen(false)}stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;}animate()});
+listen(reduced,'change',()=>{if(reduced.matches){setTarget('home');stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;}animate()});
 if(document.fonts)listen(document.fonts,'loadingdone',()=>{if(!hidden&&!disposed){measure(true);animate()}});
 // Reuse/teardown hook for a future host; the standalone page has no external resources.
 listen(root,'studio:pill-dispose',()=>{suspend();disposed=true;abort.abort()});
