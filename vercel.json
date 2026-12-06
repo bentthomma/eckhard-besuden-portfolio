@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node --check gallery-v4/gallery.js && node --check gallery-v4/spatial-gallery.mjs && node --test gallery-v4/gallery-core.test.mjs && node gallery-v4/build.mjs",
+  "buildCommand": "node --check gallery-v4/gallery.js && node --check gallery-v4/components/spatial-gallery.mjs && node --test gallery-v4/gallery-core.test.mjs gallery-v4/world.test.mjs && node gallery-v4/build.mjs",
   "outputDirectory": "dist",
   "installCommand": "",
   "headers": [

@@ -1,0 +1,23 @@
+/* Identity, gallery artworks and information modules share the same world. */
+.spatial-plane .world-module{position:absolute;display:grid;place-items:center;pointer-events:none;overflow:hidden;text-align:center;color:var(--ink);padding:clamp(4px,1.3vw,22px);font-family:var(--sans)}
+.module-copy{width:100%;max-width:610px;line-height:1.4;min-width:0}
+.world-module .module-eyebrow{font-size:clamp(9px,1.1vw,12px);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.world-module h1,.world-module h2{font:300 clamp(25px,4.25vw,74px)/1.04 var(--serif);letter-spacing:-.035em;text-wrap:balance;margin:0 0 12px;overflow-wrap:normal}
+.world-module h2{font-size:clamp(22px,3.2vw,53px)}
+.world-module .module-line{font:400 clamp(11px,1.3vw,16px)/1.5 var(--sans);margin:3px 0;text-wrap:pretty}
+.world-module a{pointer-events:auto;display:inline-flex;min-height:44px;align-items:center;justify-content:center;margin:4px 7px 0;text-decoration:underline;text-underline-offset:4px;font:400 clamp(11px,1.2vw,15px) var(--sans)}
+.world-intro h1{margin-bottom:10px}
+.world-intro .module-eyebrow{margin-bottom:13px}
+.spatial-stage:not(.intro-finished) .world-intro .module-copy{animation:identity-entry 420ms cubic-bezier(.22,.78,.25,1) both}
+@keyframes identity-entry{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.world-art{opacity:0}
+.world-art.loaded{opacity:1;transition:opacity 260ms ease}
+.spatial-stage:not(.intro-finished) .world-art.loaded{animation:art-entry 620ms cubic-bezier(.22,.78,.25,1) calc(120ms + var(--entry-delay,0ms)) both}
+@keyframes art-entry{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.spatial-stage.intro-finished .world-art{animation:none}
+.spatial-stage .world-art{background:none!important}
+.world-art.failed{opacity:1}
+.world-art.failed::after{content:'Bild nicht verfügbar';position:absolute;inset:0;display:grid;place-items:center;font:12px var(--sans);color:var(--muted)}
+@media(max-width:650px){.world-module h1{font-size:clamp(26px,8vw,39px)}.world-module h2{font-size:clamp(21px,6.3vw,32px)}.world-module .module-line{font-size:12px}.world-module .module-eyebrow{font-size:9px}.world-module a{font-size:11px;margin:0 4px}}
+@media(max-height:460px){.world-module h1{font-size:clamp(24px,6vh,43px);margin-bottom:5px}.world-module h2{font-size:clamp(20px,5.8vh,35px);margin-bottom:5px}.world-module .module-eyebrow{margin-bottom:5px}.world-module .module-line{font-size:11px;line-height:1.25}.world-module a{min-height:34px}}
+@media(prefers-reduced-motion:reduce){.world-art.loaded,.world-module.world-intro .module-copy{animation:none!important;transition:none!important}}

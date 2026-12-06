@@ -1,0 +1,5 @@
+/* One fixed opaque capsule. Its one-time intro never gates action. */
+.dock-ready.space-fullscreen:not(.intro-finished) .gallery-dock .dock-pill{animation:pill-entry 420ms cubic-bezier(.22,.78,.25,1) 260ms both}
+@keyframes pill-entry{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.gallery-dock:focus-within .dock-pill,.gallery-dock:active .dock-pill{animation:none!important;opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.gallery-dock .dock-pill{animation:none!important}}

@@ -13,6 +13,9 @@
 <link rel="preload" href="/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/gallery.css">
 <link rel="stylesheet" href="/components/detail.css">
+<link rel="stylesheet" href="/components/intro.css">
+<link rel="stylesheet" href="/components/edge.css">
+<link rel="stylesheet" href="/components/dock.css">
 <script type="module" src="/gallery.js"></script>
 </head>
 <body>
@@ -46,7 +49,7 @@
   </div>
   <div id="spatial-view" hidden>
    <div id="spatial-stage" class="spatial-stage" tabindex="0" aria-label="Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen." aria-describedby="space-hint">
-    <div id="spatial-plane" class="spatial-plane"></div>
+    <div id="spatial-plane" class="spatial-plane"></div><div class="edge-strip left" aria-hidden="true"></div><div class="edge-strip right" aria-hidden="true"></div><div class="edge-strip top" aria-hidden="true"></div><div class="edge-strip bottom" aria-hidden="true"></div>
     <p id="space-empty" class="space-empty" hidden data-de="Keine Werke gefunden." data-en="No works found.">Keine Werke gefunden.</p>
    </div>
    <div id="spatial-banner"></div>

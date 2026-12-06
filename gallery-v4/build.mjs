@@ -15,12 +15,12 @@ for(let round=0;round<5;round++)for(const i of [0,0,1,2,3,0,5,4]){const pool=poo
 const ordered=[...featured,...records.filter(w=>!used.has(w.path)).sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0)||a.file.localeCompare(b.file))];
 if(ordered.length!==records.length)throw new Error('Artwork ordering mismatch');
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const first=ordered.slice(0,20).map((w,i)=>{const title=esc(w.title_de||w.file),key=esc(w.category+'/'+w.file),url='/'+w.path.split('/').map(encodeURIComponent).join('/');return '<button type="button" class="art" data-key="'+key+'" aria-label="'+title+'"><img src="'+esc(url)+'" alt="'+title+'" width="'+w.width+'" height="'+w.height+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async"><span class="art-label">'+title+'</span></button>';}).join('');
+const first=ordered.slice(0,0).map((w,i)=>{const title=esc(w.title_de||w.file),key=esc(w.category+'/'+w.file),url='/'+w.path.split('/').map(encodeURIComponent).join('/');return '<button type="button" class="art" data-key="'+key+'" aria-label="'+title+'"><img src="'+esc(url)+'" alt="'+title+'" width="'+w.width+'" height="'+w.height+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async"><span class="art-label">'+title+'</span></button>';}).join('');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 const html=await readFile('gallery-v4/index.html','utf8');
 if(!html.includes('<!-- INITIAL_GALLERY -->'))throw new Error('Missing initial gallery marker');
 await writeFile(path.join(out,'index.html'),html.replace('<!-- INITIAL_GALLERY -->','<div class="wall">'+first+'</div>'));
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
-await cp('gallery-v4/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v4/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v4/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v4/spatial-gallery.mjs',path.join(out,'spatial-gallery.mjs'));await cp('gallery-v4/components',path.join(out,'components'),{recursive:true});await cp('gallery-v4/lab',path.join(out,'lab'),{recursive:true});
+await cp('gallery-v4/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v4/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v4/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v4/components',path.join(out,'components'),{recursive:true});await cp('gallery-v4/lab',path.join(out,'lab'),{recursive:true});
 await cp('assets/bilder',path.join(out,'assets/bilder'),{recursive:true});await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
 console.log('Gallery built: '+ordered.length+' / '+source.length+' artwork records; '+errors.length+' missing or invalid images.');
