@@ -110,13 +110,13 @@ export async function handle(req,res){
    if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
    const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session');
    if(op==='owner-session')return reply(res,200,{...publicSession(row),ownerRemembered:await rememberedOwner(req,sql)});
-   if(op==='session')return reply(res,200,{...publicSession(row),...(!row?await deviceState(req,sql):{}),enrolling:await enrollmentState(req,sql)});
+   if(op==='session')return reply(res,200,{...publicSession(row),...(!row?{...await deviceState(req,sql),ownerRemembered:await rememberedOwner(req,sql)}:{}),enrolling:await enrollmentState(req,sql)});
    if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
     const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
    }
-   if(!row)return redirect(res,origin==='https://eckhard-besuden.vercel.app'||origin==='https://eckhard-besuden-v1.vercel.app'?'/#studio-verbinden':'/einladung/');
+   if(!row){if(await rememberedOwner(req,sql))return redirect(res,'/zugang/');return redirect(res,origin==='https://eckhard-besuden.vercel.app'||origin==='https://eckhard-besuden-v1.vercel.app'?'/#studio-verbinden':'/einladung/')}
    const page=await readFile(join(process.cwd(),'studio/index.html'),'utf8');
    res.setHeader('Content-Type','text/html; charset=utf-8');
    res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'");

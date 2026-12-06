@@ -40,7 +40,7 @@ $('.wordmark').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey|
 function setDockPanel(next,{focus=false}={}){
  if(!dock||dock.hidden)return;const target=next==='menu'?dockMenu:next==='filter'?dockFilter:null;
  if(dockPanel===next)return;const previous=dockPanel;dockPanel=next;
- for(const [id,el] of [['menu',dockMenu],['filter',dockFilter]])setFloatingPanel(el,next===id,{animate:!document.hidden});
+ for(const [id,el] of [['menu',dockMenu],['filter',dockFilter]])setFloatingPanel(el,next===id,{animate:!document.hidden&&(!next||next===id)});
  dockSearch.setAttribute('aria-expanded',String(next==='filter'));dockMore.setAttribute('aria-expanded',String(next==='menu'));
  if(target)markerPosition();
  if(focus){if(target){const first=next==='menu'?nav.querySelector('[aria-current=page]'):search;first?.focus({preventScroll:true});}else if(previous==='menu')dockMore.focus({preventScroll:true});else if(previous==='filter')dockSearch.focus({preventScroll:true});}

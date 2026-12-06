@@ -643,7 +643,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)flus
 onChange(async()=>{if(!booted)return;if(screen==="editor"){syncStatus("Änderung in anderem Fenster erkannt");return}try{state=await readState();setScreen(screen,{scroll:false})}catch(e){notify(e.message)}});
 async function boot(){
  try{
-  if(accessPilot){const r=await fetch("/api/studio-access?op=session",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("Zugang konnte gerade nicht geprüft werden. Bitte Seite erneut öffnen.");const access=await r.json();by("manage-access").hidden=access.role!=="owner";if(!access.authenticated){location.replace(location.hostname==="eckhard-besuden-studio.vercel.app"?"/einladung/":"/#studio-verbinden");return}}
+  if(accessPilot){const r=await fetch("/api/studio-access?op=session",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("Zugang konnte gerade nicht geprüft werden. Bitte Seite erneut öffnen.");const access=await r.json();by("manage-access").hidden=access.role!=="owner";if(!access.authenticated){location.replace(access.ownerRemembered?"/zugang/":location.hostname==="eckhard-besuden-studio.vercel.app"?"/einladung/":"/#studio-verbinden");return}}
   [base,state]=await Promise.all([baseData(),readState()]);
   syncCategories();
   booted=true;by("main").setAttribute("aria-busy","false");

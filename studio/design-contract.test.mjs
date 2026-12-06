@@ -102,7 +102,7 @@ test('compact reveals are bounded and cancelled before dialog close',()=>{
 });
 
 test('pilot navigation never drops its authenticated path during normal routing',()=>{assert.match(js,/studioHome=accessPilot\?"\/atelier\/":"\/"/);assert.match(js,/next==="works"\?studioHome/);assert.match(js,/selected==="works"\?studioHome/)});
-test('access secrets are never embedded in public invite page',()=>{const p=readFileSync('studio/access-invite.html','utf8');assert.match(p,/type="password"/);assert.doesNotMatch(p,/[a-f0-9]{64}/);const nav=readFileSync('studio/access-nav.mjs','utf8');assert.match(nav,/op=session/);assert.match(nav,/button.hidden=!\(data\?\.authenticated\|\|data\?\.registered\)/)});
+test('access secrets are never embedded in public invite page',()=>{const p=readFileSync('studio/access-invite.html','utf8');assert.match(p,/type="password"/);assert.doesNotMatch(p,/[a-f0-9]{64}/);const nav=readFileSync('studio/access-nav.mjs','utf8');assert.match(nav,/op=session/);assert.match(nav,/button.hidden=!\(data\?\.authenticated\|\|data\?\.registered\|\|data\?\.ownerRemembered\)/)});
 
 test('authenticated calendar uses central API and explicit publication text',()=>{assert.match(js,/if\(!accessPilot\)\{state=await mutate/);assert.match(js,/eventRequest\(\{\.\.\.action,expectedRevision:expected/);assert.match(html,/id="event-publish-note"/)});
 test('native V1 tools row has equal controls and collapsed extra filters',()=>{assert.match(html,/class="tools dock-search-row"/);assert.match(html,/id="dock-advanced"/);assert.match(css,/\.dock-search-panel \.tools input#search,\.dock-search-panel \.tools select\{width:0;min-width:0;max-width:none;flex:1/)});
@@ -179,4 +179,11 @@ test('owner settings entry requires authenticated owner role and draft flush',()
  assert.match(html,/id="manage-access" class="action-row" href="\/zugang\/" hidden/);
  assert.match(js,/by\("manage-access"\).hidden=access.role!=="owner"/);
  assert.match(js,/by\("manage-access"\).addEventListener\("click",async e=>\{e.preventDefault\(\);if\(!await flush\(\)\)return/);
+});
+
+test('remembered administrator with expired session returns to owner PIN, not artist enrollment',()=>{
+ const n=readFileSync('studio/access-nav.mjs','utf8'),s=readFileSync('server/access-service.mjs','utf8');
+ assert.match(n,/else if\(session\?\.ownerRemembered\)location.assign\('\/zugang\/'\)/);
+ assert.match(s,/if\(await rememberedOwner\(req,sql\)\)return redirect\(res,'\/zugang\/'\)/);
+ assert.match(s,/if\(op==='manage'\)\{\s*if\(row\?\.role!=='owner'\)return error/);
 });
