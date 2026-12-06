@@ -4,9 +4,9 @@ export const INTRO=Object.freeze({
  dark:{start:180,duration:1320},
  canvas:{start:3200,duration:2800},
  wordmark:{start:5480,duration:1720},
- art:{start:7400,duration:3000},
- dock:{start:10400,duration:600},
- end:11000,stagger:200
+ art:{start:7400,duration:5000},
+ dock:{start:12400,duration:600},
+ end:13000,stagger:200
 });
 export function elapsedAt(start,now){return Math.max(0,Math.min(INTRO.end,now-start));}
 export function remainingDelay(phase,elapsed,offset=0){return phase.start+offset-elapsed;}
@@ -23,5 +23,5 @@ export function identityRevealPhase(part,index=0){
 }
 export function identityFrames(travel){return [{opacity:0,transform:`translate3d(0,${travel}px,0)`},{opacity:1,transform:'translate3d(0,0,0)'}];}
 
-// A slow, continuous outward front, without the previous steep acceleration.
+// A long, gravity-inspired descending pigment reveal on the shared clock.
 export const ART_REVEAL_EASE=MOTION.ease;

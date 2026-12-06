@@ -2,11 +2,11 @@ import {MOTION} from '../gallery-core.mjs';
 import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames,ART_REVEAL_EASE} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
-import {sharedFrontFrames} from './title-front.mjs';
+import {PAINT_MASK_URL,paintFrontGeometry,paintFrontFrames} from './paint-mask.mjs';
 const root=document.documentElement;
 let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
 const wordmarkAnimations=new WeakMap();
-let frontAnimation=null,frontTarget=null,frontEnd=null;
+let frontAnimation=null,frontTarget=null,frontEnd=null,frontGeometry=null;
 export const previewEnabled=()=>root.classList.contains('canvas-preview');
 export function previewWordmark(){
  const h=document.createElement('h1');h.className='preview-wordmark';
@@ -40,11 +40,13 @@ export function alignWordmark(el){
   a.startTime=timelineStart;wordmarkAnimations.set(node,a);
  }
 }
-// One shared surface keeps the title stationary while the entire wall opens from its centre.
+// One descending pigment field covers the stationary artwork surface only.
 export function alignArtworkFront(el,g){
  if(!previewEnabled()||finished||timelineStart===null||!el?.animate)return;
  frontAnimation?.cancel();
- const frames=root.classList.contains('soft-title-front')?sharedFrontFrames(g):[{opacity:0},{opacity:1}];
+ frontGeometry=g;
+ const pigment=paintFrontGeometry(g);el.style.setProperty('--paint-mask-height',pigment.height+'px');el.style.setProperty('--paint-mask-start',pigment.start+'px');
+ const frames=root.classList.contains('paint-title-front')?paintFrontFrames(g):[{opacity:0},{opacity:1}];
  frontTarget=el;frontEnd=frames.at(-1);
  frontAnimation=el.animate(frames,{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:ART_REVEAL_EASE,fill:'both'});
  frontAnimation.startTime=timelineStart;
@@ -65,8 +67,8 @@ export function finishPreview({settle=false}={}){
  // scroll may shorten the reveal, but must not instantly expose the wall.
  const animateSettle=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const wall=animateSettle&&frontTarget?.isConnected&&frontAnimation?frontTarget:null;
- const soft=Boolean(wall&&frontEnd?.maskSize);
- const from=wall?(soft?{maskSize:getComputedStyle(wall).maskSize}:{opacity:Number(getComputedStyle(wall).opacity)}):null;
+ const soft=Boolean(wall&&frontEnd?.maskPosition);
+ const from=wall?(soft?{maskPosition:getComputedStyle(wall).maskPosition}:{opacity:Number(getComputedStyle(wall).opacity)}):null;
  if(soft)wall.classList.add('front-settling');
  finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();frontAnimation?.cancel();frontAnimation=null;
  if(wall&&from&&frontEnd&&wall.animate){
@@ -74,7 +76,7 @@ export function finishPreview({settle=false}={}){
   const clear=()=>{wall.classList.remove('front-settling');release.cancel();};
   release.finished.then(clear,clear);
  }
- frontTarget=null;frontEnd=null;
+ frontTarget=null;frontEnd=null;frontGeometry=null;
  // Interruptible text: finish from the current visual state, without an opacity snap.
  for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:MOTION.settle,easing:MOTION.ease});}
  document.getElementById('canvas-veil')?.remove();
@@ -89,8 +91,10 @@ export function installMotionPreview({onFinish,reduced}){
  for(const [name,phase] of Object.entries(INTRO)){if(typeof phase==='object'){root.style.setProperty('--intro-'+name+'-start',phase.start+'ms');root.style.setProperty('--intro-'+name+'-duration',phase.duration+'ms');}}
  preparePreviewIdentity(document.getElementById('initial-identity'));
  if(reduced.matches||timelineStart===null||!Element.prototype.animate){finishPreview();return;}
- // A gradient mask is a single surface; older browsers use a soft dissolve.
- if(CSS.supports('mask-image','radial-gradient(circle closest-side,#000 70%,transparent 100%)')&&CSS.supports('mask-size','1px 1px'))root.classList.add('soft-title-front');
+ // The local, preloaded alpha texture is static; unsupported/failed mask loads use a soft dissolve.
+ if(CSS.supports('mask-image',`url("${PAINT_MASK_URL}")`)&&CSS.supports('mask-position','50% -100px')){
+  root.classList.add('paint-title-front');const mask=new Image();mask.onerror=()=>{if(finished)return;root.classList.remove('paint-title-front');if(frontTarget&&frontGeometry)alignArtworkFront(frontTarget,frontGeometry);};mask.src=PAINT_MASK_URL;
+ }
  root.classList.add('canvas-running');
  // Remove the full-screen black mask as soon as its own phase is over.
  document.getElementById('canvas-cutout')?.addEventListener('animationend',()=>document.getElementById('canvas-veil')?.remove(),{once:true});
