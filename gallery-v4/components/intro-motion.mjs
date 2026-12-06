@@ -2,7 +2,7 @@ import {MOTION} from '../gallery-core.mjs';
 import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames,ART_REVEAL_EASE} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
-import {PAINT_MASK_URL,paintFrontGeometry,paintFrontFrames} from './paint-mask.mjs';
+import {PAINT_MASK_URL,PAINT_FLOW_EASE,paintFrontGeometry,paintFrontFrames} from './paint-mask.mjs';
 const root=document.documentElement;
 let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
 const wordmarkAnimations=new WeakMap();
@@ -48,7 +48,7 @@ export function alignArtworkFront(el,g){
  const pigment=paintFrontGeometry(g);el.style.setProperty('--paint-mask-height',pigment.height+'px');el.style.setProperty('--paint-mask-start',pigment.start+'px');
  const frames=root.classList.contains('paint-title-front')?paintFrontFrames(g):[{opacity:0},{opacity:1}];
  frontTarget=el;frontEnd=frames.at(-1);
- frontAnimation=el.animate(frames,{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:ART_REVEAL_EASE,fill:'both'});
+ frontAnimation=el.animate(frames,{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:root.classList.contains('paint-title-front')?PAINT_FLOW_EASE:ART_REVEAL_EASE,fill:'both'});
  frontAnimation.startTime=timelineStart;
 }
 function dimensions(){

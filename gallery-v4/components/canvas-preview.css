@@ -43,9 +43,9 @@
 .paint-title-front:not(.canvas-complete) .art-front,
 .art-front.front-settling{
  opacity:1;
- mask-image:url('/components/painterly-mask.v1.png');
- mask-mode:alpha;mask-position:50% var(--paint-mask-start,-290vh);mask-repeat:no-repeat;
- mask-size:100% var(--paint-mask-height,290vh);
+ mask-image:url('/components/painterly-mask.v2.png');
+ mask-mode:alpha;mask-position:50% var(--paint-mask-start,-233vh);mask-repeat:no-repeat;
+ mask-size:100% var(--paint-mask-height,245vh);
 }
 .canvas-complete .art-front:not(.front-settling){mask-image:none;opacity:1}
 .canvas-complete .world-intro :is(.preview-wordmark > span,.preview-wordmark > img,.module-eyebrow,.module-line){opacity:1;transform:none}
