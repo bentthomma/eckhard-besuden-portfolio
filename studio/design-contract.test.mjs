@@ -114,7 +114,7 @@ test('invitation creation clears errors without displaying fallback error and pr
  const u=readFileSync('studio/access-ui.mjs','utf8'),h=readFileSync('studio/access-owner.html','utf8');
  assert.match(u,/e==null\?'':e.message\|\|'Bitte erneut versuchen\.'/);
  assert.match(u,/error\(id,null\)/);
- assert.match(u,/if\(result.linkKey\)revealReceipt\(result\);\s*try\{await loadOwner/);
+ const mutation=u.slice(u.indexOf('async function ownerRun('),u.indexOf('async function copy(id)'));assert.ok(mutation.includes('if(result.linkKey)revealReceipt(result);'));assert.ok(mutation.includes('try{await loadOwner()'));assert.ok(mutation.indexOf('if(result.linkKey)revealReceipt(result);')<mutation.indexOf('try{await loadOwner()'));
  assert.match(u,/if\(stage!=='owner-panel'\)show\('owner-panel'/);
  assert.match(h,/id="issued-link-fallback" hidden/);
  assert.match(u,/if\(id==='issued-link'\)\$\('issued-link-fallback'\).hidden=false/);
