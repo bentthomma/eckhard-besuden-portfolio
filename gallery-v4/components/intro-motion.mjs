@@ -28,9 +28,9 @@ export function syncPreviewElement(el,col=0,row=0){
 }
 function identityParts(el){
  const copy=el?.querySelector('.module-copy');if(!copy)return [];
- const title=copy.querySelector('.preview-wordmark'),names=title?[...title.querySelectorAll(':scope > span, :scope > img')]:[];
+ // The name switches contrast in the overlay; it is never animated a second time.
  const medium=copy.querySelector('.module-eyebrow'),descriptions=[...copy.querySelectorAll('.module-line')];
- return [...names.map((node,i)=>({node,...identityRevealPhase('name',i)})),...(medium?[{node:medium,...identityRevealPhase('medium')}]:[]),...descriptions.map((node,i)=>({node,...identityRevealPhase('description',i)}))];
+ return [...(medium?[{node:medium,...identityRevealPhase('medium')}]:[]),...descriptions.map((node,i)=>({node,...identityRevealPhase('description',i)}))];
 }
 export function alignWordmark(el){
  if(!previewEnabled()||finished||started===null||timelineStart===null)return;
@@ -59,7 +59,7 @@ function dimensions(){
 }
 export function finishPreview({settle=false}={}){
  if(!previewEnabled()||finished)return;
- const parts=[...document.querySelectorAll('.world-intro')].flatMap(identityParts);
+ const parts=[...document.querySelectorAll('#initial-identity,.spatial-plane .world-intro')].flatMap(identityParts);
  const snapshots=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?parts.map(({node})=>{const style=getComputedStyle(node);return {node,opacity:Number(style.opacity),transform:style.transform==='none'?'translate3d(0,0,0)':style.transform};}):[];
  const animateSettle=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fallback=animateSettle&&!frontEffect&&frontTarget?.isConnected&&frontAnimation?{el:frontTarget,opacity:Number(getComputedStyle(frontTarget).opacity)}:null;
@@ -81,6 +81,7 @@ export function installMotionPreview({onFinish,reduced}){
  started=performance.now();timelineStart=document.timeline?.currentTime??null;root.style.setProperty('--motion-elapsed','0ms');
  for(const [name,phase] of Object.entries(INTRO)){if(typeof phase==='object'){root.style.setProperty('--intro-'+name+'-start',phase.start+'ms');root.style.setProperty('--intro-'+name+'-duration',phase.duration+'ms');}}
  preparePreviewIdentity(document.getElementById('initial-identity'));
+ if(root.classList.contains('reference-wordmark')){const dark=document.querySelector('.dark-intro .preview-wordmark');if(dark)dark.replaceWith(previewWordmark());}
  if(reduced.matches||timelineStart===null||!Element.prototype.animate){finishPreview();return;}
  root.classList.add('canvas-running');
  // Remove the full-screen black mask as soon as its own phase is over.

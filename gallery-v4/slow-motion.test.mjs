@@ -14,7 +14,7 @@ test('black and scrollbar guards are installed before external styles and the fi
  const critical=html.indexOf('html.intro-boot{background:#10100f}'),style=html.indexOf('<link rel="stylesheet"');
  assert.ok(critical>=0&&critical<style);assert.ok(html.indexOf('galleryRoot.classList.add("intro-boot")')<style);
  assert.match(html,/html\.canvas-preview:not\(\.canvas-complete\) body\{overflow:hidden/);
- assert.match(css,/\.dark-intro-wordmark span\{[^}]*opacity:0/);
+ assert.match(css,/\.dark-intro-wordmark span,\.dark-intro \.preview-wordmark img\{[^}]*opacity:0/);
  assert.match(css,/span\+span\{animation-delay:calc\(var\(--intro-dark-start,100ms\) \+ 110ms\)/);
 });
 

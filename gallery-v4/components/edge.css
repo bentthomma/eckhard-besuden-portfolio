@@ -1,7 +1,6 @@
-/* A stationary white perimeter, gently bowed inward at the centre of each
-   edge. The painting plane and its hit targets remain undistorted. */
+/* Plain full-bleed gallery, without an artificial perimeter or white fade. */
 .space-fullscreen .spatial-stage{background:#fff;mask-image:none}
-.space-fullscreen .spatial-stage::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:var(--perimeter-image,none) center/100% 100% no-repeat}
+.space-fullscreen .spatial-stage::after{content:none}
 .edge-strip{display:none}
 .gallery-journey-veil{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
 .spatial-stage.navigating .gallery-journey-veil{will-change:opacity}

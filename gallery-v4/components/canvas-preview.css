@@ -10,8 +10,8 @@
 
 
 .canvas-preview .preview-wordmark img{width:100%;height:auto;max-height:min(calc(var(--preview-identity-h) * .75),220px);object-fit:contain;display:block;mix-blend-mode:multiply}
-/* Individual text layers use the shared clock; the paper never fades with the letters. */
-.canvas-preview:not(.canvas-complete) .world-intro :is(.preview-wordmark > span,.preview-wordmark > img,.module-eyebrow,.module-line){opacity:0}
+/* The name is already present beneath the colour-switch overlay. Only the smaller editorial lines enter after the wave. */
+.canvas-preview:not(.canvas-complete) .world-intro :is(.module-eyebrow,.module-line){opacity:0}
 /* WAAPI wordmark animation is anchored to document.timeline, not to DOM insertion. */
 .canvas-running:not(.canvas-complete) .preview-wordmark{animation:none}
 .canvas-preview .world-art.loaded{animation:none!important;transform:none}
@@ -45,8 +45,8 @@
 .paint-splat-cover{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
 .canvas-complete .art-front{mask-image:none;opacity:1}
 @media(prefers-reduced-motion:reduce){.paint-splat-cover{display:none!important}}
-.canvas-complete .world-intro :is(.preview-wordmark > span,.preview-wordmark > img,.module-eyebrow,.module-line){opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.canvas-preview .art-front{opacity:1!important;mask-image:none!important;clip-path:none!important}.canvas-preview .world-intro :is(.preview-wordmark > span,.preview-wordmark > img,.module-eyebrow,.module-line){opacity:1!important;transform:none!important}}
+.canvas-complete .world-intro :is(.module-eyebrow,.module-line){opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.canvas-preview .art-front{opacity:1!important;mask-image:none!important;clip-path:none!important}.canvas-preview .world-intro :is(.module-eyebrow,.module-line){opacity:1!important;transform:none!important}}
 
 /* V1: a lightly irregular, horizontal paper silhouette. Static white SVG,
    softly feathered at its boundary, no animated filter on the gallery. */
@@ -72,7 +72,7 @@
 }
 .world-intro .temporary-wordmark,.canvas-preview .world-intro .temporary-wordmark{
  display:block;width:max-content;max-width:none;font:300 var(--identity-type-size)/.99 var(--serif);
- letter-spacing:-.047em;text-transform:uppercase;text-align:center;margin:0 0 .19em;
+ letter-spacing:-.047em;text-transform:uppercase;text-align:center;margin:0 0 .19em;color:#000;
 }
 .world-intro .temporary-wordmark span{display:block;white-space:nowrap}
 .world-intro .preview-wordmark:not(.temporary-wordmark){width:min(60vw,400px);line-height:0;margin:0}
@@ -84,11 +84,16 @@
 #spatial-banner:empty{display:none!important}
 @media(max-height:460px){.world-intro .module-eyebrow{margin:3px 0}.world-intro .module-line{font-size:10px}}
 
-/* The black layer is real HTML; the opaque white wave covers the white title. */
-.dark-intro{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:grid;place-items:center;text-align:center;pointer-events:none;color:#fff}
-.dark-intro-wordmark{font:300 var(--identity-type-size)/.99 var(--serif);letter-spacing:-.047em;text-transform:uppercase;opacity:1}
-.dark-intro-wordmark span{display:block;white-space:nowrap;opacity:0;transform:translateY(5px)}
-.canvas-running .dark-intro-wordmark span{animation:dark-wordmark var(--intro-dark-duration,1500ms) var(--motion-ease) var(--intro-dark-start,100ms) both}
+/* White lettering above both fields: difference blending makes each glyph
+   turn black exactly where the white wave passes. Identical copy layout
+   reserves the caption space, so the name never changes its position. */
+.dark-intro{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;color:#fff;mix-blend-mode:difference;font-family:var(--sans);text-align:center}
+.dark-intro .module-copy{background:none}
+.dark-intro :is(.module-eyebrow,.module-line){visibility:hidden!important}
+.dark-intro .temporary-wordmark{color:#fff}
+.dark-intro .preview-wordmark img{filter:invert(1);mix-blend-mode:normal}
+.dark-intro-wordmark span,.dark-intro .preview-wordmark img{display:block;white-space:nowrap;opacity:0;transform:translateY(5px)}
+.canvas-running .dark-intro-wordmark span,.canvas-running .dark-intro .preview-wordmark img{animation:dark-wordmark var(--intro-dark-duration,1500ms) var(--motion-ease) var(--intro-dark-start,100ms) both}
 .canvas-running .dark-intro-wordmark span+span{animation-delay:calc(var(--intro-dark-start,100ms) + 110ms)}
 @keyframes dark-wordmark{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
