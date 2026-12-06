@@ -180,3 +180,21 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 .works-heading{margin-bottom:14px}
 @media(min-width:881px){.works-grid{gap:20px 14px}}
 @media(prefers-reduced-motion:reduce){.editor details summary:after{transition:none}}
+
+/* Public V1 dock styling, adapted to Studio. Three fixed native controls.
+   Geometry: 204 x 66; menu remains central for V9 directional gestures. */
+#nav.studio-pill{--dock-ink:#282522;--dock-surface:#f9f8f5;--dock-edge:#ded9d1;--dock-selection:#eae5dc}
+#nav .pill-primary{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(204px,100%);height:66px;padding:5px;border:1px solid var(--dock-edge);border-radius:999px;background:var(--dock-surface);box-shadow:0 4px 20px #211e1926;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:center;pointer-events:auto}
+#nav .pill-primary .pill-action{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;width:100%;min-height:52px;height:54px;padding:2px 4px;border:0;border-radius:999px;background:none;color:var(--dock-ink);font:10px/1.15 StudioInter,system-ui,sans-serif;touch-action:none;pointer-events:auto;transition:background-color 180ms var(--ease),transform 150ms var(--ease)}
+#nav .pill-primary .pill-action svg{visibility:visible;width:23px;height:23px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:none;flex:none}
+#nav .pill-primary .pill-action span{visibility:visible;display:block;white-space:nowrap;min-height:12px;line-height:12px;color:inherit}
+#nav .pill-primary .pill-action[aria-current=page],#nav .pill-primary .pill-action[aria-expanded=true]{background:var(--dock-selection)}
+#nav .pill-primary .pill-action[aria-current=page]::after,#nav .pill-primary .pill-action[aria-expanded=true]::after{content:"";position:absolute;bottom:1px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
+#nav .pill-primary .pill-action:active:not(:disabled){transform:scale(.97)}
+#nav .pill-primary .pill-action:focus-visible{outline:2px solid var(--dock-ink);outline-offset:2px}
+#nav[data-pressed=true][data-target=werke] [data-action=werke],#nav[data-pressed=true][data-target=neu] [data-action=neu]{background:var(--dock-selection)}
+@media(hover:hover) and (pointer:fine){#nav .pill-primary .pill-action:hover:not(:disabled){background:var(--dock-selection)}}
+@media(prefers-reduced-motion:reduce){#nav .pill-primary .pill-action{transition:none!important}#nav .pill-primary .pill-action:active:not(:disabled){transform:none}}
+#nav.static-fallback .pill-secondary{background:var(--dock-surface);border-color:var(--dock-edge);box-shadow:0 6px 28px #211e1926}
+.pill-shade{background:linear-gradient(to top,#f9f8f5fa 0px,#f9f8f5f5 240px,#f9f8f500 410px)}
+@media(max-height:360px){.pill-shade{background:#f9f8f5f5}}

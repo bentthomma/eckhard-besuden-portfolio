@@ -1,4 +1,4 @@
-// Port of UI-Bibliothek/Pille/v9/index.html (blob 3760aaf7765829a2c1d185eb888f4f2fe47aa32d). Spring, orbit, directional selection and haptics retained; Besuden paper skin, fixed menu centre and immediate ring-free closure.
+// Besuden V1 native fixed primary dock; adapted from gallery-v2/gallery.css at ee9a3354. V9 satellite spring, orbit, gesture and haptics retained; no hover-triggered label or closing ring.
 (() => {
 'use strict';
 const root=document.querySelector('#nav'),home=document.getElementById('pill-center'),modules=document.getElementById('pill-modules'),shade=document.getElementById('pill-shade');
@@ -9,7 +9,7 @@ const bands=[['werke',-145,-75],['termine',-75,-41],['website',-41,0],['verlauf'
 const DEAD=15,RETURN=9,HYST=5,HOLD=320,STABLE=40,HAPTIC_GAP=75;
 const defaults=Object.freeze({enter:220,stagger:45,exit:200,ring:260,magnet:27,return:18,damping:.83,bend:12,touch:7,detent:10,confirm:16,tab:200});
 const tune={...defaults},EXIT_STAGGER=22;
-const C={surface:'#F8F7F3',outline:'#B7B5AB',glyph:'#34372F',selection:'#E5E8DF',ring:'#747D68',ink:'#34372F',muted:'#5D6156',active:'#4C5841'};
+const C={surface:'#f9f8f5',outline:'#ded9d1',glyph:'#282522',selection:'#eae5dc',ring:'#847b6f',ink:'#282522',muted:'#6b6258',active:'#282522'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const options=new URLSearchParams(location.search),hapticEnabled=options.get('haptic')!=='0';
@@ -41,7 +41,7 @@ const items=Object.fromEntries(buttons.map(b=>{
 }));
 const ordered=order.map(n=>items[n]),satellites=extra.map(n=>items[n]);
 let width=340,density=1,primaryGap=8,staticPath,dprQuery=null;
-let capsuleWidth=180,capsule=0,satelliteClip=null,detentAt=-Infinity,pendingDetent=null,ringP=0,ringAt=-Infinity,ringFrom=0;
+let capsuleWidth=204,capsule=0,satelliteClip=null,detentAt=-Infinity,pendingDetent=null,ringP=0,ringAt=-Infinity,ringFrom=0;
 let opened=false,sector='neutral',target='home',press=null,holdTimer=0,feedbackTimer=0,suppress=false,lastHaptic=-Infinity,frameId=0,lastFrame=0,hidden=document.hidden,disposed=false,inFrame=false,directPress=null,lastDirect=null,hovered=null,activeTab='home';
 const abort=new AbortController(),listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:abort.signal});
 const channels={x:{p:170,v:0,to:170,omega:23},y:{p:166,v:0,to:166,omega:23},w:{p:48,v:0,to:48,omega:20},h:{p:48,v:0,to:48,omega:20},r:{p:24,v:0,to:24,omega:20},orbit:{p:2.5,v:0,to:2.5,omega:24,eps:.001},arc:{p:0,v:0,to:0,omega:23,eps:.001},press:{p:1,v:0,to:1,omega:38,eps:.0005},fill:{p:1,v:0,to:1,omega:52,eps:.002}};
@@ -61,7 +61,7 @@ function exactPath(x,y,w,h,r){
   p.moveTo(x+w/2,y);p.arcTo(x+w,y,x+w,y+h,r);p.arcTo(x+w,y+h,x,y+h,r);
   p.arcTo(x,y+h,x,y,r);p.arcTo(x,y,x+w,y,r);p.lineTo(x+w/2,y);p.closePath();return p;
 }
-function setCapsule(w){capsuleWidth=Math.min(180,width);capsule=staticPath;}
+function setCapsule(w){capsuleWidth=w;capsule=staticPath;}
 function setReady(item,on){
   if(item.ready===on)return;item.ready=on;item.b.dataset.ready=String(on);
   if(!item.secondary&&item.name!=='home')item.b.tabIndex=on?0:-1;
@@ -92,7 +92,7 @@ function selectionGeometry(){
 }
 function itemPose(item){
   const p=item.p,g=item.g,cx=width/2;
-  if(!item.secondary)return {x:g.x,y:g.y-(item.label&&item.labelAlpha>.001?7:0),size:item.name==='home'?22:23};
+  if(!item.secondary)return {x:g.x,y:g.y-7,size:23};
   const t=clamp(p,0,1),bend=tune.bend*Math.sin(Math.PI*t);
   return {x:mix(cx,g.x,p),y:mix(166,g.y,p)-bend,size:23*mix(.82,1,t)};
 }
@@ -102,7 +102,7 @@ function updateDestinations(){
   if(i>=0)channels.orbit.to=i;else channels.orbit.to=channels.orbit.p;
   channels.arc.to=opened&&i>=0?1:0;
   channels.press.to=(press&&!press.moved||directPress)?.975:1;
-  const aim=target!=='home'&&!!(press?.moved||directPress||hovered);
+  const aim=extra.includes(target)&&!!(press?.moved||directPress);
   channels.fill.to=aim?0:1;
   if(aim)beginRing();
 }
@@ -117,7 +117,7 @@ function measure(force=false){
   const oldWidth=width; width=nextWidth;density=nextDensity;primaryGap=nextGap;
   if(canvas.width!==Math.round(width*density))canvas.width=Math.round(width*density);
   if(canvas.height!==Math.round(200*density))canvas.height=Math.round(200*density);
-  const cx=width/2,cw=Math.min(180,width),side=(width-cw)/2;
+  const cx=width/2,cw=Math.min(204,width),side=(width-cw)/2;
   // One exact capsule, traced clockwise from the top midpoint. No parallel contour.
   const left=side+.5,right=width-side-.5,top=133.5,bottom=198.5,r=32.5,cy=166;
   staticPath=new Path2D();staticPath.moveTo(cx,top);staticPath.lineTo(right-r,top);
@@ -127,7 +127,7 @@ function measure(force=false){
   capsule=0;setCapsule(cw);satelliteClip=new Path2D();satelliteClip.rect(0,0,width,200);satelliteClip.addPath(capsule);
   for(const item of ordered){
     const {name,secondary,b,g}=item,i=extra.indexOf(name);
-    g.x=secondary?clamp(width*[43,119,221,297][i]/340,29,width-29):cx+(name==='werke'?-1:name==='neu'?1:0)*(48+primaryGap);
+    g.x=secondary?clamp(width*[43,119,221,297][i]/340,29,width-29):cx+(name==='werke'?-1:name==='neu'?1:0)*((cw-12)/3);
     g.y=secondary?(i===0||i===3?94:42)-(i===0||i===3?clamp((300-width)*.16,0,12):0):166;
     g.w=g.h=secondary?54:48;g.r=g.w/2;
     ctx.font=item.font;item.halfLabel=item.label?ctx.measureText(item.label).width/2+3:0;
@@ -175,12 +175,10 @@ function setOpen(on){
   for(let i=0;i<satellites.length;i++)reveal(satellites[i],on?1:0,on?i*tune.stagger:(satellites.length-1-i)*EXIT_STAGGER,now);
   updateHitTargets();updateDestinations();animate();
 }
-function paintOutline(){ctx.strokeStyle=C.outline;ctx.lineWidth=1;ctx.stroke(capsule);}
-
 function prepare(item){
   const {g,secondary,p}=item,phase=secondary?clamp(p,0,1):1;
   item.alpha=secondary?clamp(phase/.65,0,1):1;
-  item.labelAlpha=secondary?item.alpha*clamp((phase-.48)/.52,0,1):Number(opened||item.name===activeTab||item.name===target);
+  item.labelAlpha=secondary?item.alpha*clamp((phase-.48)/.52,0,1):1;
   if(item.alpha<=.001)return false;
   const pose=itemPose(item);item.x=pose.x;item.y=pose.y;item.size=pose.size*(item.name==='home'?channels.press.p:1);
   item.labelY=(secondary?pose.y:g.y)+(secondary?40*mix(.82,1,phase):16);
@@ -201,15 +199,13 @@ function draw(now=performance.now()){
   const g=selectionGeometry(),bump=1;
   const {x,y}=g,w=g.w*bump,h=g.h*bump,r=Math.min(g.r*bump,w/2,h/2),l=x-w/2,t=y-h/2;
   ctx.setTransform(canvas.width/width,0,0,canvas.height/200,0,0);ctx.clearRect(0,0,width,200);
-  ctx.fillStyle=C.surface;ctx.fill(capsule);paintOutline();
-  // A fixed menu centre. No shrinking disc, absorption, travelling fill or closing ring.
-  ctx.fillStyle=C.selection;ctx.beginPath();ctx.arc(width/2,166,24,0,2*Math.PI);ctx.fill();
+  // The fixed primary bar is native HTML/CSS, matching public V1.
+  // Canvas only paints secondary modules and their intentional gesture selector.
   ctx.save();ctx.clip(satelliteClip,'evenodd');
   for(const item of satellites)if(prepare(item))paintGlyph(item,false);
   ctx.restore();
-  for(const name of ['werke','neu','home']){const item=items[name];if(prepare(item))paintGlyph(item,false)}
-  // The selector exists ONLY while actively aiming at a function.
-  const aim=target!=='home'&&!!(press?.moved||directPress||hovered);
+  // The selector exists ONLY while deliberately aiming at an expanded module.
+  const aim=extra.includes(target)&&!!(press?.moved||directPress);
   if(aim){
     const selection=exactPath(l,t,w,h,r),progress=ringProgress(now);
     if(progress>.001){
@@ -263,7 +259,7 @@ function setTarget(next,feedback=false){
   if(nextIndex>=0&&channels.arc.p<.002){channels.orbit.p=prior>=0?prior:nextIndex;channels.orbit.v=0}
   target=next;root.dataset.target=next;updateDestinations();
   // The same ring survives every target change; no shortening to an arbitrary fraction.
-  if((press?.moved||directPress||hovered)&&next!=='home')beginRing();
+  if((press?.moved||directPress)&&extra.includes(next))beginRing();
   if(feedback&&next!=='home'&&!reduced.matches)pendingDetent={name:next,at:performance.now()+STABLE};
   animate();
 }
@@ -375,8 +371,7 @@ for(const b of buttons){
   });
   const cancelDirect=e=>{if(directPress?.b===b&&directPress.id===e.pointerId){clearDirect();restoreAfterDirect()}};
   listen(b,'pointercancel',cancelDirect);listen(b,'lostpointercapture',cancelDirect);
-  listen(b,'pointerenter',e=>{if(e.pointerType==='mouse'&&!press&&!directPress&&(!extra.includes(name)||opened)){hovered=name;beginRing();setTarget(name)}});
-  listen(b,'pointerleave',e=>{if(e.pointerType==='mouse'&&hovered===name&&!press&&!directPress){hovered=null;setTarget('home')}});
+  // Native V1 button hover is CSS-only: it cannot change targets or labels.
   listen(b,'click',e=>{if(e.detail!==0&&lastDirect?.b===b&&performance.now()-lastDirect.time<800)return;if(!press&&!directPress&&(!extra.includes(name)||opened))emit(name)});
 }
 listen(document,'pointerdown',e=>{if(opened&&!press&&!root.contains(e.target))close()});
