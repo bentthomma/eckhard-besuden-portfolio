@@ -92,3 +92,6 @@ Mosaikmanifest: version, sourceHash, worldBounds, levels, tiles, works; genaue D
 - Wave C: 06 Identity/Intro + 07 Brush isoliert, dann zusammen an eine Uhr. 09 Guide und 08 Abschluss passen auf tatsächliche Controls. Pinsel nicht vor akzeptiertem Detail/Tafeln/Camera/Mosaic integrieren. 10 liefert Regressionen.
 - Wave D: 10 Simulation-Adapter nur aus freigegebenem walk-v2/website-v3-Stand; dort gilt separater walk-v2/V44-PARALLEL-PLAN.md. Keine Kollision mit qa/v44-*; V3 und Admin bleiben unverändert. Gesamtergebnis erst nach Combined Browser-QA, Sichtfreigabe und geprüftem Vercel-Alias.
 - Zentrale Review-Liste: 01 Sidebar/Detail; 02 je Tafel; 03 Drag Trace; 08 Adaptive Pill; 04/05 Beppo/THOMMA; 06 Inversion; 07 Pinsel; 09 Guide; 10 Gesamtharness/Simulation. Blocker explizit, kein "perfekt" ohne Evidenz.
+
+## Verbindlicher Zusatzauftrag im Integrationsbranch (07.12.2026)
+Vor weiteren Bild-/Mosaik-Arbeiten den aktuellen [Bildforschungs- und Bereinigungsplan](V1-IMAGE-RESEARCH-QUEUE.md) auf qa/v1-integration lesen. 01 übernimmt Detailtiefe/Titelfit, 04 + 10 Inventar/Dubletten/Provenienz und 03/05 Bildpipeline/LOD-Messung. Integrator entscheidet und veröffentlicht nur überprüfte Katalogkorrekturen. 755 ist Ausgangsbestand, nicht eine künstlich zu erhaltende Zahl nach bestätigter Dublettenbereinigung. Die Foundation bleibt eingefroren.

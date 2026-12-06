@@ -5,6 +5,7 @@ import {installMotionPreview,syncPreviewElement,finishPreview} from './component
 import {mountDamicoPill} from './components/damico-pill.mjs';
 import {mountCategoryPicker} from './components/category-picker.mjs';
 import {createDetailCache,pointerIntent,workSwapFrames,workSwapTiming} from './components/detail-transitions.mjs';
+import {fitArtworkTitle} from './components/detail-type.mjs';
 import {contactDraft} from './components/contact-draft.mjs';
 import {createPaperJourney} from './components/paper-journey.mjs';
 import {GALLERY_ZOOM,shouldNavigate} from './components/gallery-camera.mjs';
@@ -143,7 +144,7 @@ function layoutWall(wall){
  wall.style.height=Math.max(0,layout.height)+'px';layoutStates.set(wall,{width,cols,gap,count:nodes.length,heights:layout.heights});
 }
 function layoutAll(){layoutWall(wallA);layoutWall(wallB);}
-function queueLayout(){if(layoutQueued)return;layoutQueued=true;requestAnimationFrame(()=>{layoutQueued=false;layoutAll();markerPosition();if(dialog.open)updateZoom();});}
+function queueLayout(){if(layoutQueued)return;layoutQueued=true;requestAnimationFrame(()=>{layoutQueued=false;layoutAll();markerPosition();if(dialog.open){updateZoom();fitArtworkTitle($('#detail-title'));}});}
 function renderMore(){
  if(page!=='works'||shown>=view.length)return;const end=Math.min(shown+BATCH,view.length),first=shown===0;
  if(first)wallA=makeWall();else if(!wallB)wallB=makeWall();
@@ -157,7 +158,7 @@ function filter(){
  const q=search.value.trim().toLocaleLowerCase();view=all.filter(w=>(category.value==='all'||w.category===category.value)&&(!q||[w.title_de,w.title_en,w.year,w.category_de,w.category_en].join(' ').toLocaleLowerCase().includes(q)));
  spatial.setWorks(view,category.value==='all'&&!search.value.trim());if(wallA)resize?.unobserve(wallA);if(wallB)resize?.unobserve(wallB);gallery.replaceChildren();wallA=wallB=null;tileMap=new Map();shown=0;if(mode==='wall')renderMore();updateCount();if(!view.length){const p=document.createElement('p');p.className='empty';text(p,t('Keine Werke gefunden.','No works found.'));gallery.append(p);}
 }
-function frameGeometry(){const f={width:zoom.clientWidth,height:zoom.clientHeight};return {frame:f,image:contain(f.width,f.height,Number(zoom.style.getPropertyValue('--ratio'))||1)};}
+function frameGeometry(){const f={width:zoom.clientWidth,height:zoom.clientHeight};const inset=Math.min(f.width/8,f.height/8,innerHeight<=480||innerWidth<=800&&innerHeight>=innerWidth?14:24);return {frame:f,image:contain(f.width-2*inset,f.height-2*inset,Number(zoom.style.getPropertyValue('--ratio'))||1)};}
 function updateZoom(){const {frame,image}=frameGeometry();if(image.width>0&&image.height>0){picture.style.width=image.width+'px';picture.style.height=image.height+'px';}zoomView=clampView(zoomView,frame,image);const on=zoomView.s>1.001;zoom.classList.toggle('zoomed',on);zoom.setAttribute('aria-pressed',String(on));zoom.setAttribute('aria-label',on?t('Gemälde anklicken für Gesamtansicht','Click artwork to fit'):t('Gemälde anklicken zum Zoomen','Click artwork to zoom'));picture.style.transform='translate3d('+zoomView.x+'px,'+zoomView.y+'px,0) scale('+zoomView.s+')';$('#zoom-toggle').setAttribute('aria-pressed',String(on));$('#zoom-toggle').setAttribute('aria-label',on?t('Gesamtansicht','Fit artwork'):t('Bild vergrößern','Zoom artwork'));text($('#zoom-label'),on?t('Gesamtansicht','Fit artwork'):t('Vergrössern','Zoom in'));text($('#detail-zoom-value'),Math.round(zoomView.s*100)+' %');$('#zoom-plus').setAttribute('d',on?'m15 15 5 5M7 10h6':'m15 15 5 5M7 10h6M10 7v6');}
 function resetZoom(){zoomAnimation?.cancel();zoomAnimation=null;points.clear();gesture=null;pointerStart=null;lastTap=null;zoomView={s:1,x:0,y:0};updateZoom();}
 function localAnchor(x,y){const r=rect(zoom);return {x:x-r.left-r.width/2,y:y-r.top-r.height/2};}
@@ -198,7 +199,7 @@ zoom.addEventListener('click',e=>{if(e.detail===0)toggleZoom();});
 $('#zoom-toggle').addEventListener('click',()=>toggleZoom());
 zoom.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();changeZoom(zoomView.s*Math.exp(-e.deltaY*.009),localAnchor(e.clientX,e.clientY));},{passive:false});
 zoom.addEventListener('keydown',e=>{let handled=true;if(e.key==='+'||e.key==='=')changeZoom(zoomView.s*1.35,undefined,undefined,true);else if(e.key==='-')changeZoom(zoomView.s/1.35,undefined,undefined,true);else if(e.key==='0')changeZoom(1,undefined,undefined,true);else if(zoomView.s>1.001&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){changeZoom(zoomView.s,{x:0,y:0},{x:e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0,y:e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0});}else handled=false;if(handled){e.preventDefault();e.stopPropagation();}});
-function fillMeta(w,i,{preserveScroll=false}={}){text($('#detail-title'),title(w));text($('#detail-category'),cat(w));text($('#detail-year'),w.year?String(w.year):'');picture.alt=title(w);const meta=$('#detail-meta');meta.replaceChildren();for(const [label,value] of [[t('Technik','Medium'),(lang==='en'&&w.technique_en)||w.technique_de],[t('Maße','Dimensions'),w.dimensions]]){if(!value)continue;const dt=document.createElement('dt'),dd=document.createElement('dd');text(dt,label);text(dd,value);meta.append(dt,dd);}text($('#position'),(i+1)+' / '+view.length);$('#prev').disabled=i===0;$('#next').disabled=i===view.length-1;meta.hidden=!meta.children.length;if(!preserveScroll)dialog.querySelector('.detail-info').scrollTop=0;}
+function fillMeta(w,i,{preserveScroll=false}={}){text($('#detail-title'),title(w));text($('#detail-category'),cat(w));text($('#detail-year'),w.year?String(w.year):'');picture.alt=title(w);const meta=$('#detail-meta');meta.replaceChildren();for(const [label,value] of [[t('Technik','Medium'),(lang==='en'&&w.technique_en)||w.technique_de],[t('Maße','Dimensions'),w.dimensions]]){if(!value)continue;const dt=document.createElement('dt'),dd=document.createElement('dd');text(dt,label);text(dd,value);meta.append(dt,dd);}text($('#position'),(i+1)+' / '+view.length);$('#prev').disabled=i===0;$('#next').disabled=i===view.length-1;meta.hidden=!meta.children.length;if(!preserveScroll)dialog.querySelector('.detail-info').scrollTop=0;fitArtworkTitle($('#detail-title'));}
 function previewSource(i){return gallerySource(view[i],Math.min(600,innerWidth));}
 function prefetchNeighbors(i){for(const j of [i-1,i+1])if(j>=0&&j<view.length)detailCache.load(previewSource(j),'low').catch(()=>{});}
 function selectWork(i,src=null){
@@ -251,7 +252,7 @@ function openDetail(i,button=null,writeHistory=true){
  if(!dialog.open){panel.style.opacity='0';scrim.style.opacity='0';dialog.append($('#language'));dialog.showModal();document.documentElement.style.overflow='hidden';dialog.querySelector('.detail-info').scrollTop=0;}
  if(writeHistory){const h=workHash(view[i]);if(history.state?.galleryEntry)history.replaceState(history.state,'',h);else history.pushState({galleryEntry:true},'',h);}
  $('#close').focus({preventScroll:true});panelAnim=animateOpacity(panel,panelAnim,1,MOTION.cross);scrimAnim=animateOpacity(scrim,scrimAnim,1,MOTION.cross);
- updateZoom();const to=rect(picture);const done=()=>{if(token!==generation)return;picture.style.visibility='';phase='open';};
+ updateZoom();fitArtworkTitle($('#detail-title'));const to=rect(picture);const done=()=>{if(token!==generation)return;picture.style.visibility='';phase='open';};
  if(visibleRect(from,innerWidth,innerHeight))runFlight(from,to,button?.querySelector('img')?.currentSrc||picture.src,MOTION.enter,token,done);else done();
 }
 function finishClose(token,restore){
@@ -295,7 +296,7 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||!dialog.open||pha
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 window.addEventListener('resize',queueLayout,{passive:true});
 if('ResizeObserver' in window){resize=new ResizeObserver(queueLayout);resize.observe(nav);resize.observe(zoom);}
-document.fonts?.ready.then(markerPosition);
+document.fonts?.ready.then(()=>{markerPosition();if(dialog.open)fitArtworkTitle($('#detail-title'));});document.fonts?.addEventListener?.('loadingdone',()=>{if(dialog.open)queueLayout();});
 async function init(){
  installMotionPreview({onFinish:()=>{spatial.finishIntro();maybeGuide();},reduced});document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();guide.setWorks(all);byKey=new Map(all.map(w=>[workKey(w),w]));view=all;wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;

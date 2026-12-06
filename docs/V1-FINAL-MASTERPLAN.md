@@ -5,6 +5,7 @@ Repository: bentthomma/eckhard-besuden-portfolio. V1 branch v4-exhibition-space,
 - [Zehn Arbeitspakete, Schnittstellen und Integration](V1-PARALLEL-PLAN.md)
 - [Kopierbare Startprompts](V1-WORKER-PROMPTS.md)
 - [Evidenz und Abnahme](V1-ACCEPTANCE.md)
+- [Bildrecherche, Bildtiefe, Titel und Dubletten — neuer Zusatzauftrag](V1-IMAGE-RESEARCH-QUEUE.md)
 
 ## 1. Produktidee und Prioritäten
 Eine Kunstwebsite als lebendige Leinwand: aus der Nähe eigenständige Originalgemälde, aus extremer Distanz ein neues zusammengesetztes Bild. Ruhige künstlerische Eröffnung, präzise unmittelbare Bedienung. Keine beliebige Software-Dashboard-Ästhetik, keine künstlichen Effekte ohne gestalterischen Zweck. Die 3D-Simulation bleibt ein zentraler, eigener Bereich.
