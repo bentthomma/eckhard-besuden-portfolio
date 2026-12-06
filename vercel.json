@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node --check studio/app.mjs && node --check studio/data.mjs && node --check studio/preview-bridge.mjs && node --test studio/catalog-core.test.mjs gallery-v2/gallery-core.test.mjs walk-v2/walk-core.test.mjs && node admin-lab/publication-model.test.mjs && node admin-lab/exhibition-dates.test.mjs && node studio/build.mjs && node --check dist/preview/v1/gallery.js && node --check dist/preview/v1/spatial-gallery.mjs && node --check dist/preview/v2/walk.mjs",
+  "buildCommand": "node studio/check.mjs",
   "outputDirectory": "dist",
   "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
   "headers": [
