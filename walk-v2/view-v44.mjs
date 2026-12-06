@@ -44,8 +44,10 @@ const fitError=(b,h=.91,v=.72)=>b?Math.max(0,-h-b.minX,b.maxX-h)+Math.max(0,-v-b
 // distort the projection in an attempt to include the distant waterfall.
 export function entranceView(fov,aspect){
  const a=ratio(aspect),t=smooth((a-.80)/.64);
- const point={x:lerp(-.12,-3.75,t),z:lerp(7.18,9.15,t)};
- const subject=hero(),yaw=cameraYaw(point,subject)+t*.28;
+ const subject=hero();
+ const portraitZ=clamp(Math.max(7.18,subject.z+subject.maxW/(2*halfV(fov)*a*.82)),7.18,9.31);
+ const point={x:lerp(-.12,-3.75,t),z:lerp(portraitZ,9.15,t)};
+ const yaw=cameraYaw(point,subject)+t*.28;
  const pitch=lerp(Math.atan2(1.89-EYE_HEIGHT,dist(point,subject)),.055+Math.max(0,a-1.65)*.035,t);
  return {point,slot:aim(point,yaw,pitch,dist(point,subject)),yaw,pitch};
 }
@@ -111,7 +113,12 @@ export function roomView(room,fov,aspect){
  if(room!==1&&room!==2)return {point:center(room),slot:null};
  const a=ratio(aspect),s=exhibitSlot(room,1),t=smooth((a-.70)/.65);
  const point={x:lerp(-1.52,1.73,t),z:s.z+lerp(.02,.36,t)};
- if(room===1&&!reach(point,room))point.x=t<.5?-1.52:1.73;
+ // Move smoothly around the front of the collection bench when the two
+ // optical aisles blend. Never select a point grazing its clearance edge.
+ if(room===1){const b=ATRIUM.benches.find(b=>b.room===room);
+  const influence=1-smooth((Math.abs(point.x-b.x)-(b.w/2+.36))/.15);
+  point.z=lerp(point.z,Math.max(point.z,b.z+b.d/2+.43),influence);
+ }
  return {point,slot:{...s,y:lerp(1.52,1.60,t),z:s.z-lerp(0,.10,t)}};
 }
 
