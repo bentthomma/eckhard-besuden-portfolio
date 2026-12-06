@@ -69,3 +69,21 @@ test('invalid optical inputs never create an invalid route',()=>{
  assert.equal(artworkView({x:NaN,z:0},exhibitSlot(0,3),{w:1,h:1},55,1.5),null);
  assert.equal(artworkView(ENTRANCE,exhibitSlot(0,3),{w:0,h:1},55,1.5),null);
 });
+
+test('extreme portrait and wide gallery formats retain a safe fully visible primary work',()=>{
+ const hero=exhibitSlot(0,3),heroCorners=artworkCorners(hero,{w:hero.maxW,h:hero.maxH});
+ for(let i=0;i<=270;i++){
+  const a=.35+i*.01,fov=cameraFov(a,1),entry=entranceView(fov,a);
+  assert(walkable(entry.point));assert(inside(projectComposition(entry.point,entry.slot,heroCorners,fov,a),.92,.8));
+  for(const room of [1,2]){
+   const view=roomView(room,fov,a),s=exhibitSlot(room,1),primary=artworkCorners(s,{w:s.maxW,h:s.maxH});
+   assert(walkable(view.point));assert(inside(projectComposition(view.point,view.slot,primary,fov,a)));
+   if(a>=1.35){
+    const sequence=[0,1,2].flatMap(j=>{const q=exhibitSlot(room,j);return artworkCorners(q,{w:q.maxW,h:q.maxH})});
+    const frame=projectComposition(view.point,view.slot,sequence,fov,a);
+    assert(inside(frame,.90,.80),'entire three-work sequence requires a safe screen margin');
+    assert(Math.abs(frame.minX+frame.maxX)<.025,'oblique gallery sequence must be angularly balanced');
+   }
+  }
+ }
+});
