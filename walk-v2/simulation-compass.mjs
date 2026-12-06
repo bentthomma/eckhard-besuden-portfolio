@@ -50,7 +50,7 @@ function routeStale(position,c){
  * gets a small priority advantage, never permission to overlap another. */
 export function layoutMarks(items,width){
   const sorted=items.slice().sort((a,b)=>
-    Number(b.selected)-Number(a.selected)||Number(b.focused)-Number(a.focused)||
+    Number(!!b.selected)-Number(!!a.selected)||Number(!!b.focused)-Number(!!a.focused)||
     (Math.abs(a.angle)-(a.wasVisible?8:0))-(Math.abs(b.angle)-(b.wasVisible?8:0)));
   const used=[],out=new Map();
   for(const m of sorted){
