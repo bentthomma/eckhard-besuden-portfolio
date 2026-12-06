@@ -15,11 +15,12 @@ export function galleryIntro({stage,request,reduced,onFinish=()=>{}}){
  let seen=false;try{seen=sessionStorage.getItem('besuden-v3.9-genesis')==='1'}catch{}
  let active=!seen&&!reduced.matches,start=null,state=genesisState(0);
  const events=['pointerdown','keydown','wheel','touchstart'];
- function finish(){if(!active)return;active=false;root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint'])body.style.removeProperty('--intro-'+key);
+ function themeReady(){document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f0efeb')}
+ function finish(){if(!active)return;active=false;themeReady();root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint'])body.style.removeProperty('--intro-'+key);
  body.dataset.intro='done';body.dataset.introProgress='1.0000';try{sessionStorage.setItem('besuden-v3.9-genesis','1')}catch{}for(const event of events)window.removeEventListener(event,finish,true);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);onFinish();request()}
  function visibility(){if(document.hidden)finish()}
  function motionChange(){if(reduced.matches)finish()}
- function begin(now){if(!active){body.dataset.intro='done';return}if(start!==null)return;start=now;root.hidden=false;body.classList.add('gallery-intro-running');for(const event of events)window.addEventListener(event,finish,{capture:true,passive:true});document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
+ function begin(now){if(!active){body.dataset.intro='done';themeReady();return}if(start!==null)return;start=now;root.hidden=false;body.classList.add('gallery-intro-running');for(const event of events)window.addEventListener(event,finish,{capture:true,passive:true});document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
  function frame(now){if(!active||start===null)return false;state=genesisState(now-start);if(state.done){finish();return false}
  title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint'])body.style.setProperty('--intro-'+key,String(state[key]));body.dataset.intro=state.phase;body.dataset.introProgress=(Math.min(1,state.coverage/1.07)).toFixed(4);return true}
  return{begin,frame,finish,get active(){return active},get state(){return state}};
