@@ -1,10 +1,10 @@
 {
-  "schema": 2,
+  "schema": 3,
   "project": {
     "name": "Eckhard Besuden",
-    "subtitle": "Website & digitale Ausstellung",
+    "subtitle": "Website und Werkverwaltung",
     "date": "2026-12-06",
-    "summary": "Entwicklung eines neuen Künstlerportfolios mit eigenständigen Website-Versionen, gemeinsamem Werkbestand und eigener Inhaltsverwaltung."
+    "summary": "Entwicklung eines Künstlerportfolios und einer zentralen Werkverwaltung."
   },
   "archive": {
     "count": 758,
@@ -49,8 +49,8 @@
       "label": "V1",
       "title": "Galerie",
       "subtitle": "",
-      "description": "Responsive 2D-Galerie mit Suche, Kategorien, Werkansicht und Zoom. Statischer Build aus dem vorhandenen Werkarchiv.",
-      "review": "Offen: Browser- und Mobilabnahme.",
+      "description": "Klassisches Portfolio mit Bilderwand, Suche, Kategorien und Werkansichten. Responsive 2D-Oberfläche auf Basis des bestehenden Werkarchivs.",
+      "review": "Darstellung, Typografie, Werkdetails und mobile Bedienung abstimmen.",
       "preview": "https://eckhard-besuden.vercel.app/?utm_source=chatgpt.com",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/master",
       "branch": "master",
@@ -68,13 +68,13 @@
       "label": "V2",
       "title": "Digitales Atelier",
       "subtitle": "",
-      "description": "Eigenständiger Three.js-Prototyp mit interaktivem 3D-Raum, Perspektivwechsel und 2D-Fallback.",
-      "review": "Offen: Interaktion und WebGL-Leistung.",
+      "description": "Interaktives 3D-Atelier mit Perspektivwechsel, direktem Zugriff auf Gemälde und einer klassischen Galerie als Alternative.",
+      "review": "Raumwirkung, Interaktion, WebGL-Leistung und mobile Darstellung prüfen.",
       "preview": "https://eckhard-besuden-v2.vercel.app/?utm_source=chatgpt.com#works",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
       "branch": "website-v2",
-      "sha": "488c9a282f99a66e55f99aa887e871f0dc3b5f47",
-      "deployment": "dpl_6msTN14mzkGckPUHuVewHbHeHk4k",
+      "sha": "7077fc6c7fbf118d587c47722a9cd9b2699f8dd5",
+      "deployment": "dpl_2sAwjXHwCArGJGTwN3iRndSrnm75",
       "build": "READY",
       "target": "production",
       "date": "2026-12-06",
@@ -82,70 +82,70 @@
     },
     {
       "id": "v3",
-      "kind": "version",
-      "status": "preview",
+      "kind": "history",
+      "status": "archived",
       "label": "V3",
-      "title": "Begehbare Galerie",
-      "description": "Drei verbundene 3D-Räume. Sichtfeld- und raumabhängiges Laden; Bedienung über Maus und Touch.",
+      "title": "Begehbare Galerie · technische Studie",
+      "description": "Eigenständiger Raum-Prototyp. Als Entwicklungsstand dokumentiert, nicht Teil der beiden Kundenvarianten.",
       "review": "Offen: Wegführung, Mobilbedienung und GPU-Verbrauch.",
-      "preview": "https://eckhard-besuden-v3.vercel.app/",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
       "branch": "website-v3",
       "sha": "cc882c437d796a167e8aa7bfa7088a9e29c5d582",
       "deployment": "dpl_fmqrBUcLM5ka2jDTzX7xhj6u4gE5",
       "build": "READY",
       "target": "production",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "archivedPreview": "https://eckhard-besuden-v3.vercel.app/"
     },
     {
       "id": "gallery-v3",
       "kind": "study",
-      "status": "preview",
+      "status": "archived",
       "label": "Galerie-Studie",
       "title": "2D-Navigationsstudie",
       "subtitle": "",
       "description": "Virtualisierte Bilderwand; Untersuchung von Drag, Zoom und Bildtransport.",
-      "preview": "https://eckhard-besuden-88ik5enkl-benedikt-thomma.vercel.app",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/gallery-v3-spatial",
       "branch": "gallery-v3-spatial",
       "sha": "ae98f4bff1bd809b17aa2e395b630c70c055119c",
       "deployment": "dpl_AiwqTwKVV7QBreyv7igo54SyVrZ6",
       "build": "READY",
       "target": "preview",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "archivedPreview": "https://eckhard-besuden-88ik5enkl-benedikt-thomma.vercel.app"
     },
     {
       "id": "exhibition-v4",
       "kind": "study",
-      "status": "preview",
+      "status": "archived",
       "label": "V4 · Raumstudie",
       "title": "Infinite Exhibition Space",
       "subtitle": "",
-      "description": "Alternative mit virtualisierter Ausstellungsfläche und positionsabhängigem Laden. Separater Entwicklungszweig.",
-      "preview": "https://eckhard-besuden-548pc1fiu-benedikt-thomma.vercel.app",
+      "description": "Virtualisierte Ausstellungsfläche als technische Studie; nicht als dritte Kundenvariante.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
       "branch": "v4-exhibition-space",
-      "sha": "81edc63837b42d0a50c0fc759d712309f81c0ff3",
+      "sha": "d355305f859261c2582e9b01716e2807e8988f3b",
       "deployment": "dpl_6roz73GbvkwPqm7BvnKCp4ha4efU",
       "build": "READY",
       "target": "preview",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "archivedPreview": "https://eckhard-besuden-548pc1fiu-benedikt-thomma.vercel.app"
     },
     {
       "id": "v2-earlier",
       "kind": "history",
-      "status": "preview",
+      "status": "archived",
       "label": "V2 · Früher Entwurf",
       "title": "Erster Atelier-Entwurf",
       "description": "Die ursprüngliche 2D-Raumsimulation vor der Umstellung auf echtes 3D.",
-      "preview": "https://eckhard-besuden-v2-q46x615ac-benedikt-thomma.vercel.app",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/f5c36971a1cb5be66b9a45e7a013ca5c0e814fde",
       "branch": "website-v2",
       "sha": "f5c36971a1cb5be66b9a45e7a013ca5c0e814fde",
       "deployment": "dpl_2sj52X2r4KobZKJEwqFEXJ5vPd79",
       "build": "READY",
       "target": "historical",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "archivedPreview": "https://eckhard-besuden-v2-q46x615ac-benedikt-thomma.vercel.app"
     },
     {
       "id": "david-lee",
@@ -225,7 +225,7 @@
       "status": "open",
       "label": "Nächster Schritt",
       "title": "Website-Richtung auswählen",
-      "description": "V1–V3 vergleichen; danach die gewählte Richtung ausarbeiten und abnehmen.",
+      "description": "V1 und V2 vergleichen; eine Website-Richtung auswählen und anschliessend ausarbeiten.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
       "date": "2026-12-06"
     },
@@ -243,30 +243,30 @@
     {
       "id": "walk-test",
       "kind": "history",
-      "status": "preview",
+      "status": "archived",
       "label": "V2 · Teststand",
       "title": "Vorläufer von V3",
       "description": "Historischer begehbarer Galerie-Test.",
-      "preview": "https://eckhard-besuden-v2-test-k1j1pxu8y-benedikt-thomma.vercel.app",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/website-v2-gallery-test",
       "branch": "website-v2-gallery-test",
       "sha": "7e8405e08e69ff378aab820929236e216ebbd901",
       "deployment": "dpl_Fc5okq6wV4tn4shyggPPkmMvheVq",
       "build": "READY",
       "target": "historical",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "archivedPreview": "https://eckhard-besuden-v2-test-k1j1pxu8y-benedikt-thomma.vercel.app"
     },
     {
       "id": "admin-demo",
       "kind": "admin",
       "status": "demo",
-      "label": "Admin",
-      "title": "Werkverwaltung · UI-Demo",
-      "description": "Interaktiver Bedienentwurf auf Basis der CMS-Spezifikation: Werke suchen, Entwurf erfassen, bearbeiten und Veröffentlichung vorbereiten. Ohne produktives Backend.",
-      "review": "Offen: Backend, Anmeldung und Kontointegration.",
+      "label": "Admin-Panel",
+      "title": "Werkverwaltung",
+      "description": "Interaktive Demo für Werkbestand, Bearbeitung, neue Werke und eine getrennte Veröffentlichungsvorschau für Website und Instagram.",
+      "review": "Bedienung abstimmen. Danach zentrale Datenbank, Anmeldung und echte Veröffentlichungsfunktionen umsetzen.",
       "preview": "https://benedikt-thomma.space/admin-preview/",
       "localPath": "/admin-preview/",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-V2-UX.md",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-V3-INTERACTION-AND-STATE.md",
       "date": "2026-12-06"
     },
     {
@@ -305,7 +305,7 @@
       "status": "verified",
       "label": "Infrastruktur",
       "title": "GitHub und Vercel",
-      "description": "V1–V3 sind getrennte Branches und Vercel-Projekte. Erfolgreiche Builds sind keine Kundenfreigabe.",
+      "description": "V1 und V2 sind eigenständige GitHub-Branches und Vercel-Projekte. Beide wurden erfolgreich gebaut. Die finale Freigabe steht aus.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-V1.md",
       "date": "2026-12-06"
     },
@@ -328,10 +328,20 @@
       "description": "Website auswählen, Inhalte und Rechte prüfen, Datenanbindung testen, Betrieb und Domain festlegen. Keine endgültige Freigabe.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-V1.md",
       "date": "2026-12-06"
+    },
+    {
+      "id": "exhibitions",
+      "kind": "work",
+      "status": "open",
+      "label": "Ausstellungen",
+      "title": "Ausstellungstermine",
+      "description": "Synchronisation und Pflege von Ausstellungsterminen in der zentralen Werkverwaltung sind spezifiziert; produktive Anbindung und Abnahme fehlen.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-EXHIBITIONS-SYNC.md",
+      "date": "2026-12-06"
     }
   ],
   "notes": {
-    "source": "GitHub- und Vercel-Abgleich 06.12.2026. V1–V3 sind separate gebaute Entwürfe; Admin ist eine UI-Demo ohne produktives Backend. Studien können Vercel-Anmeldung erfordern. Browser- und Kundenabnahme offen.",
-    "dedup": "Historische und experimentelle Branches bleiben getrennt. Die Pinnwand verwendet einen geprüften Datenstand, keine automatische Live-Synchronisierung aller GitHub- und Vercel-Daten."
+    "source": "Abgleich am 06.12.2026: zwei Website-Entwürfe mit jeweils erfolgreichem Produktions-Build. Admin-Panel ist eine interaktive, nichtproduktive UI-Demo; der separate CMS-Branch enthält Spezifikationen und getestete Referenzlogik, keine produktive Verwaltung. Browser- und Kundenabnahme stehen aus.",
+    "dedup": "Weitere technische Studien und alte Versionen werden nur in der internen Dokumentation geführt. Sie sind keine zusätzlichen Kundenvarianten. Stand ist ein redaktionell abgeglichener Snapshot, keine automatische GitHub-/Vercel-Synchronisierung."
   }
 }

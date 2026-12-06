@@ -1,0 +1,7 @@
+export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+export const ease=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10)};
+export function portalGeometry(w,h){if(!(w>0&&h>0))throw Error("invalid viewport");const scale=Math.min(w*.79,1020,h*2.5)/859;return {w,h,scale,x:(w-859*scale)/2+326*scale,y:h*(h<440?.39:.44),end:Math.hypot(w/(2*42),h/(2*46))*1.12};}
+export function portalPose(g,t){t=clamp(t,0,1);return {x:g.x+(g.w/2-g.x)*t,y:g.y+(g.h/2-g.y)*t,scale:g.scale*Math.pow(g.end/g.scale,t),opacity:ease(clamp((t-.18)/.64,0,1)),stageScale:.965+.035*t};}
+export function customerPreviews(data){return data.items.filter(i=>i.kind==="version"||i.kind==="admin")}
+export function normalize(s){return String(s??"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("de")}
+export function detailMatch(item,kind,query,developer){if(item.kind==="version"||item.kind==="admin")return false;if(!developer&&["history","study"].includes(item.kind))return false;if(kind!=="all"&&item.kind!==kind)return false;return !query||normalize([item.title,item.description,item.label,developer?item.branch:""].join(" ")).includes(normalize(query.trim()))}
