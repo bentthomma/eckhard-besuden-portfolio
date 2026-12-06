@@ -68,7 +68,21 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('device-unlock').addEventListener('submit',e=>{e.preventDefault();run('unlock-error',async()=>{await accessRequest('device-unlock',{pin:$('unlock-pin').value});connected()})});
   $('change-device').onclick=()=>{if(key)show('access-login');else show('access-missing')};
  }else $('recovery-toggle').onclick=()=>{recovery=!recovery;recoveryMode();$('access-code').focus()};
- function row(name,description,actions){const r=document.createElement('div');r.className='owner-row';const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
+ function row(name,description,actions,key){const r=document.createElement('div');r.className='owner-row';r.dataset.rowKey=key;r.dataset.rowSignature=JSON.stringify([name,description,actions.map(a=>a[0])]);const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
+ function reconcileRows(parent,rows){
+  const previous=new Map([...parent.children].map(n=>[n.dataset.rowKey,n]));
+  let cursor=parent.firstElementChild;
+  for(const fresh of rows){
+   const old=previous.get(fresh.dataset.rowKey);let node=fresh;
+   if(old){previous.delete(fresh.dataset.rowKey);if(old.dataset.rowSignature===fresh.dataset.rowSignature)node=old;else{
+    const focus=document.activeElement,wasFocused=old.contains(focus),label=wasFocused?focus.textContent:null;
+    old.replaceWith(fresh);if(cursor===old)cursor=fresh;
+    if(wasFocused)[...fresh.querySelectorAll('button')].find(b=>b.textContent===label)?.focus({preventScroll:true});
+   }}
+   if(node!==cursor)parent.insertBefore(node,cursor);cursor=node.nextElementSibling
+  }
+  for(const node of previous.values())node.remove()
+ }
  const stamp=s=>s?new Date(s).toLocaleDateString('de-DE'):'–';
  function stopOwnerRefresh(){clearTimeout(ownerTimer);ownerTimer=0}
  function scheduleOwnerRefresh(delay=refreshInterval){
@@ -109,10 +123,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   if(wasOpen&&signature===ownerSignature)return;
   ownerSignature=signature;
   const invites=$('invite-list'),devices=$('device-list');
-  // Keep focused controls stable on background refresh; never replay the page reveal.
-  const focused=document.activeElement,focusRow=focused?.closest?.('.owner-row');
-  if(background&&focusRow&&root.contains(focusRow)){ownerSignature='';return}
-  invites.replaceChildren();devices.replaceChildren();
+  const inviteRows=[],deviceRows=[];
   for(const i of owner.invitations||[]){
    const blocked=i.attempts>=5,actions=[];
    if(i.link_available&&i.enabled)actions.push(['Link kopieren',()=>copyInvitation(i)]);
@@ -120,13 +131,14 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
    actions.push(['Bearbeiten',()=>openInviteEditor(i)]);
    if(!i.enabled)actions.push(['Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:true})]);
    if(blocked)actions.push(['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]);
-   invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',actions))
+   inviteRows.push(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',actions,'invite:'+i.id))
   }
-  if(!invites.children.length)invites.append(row('Noch keine Einladungen','Mit „Neue Person“ beginnen.',[]));
+  if(!inviteRows.length)inviteRows.push(row('Noch keine Einladungen','Mit „Neue Person“ beginnen.',[],'empty-invites'));
   const all=owner.connected_devices||[],legacy=owner.devices||[];text('device-count',String(all.filter(d=>d.active).length+legacy.filter(d=>d.active).length)+' verbunden');
-  for(const d of all){devices.append(row(d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[]))}
-  for(const d of legacy)devices.append(row(d.device,d.browser+' · '+(d.active?'Verbunden':'Abgemeldet'),d.active?[['Sperren',()=>{if(confirm(d.device+' abmelden?'))ownerRun('revoke',{id:d.id})}]]:[]));
-  if(!devices.children.length)devices.append(row('Keine Geräte verbunden','',[]))
+  for(const d of all){deviceRows.push(row(d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[],'device:'+d.id))}
+  for(const d of legacy)deviceRows.push(row(d.device,d.browser+' · '+(d.active?'Verbunden':'Abgemeldet'),d.active?[['Sperren',()=>{if(confirm(d.device+' abmelden?'))ownerRun('revoke',{id:d.id})}]]:[],'legacy:'+d.id));
+  if(!deviceRows.length)deviceRows.push(row('Keine Geräte verbunden','',[],'empty-devices'));
+  reconcileRows(invites,inviteRows);reconcileRows(devices,deviceRows)
  }
  function revealReceipt(result){
   text('issued-name',result.name);
