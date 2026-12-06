@@ -17,6 +17,7 @@ on:
       - qa/living-gallery-simulation
       - qa/living-gallery-signal
       - qa/living-gallery-v44-integration
+      - qa/v44-packet-integration-r3
       - qa/v44-identity
       - qa/v44-compass
       - qa/v44-architecture
@@ -46,3 +47,11 @@ jobs:
         run: node --test walk-v2/*.test.mjs && node walk-v2/build.mjs
       - name: Browser smoke tests
         run: node walk-v2/browser-smoke.mjs
+      - name: Publish full-resolution visual evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: v44-browser-${{ github.sha }}
+          path: v*.png
+          retention-days: 3
+          if-no-files-found: warn

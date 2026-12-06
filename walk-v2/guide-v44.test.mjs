@@ -211,7 +211,7 @@ test('Chromium/WebGL: guide appears after Genesis, advances, closes and reopens 
        }
        const press=locator=>touch?locator.tap():locator.click();
        const capture=async(name)=>{
-         const shot=await page.screenshot({type:'png'});
+         const shot=await page.screenshot({type:'png',path:join(repo,'v44-guide-'+name.toLowerCase()+'.png'),style:'#render-stats{visibility:hidden!important}'});
          const jpeg=await sharp(shot).resize({width:800,withoutEnlargement:true}).jpeg({quality:76}).toBuffer();
          console.log('VISUAL_GUIDE_WEBGL_'+name+':'+jpeg.toString('base64'));
        };
