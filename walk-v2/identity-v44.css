@@ -1,0 +1,16 @@
+/* V4.4 identity: initial central design direction, dedicated ownership module.
+ * The verified font is currently Ortica. Do not label it Besuden Type 03 unless
+ * the original approved font asset has actually been located and checked.
+ */
+:root{--identity-ink:#252722;--identity-halo:0 0 2px #fff,0 1px 5px #fff,0 0 10px #ffffffe0}
+.top .brand{background:none;backdrop-filter:none;border:none;border-radius:0;box-shadow:none;padding:0;align-self:flex-start;line-height:.9;color:var(--identity-ink);text-shadow:var(--identity-halo);font-family:var(--display-type);font-size:clamp(23px,2.45vw,36px);font-weight:400;letter-spacing:-.052em}
+.top .brand .identity-first,.top .brand .identity-last{display:block;font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;margin:0}
+.top .brand .identity-first{font-size:.82em;letter-spacing:-.045em}
+.top .brand .identity-last{font-size:1.04em}
+.top .brand .identity-caption{display:none}
+.loading h1,#intro-title{font-family:var(--display-type);font-size:clamp(54px,9.2vw,140px);font-weight:400;line-height:.88;letter-spacing:-.054em;text-align:center;margin:0}
+.loading .identity-first,#intro-title .identity-first{display:block;font-size:.80em;line-height:1.04;letter-spacing:-.045em}
+.loading .identity-last,#intro-title .identity-last{display:block;line-height:.88}
+.loading .simulation-label,.genesis-caption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d7dad3}
+@media(max-width:680px){.top .brand{font-size:24px;line-height:.91}.loading h1,#intro-title{font-size:clamp(50px,14vw,84px)}}
+@media(max-height:480px){.loading h1,#intro-title{font-size:clamp(40px,12vh,68px)}}
