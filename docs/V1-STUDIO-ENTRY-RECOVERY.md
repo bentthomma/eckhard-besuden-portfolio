@@ -1,0 +1,7 @@
+# V1 Studio entry recovery
+
+Base: 130b3cc7e6e2739af12336cf1e5ba65c0aee9e11. Scope: gallery-v4 menu entry, presentation state, styling and regression tests. No changes to server authentication, PIN policy, cookies, database, invitations, artwork or Living Gallery (walk-v2).
+
+A fresh browser previously had no visible link to the owner login. Provide a native /zugang/ link before session verification and on a failed initial request. Only an authenticated owner is labelled Admin; authenticated artists see Studio. Registered artist devices retain the existing unlock modal. Session-derived text follows the gallery language switch. A remembered owner still uses the existing protected PIN flow. A four-digit PIN alone must never authenticate a new browser.
+
+Acceptance: Vercel build and regression tests pass; manual browser checks on desktop/mobile for DE/EN, fresh browser, expired owner session, authenticated owner, registered artist and artist unlock; confirm no database mutation or protection bypass. Production promotion requires the browser acceptance gate. No claim of credentialed E2E until verified with authorized test credentials.

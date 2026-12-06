@@ -1,5 +1,6 @@
-/* Same editorial menu rhythm; protected entry does not alter primary pill geometry. */
-#pilot-studio-link[hidden]{display:none!important}
+/* Same editorial menu rhythm; quiet sign-in, full-size verified Studio/Admin. */
 .gallery-dock #dock-menu #navigation #pilot-studio-link{color:#84633e}
 .gallery-dock #dock-menu #navigation #pilot-studio-link::after{content:'↗'}
 #access-enrol-dialog{z-index:1000}
+
+.gallery-dock #dock-menu #navigation #pilot-studio-link:is([data-access-state="sign-in"],[data-access-state="artist-unlock"]){min-height:44px;font:500 14px/1.35 var(--sans);letter-spacing:.015em;color:var(--muted)}

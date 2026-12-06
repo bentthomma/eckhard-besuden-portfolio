@@ -1,11 +1,26 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 const html=readFileSync('gallery-v4/index.html','utf8'),entry=readFileSync('gallery-v4/components/studio-entry.mjs','utf8'),api=readFileSync('api/studio-access.js','utf8');
-test('active V1 keeps original menu and conditionally exposes Admin after verified session',()=>{
- assert.match(html,/<a id="pilot-studio-link" href="\/atelier\/" hidden/);
- assert.match(entry,/link.hidden=!\(data.authenticated\|\|data.registered\|\|data.ownerRemembered\)/);
- assert.match(entry,/owner\?'Admin':'Studio'/);
- assert.match(entry,/else if\(session\?\.ownerRemembered\)location.assign\('\/zugang\/'\)/);
+import {studioEntryState} from './components/studio-entry-state.mjs';
+test('active V1 exposes a native sign-in fallback and loads session navigation',()=>{
+ const anchor=html.match(/<a id="pilot-studio-link"[^>]*>/)?.[0];
+ assert.ok(anchor);
+ assert.match(anchor,/href="\/zugang\/"/);
+ assert.match(anchor,/data-de="Anmelden" data-en="Sign in"/);
+ assert.doesNotMatch(anchor,/\bhidden\b/);
  assert.match(html,/src="\/components\/studio-entry.mjs"/);
+ assert.match(entry,/link.dataset.de=state.de;link.dataset.en=state.en/);
+ assert.match(entry,/if\(studioEntryState\(session\).kind==='artist-unlock'\)\{e.preventDefault\(\);openEnrollment\('',true\)\}/);
+});
+test('new browser, failed session check and remembered owner have a reachable sign-in',()=>{
+ for(const s of [null,{}, {authenticated:false,registered:false,ownerRemembered:false},{authenticated:false,ownerRemembered:true},{authenticated:false,registered:true,ownerRemembered:true},{role:'owner'}]){
+  assert.deepEqual(studioEntryState(s),{kind:'sign-in',de:'Anmelden',en:'Sign in',href:'/zugang/'});
+ }
+});
+test('only an authenticated owner sees Admin; artists retain Studio and device unlock',()=>{
+ assert.deepEqual(studioEntryState({authenticated:true,role:'owner'}),{kind:'admin',de:'Admin',en:'Admin',href:'/atelier/'});
+ assert.deepEqual(studioEntryState({authenticated:true,role:'artist'}),{kind:'studio',de:'Studio',en:'Studio',href:'/atelier/'});
+ assert.deepEqual(studioEntryState({authenticated:false,registered:true}),{kind:'artist-unlock',de:'Anmelden',en:'Sign in',href:'/#studio-verbinden'});
+ assert.equal(studioEntryState({authenticated:true,role:'unknown'}).kind,'sign-in');
 });
 
 test('V1 calls its own direct access service with local database and protected HTML',()=>{
