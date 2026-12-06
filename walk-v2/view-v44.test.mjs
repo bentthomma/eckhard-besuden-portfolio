@@ -4,7 +4,7 @@ import {ATRIUM,ENTRANCE,walkable,safeRoute,segmentClear,dist} from './walk-core.
 test('camera presets retain safe reachable destinations at representative display aspects',()=>{for(const [w,h] of [[320,568],[412,824],[1100,760],[1920,1080],[2560,1080]]){const fov=cameraFov(w,h),aspect=w/h;assert(Number.isFinite(fov)&&fov>=35&&fov<=100);const e=entranceView(fov,aspect);assert(Number.isFinite(e.yaw)&&Number.isFinite(e.pitch));const views=[e,...['new','random','water'].map(k=>exhibitionView(k,fov,aspect)),...[0,1,2].map(i=>roomView(i,fov,aspect)),...ATRIUM.benches.map(b=>seatView(b,fov,aspect))];for(const v of views){assert(walkable(v.point));if(v.slot)assert(Number.isFinite(v.slot.x+v.slot.y+v.slot.z));const route=safeRoute(ENTRANCE,v.point);assert(route.length);let p=ENTRANCE;for(const q of route){assert(segmentClear(p,q));p=q}assert(dist(p,v.point)<.01)}}});
 
 
-import {projectComposition,artworkCorners,artworkView,seatedComposition,SEATED_FOV_MAX} from './view-v44.mjs';
+import {projectComposition,artworkCorners,artworkView,seatedComposition,SEATED_FOV_MAX,seatedLensFov} from './view-v44.mjs';
 import {EYE_HEIGHT,center,slots,fit,benchApproach,lineOfSight,cameraYaw} from './walk-core.mjs';
 import {exhibitSlot} from './wall-model.mjs';
 const displays=[[320,568],[412,824],[360,800],[768,1024],[1100,760],[1920,1080],[2560,1080]];
@@ -60,7 +60,7 @@ test('rear rooms have deterministic sightlines and all seated anchors remain phy
    const v=seatView(bench,f,a),s=bench.room===0?{...exhibitSlot(0,3),y:1.86}:{...exhibitSlot(bench.room,8),y:1.60},eye={x:bench.x,z:bench.z};
    assert.deepEqual(v.point,benchApproach(bench));
    assert(near(cameraYaw(v.point,v.slot),cameraYaw(eye,s)));
-   const optics=seatedComposition(bench,f,a);
+   const optics=seatedComposition(bench,f,a,undefined,{maxFov:f});
    assert(near(Math.atan2(v.slot.y-EYE_HEIGHT,dist(v.point,v.slot)),optics.pitch));
    assert(near(optics.yaw,cameraYaw(eye,s)));
    assert(Math.abs(optics.pitch-Math.atan2(s.y-(EYE_HEIGHT-.50),dist(eye,s)))<.13);
@@ -116,7 +116,7 @@ test('seated composition preserves physical eye and bounded lens, reporting impo
  const normalPhone=seatedComposition(ATRIUM.benches[0],76.6,.50);
  assert(normalPhone.fullyVisible&&!normalPhone.fits);
  const narrow=seatedComposition(ATRIUM.benches[0],76.6,.50,{w:2.45,h:2.82});
- const seat=seatView(ATRIUM.benches[0],76.6,.50,{w:2.45,h:2.82});
+ const seat=seatView(ATRIUM.benches[0],76.6,.50,{w:2.45,h:2.82},{maxFov:SEATED_FOV_MAX});
  assert(near(Math.atan2(seat.slot.y-EYE_HEIGHT,dist(seat.point,seat.slot)),narrow.pitch));
  assert(extreme.bounds.maxX>1);
 });
@@ -147,4 +147,33 @@ test('waterfall installation and maximum central artwork fit the intended deskto
   const s=exhibitSlot(0,3),r=exhibitionView('random',f,a);
   assert(inside(projectComposition(r.point,r.slot,artworkCorners(s,{w:s.maxW,h:s.maxH}),f,a),.99,.95));
  }
+});
+
+test('fixed lens fallback and opt-in widening use the correct pose without moving the seat',()=>{
+ const bench=ATRIUM.benches[0];
+ for(const [w,h] of displays){
+  const base=cameraFov(w,h),a=w/h;
+  const fixed=seatedComposition(bench,base,a,undefined,{maxFov:base});
+  const expanded=seatedComposition(bench,base,a);
+  assert.equal(fixed.fov,base);
+  const loss=b=>Math.max(0,-.9-b.minX,b.maxX-.9)+Math.max(0,b.maxY-.7,-.57-b.minY);
+  assert(loss(fixed.bounds)<=loss(expanded.baseBounds)+1e-8);
+  const fallback=seatView(bench,base,a),planned=seatView(bench,base,a,undefined,{maxFov:SEATED_FOV_MAX});
+  assert.deepEqual(fallback.point,planned.point);
+  assert(near(Math.atan2(fallback.slot.y-EYE_HEIGHT,dist(fallback.point,fallback.slot)),fixed.pitch));
+  assert(near(Math.atan2(planned.slot.y-EYE_HEIGHT,dist(planned.point,planned.slot)),expanded.pitch));
+ }
+ const frame={x:.9,top:.64,bottom:.57},v=seatedComposition(bench,55,1100/760,undefined,{frame});
+ assert.deepEqual(v.frame,frame);assert(v.fits);assert(v.bounds.maxY<=.640001&&v.bounds.minY>=-.570001);
+});
+test('seat lens transition is bounded, monotone and exactly reversible with no pose dependency',()=>{
+ for(const [w,h] of displays){
+  const base=cameraFov(w,h),target=seatedComposition(ATRIUM.benches[0],base,w/h).fov;
+  assert.equal(seatedLensFov(base,target,0),base);
+  assert.equal(seatedLensFov(base,target,1),target);
+  let last=base;
+  for(let i=0;i<=100;i++){const f=seatedLensFov(base,target,i/100);assert(f>=last-1e-9&&f<=target+1e-9);last=f;}
+  assert.equal(seatedLensFov(base,target,-1),base);assert.equal(seatedLensFov(base,target,2),target);
+ }
+ assert.equal(seatedLensFov(55,NaN,.5),55);assert.equal(seatedLensFov(55,80,NaN),55);
 });
