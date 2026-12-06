@@ -37,3 +37,9 @@
 .identity-off #initial-identity{display:none!important}
 .spatial-stage .world-module{padding:clamp(6px,1.2vw,18px)}
 .spatial-stage .world-module:not(.world-intro) .module-copy{max-width:420px}
+
+/* FLIP search moves use the actual top-left of each artwork; originals keep
+   their aspect ratio. Exiting works never intercept taps or keyboard focus. */
+.spatial-plane .world-art{transform-origin:0 0}
+.spatial-plane .search-leaving{pointer-events:none!important}
+.spatial-plane .world-art.search-enter{transition:none}

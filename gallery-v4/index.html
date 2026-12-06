@@ -43,7 +43,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
   <a href="#contact" data-de="Kontakt" data-en="Contact">Kontakt</a>
   <span class="nav-marker" aria-hidden="true"></span>
  </nav>
- <button id="language" class="language" type="button" aria-label="Switch to English">EN</button>
+ <div id="language" class="language language-switch" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de" lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button></div>
 </header>
 <main id="main">
  <section id="works" class="gallery-section" aria-labelledby="works-title">
