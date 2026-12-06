@@ -1,6 +1,6 @@
 import * as T from '/vendor/three.module.min.js';
 import {ROOM_HEIGHTS,bounds,WIDTH,LENGTH} from './walk-core.mjs';
-import {facePoint,faceUV,faceDimensions,atlasUV,lightPanels,LIGHT_RANGE} from './museum-light.mjs';
+import {facePoint,faceUV,faceDimensions,atlasUV,lightPanels,LIGHT_RANGE,LIGHT_Y} from './museum-light.mjs';
 const url=p=>'/'+p.split('/').map(encodeURIComponent).join('/');
 export async function loadMuseumMaterials(renderer){const response=await fetch('/architecture.json');if(!response.ok)throw Error('Architecture manifest unavailable');const data=await response.json(),loader=new T.TextureLoader();
  const load=async(path,color=false,tile=false)=>{const t=await loader.loadAsync(url(path));t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;if(tile)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());renderer.initTexture(t);return t};
@@ -10,9 +10,9 @@ export async function loadMuseumMaterials(renderer){const response=await fetch('
  function material(room,face){
   const key=room+':'+face;if(materials.has(key))return materials.get(key);
   const floor=face==='floor',pack=floor?packs.stone:packs.plaster;
-  const tints=floor?[0xf9f8f5,0xf5f6f6,0xf8f7f4]:[0xffffff,0xf9fbff,0xfffdf9];
+  const tints=floor?[0xf2efe9,0xe8edef,0xece7de]:[0xfffdfa,0xf5f9ff,0xfffaf2];
   const m=new T.MeshBasicMaterial({color:tints[room],map:pack.map,toneMapped:true,side:T.FrontSide});
-  const panels=lightPanels(room),ceiling=ROOM_HEIGHTS[room]-.10;
+  const panels=lightPanels(room),ceiling=ROOM_HEIGHTS[room]-LIGHT_Y;
   const uniforms={irradiance:{value:light},normal:{value:pack.normalMap},rough:{value:pack.roughnessMap},range:{value:data.range},ceiling:{value:ceiling},panelA:{value:new T.Vector4(...panels[0])},panelB:{value:new T.Vector4(...(panels[1]||[0,0,0,0]))}};
   m.onBeforeCompile=shader=>{
    shader.uniforms.museumIrradiance=uniforms.irradiance;shader.uniforms.museumNormal=uniforms.normal;shader.uniforms.museumRough=uniforms.rough;shader.uniforms.museumRange=uniforms.range;shader.uniforms.museumCeiling=uniforms.ceiling;shader.uniforms.museumPanelA=uniforms.panelA;shader.uniforms.museumPanelB=uniforms.panelB;
@@ -50,7 +50,7 @@ if(reflection.y>.04){
  diffuseColor.rgb+=vec3(1.0,.99,.97)*reflected*fresnel*(1.0-rough*.68);
 }`:'diffuseColor.rgb*=1.0+(rough-.85)*.055;'}`);
   };
-  m.customProgramCacheKey=()=>floor?'museum-v38-floor':'museum-v38-plaster';
+  m.customProgramCacheKey=()=>floor?'museum-v39-floor':'museum-v39-plaster';
   materials.set(key,m);return m
  }
  // The visible surface uses actual full-world UVs; partition slabs sample their
