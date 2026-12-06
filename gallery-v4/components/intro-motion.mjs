@@ -1,4 +1,4 @@
-import {INTRO,elapsedAt,entryOffset} from './intro-clock.mjs';
+import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
 import {sharedFrontFrames} from './title-front.mjs';
@@ -15,7 +15,8 @@ export function previewWordmark(){
 }
 export function preparePreviewIdentity(el){
  if(!previewEnabled()||!el)return;
- const copy=el.querySelector('.module-copy');if(copy&&!copy.querySelector('.preview-wordmark')){const old=copy.querySelector('h1');if(old)old.replaceWith(previewWordmark());else copy.prepend(previewWordmark());}
+ const copy=el.querySelector('.module-copy'),current=copy?.querySelector('.preview-wordmark'),reference=root.classList.contains('reference-wordmark');
+ if(copy&&(!current||reference!==Boolean(current.querySelector('img')))){const old=copy.querySelector('h1');if(old)old.replaceWith(previewWordmark());else copy.prepend(previewWordmark());}
  el.setAttribute('aria-label','Eckhard Besuden');
  syncPreviewElement(el);alignWordmark(el);
 }
@@ -24,11 +25,19 @@ export function syncPreviewElement(el,col=0,row=0){
  el.style.setProperty('--motion-elapsed',elapsedAt(started,performance.now())+'ms');
  el.style.setProperty('--motion-offset',entryOffset(col,row)+'ms');
 }
+function identityParts(el){
+ const copy=el?.querySelector('.module-copy');if(!copy)return [];
+ const title=copy.querySelector('.preview-wordmark'),names=title?[...title.querySelectorAll(':scope > span, :scope > img')]:[];
+ const medium=copy.querySelector('.module-eyebrow'),descriptions=[...copy.querySelectorAll('.module-line')];
+ return [...names.map((node,i)=>({node,...identityRevealPhase('name',i)})),...(medium?[{node:medium,...identityRevealPhase('medium')}]:[]),...descriptions.map((node,i)=>({node,...identityRevealPhase('description',i)}))];
+}
 export function alignWordmark(el){
- if(!previewEnabled()||finished||started===null)return;
- const h=el?.querySelector('.module-copy');if(!h?.animate||timelineStart===null||wordmarkAnimations.has(h))return;
- const a=h.animate([{opacity:0},{opacity:1}],{delay:INTRO.wordmark.start,duration:INTRO.wordmark.duration,easing:'ease-in-out',fill:'both'});
- a.startTime=timelineStart;wordmarkAnimations.set(h,a);
+ if(!previewEnabled()||finished||started===null||timelineStart===null)return;
+ for(const {node,start,duration,travel} of identityParts(el)){
+  if(!node.animate||wordmarkAnimations.has(node))continue;
+  const a=node.animate(identityFrames(travel),{delay:start,duration,easing:IDENTITY_EASE,fill:'both'});
+  a.startTime=timelineStart;wordmarkAnimations.set(node,a);
+ }
 }
 // One shared surface keeps the title stationary while the entire wall opens from its centre.
 export function alignArtworkFront(el,g){
@@ -47,14 +56,18 @@ function dimensions(){
  root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');
  root.style.setProperty('--preview-identity-h',Math.max(1,introHeight-pad*2)+'px');
 }
-export function finishPreview(){
+export function finishPreview({settle=false}={}){
  if(!previewEnabled()||finished)return;
- finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');document.querySelectorAll('.world-intro .module-copy').forEach(h=>wordmarkAnimations.get(h)?.cancel());frontAnimation?.cancel();frontAnimation=null;
+ const parts=[...document.querySelectorAll('.world-intro')].flatMap(identityParts);
+ const snapshots=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?parts.map(({node})=>{const style=getComputedStyle(node);return {node,opacity:Number(style.opacity),transform:style.transform==='none'?'translate3d(0,0,0)':style.transform};}):[];
+ finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();frontAnimation?.cancel();frontAnimation=null;
+ // Interruptible text: finish from the current visual state, without an opacity snap.
+ for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:260,easing:'cubic-bezier(.2,.65,.3,1)'});}
  document.getElementById('canvas-veil')?.remove();
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
 }
-function interrupt(){finishPreview();}
+function interrupt(){finishPreview({settle:true});}
 export function installMotionPreview({onFinish,reduced}){
  if(!previewEnabled())return;
  finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
