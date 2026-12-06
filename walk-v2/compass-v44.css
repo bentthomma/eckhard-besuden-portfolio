@@ -85,14 +85,30 @@ html.gallery-intro-running:not([data-genesis-top="visible"]) #simulation-compass
   inset: 3px; background: var(--hud-key);
 }
 #simulation-compass .compass-mark[data-active="true"] {
-  color: inherit; font-weight: 500; z-index: 1;
+  color: inherit; font-weight: 500; z-index: 1; width: 44px;
+  padding-inline: 0;
 }
 #simulation-compass .compass-mark[data-active="true"] i {
   width: 12px; height: 12px; top: 1px;
 }
 #simulation-compass .compass-mark[data-active="true"] i::after { display: none; }
-#simulation-compass .compass-mark[data-active="true"] span {
-  text-decoration: underline; text-underline-offset: 4px;
+/* The target readout already names the active destination. Keep one label,
+   one symbol and a real 44 px hit area rather than duplicating the name. */
+#simulation-compass .compass-mark[data-active="true"] span { display: none; }
+#simulation-compass .compass-mark[data-active="true"][data-mode="exhibit"] i {
+  clip-path: none; border-radius: 2px; width: 15px; height: 12px;
+}
+#simulation-compass .compass-mark[data-active="true"][data-mode="exhibit"] i::before {
+  border-radius: 1px;
+}
+#simulation-compass .compass-mark[data-active="true"][data-mode="exhibit"] i::after {
+  display: block; inset: 3px; border-radius: .5px;
+}
+#simulation-compass .compass-mark[data-mode="arrival"] i {
+  clip-path: circle(50%); width: 10px; height: 10px;
+}
+#simulation-compass .compass-mark[data-active="true"][data-mode="arrival"] i {
+  width: 12px; height: 12px;
 }
 #simulation-compass .compass-mark[data-edge="left"] i,
 #simulation-compass .compass-mark[data-edge="right"] i {
