@@ -5,6 +5,7 @@ import {installMotionPreview,syncPreviewElement,finishPreview} from './component
 import {mountDamicoPill} from './components/damico-pill.mjs';
 import {mountCategoryPicker} from './components/category-picker.mjs';
 import {createDetailCache,pointerIntent,workSwapFrames} from './components/detail-transitions.mjs';
+import {contactDraft} from './components/contact-draft.mjs';
 'use strict';
 for(const [name,value] of Object.entries(motionProperties()))document.documentElement.style.setProperty(name,value);
 const $=s=>document.querySelector(s);
@@ -12,11 +13,11 @@ const gallery=$('#gallery'),more=$('#more'),sentinel=$('#sentinel'),search=$('#s
 const dialog=$('#detail'),panel=dialog.querySelector('.detail-panel'),scrim=dialog.querySelector('.detail-scrim'),picture=$('#detail-image'),zoom=$('#zoom');
 const nav=$('#navigation'),marker=nav.querySelector('.nav-marker'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let mode='wall',activeSource=null,wallScroll=0;
-const dock=$('#gallery-dock'),dockMenu=$('#dock-menu'),dockFilter=$('#dock-filter'),dockHome=$('#dock-home'),dockSearch=$('#dock-search'),dockMore=$('#dock-more');
+const dock=$('#gallery-dock'),dockMenu=$('#dock-menu'),dockFilter=$('#dock-filter'),dockHome=$('#dock-home'),dockSimulation=$('#dock-simulation'),dockSearch=$('#dock-search'),dockMore=$('#dock-more');
 let dockPanel=null,damicoPill=null,categoryPicker=null,filterTimer=0;const dockAnimations=new Map(),dockItemAnimations=new Map();const dockSurface=dock.querySelector('.dock-surface');
 function focusDockButton(button){(damicoPill?.button(button===dockHome?'home':button===dockSearch?'search':'menu')||button).focus({preventScroll:true});}
 const spatial=createSpatial({stage:$('#spatial-stage'),plane:$('#spatial-plane'),empty:$('#space-empty'),onOpen:(i,b)=>openDetail(i,b),getTitle:w=>title(w),getLanguage:()=>lang,reduced});
-const pages=['works','exhibitions','about','partner','contact'],BATCH=20,positions=Object.fromEntries(pages.map(p=>[p,0]));
+const pages=['works','exhibitions','about','partner','contact','simulation'],BATCH=20,positions=Object.fromEntries(pages.map(p=>[p,0]));
 let all=[],view=[],byKey=new Map(),tileMap=new Map(),shown=0,lang='de',page='works',active=-1,opener=null,savedScroll=0,phase='closed',generation=0,flight=null,panelAnim=null,scrimAnim=null,imageAnim=null,imageVersion=0,copyVersion=0,wallA=null,wallB=null,layoutStates=new WeakMap(),observer=null,resize=null,layoutQueued=false,loadQueued=false,zoomView={s:1,x:0,y:0},points=new Map(),moved=false,lastTap=null,gesture=null;
 let zoomAnimation=null,pointerStart=null,pendingIndex=-1,swapRequest=0,swapAnimations=[],swapGhosts=[],swapCompletion=Promise.resolve();
 const detailCache=createDetailCache(),caption=dialog.querySelector('.detail-caption'),detailNav=dialog.querySelector('.detail-nav');
@@ -29,11 +30,11 @@ const rect=e=>e?.getBoundingClientRect();
 function text(e,value){e.textContent=value??'';}
 function translate(root=document){root.querySelectorAll('[data-de][data-en]').forEach(e=>text(e,e.dataset[lang]));}
 function markerPosition(){if(nav.closest('#dock-menu'))return;const a=nav.querySelector('[aria-current=page]');if(!a||!nav.clientWidth)return;marker.style.transform='translateX('+a.offsetLeft+'px) scaleX('+a.offsetWidth+')';}
-function updateDockSelector(){dock.querySelector('.dock-pill').style.setProperty('--dock-index',dockPanel==='filter'?1:dockPanel==='menu'||page!=='works'?2:0);}
-function updateDockPage(){if(page==='works')dockHome.setAttribute('aria-current','page');else dockHome.removeAttribute('aria-current');updateDockSelector();}
+function updateDockSelector(){dock.querySelector('.dock-pill').style.setProperty('--dock-index',dockPanel==='filter'?2:dockPanel==='menu'?3:page==='simulation'?1:page!=='works'?3:0);}
+function updateDockPage(){if(page==='works')dockHome.setAttribute('aria-current','page');else dockHome.removeAttribute('aria-current');if(page==='simulation')dockSimulation.setAttribute('aria-current','page');else dockSimulation.removeAttribute('aria-current');updateDockSelector();}
 function updateFullscreen(){document.documentElement.classList.toggle('space-fullscreen',page==='works'&&mode==='space');}
 function markNavigation(next){nav.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+next;a.classList.toggle('nav-active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-function navigate(next){if(mode==='space'&&all.length){if(category.value!=='all'||search.value){category.value='all';search.value='';filter();}switchPage('works');if(spatial.goTo(next==='works'?'intro':next)){markNavigation(next);return;}}switchPage(next);}
+function navigate(next){if(next==='contact'||next==='simulation'){switchPage(next);return;}if(next==='works'&&page!=='works'){switchPage('works');return;}if(mode==='space'&&all.length){if(category.value!=='all'||search.value){category.value='all';search.value='';filter();}switchPage('works');if(spatial.goTo(next==='works'?'intro':next)){markNavigation(next);return;}}switchPage(next);}
 function switchPage(next,{restore=true}={}){
  if(!pages.includes(next))next='works';
  const changed=next!==page;
@@ -43,7 +44,8 @@ function switchPage(next,{restore=true}={}){
  page=next;updateFullscreen();updateDockPage();markerPosition();
  spatial.setActive(next==='works'&&mode==='space'&&all.length>0);
  if(next==='works'&&mode==='wall'){layoutAll();checkMore();}
- if(changed&&restore)window.scrollTo(0,next==='works'?(mode==='space'?0:wallScroll):(positions[next]||0));
+ if(changed&&restore)window.scrollTo(0,next==='works'?(mode==='space'?0:wallScroll):(next==='contact'||next==='simulation'?0:positions[next]||0));
+ if(changed&&(next==='contact'||next==='simulation')&&!reduced.matches){const section=document.getElementById(next);section.getAnimations?.().forEach(a=>a.cancel());section.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:MOTION.panel,easing:MOTION.ease});}
 }
 nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const next=routeHash(a.hash).page;if(next===page&&mode!=='space'){setDockPanel(null);return;}history.pushState({galleryPage:next},'',a.hash);navigate(next);setDockPanel(null);});
 $('.wordmark').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}else if(mode==='space')navigate('works');else window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});setDockPanel(null);});
@@ -96,6 +98,7 @@ function setupDock(){
  if(dock.classList.contains('continuous-dock')){dockSurface.removeAttribute('aria-hidden');dockSurface.append(dockMenu,dockFilter);syncDockSurface();}
 }
 dockHome.addEventListener('click',()=>{setDockPanel(null);if(location.hash!=='#works')history.pushState({galleryPage:'works'},'','#works');navigate('works');});
+dockSimulation.addEventListener('click',()=>{setDockPanel(null);if(location.hash!=='#simulation')history.pushState({galleryPage:'simulation'},'','#simulation');navigate('simulation');});
 dockSearch.addEventListener('click',e=>{if(dockPanel==='filter'){setDockPanel(null);return;}if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}setDockPanel('filter',{focus:e.detail===0});});
 dockMore.addEventListener('click',e=>setDockPanel(dockPanel==='menu'?null:'menu',{focus:e.detail===0}));
 document.addEventListener('pointerdown',e=>{if(!dock.hidden&&!e.target.closest('#language'))spatial.finishIntro();if(dockPanel&&!dock.contains(e.target)&&!dialog.open)setDockPanel(null);},{capture:true});
@@ -107,7 +110,7 @@ function updateCount(){text(count,t(shown+' von '+view.length+' Werken',shown+' 
 function resetCopy(){}
 function applyLanguage(){
  document.documentElement.lang=lang;translate();search.placeholder=t('Werk suchen','Find artwork');category.setAttribute('aria-label',t('Kategorie','Category'));
- dock.querySelector('.dock-pill').setAttribute('aria-label',t('Galerie-Navigation','Gallery navigation'));dockHome.setAttribute('aria-label',t('Werke','Works'));dockHome.title=t('Werke','Works');dockSearch.setAttribute('aria-label',t('Galerie suchen und filtern','Search and filter gallery'));dockSearch.title=t('Filter','Filter');dockMore.setAttribute('aria-label',t('Menü','Menu'));dockMore.title=t('Menü','Menu');nav.setAttribute('aria-label',t('Hauptnavigation','Main navigation'));document.querySelectorAll('.language-switch [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ dock.querySelector('.dock-pill').setAttribute('aria-label',t('Galerie-Navigation','Gallery navigation'));dockHome.setAttribute('aria-label',t('Werke','Works'));dockHome.title=t('Werke','Works');dockSimulation.setAttribute('aria-label',t('Virtuelle Galerie','Virtual gallery'));dockSimulation.title=t('Galerie','Gallery');dockSearch.setAttribute('aria-label',t('Galerie suchen und filtern','Search and filter gallery'));dockSearch.title=t('Filter','Filter');dockMore.setAttribute('aria-label',t('Menü','Menu'));dockMore.title=t('Menü','Menu');nav.setAttribute('aria-label',t('Hauptnavigation','Main navigation'));document.querySelectorAll('.language-switch [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  $('#close').setAttribute('aria-label',t('Schließen','Close'));$('#prev').setAttribute('aria-label',t('Vorheriges Werk','Previous artwork'));$('#next').setAttribute('aria-label',t('Nächstes Werk','Next artwork'));zoom.setAttribute('aria-label',t('Gemälde anklicken zum Zoomen','Click artwork to zoom'));
  updateCategories();for(const [k,b] of tileMap){const w=byKey.get(k);if(w){b.setAttribute('aria-label',title(w));b.querySelector('img').alt=title(w);text(b.querySelector('.art-label'),title(w));}}updateCount();spatial.setLanguage();damicoPill?.setLanguage(lang);$('#spatial-stage').setAttribute('aria-label',t('Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen.','Interactive image wall. Use arrows to move and Tab to select artwork.'));$('#space-reset').setAttribute('aria-label',t('Galerie zur Mitte zurücksetzen','Return to the gallery centre'));updateZoom();resetCopy();if(active>=0&&dialog.open)fillMeta(view[active],active);const empty=gallery.querySelector('.empty');if(empty)text(empty,t('Keine Werke gefunden.','No works found.'));markerPosition();
 }
@@ -266,11 +269,12 @@ async function stepTo(n,writeHistory=true){
 function route(){
  setDockPanel(null);const r=routeHash(location.hash);
  if(r.key){switchPage('works');if(!all.length)return;let i=view.findIndex(w=>workKey(w)===r.key);if(i<0&&byKey.has(r.key)){search.value='';category.value='all';filter();i=view.findIndex(w=>workKey(w)===r.key);}if(i>=0){if(dialog.open&&i===active&&phase!=='closing'){if(pendingIndex!==active)stepTo(i,false);return;}openDetail(i,(mode==='space'?spatial.findTile(r.key):tileMap.get(r.key))||null,false);}else{closeDetail();history.replaceState({galleryPage:'works'},'','#works');}}
- else{const wasOpen=dialog.open;if(wasOpen)closeDetail(mode==='wall'&&r.page!==page);if(mode==='space'){switchPage('works');if(!wasOpen&&r.page!=='works')navigate(r.page);}else switchPage(r.page);}
+ else{const wasOpen=dialog.open;if(wasOpen)closeDetail(r.page!=='works'||mode==='wall'&&r.page!==page);if(r.page==='contact'||r.page==='simulation'){switchPage(r.page);return;}if(mode==='space'){if(wasOpen||r.page==='works')switchPage('works');else navigate(r.page);}else switchPage(r.page);}
 }
 gallery.addEventListener('click',e=>{const b=e.target.closest('.art');if(!b||b.classList.contains('failed'))return;const i=view.findIndex(w=>workKey(w)===b.dataset.key);openDetail(i,b);});
 gallery.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){const b=e.target.closest('.art');if(b){b.classList.add('failed');b.disabled=true;}}},true);
 more.addEventListener('click',renderMore);category.addEventListener('change',filter);search.addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(filterTimer);filterTimer=setTimeout(filter,95);});search.addEventListener('compositionend',()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,95);});
+$('#contact-form').addEventListener('submit',e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;const data=Object.fromEntries(new FormData(form));const status=$('#contact-status');status.hidden=false;status.textContent=t('Bitte senden Sie den vorbereiteten Entwurf in Ihrem E-Mail-Programm ab.','Please send the prepared draft in your email application.');location.href=contactDraft(data,lang);});
 document.addEventListener('click',e=>{const button=e.target.closest('.language-switch [data-lang]');if(!button||button.dataset.lang===lang)return;lang=button.dataset.lang==='en'?'en':'de';applyLanguage();});
 $('#close').addEventListener('click',requestClose);scrim.addEventListener('click',requestClose);
 dialog.addEventListener('cancel',e=>{e.preventDefault();requestClose();});
@@ -286,7 +290,7 @@ async function init(){
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();byKey=new Map(all.map(w=>[workKey(w),w]));view=all;wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;
  gallery.querySelectorAll('.art').forEach(b=>tileMap.set(b.dataset.key,b));if(wallA){resize?.observe(wallA);layoutWall(wallA);}updateCategories();
  if(shown&&shown===view.length)installBanner();updateCount();spatial.setWorks(view);setupDock();setMode('space');document.getElementById('initial-identity')?.remove();if(reduced.matches)spatial.finishIntro();if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))checkMore();},{rootMargin:'400px'});observer.observe(sentinel);}
- route();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact'].includes(lab))navigate(lab);if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');
+ route();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact','simulation'].includes(lab))navigate(lab);if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');
  }catch(e){console.error(e);finishPreview();document.getElementById('initial-identity')?.remove();text(count,t('Galerie konnte nicht geladen werden.','Gallery could not be loaded.'));more.hidden=true;}
 }
 init();

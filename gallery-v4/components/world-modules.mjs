@@ -4,7 +4,7 @@ intro:{de:['Malerei','Eckhard Besuden',['Abstrakte und konkrete Malerei.','Allen
 about:{de:['Antideterminismus','Keine Regeln. Keine Tricks. Keine Geschichte.',['Das Wichtige an der Arbeit ist nur noch das Bild.']],en:['Antideterminism','No rules. No tricks. No story.',['What matters in the work is the painting itself.']]},
 exhibitions:{de:['Ausstellungen','Malerei begegnen.',['Letzte gelistete Ausstellung: Konstanz, 27.–28. November 2026.','Weitere Termine im Ausstellungskalender.'],[['Ausstellungen ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]],en:['Exhibitions','Encounter painting.',['Last listed exhibition: Constance, 27–28 November 2026.','See the exhibition calendar for further dates.'],[['Exhibitions ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]]},
 partner:{de:['','Instagram',[],[['@eckhardbesuden ↗','https://www.instagram.com/eckhardbesuden/']]],en:['','Instagram',[],[['@eckhardbesuden ↗','https://www.instagram.com/eckhardbesuden/']]]},
-contact:{de:['','Kontakt',[],[['E-Mail','mailto:EckhardBesuden@web.de'],['Telefon','tel:+49753398779']]],en:['','Contact',[],[['Email','mailto:EckhardBesuden@web.de'],['Phone','tel:+49753398779']]]}
+contact:{de:['','Kontakt',[],[['Nachricht schreiben','#contact'],['Telefon','tel:+49753398779']]],en:['','Contact',[],[['Write a message','#contact'],['Phone','tel:+49753398779']]]}
 };
 export function moduleNode(id,lang='de'){
  const [eyebrow,heading,lines,links=[]]=DATA[id]?.[lang]||DATA[id].de;

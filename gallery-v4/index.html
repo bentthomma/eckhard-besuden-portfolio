@@ -91,7 +91,26 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
   <div><p class="eyebrow" data-de="Über" data-en="About">Über</p><h2>Eckhard Besuden</h2><p data-de="Maler aus Allensbach am Bodensee. Autodidakt. Abstrakte und konkrete Malerei." data-en="Painter from Allensbach on Lake Constance. Self-taught. Abstract and figurative painting.">Maler aus Allensbach am Bodensee. Autodidakt. Abstrakte und konkrete Malerei.</p><blockquote data-de="Das Wichtige an der Arbeit ist nur noch das Bild." data-en="What matters in the work is the painting itself.">Das Wichtige an der Arbeit ist nur noch das Bild.</blockquote><p data-de="Antideterminismus stellt das einzelne Werk und seine Wirkung auf den Betrachter in den Mittelpunkt." data-en="Antideterminism places the individual work and its effect on the viewer at the centre.">Antideterminismus stellt das einzelne Werk und seine Wirkung auf den Betrachter in den Mittelpunkt.</p><a href="https://www.eckhard-besuden.de/" target="_blank" rel="noopener noreferrer" data-de="Mehr zur Malerei ↗" data-en="More about the painting ↗">Mehr zur Malerei ↗</a></div>
  </section>
  <section id="partner" class="editorial" hidden><p class="eyebrow">Instagram</p><h2>@eckhardbesuden</h2><p data-de="Malerei und Ausstellungen" data-en="Painting and exhibitions">Malerei und Ausstellungen</p><p><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></p></section>
- <section id="contact" class="editorial contact"><p class="eyebrow" data-de="Kontakt" data-en="Contact">Kontakt</p><h2 data-de="Kontakt" data-en="Contact">Kontakt</h2><p><a href="mailto:EckhardBesuden@web.de">EckhardBesuden@web.de</a><br><a href="tel:+49753398779">+49 7533 98779</a><br><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">@eckhardbesuden ↗</a></p></section>
+ <section id="contact" class="editorial contact" aria-labelledby="contact-title">
+  <div class="contact-layout">
+   <div class="contact-intro"><h2 id="contact-title" tabindex="-1" data-de="Kontakt" data-en="Contact">Kontakt</h2><div class="contact-direct"><a href="mailto:EckhardBesuden@web.de">EckhardBesuden@web.de</a><a href="tel:+49753398779">+49 7533 98779</a><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></div>
+   <form id="contact-form" action="mailto:EckhardBesuden@web.de" method="post" enctype="text/plain">
+    <div class="contact-fields"><label for="contact-name" data-de="Name" data-en="Name">Name</label><input id="contact-name" name="name" autocomplete="name" maxlength="120" required>
+    <label for="contact-email" data-de="E-Mail" data-en="Email">E-Mail</label><input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+    <label for="contact-message" data-de="Nachricht" data-en="Message">Nachricht</label><textarea id="contact-message" name="message" rows="5" maxlength="1800" required></textarea></div>
+    <div class="contact-form-actions"><button type="submit"><span data-de="E-Mail öffnen" data-en="Open email">E-Mail öffnen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><a href="https://www.eckhard-besuden.de/deutsch/datenschutz.php" target="_blank" rel="noopener noreferrer" data-de="Datenschutz" data-en="Privacy">Datenschutz</a></div>
+    <p class="contact-note" data-de="Die Nachricht wird in Ihrem E-Mail-Programm vorbereitet." data-en="Your message is prepared in your email application.">Die Nachricht wird in Ihrem E-Mail-Programm vorbereitet.</p>
+    <p id="contact-status" role="status" aria-live="polite" hidden></p>
+   </form>
+  </div>
+ </section>
+ <section id="simulation" class="editorial simulation" aria-labelledby="simulation-title" hidden>
+  <div id="simulation-root" data-state="pending">
+   <h2 id="simulation-title" tabindex="-1" data-de="Galerie" data-en="Gallery">Galerie</h2>
+   <p data-de="Der virtuelle Galerieraum ist in Vorbereitung." data-en="The virtual gallery is in preparation.">Der virtuelle Galerieraum ist in Vorbereitung.</p>
+   <a class="simulation-return" href="#works" data-de="Zur Bilderwand" data-en="Back to the artworks">Zur Bilderwand</a>
+  </div>
+ </section>
 </main>
 <footer><span>© 2006–2026 Eckhard Besuden</span><div><a href="https://www.eckhard-besuden.de/deutsch/kontakt.php" data-de="Impressum" data-en="Legal notice">Impressum</a><a href="https://www.eckhard-besuden.de/deutsch/datenschutz.php" data-de="Datenschutz" data-en="Privacy">Datenschutz</a><a href="#top" data-de="Nach oben ↑" data-en="Back to top ↑">Nach oben ↑</a></div><span class="font-credit">Typography: <a href="https://www.collletttivo.it/typefaces/ortica" target="_blank" rel="noopener noreferrer">Ortica — Ben Bovani</a> · <a href="https://www.collletttivo.it/typefaces/apfel-grotezk" target="_blank" rel="noopener noreferrer">Apfel Grotezk — Luigi Gorlero</a> / <a href="https://www.collletttivo.it/" target="_blank" rel="noopener noreferrer">Collletttivo</a></span></footer>
 <div id="gallery-dock" class="gallery-dock" hidden>
@@ -100,6 +119,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
  <div id="dock-filter" class="dock-expand dock-filter" hidden inert></div>
  <div class="dock-pill" role="group" aria-label="Galerie-Navigation"><span class="dock-selector" aria-hidden="true"></span>
   <button id="dock-home" class="dock-button" type="button" aria-label="Werke" aria-current="page" title="Werke"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m4 16 5-5 4 4 3-3 4.5 4.5"/><circle cx="15.5" cy="8.5" r="1.3"/></svg><span data-de="Werke" data-en="Works">Werke</span></button>
+  <button id="dock-simulation" class="dock-button" type="button" aria-label="Virtuelle Galerie" title="Galerie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 4l5 5h8l5-5M3 20l5-5h8l5 5M8 9v6m8-6v6"/><path d="M10 11h4v2h-4z"/></svg><span data-de="Galerie" data-en="Gallery">Galerie</span></button>
   <button id="dock-search" class="dock-button" type="button" aria-label="Galerie suchen und filtern" aria-controls="dock-filter" aria-expanded="false" title="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 4.7 4.7"/></svg><span data-de="Entdecken" data-en="Explore">Entdecken</span></button>
   <button id="dock-more" class="dock-button" type="button" aria-label="Menü öffnen" aria-controls="dock-menu" aria-expanded="false" title="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg><span data-de="Menü" data-en="Menu">Menü</span></button>
  </div>

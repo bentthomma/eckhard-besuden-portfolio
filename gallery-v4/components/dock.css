@@ -6,7 +6,7 @@
 
 /* V1: stable capsule, one travelling selector, reversible panel transitions. */
 .gallery-dock .dock-pill{--dock-index:0;isolation:isolate}
-.gallery-dock .dock-selector{position:absolute;z-index:0;pointer-events:none;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/3);border-radius:999px;background:var(--dock-selection,#eae5dc);transform:translateX(calc(var(--dock-index)*100%));transition:transform var(--motion-selector) var(--motion-ease)}
+.gallery-dock .dock-selector{position:absolute;z-index:0;pointer-events:none;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/4);border-radius:999px;background:var(--dock-selection,#eae5dc);transform:translateX(calc(var(--dock-index)*100%));transition:transform var(--motion-selector) var(--motion-ease)}
 .gallery-dock .dock-pill .dock-button{z-index:1;background:transparent;transition:transform var(--motion-press) var(--motion-ease);min-height:52px}
 .gallery-dock .dock-pill .dock-button[aria-current=page],.gallery-dock .dock-pill .dock-button[aria-expanded=true]{background:transparent}
 .gallery-dock .dock-pill .dock-button[aria-current=page]::after,.gallery-dock .dock-pill .dock-button[aria-expanded=true]::after{display:none}
@@ -92,9 +92,9 @@
 /* Single continuous capsule. The surface alone changes size; the bottom
    controls and all horizontal anchors stay absolutely fixed. */
 .gallery-dock .dock-surface{display:none}
-.dock-ready .gallery-dock.continuous-dock{width:204px;max-width:calc(100vw - 24px);isolation:isolate}
-.gallery-dock.continuous-dock .dock-surface{display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:0;width:204px;height:66px;border-radius:33px;background:var(--dock-surface,#f9f8f5);border:1px solid var(--dock-edge,#ded9d1);box-shadow:0 6px 24px #211e1921;pointer-events:none;transition:width 560ms var(--motion-ease),height 560ms var(--motion-ease),border-radius 560ms var(--motion-ease)}
-.gallery-dock.continuous-dock .dock-pill{position:relative;z-index:2;width:204px;max-width:100%;background:transparent!important;border-color:transparent!important;box-shadow:none!important;flex:none}
+.dock-ready .gallery-dock.continuous-dock{width:272px;max-width:calc(100vw - 24px);isolation:isolate}
+.gallery-dock.continuous-dock .dock-surface{display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:0;width:272px;height:66px;border-radius:33px;background:var(--dock-surface,#f9f8f5);border:1px solid var(--dock-edge,#ded9d1);box-shadow:0 6px 24px #211e1921;pointer-events:none;transition:width 560ms var(--motion-ease),height 560ms var(--motion-ease),border-radius 560ms var(--motion-ease)}
+.gallery-dock.continuous-dock .dock-pill{position:relative;z-index:2;width:272px;max-width:100%;background:transparent!important;border-color:transparent!important;box-shadow:none!important;flex:none}
 .gallery-dock.continuous-dock .dock-expand{left:50%;bottom:0;translate:-50% 0;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transform-origin:center bottom}
 .gallery-dock.continuous-dock #dock-filter{padding-bottom:82px}
 .gallery-dock.continuous-dock #dock-menu{padding-bottom:84px}
@@ -117,3 +117,9 @@
 #language.language-switch button{min-width:44px;min-height:44px;padding:0 9px;font-size:13px;letter-spacing:.035em}
 .gallery-dock #dock-menu #navigation{border-top:0;border-bottom:0}
 .gallery-dock #dock-menu #navigation a:last-of-type{border-bottom:0}
+
+/* The language control is the last reveal, not part of the opening canvas.
+   Visibility also prevents premature keyboard focus and pointer interaction. */
+.canvas-preview #language.language-switch{opacity:1;visibility:visible;transform:none;transition:opacity 460ms var(--motion-ease) 520ms,transform 460ms var(--motion-ease) 520ms,visibility 0ms linear 520ms}
+.canvas-preview:not(.canvas-complete) #language.language-switch{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px);transition:none}
+@media(prefers-reduced-motion:reduce){.canvas-preview #language.language-switch{opacity:1;visibility:visible;transform:none;transition:none}}
