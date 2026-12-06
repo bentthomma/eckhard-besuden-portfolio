@@ -9,3 +9,7 @@ Artwork information is shown only where the original metadata provides it; no te
 ### Typography
 
 Ortica Linear Light and Regular by Ben Bovani, and Apfel Grotezk Regular by Luigi Gorlero (Collletttivo), self-hosted original WOFF2 files with their upstream SIL OFL 1.1 licenses. Old font assets remain solely for the legacy site. Sources: https://github.com/collletttivo/ortica and https://github.com/collletttivo/apfel-grotezk.
+
+### Natural Interaction (V3)
+
+See [interaction design and validation](NATURAL-INTERACTION.md). Run `node --test gallery-v2/gallery-core.test.mjs` before building. The production build now rejects missing artwork assets.

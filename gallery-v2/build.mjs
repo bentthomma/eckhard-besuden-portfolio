@@ -7,7 +7,7 @@ function jpegSize(b){if(b[0]!==255||b[1]!==216)return null;let p=2;while(p+3<b.l
 const records=[];const errors=[];const keys=new Set();
 for(const w of source){if(typeof w.path!=='string'||!w.path.startsWith('assets/bilder/')||w.path.split('/').includes('..'))throw new Error('Invalid artwork path');if(keys.has(w.category+'/'+w.file))throw new Error('Duplicate artwork '+w.file);keys.add(w.category+'/'+w.file);try{const size=jpegSize(await readFile(w.path));if(!size||!size.width||!size.height)throw new Error('Unknown image dimensions');records.push({...w,...size});}catch(e){errors.push(w.path+': '+e.message);}}
 if(errors.length)console.warn('Excluded inaccessible images:',errors.join('\n'));
-if(records.length<source.length*.95)throw new Error('Too many artwork assets unavailable');
+if(records.length!==source.length)throw new Error('Artwork assets missing or invalid');
 const cats=['abstrakt','seebilder','frauen','blumen','sonstige','tiere'];
 const pools=cats.map(c=>records.filter(w=>w.category===c).sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0)||a.file.localeCompare(b.file)));
 const used=new Set(),featured=[];
@@ -21,6 +21,6 @@ const html=await readFile('gallery-v2/index.html','utf8');
 if(!html.includes('<!-- INITIAL_GALLERY -->'))throw new Error('Missing initial gallery marker');
 await writeFile(path.join(out,'index.html'),html.replace('<!-- INITIAL_GALLERY -->','<div class="wall">'+first+'</div>'));
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
-await cp('gallery-v2/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v2/gallery.js',path.join(out,'gallery.js'));
+await cp('gallery-v2/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v2/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v2/gallery-core.mjs',path.join(out,'gallery-core.mjs'));
 await cp('assets/bilder',path.join(out,'assets/bilder'),{recursive:true});await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
 console.log('Gallery built: '+ordered.length+' / '+source.length+' artwork records; '+errors.length+' missing or invalid images.');

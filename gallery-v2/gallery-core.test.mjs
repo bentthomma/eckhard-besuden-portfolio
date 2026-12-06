@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {masonry,columnCount,contain,clampView,zoomAt,routeHash,workHash,visibleRect} from './gallery-core.mjs';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);
+test('responsive column counts',()=>{assert.deepEqual([320,650,651,900,901,1250,1251].map(columnCount),[2,2,3,3,4,4,5]);});
+test('masonry preserves original proportions',()=>{const r=[.4,2,1,1.8,.7,1.3],o=masonry(1000,4,10,r);o.items.forEach((p,i)=>near(p.width/p.height,r[i]));});
+test('columns stay within wall',()=>{const o=masonry(301,2,6,Array(50).fill(.7));o.items.forEach(p=>assert.ok(p.x+p.width<=301+1e-8));});
+test('no overlap in any column',()=>{const o=masonry(1180,4,10,Array.from({length:758},(_,i)=>.3+(i%17)/5));for(let c=0;c<4;c++){const a=o.items.filter(p=>p.column===c);for(let i=1;i<a.length;i++)near(a[i].y,a[i-1].y+a[i-1].height+10);}});
+test('appending does not reposition existing works',()=>{const ratios=Array.from({length:80},(_,i)=>.5+(i%8)/3);const first=masonry(900,3,10,ratios.slice(0,20)),rest=masonry(900,3,10,ratios.slice(20),first.heights),full=masonry(900,3,10,ratios);assert.deepEqual(first.items.concat(rest.items),full.items);near(rest.height,full.height);});
+test('contain portrait and landscape',()=>{assert.deepEqual(contain(600,400,.5),{width:200,height:400});assert.deepEqual(contain(600,400,3),{width:600,height:200});});
+test('pinch holds focal point when within bounds',()=>{const f={width:400,height:400},i=f,anchor={x:45,y:-20};const v=zoomAt({s:1,x:0,y:0},2.2,anchor,f,i);near((anchor.x-v.x)/v.s,anchor.x);near((anchor.y-v.y)/v.s,anchor.y);});
+test('pinch midpoint translation',()=>{const f={width:400,height:400};const v=zoomAt({s:2,x:0,y:0},2,{x:0,y:0},f,f,{x:30,y:-40});assert.deepEqual(v,{s:2,x:30,y:-40});});
+test('zoom range and pan limits',()=>{const f={width:400,height:300},i={width:300,height:300};assert.deepEqual(clampView({s:9,x:900,y:-900},f,i),{s:4,x:400,y:-450});assert.deepEqual(clampView({s:.2,x:100,y:-100},f,i),{s:1,x:0,y:0});});
+test('zooming back to fit resets pan',()=>{const f={width:400,height:300},i={width:300,height:300};const v=zoomAt({s:2.2,x:100,y:-130},1,{x:50,y:50},f,i);assert.deepEqual(v,{s:1,x:0,y:0});});
+test('route all four pages and fallback',()=>{for(const page of ['works','exhibitions','about','contact'])assert.deepEqual(routeHash('#'+page),{page,key:null});assert.equal(routeHash('#unknown').page,'works');});
+test('artwork link encodes special characters',()=>{const w={category:'abstrakt',file:'ä & #.jpg'};assert.deepEqual(routeHash(workHash(w)),{page:'works',key:'abstrakt/ä & #.jpg'});});
+test('malformed links never throw',()=>assert.deepEqual(routeHash('#werk=%bad'),{page:'works',key:null}));
+test('offscreen works do not initiate a flight',()=>{assert.equal(visibleRect({left:0,top:900,width:100,height:100},400,800),false);assert.equal(visibleRect({left:0,top:-40,width:100,height:100},400,800),true);});

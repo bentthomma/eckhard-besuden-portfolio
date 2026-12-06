@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node gallery-v2/build.mjs",
+  "buildCommand": "node --test gallery-v2/gallery-core.test.mjs && node gallery-v2/build.mjs",
   "outputDirectory": "dist",
   "installCommand": "",
   "headers": [
