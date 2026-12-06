@@ -70,7 +70,7 @@ export function finishPreview({settle=false}={}){
  frontTarget=null;
  // Interruptible text: finish from the current visual state, without an opacity snap.
  for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:MOTION.settle,easing:MOTION.ease});}
- document.getElementById('canvas-veil')?.remove();
+ document.getElementById('canvas-veil')?.remove();root.classList.remove('intro-boot');
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
 }
@@ -84,7 +84,7 @@ export function installMotionPreview({onFinish,reduced}){
  if(reduced.matches||timelineStart===null||!Element.prototype.animate){finishPreview();return;}
  root.classList.add('canvas-running');
  // Remove the full-screen black mask as soon as its own phase is over.
- document.getElementById('canvas-cutout')?.addEventListener('animationend',()=>document.getElementById('canvas-veil')?.remove(),{once:true});
+ document.getElementById('canvas-cutout')?.addEventListener('animationend',()=>{document.getElementById('canvas-veil')?.remove();root.classList.remove('intro-boot');},{once:true});
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview();});
  reduced.addEventListener?.('change',e=>{if(e.matches)finishPreview();});

@@ -27,7 +27,7 @@ export function mountCategoryPicker(select,reduced){
   if(reduced.matches||!list.animate){list.hidden=!open;}else{
    animation=list.animate([{opacity:fromOpacity,transform:fromTransform},{opacity:open?1:0,transform:open?'translateY(0px)':'translateY(6px)'}],{duration:open?MOTION.panel:MOTION.panelExit,easing:MOTION.ease});
    animation.finished.then(()=>{if(token===generation&&!open)list.hidden=true;}).catch(()=>{});
-   if(open&&wasHidden){children=options().map((b,i)=>b.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0px)'}],{duration:460,delay:170+Math.min(360,i*60),fill:'backwards',easing:MOTION.ease}));}
+   if(open&&wasHidden){children=options().map((b,i)=>b.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0px)'}],{duration:700,delay:220+Math.min(540,i*90),fill:'backwards',easing:MOTION.ease}));}
   }
   if(open&&focus)(options().find(b=>b.dataset.value===select.value)||options()[0])?.focus({preventScroll:true});
  }

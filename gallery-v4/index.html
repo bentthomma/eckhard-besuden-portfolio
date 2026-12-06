@@ -9,6 +9,27 @@
 <meta property="og:title" content="Eckhard Besuden — Malerei">
 <meta property="og:description" content="Abstrakte und konkrete Malerei.">
 <meta property="og:type" content="website">
+<style>
+html{scrollbar-width:none;scrollbar-gutter:auto}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+html.intro-boot{background:#10100f}
+html.canvas-preview:not(.canvas-complete),html.canvas-preview:not(.canvas-complete) body{overflow:hidden;overscroll-behavior:none;scrollbar-gutter:auto}
+html.canvas-preview:not(.canvas-complete) body{height:100dvh;margin:0}
+#canvas-veil{display:none}
+html.intro-boot #canvas-veil{display:block;position:fixed;inset:0;background:#10100f;z-index:50;overflow:hidden;pointer-events:none}
+html.intro-boot:not(.canvas-running) .dark-intro-wordmark{visibility:hidden}
+html.intro-boot #language{visibility:hidden}
+@media(prefers-reduced-motion:reduce){html.intro-boot #canvas-veil{display:none}}
+</style>
+<script>
+const galleryParams=new URLSearchParams(location.search),galleryRoot=document.documentElement;
+if(galleryParams.get("motion")==="canvas"||(!galleryParams.has("motion")&&!galleryParams.has("lab")&&(!location.hash||location.hash==="#works")))galleryRoot.classList.add("canvas-preview");
+if(galleryRoot.classList.contains("canvas-preview")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)galleryRoot.classList.add("intro-boot");
+if(galleryParams.get("wordmark")==="reference")galleryRoot.classList.add("reference-wordmark");
+if(galleryParams.get("identity")==="off")galleryRoot.classList.add("identity-off");
+// If the module cannot initialise, never leave a permanent black veil.
+setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoot.classList.contains("canvas-running")&&!galleryRoot.classList.contains("canvas-complete")){galleryRoot.classList.add("canvas-complete");galleryRoot.classList.remove("intro-boot");document.getElementById("canvas-veil")?.remove()}},6000);
+</script>
 <link rel="preload" href="/assets/fonts/collletttivo/OrticaLinear-Light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/works.json" as="fetch" crossorigin="anonymous">
@@ -18,14 +39,7 @@
 <link rel="stylesheet" href="/components/edge.css">
 <link rel="stylesheet" href="/components/dock.css">
 <link rel="stylesheet" href="/components/damico-pill.css">
-<script>
-const galleryParams=new URLSearchParams(location.search),galleryRoot=document.documentElement;
-if(galleryParams.get("motion")==="canvas"||(!galleryParams.has("motion")&&!galleryParams.has("lab")&&(!location.hash||location.hash==="#works")))galleryRoot.classList.add("canvas-preview");
-if(galleryParams.get("wordmark")==="reference")galleryRoot.classList.add("reference-wordmark");
-if(galleryParams.get("identity")==="off")galleryRoot.classList.add("identity-off");
-// If the module cannot initialise, never leave a permanent black veil.
-setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoot.classList.contains("canvas-running")&&!galleryRoot.classList.contains("canvas-complete")){galleryRoot.classList.add("canvas-complete");document.getElementById("canvas-veil")?.remove()}},6000);
-</script>
+
 <link rel="stylesheet" href="/components/canvas-preview.css">
 <script type="module" src="/gallery.js"></script>
 </head>

@@ -17,7 +17,7 @@
 .canvas-preview .world-art.loaded{animation:none!important;transform:none}
 .canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:opacity var(--motion-load,480ms) var(--motion-ease)}
 .canvas-preview:not(.canvas-complete) .gallery-dock .dock-pill{opacity:0}
-.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) var(--motion-ease) calc(var(--intro-dock-start,12400ms) - var(--motion-elapsed)) both}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,780ms) var(--motion-ease) calc(var(--intro-dock-start,13600ms) - var(--motion-elapsed)) both}
 @keyframes canvas-pill{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}
 .canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}
@@ -87,13 +87,14 @@
 /* The black layer is real HTML; the opaque white wave covers the white title. */
 .dark-intro{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:grid;place-items:center;text-align:center;pointer-events:none;color:#fff}
 .dark-intro-wordmark{font:300 var(--identity-type-size)/.99 var(--serif);letter-spacing:-.047em;text-transform:uppercase;opacity:1}
-.dark-intro-wordmark span{display:block;white-space:nowrap}
-.canvas-running .dark-intro-wordmark{animation:dark-wordmark var(--intro-dark-duration,1320ms) var(--motion-ease) var(--intro-dark-start,180ms) both}
-@keyframes dark-wordmark{from{opacity:0}to{opacity:1}}
+.dark-intro-wordmark span{display:block;white-space:nowrap;opacity:0;transform:translateY(5px)}
+.canvas-running .dark-intro-wordmark span{animation:dark-wordmark var(--intro-dark-duration,1500ms) var(--motion-ease) var(--intro-dark-start,100ms) both}
+.canvas-running .dark-intro-wordmark span+span{animation-delay:calc(var(--intro-dark-start,100ms) + 110ms)}
+@keyframes dark-wordmark{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
 /* On the opening screen, the shared capsule appears as one unit. */
 .canvas-preview:not(.canvas-complete) .gallery-dock.continuous-dock{opacity:0}
-.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock.continuous-dock{animation:whole-dock-entry var(--intro-dock-duration,600ms) var(--motion-ease) calc(var(--intro-dock-start,12400ms) - var(--motion-elapsed)) both}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock.continuous-dock{animation:whole-dock-entry var(--intro-dock-duration,780ms) var(--motion-ease) calc(var(--intro-dock-start,13600ms) - var(--motion-elapsed)) both}
 @keyframes whole-dock-entry{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
 .canvas-preview .gallery-dock.continuous-dock .dock-pill{animation:none!important;opacity:1!important;transform:none!important}
 .canvas-complete .gallery-dock.continuous-dock{opacity:1;animation:none;translate:0 0}

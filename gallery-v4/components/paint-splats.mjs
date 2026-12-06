@@ -1,3 +1,4 @@
+import {MOTION_EASE,motionProgress} from './motion-curve.mjs';
 // Deterministic ink splats. The original paintings are never re-rendered or moved.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
@@ -52,13 +53,8 @@ export function splatContour(seed,count=144){
   return [Math.cos(a)*radius,Math.sin(a)*radius];
  });
 }
-export function splatGrowth(drop,t){
- const p=clamp((t-drop.birth)/drop.duration,0,1);
- // Grow gently but keep moving late; avoid a rapid mid-phase rush.
- const u=clamp((p-.92)/.08,0,1),q=p>.92?.92+.08*(u+u*u-u*u*u):p;
- return Math.pow(q,.82)*(.8+.2*q)*1.48;
-}
-export function paperOpacity(t){return 1-smooth((t-.975)/.025);}
+export function splatGrowth(drop,t){return 1.48*motionProgress((t-drop.birth)/drop.duration);}
+export function paperOpacity(t){return 1-motionProgress((t-.975)/.025);}
 export function surfaceSize(w,h,dpr=1){const scale=Math.min(1.25,Math.max(1,dpr),Math.sqrt(1250000/(w*h)));return {width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale))};}
 function createStamp(seed){
  const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable');const pts=splatContour(seed);ctx.fillStyle='#000';
@@ -76,5 +72,5 @@ export function mountSplashReveal(el,g,{elapsed,start,duration}){
  }
  function tick(now){frame=0;if(stopped)return;const t=clamp((elapsed()-start)/duration,0,1);if(now-last>=15||t>=1){draw(t);last=now;}if(t>=1){canvas.remove();return;}frame=requestAnimationFrame(tick);}
  draw(clamp((elapsed()-start)/duration,0,1));el.append(canvas);el.classList.add('paint-splats-active');const wait=Math.max(0,start-elapsed());if(wait>16)timer=setTimeout(()=>{timer=0;frame=requestAnimationFrame(tick);},wait);else frame=requestAnimationFrame(tick);
- return {dispose({settle=false}={}){if(stopped)return;stopped=true;clearTimeout(timer);cancelAnimationFrame(frame);if(settle&&canvas.isConnected&&canvas.animate){const a=canvas.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});a.finished.then(()=>canvas.remove(),()=>canvas.remove());}else canvas.remove();el.classList.remove('paint-splats-active');}};
+ return {dispose({settle=false}={}){if(stopped)return;stopped=true;clearTimeout(timer);cancelAnimationFrame(frame);if(settle&&canvas.isConnected&&canvas.animate){const a=canvas.animate([{opacity:1},{opacity:0}],{duration:560,easing:MOTION_EASE,fill:'forwards'});a.finished.then(()=>canvas.remove(),()=>canvas.remove());}else canvas.remove();el.classList.remove('paint-splats-active');}};
 }

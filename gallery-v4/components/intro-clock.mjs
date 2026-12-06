@@ -1,12 +1,12 @@
 import {MOTION} from '../gallery-core.mjs';
 // One shared clock. Late assets join the elapsed timeline, never restart it.
 export const INTRO=Object.freeze({
- dark:{start:180,duration:1320},
+ dark:{start:100,duration:1500},
  canvas:{start:3200,duration:2800},
  wordmark:{start:5480,duration:1720},
- art:{start:7400,duration:5000},
- dock:{start:12400,duration:600},
- end:13000,stagger:200
+ art:{start:7400,duration:6000},
+ dock:{start:13600,duration:780},
+ end:14380,stagger:200
 });
 export function elapsedAt(start,now){return Math.max(0,Math.min(INTRO.end,now-start));}
 export function remainingDelay(phase,elapsed,offset=0){return phase.start+offset-elapsed;}
