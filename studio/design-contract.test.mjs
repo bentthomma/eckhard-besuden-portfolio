@@ -147,7 +147,7 @@ test('device list refresh is bounded, visibility-aware and does not re-enter the
 test('administrator enrollment isolation, remembered PIN and explicit recovery are preserved',()=>{
  const u=readFileSync('studio/access-ui.mjs','utf8'),s=readFileSync('server/access-service.mjs','utf8'),d=readFileSync('server/device-access.mjs','utf8');
  assert.match(u,/role==='owner'\?'owner-session':'session'/);
- assert.match(u,/role==='owner'&&!recovery&&!key&&!ownerRemembered/);
+ assert.match(u,/if\(!recovery&&!key&&!ownerRemembered\)throw Error/);
  assert.match(s,/ownerKeyCookie\(link,365\*DAY\)/);
  assert.match(s,/appendCookies\(res,ownerCookie\(token,maxAge\)\)/);
  assert.match(s,/FROM admitted WHERE NOT matched/);

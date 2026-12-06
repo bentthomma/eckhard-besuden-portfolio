@@ -1,4 +1,5 @@
 import {neon} from '@neondatabase/serverless';
+import {V1_ORIGIN,trustedV1Proxy,proxyClientHeaders} from './v1-proxy-core.mjs';
 import {readExhibitions,writeExhibition} from './event-service.mjs';
 import {deviceState,enrollmentState,deviceAction,listDevices,ownerDeviceAction,disconnectDevice} from './device-access.mjs';
 import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,getOwnerToken,getOwnerKey,ownerCookie,ownerKeyCookie,appendCookies,resolveBrowserSession} from './access-core.mjs';
@@ -99,11 +100,14 @@ export async function handle(req,res){
  safeHeaders(res);
  if(!ORIGIN||!process.env.STUDIO_ACCESS_DATABASE_URL)return error(res,503,'Zugang noch nicht eingerichtet.');
  // A single fixed production origin; deployment aliases are not enrolment origins.
- const origin=[...origins].find(x=>typeof x==='string'&&x.startsWith('https://')&&new URL(x).host===req.headers.host);
+ const proxy=trustedV1Proxy(req.headers,process.env.STUDIO_V1_PROXY_SECRET);
+ const origin=proxy?V1_ORIGIN:[...origins].find(x=>typeof x==='string'&&x.startsWith('https://')&&new URL(x).host===req.headers.host);
+ // Only the authenticated, exact V1 server may supply the original network address.
+ const clientHeaders=proxy?proxyClientHeaders(req.headers):req.headers;
  if(!origin)return error(res,403,'Bitte die offizielle Studio-Adresse verwenden.');
  const sql=neon(process.env.STUDIO_ACCESS_DATABASE_URL);
  const op=typeof req.query?.op==='string'?req.query.op:'';
- const info=clientInfo(req.headers);
+ const info=clientInfo(clientHeaders);
  try{
   if(req.method==='GET'){
    if(!['session','owner-session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
@@ -125,11 +129,11 @@ export async function handle(req,res){
   if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return error(res,405,'Methode nicht erlaubt.')}
   if(!originOK(req.headers,origin))return error(res,403,'Unzulässige Anfrage.');
   const b=bodyOf(req);if(!b)return error(res,400,'Ungültige Anfrage.');
-  if(op==='login')return await login(req,res,sql,b,clientInfo(req.headers,b.device));
+  if(op==='login')return await login(req,res,sql,b,clientInfo(clientHeaders,b.device));
   if(['enrol-start','enrol-finish','device-unlock'].includes(op)){
    // Migrate a legacy owner cookie before a test device overwrites the artist slot.
    await browserSession(req,res,sql,info,true);
-   return await deviceAction(req,res,sql,op,b,clientInfo(req.headers,b.device))
+   return await deviceAction(req,res,sql,op,b,clientInfo(clientHeaders,b.device))
   }
   if(op==='logout'){
    const raw=req.headers.cookie,dedicated=getOwnerToken(raw),ordinary=getToken(raw);

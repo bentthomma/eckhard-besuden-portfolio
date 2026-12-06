@@ -28,7 +28,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  const fields=controls.map(n=>n.querySelector('input'));
  function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
  function updateButtons(){
-  if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='owner'&&!recovery&&!key&&!ownerRemembered)||(role==='artist'&&!key);
+  if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='artist'&&!key);
   if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||(devicePhase==='repeat'&&!PIN.test($('device-confirm').value));
   if($('unlock-submit'))$('unlock-submit').disabled=busy||!PIN.test($('unlock-pin').value)
  }
@@ -72,7 +72,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  }
  $('access-login').addEventListener('submit',e=>{e.preventDefault();run('access-error',async()=>{
   const code=$('access-code').value;
-  if(role==='owner'){const result=await accessRequest('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});ownerRemembered=result.ownerRemembered===true;clearLink();recovery=false;await loadOwner()}
+  if(role==='owner'){if(!recovery&&!key&&!ownerRemembered)throw Error('Öffne deinen persönlichen Verwaltungslink. Die vierstellige PIN allein reicht auf einem neuen Browser nicht.');const result=await accessRequest('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});ownerRemembered=result.ownerRemembered===true;clearLink();recovery=false;await loadOwner()}
   else{await accessRequest('enrol-start',{linkKey:key,pin:code});if(disposed)return;clearLink();show('device-setup')}
  })});
  if(role==='artist'){

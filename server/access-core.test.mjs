@@ -79,3 +79,15 @@ test('owner and artist browser sessions remain independent and legacy owners mig
  appendCookies(res,ownerCookie(o,100));appendCookies(res,cookie(a,100));assert.equal(headers['Set-Cookie'].length,2);
  assert.match(ownerKeyCookie(k,100),/HttpOnly; Secure; SameSite=Lax/);
 });
+
+test('V1 server proxy requires its separate secret and exact origin, forwards only scoped credentials',async()=>{
+ const {trustedV1Proxy,proxyCookies,proxyClientHeaders,V1_ORIGIN}=await import('./v1-proxy-core.mjs');
+ const secret=newCode(),headers={host:'eckhard-besuden.vercel.app','x-studio-proxy-origin':V1_ORIGIN,'x-studio-proxy-secret':secret,'x-studio-proxy-client-ip':'192.0.2.7'};
+ assert.equal(trustedV1Proxy(headers,secret),true);
+ assert.equal(trustedV1Proxy({...headers,'x-studio-proxy-secret':newCode()},secret),false);
+ assert.equal(trustedV1Proxy({...headers,host:'other.example'},secret),false);
+ assert.equal(trustedV1Proxy({...headers,'x-studio-proxy-origin':'https://other.example'},secret),false);
+ assert.equal(proxyClientHeaders(headers)['x-vercel-forwarded-for'],'192.0.2.7');
+ assert.equal(proxyCookies('other=x; __Host-besuden-session='+newToken()).startsWith('__Host-besuden-session='),true);
+ assert.equal(proxyCookies('other=x'),'')
+});
