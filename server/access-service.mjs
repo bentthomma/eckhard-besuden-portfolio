@@ -1,0 +1,111 @@
+import {neon} from '@neondatabase/serverless';
+import {readExhibitions,writeExhibition} from './event-service.mjs';
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {COOKIE,CODE,UUID,digest,newCode,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole} from './access-core.mjs';
+const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
+const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
+const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END";
+const activeOwner="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role='owner' AND "+sessionCondition+" FOR UPDATE";
+function safeHeaders(res){res.setHeader('Cache-Control','private, no-store, max-age=0');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY')}
+function reply(res,status,data){return res.status(status).json(data)}
+function redirect(res,url){res.statusCode=303;res.setHeader('Location',url);return res.end()}
+function error(res,status,message){return reply(res,status,{error:message})}
+function bodyOf(req){
+ if(Number(req.headers['content-length']||0)>4096)return null;
+ let b=req.body;try{if(typeof b==='string')b=JSON.parse(b)}catch{return null}
+ return b&&typeof b==='object'&&!Array.isArray(b)?b:null;
+}
+async function session(sql,hash,info){
+ if(!hash)return null;
+ const rows=await sql.query('SELECT id,role,expires_at,last_seen FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
+ const row=rows[0];if(!row)return null;
+ if(Date.now()-new Date(row.last_seen).getTime()>600000){
+  const touch=await sql.query('UPDATE studio_access.sessions SET last_seen=now(),network_prefix=$2,network_seen_at=now() WHERE token_hash=$1 AND '+sessionCondition+' RETURNING id',[hash,info.network]);
+  if(!touch.length)return null;
+ }
+ return row;
+}
+async function login(req,res,sql,b,info){
+ if(!allowedRole(b.role)||typeof b.code!=='string'||!CODE.test(b.code))return error(res,401,'Zugangscode ungültig oder Einladung deaktiviert.');
+ const subject=digest(info.network||'unknown');
+ const rate=await sql.query("INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) VALUES($1,$2,floor(extract(epoch from now())/600)::bigint,1) ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<15 RETURNING attempts",[b.role,subject]);
+ if(!rate.length){res.setHeader('Retry-After','600');return error(res,429,'Zu viele Versuche. Bitte später erneut versuchen.')}
+ const token=newToken(),maxAge=b.role==='owner'?8*3600:365*DAY;
+ // Config row locking serializes enrolment with disabling or rotating the code.
+ const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $3,$1,$4,$5,$6,now(),now()+($7::bigint * interval '1 second') FROM cfg WHERE (($1='owner' AND owner_hash=$2) OR ($1='artist' AND enabled AND artist_hash=$2)) RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[b.role,digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);
+ if(!rows.length)return error(res,401,'Zugangscode ungültig oder Einladung deaktiviert.');
+ res.setHeader('Set-Cookie',cookie(token,maxAge));
+ return reply(res,200,publicSession(rows[0]));
+}
+async function ownerState(sql,hash,origin){
+ // Only owner sessions can read device metadata.
+ const valid=await sql.query('SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role=\'owner\' AND '+sessionCondition,[hash]);
+ if(!valid.length)return null;
+ const rows=await sql.query('SELECT enabled,artist_hash IS NOT NULL AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
+ const devices=await sql.query("SELECT id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
+ return {...rows[0],devices,invite:origin+'/einladung/'};
+}
+async function ownerChange(sql,hash,op,b,res){
+ if(!hash)return error(res,401,'Bitte anmelden.');
+ if(op==='issue'||op==='enabled'){
+  if(typeof b.revision!=='string'||!/^\d{1,18}$/.test(b.revision)||op==='enabled'&&typeof b.enabled!=='boolean')return error(res,400,'Bitte Status neu laden.');
+  const code=op==='issue'?newCode():null;
+  const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.config SET enabled=$3,artist_hash=CASE WHEN $4::text IS NULL THEN artist_hash ELSE $4 END,revision=revision+1,updated_at=now() WHERE singleton AND revision=$2::bigint AND EXISTS(SELECT 1 FROM actor) AND ($3=false OR artist_hash IS NOT NULL OR $4 IS NOT NULL) RETURNING enabled,revision::text), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT $5,id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.revision,op==='issue'?true:b.enabled,code?digest(code):null,op==='issue'?'invite_rotated':b.enabled?'invite_enabled':'invite_disabled']);
+  if(!rows.length)return error(res,409,'Zugang oder Status geändert. Bitte neu laden.');
+  return reply(res,200,{...rows[0],...(code?{code}:{})});
+ }
+ if(op==='revoke'||op==='revoke_all'){
+  if(op==='revoke'&&(typeof b.id!=='string'||!UUID.test(b.id)))return error(res,400,'Ungültiges Gerät.');
+  const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.sessions SET revoked_at=now() WHERE role='artist' AND revoked_at IS NULL AND ($2::uuid IS NULL OR id=$2) AND EXISTS(SELECT 1 FROM actor) RETURNING id), audit AS (INSERT INTO studio_access.audit(event,actor_session,target_session) SELECT 'session_revoked',actor.id,changed.id FROM actor CROSS JOIN changed) SELECT count(*)::int AS count FROM changed",[hash,op==='revoke'?b.id:null]);
+  return reply(res,200,{count:rows[0]?.count||0});
+ }
+ return error(res,404,'Unbekannte Aktion.');
+}
+export async function handle(req,res){
+ safeHeaders(res);
+ if(!ORIGIN||!process.env.STUDIO_ACCESS_DATABASE_URL)return error(res,503,'Zugang noch nicht eingerichtet.');
+ // A single fixed production origin; deployment aliases are not enrolment origins.
+ const origin=[...origins].find(x=>typeof x==='string'&&x.startsWith('https://')&&new URL(x).host===req.headers.host);
+ if(!origin)return error(res,403,'Bitte die offizielle Studio-Adresse verwenden.');
+ const sql=neon(process.env.STUDIO_ACCESS_DATABASE_URL);
+ const op=typeof req.query?.op==='string'?req.query.op:'';
+ const token=getToken(req.headers.cookie),hash=token?digest(token):'',info=clientInfo(req.headers);
+ try{
+  if(req.method==='GET'){
+   if(!['session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
+   if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
+   const row=await session(sql,hash,info);
+   if(op==='session')return reply(res,200,publicSession(row));
+   if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
+   if(op==='manage'){
+    if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
+    const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
+   }
+   if(!row)return redirect(res,'/einladung/');
+   const page=await readFile(join(process.cwd(),'studio/index.html'),'utf8');
+   res.setHeader('Content-Type','text/html; charset=utf-8');
+   res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+   return res.status(200).send(page.replace('<html lang="de">','<html lang="de" data-access-pilot="true">'));
+  }
+  if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return error(res,405,'Methode nicht erlaubt.')}
+  if(!originOK(req.headers,origin))return error(res,403,'Unzulässige Anfrage.');
+  const b=bodyOf(req);if(!b)return error(res,400,'Ungültige Anfrage.');
+  if(op==='login')return await login(req,res,sql,b,clientInfo(req.headers,b.device));
+  if(op==='logout'){
+   if(hash)await sql.query('UPDATE studio_access.sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE token_hash=$1',[hash]);
+   res.setHeader('Set-Cookie',cookie('',0));return reply(res,200,{ok:true});
+  }
+  const row=await session(sql,hash,info);
+  if(op==='event-write'){
+   if(!row)return error(res,401,'Bitte erneut anmelden.');
+   const result=await writeExhibition(sql,hash,sessionCondition,b);return reply(res,result.status,result.error?{error:result.error}:{event:result.event});
+  }
+  if(row?.role!=='owner')return error(res,403,'Nur der Verwalter kann Zugänge ändern.');
+  return await ownerChange(sql,hash,op,b,res);
+ }catch(e){
+  // Do not log request bodies, cookies, credentials, SQL values or driver errors.
+  console.error('Studio access operation failed',op);
+  return error(res,503,'Zugang derzeit nicht verfügbar. Bitte erneut versuchen.');
+ }
+}

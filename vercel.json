@@ -1,8 +1,8 @@
 {
   "framework": null,
-  "buildCommand": "node --check gallery-v2/gallery.js && node --check gallery-v2/spatial-gallery.mjs && node --test gallery-v2/gallery-core.test.mjs && node gallery-v2/build.mjs",
+  "buildCommand": "node gallery-v2/studio-check.mjs",
   "outputDirectory": "dist",
-  "installCommand": "",
+  "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -29,6 +29,39 @@
           "value": "frame-ancestors 'self' https://benedikt-thomma.space https://thomma-project-portal.vercel.app"
         }
       ]
+    },
+    {
+      "source": "/(einladung|zugang|atelier|preview)(/.*)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/studio-access.js": {
+      "includeFiles": "studio/index.html",
+      "maxDuration": 20
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/atelier",
+      "destination": "/api/studio-access?op=atelier"
+    },
+    {
+      "source": "/atelier/",
+      "destination": "/api/studio-access?op=atelier"
     }
   ]
 }
