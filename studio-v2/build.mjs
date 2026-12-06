@@ -1,4 +1,4 @@
-import {cp,rm,readFile,writeFile,access} from 'node:fs/promises';
+import {cp,rm,readFile,writeFile,access,mkdir} from 'node:fs/promises';
 await import('../gallery-v2/build.mjs');
 const works=JSON.parse(await readFile('dist/works.json','utf8'));
 if(!Array.isArray(works)||!works.length)throw new Error('Missing artwork archive');
@@ -7,5 +7,10 @@ for(const p of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.m
 await cp('studio-v2/index.html','dist/index.html');
 await cp('studio-v2/studio.css','dist/studio.css');
 await cp('studio-v2/studio.js','dist/studio.js');
+await cp('studio-v2/atelier.mjs','dist/atelier.mjs');
+await mkdir('dist/vendor',{recursive:true});
+for(const f of ['three.module.min.js','three.core.min.js'])await cp('node_modules/three/build/'+f,'dist/vendor/'+f);
+await cp('node_modules/three/LICENSE','dist/vendor/THREE-LICENSE.txt');
+await access('dist/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2');
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 console.log('Studio V2: '+works.length+' artworks; existing asset validation passed.');

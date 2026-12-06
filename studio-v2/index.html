@@ -6,6 +6,7 @@
 <title>Eckhard Besuden — Atelier</title>
 <link rel="stylesheet" href="/studio.css">
 <script defer src="/studio.js"></script>
+<script type="module" src="/atelier.mjs"></script>
 </head>
 <body>
 <header class="topbar">
@@ -17,10 +18,11 @@
 <main>
 <section id="studio" class="studio" aria-label="Atelier">
 <div class="architecture" aria-hidden="true"><div class="room"><div class="wall-back"><div class="shelves"><i></i><i></i><i></i><i></i><i></i></div><div class="window"><i></i><i></i><i></i></div></div><div class="wall-side"></div><div class="floor"></div><div class="table"><i></i><i></i></div><div class="stool"></div><div class="lamp"><i></i></div><div class="easel"></div><div class="sunlight"></div></div></div>
+<div id="webgl-stage" class="webgl-stage" aria-label="Interaktives 3D-Atelier"><div class="scene-loading micro" id="scene-loading">ATELIER / 3D <span>·</span></div></div>
 <div class="hero-caption"><span class="micro">↳ STUDIO / 01</span><h1 data-de="Malerei.\nWillkommen\nim Atelier." data-en="Painting.\nWelcome to\nmy studio.">Malerei.<br>Willkommen<br>im Atelier.</h1><a class="pill" href="#works" data-de="GALERIE ↗" data-en="GALLERY ↗">GALERIE ↗</a></div>
 <button class="hero-picture" id="hero-picture" aria-label="Seehas ultramarinblau, 2020"><img id="hero-image" src="/assets/bilder/schluesselwerke/Bild2-2020Seehasgrossultramarinblau.jpg" alt="Seehas ultramarinblau, 2020" fetchpriority="high"><span class="view-dot" data-de="WERK\nANSEHEN" data-en="VIEW\nWORK">WERK<br>ANSEHEN</span></button>
 <div class="hero-label micro"><span id="hero-title">Seehas ultramarinblau</span><span id="hero-year">2020</span></div>
-<a class="scroll-hint micro" href="#statement" data-de="SCROLL ↓" data-en="SCROLL ↓">SCROLL ↓</a><button class="pill reset" id="reset" data-de="RESET ↺" data-en="RESET ↺">RESET ↺</button>
+<a class="scroll-hint micro" href="#statement" data-de="SCROLL ↓" data-en="SCROLL ↓">SCROLL ↓</a><div class="scene-tools" id="scene-tools" hidden><button class="pill" id="explore" aria-pressed="false" data-de="ATELIER ERKUNDEN ↗" data-en="EXPLORE STUDIO ↗">ATELIER ERKUNDEN ↗</button><button class="pill" id="camera-next" data-de="ANSICHT WECHSELN ↻" data-en="CHANGE VIEW ↻">ANSICHT WECHSELN ↻</button><span class="scene-hint micro" id="scene-hint" data-de="ZIEHEN · ZOOMEN · WERKE ANTIPPEN" data-en="DRAG · ZOOM · SELECT ARTWORK">ZIEHEN · ZOOMEN · WERKE ANTIPPEN</span></div><button class="pill reset" id="reset" data-de="RESET ↺" data-en="RESET ↺">RESET ↺</button>
 </section>
 <section id="statement" class="statement"><div class="statement-room" aria-hidden="true"><div class="room-outline"></div><div class="room-picture"><img src="/assets/bilder/schluesselwerke/Bild4-2017LeningraderVariante.jpg" alt="" loading="lazy"></div><div class="bench"></div></div><div class="statement-copy reveal"><span class="micro">↳ ANTIDETERMINISMUS</span><h2 data-de="Das Wichtige an der Arbeit ist nur noch das Bild." data-en="What matters in the work is the painting itself.">Das Wichtige an der Arbeit ist nur noch das Bild.</h2><p data-de="Abstrakte und konkrete Malerei. Keine Regeln, keine Tricks, keine Geschichte." data-en="Abstract and figurative painting. No rules, no tricks, no story.">Abstrakte und konkrete Malerei. Keine Regeln, keine Tricks, keine Geschichte.</p><a class="pill" href="#about" data-de="ÜBER DIE MALEREI ↗" data-en="ABOUT THE PAINTING ↗">ÜBER DIE MALEREI ↗</a></div></section>
 <section id="featured" class="featured"><div class="section-heading reveal"><div class="controls"><button class="arrow" id="feature-prev" aria-label="Zurück">←</button><button class="arrow" id="feature-next" aria-label="Weiter">→</button></div><h2 data-de="AUSGEWÄHLT" data-en="FEATURED">AUSGEWÄHLT</h2><a href="#works" class="pill" data-de="ALLE WERKE ↗" data-en="ALL WORK ↗">ALLE WERKE ↗</a></div><div id="feature-track" class="feature-track" aria-label="Ausgewählte Werke"></div></section>

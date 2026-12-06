@@ -33,3 +33,12 @@ function toggleZoom(){const on=view.classList.toggle('zoomed');$('#zoom').setAtt
 $('#hero-picture').addEventListener('click',()=>openDetail(heroPool,heroIndex,$('#hero-picture')));$('#close').addEventListener('click',()=>dialog.close());$('#detail-prev').addEventListener('click',()=>step(-1));$('#detail-next').addEventListener('click',()=>step(1));$('#zoom').addEventListener('click',toggleZoom);view.addEventListener('dblclick',toggleZoom);dialog.addEventListener('close',()=>{document.body.style.overflow='';previousFocus?.focus({preventScroll:true})});dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!view.classList.contains('zoomed')){e.preventDefault();step(-1)}if(e.key==='ArrowRight'&&!view.classList.contains('zoomed')){e.preventDefault();step(1)}});
 if('IntersectionObserver'in window){root.classList.add('js-reveal');const reveal=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('visible');reveal.unobserve(e.target)}},{threshold:.08});document.querySelectorAll('.reveal').forEach(e=>reveal.observe(e));const nav=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.id;const section=['statement','featured'].includes(id)?'studio':id;document.querySelectorAll('.dock a').forEach(a=>{if(a.hash==='#'+section)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}},{rootMargin:'-30% 0px -40% 0px'});document.querySelectorAll('main>section').forEach(e=>nav.observe(e))}
 fetch('/works.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{if(!Array.isArray(data)||!data.length)throw Error('No artwork');all=data;feature=data.slice(0,16);heroPool=[...keyworks,...feature.slice(0,9)];renderCategories();renderFeature();renderGrid(true)}).catch(()=>{$('#status').textContent=tr('Das Werkarchiv konnte nicht geladen werden. Bitte Seite neu laden.','The artwork archive could not be loaded. Please reload.');});
+
+// Public UI bridge for the isolated WebGL scene. The archive remains usable without WebGL.
+window.BesudenAtelier={
+ get works(){return heroPool.slice()},
+ get index(){return heroIndex},
+ open(index){if(heroPool[index])openDetail(heroPool,index,$('#hero-picture'))},
+ get dark(){return root.classList.contains('dark')},
+ get language(){return lang}
+};
