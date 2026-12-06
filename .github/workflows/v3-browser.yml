@@ -11,6 +11,7 @@ on:
       - qa/v3-7-walls
       - qa/v3-8-architecture
       - qa/v3-9-genesis
+      - qa/v3-10-architecture
   workflow_dispatch:
 permissions:
   contents: read
