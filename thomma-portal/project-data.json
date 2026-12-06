@@ -4,7 +4,7 @@
     "name": "Eckhard Besuden",
     "subtitle": "Website und Werkverwaltung",
     "date": "2026-12-06",
-    "summary": "Entwicklung eines Künstlerportfolios und einer zentralen Werkverwaltung."
+    "summary": "Zwei Website-Entwürfe. Eine gemeinsame Werkverwaltung. Ein zusammenhängendes IT-Projekt."
   },
   "archive": {
     "count": 758,
@@ -341,7 +341,88 @@
     }
   ],
   "notes": {
-    "source": "Abgleich am 06.12.2026: zwei Website-Entwürfe mit jeweils erfolgreichem Produktions-Build. Admin-Panel ist eine interaktive, nichtproduktive UI-Demo; der separate CMS-Branch enthält Spezifikationen und getestete Referenzlogik, keine produktive Verwaltung. Browser- und Kundenabnahme stehen aus.",
+    "source": "Abgleich von GitHub und Vercel am 06.12.2026. V1 und V2 sind separate gebaute Website-Entwürfe. Admin-Panel: bestehende interaktive, nichtproduktive Portal-Demo. Eine weiterführende CMS-Designstudie befindet sich separat auf GitHub. Reale Browser-, Geräte- und Kundenabnahme offen.",
     "dedup": "Weitere technische Studien und alte Versionen werden nur in der internen Dokumentation geführt. Sie sind keine zusätzlichen Kundenvarianten. Stand ist ein redaktionell abgeglichener Snapshot, keine automatische GitHub-/Vercel-Synchronisierung."
-  }
+  },
+  "phases": [
+    {
+      "id": "concept",
+      "label": "Entwürfe",
+      "status": "Verfügbar",
+      "title": "Zwei Wege für das Portfolio",
+      "description": "Die Galerie und das digitale Atelier sind eigenständige, gebaute Entwürfe. Beide können direkt angesehen und verglichen werden.",
+      "tasks": [
+        "V1 – responsive Galerie",
+        "V2 – interaktives Atelier",
+        "Vergleich der beiden Richtungen"
+      ],
+      "items": [
+        "hosting",
+        "archive"
+      ],
+      "action": "Vorschauen vergleichen",
+      "target": "previews"
+    },
+    {
+      "id": "decision",
+      "label": "Gestaltung",
+      "status": "Nächster Entscheid",
+      "title": "Welche Richtung soll weiterentwickelt werden?",
+      "description": "V1 und V2 gemeinsam beurteilen. Danach die gewählte Website hinsichtlich Typografie, Werkanzeige und Bedienung ausarbeiten.",
+      "tasks": [
+        "Website-Richtung auswählen",
+        "Schriftzug und Bildsprache abstimmen",
+        "Mobile Bedienung und Übergänge prüfen"
+      ],
+      "items": [
+        "review",
+        "identity",
+        "art-focus",
+        "testing"
+      ],
+      "action": "Entscheidungen ansehen",
+      "target": "decision"
+    },
+    {
+      "id": "system",
+      "label": "Werkverwaltung",
+      "status": "UI-Demo",
+      "title": "Ein System für alle Werke",
+      "description": "Der Künstler soll Werke selbst verwalten und bewusst für die Website oder Instagram freigeben können. Die Oberfläche ist als Demo verfügbar; die produktive Anbindung fehlt.",
+      "tasks": [
+        "Bedienablauf im Admin-Panel prüfen",
+        "Zentrale Werk-API und Rechte umsetzen",
+        "Instagram und Ausstellungstermine integrieren"
+      ],
+      "items": [
+        "api",
+        "cms-backend",
+        "instagram",
+        "exhibitions",
+        "image-quality"
+      ],
+      "action": "Admin-Panel ansehen",
+      "target": "admin-demo"
+    },
+    {
+      "id": "release",
+      "label": "Übergabe",
+      "status": "Offen",
+      "title": "Von der Vorschau zur veröffentlichten Website",
+      "description": "Die ausgewählte Website mit der Werkverwaltung verbinden, Inhalte prüfen und die gesamte Lösung auf echten Geräten abnehmen.",
+      "tasks": [
+        "Datenmigration und Bildqualität prüfen",
+        "Browser- und Sicherheitsabnahme",
+        "Domain, Betrieb und Übergabe festlegen"
+      ],
+      "items": [
+        "release",
+        "testing",
+        "image-quality"
+      ],
+      "action": "Arbeitspakete ansehen",
+      "target": "work"
+    }
+  ],
+  "currentPhase": "decision"
 }
