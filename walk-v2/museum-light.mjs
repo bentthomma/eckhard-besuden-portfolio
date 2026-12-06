@@ -3,8 +3,8 @@ export const FACES=['floor','ceiling','left','right','front','back'];
 export const WALL_INSET=.14, LIGHT_Y=-.18, LIGHT_RANGE=3.2, TILE=384, WALL_TILE=224, PAD=4;
 export const reflectance={floor:.50,ceiling:.85,left:.80,right:.80,front:.80,back:.80};
 // 01 longitudinal light court; 02 twin wall-washing slots; 03 a broad transverse field towards Random.
-export function lightPanels(room){const {front,back}=bounds(room),mid=(front+back)/2;return room===0?[[.25,mid+.10,2.8,6.6]]:room===1?[[-2.85,mid,1.7,7.5],[2.85,mid,1.7,7.5]]:[[0,mid-2.05,6.2,2.45],[0,mid+1.70,4.8,2.1]]}
-const LIGHT_POWER=[3.75,3.95,4.15];
+export function lightPanels(room){const {front,back}=bounds(room),mid=(front+back)/2;return room===0?[[0,mid+.25,3.5,10.4]]:room===1?[[-2.85,mid,1.7,7.5],[2.85,mid,1.7,7.5]]:[[0,mid-2.05,6.2,2.45],[0,mid+1.70,4.8,2.1]]}
+const LIGHT_POWER=[5.4,3.95,4.15];
 // Exact rectangular ceiling tessellation around the recessed apertures.
 export function ceilingCells(room){const r=ROOM_INTERIORS[room],panels=lightPanels(room),half=r.width/2,xs=[-half,half],zs=[r.back,r.front];for(const [x,z,w,d] of panels){xs.push(x-w/2,x+w/2);zs.push(z-d/2,z+d/2)}xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b);const out=[];for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const w=xs[i]-xs[i-1],d=zs[j]-zs[j-1],x=(xs[i]+xs[i-1])/2,z=(zs[j]+zs[j-1])/2;if(w<1e-7||d<1e-7||panels.some(p=>Math.abs(x-p[0])<p[2]/2&&Math.abs(z-p[1])<p[3]/2))continue;out.push({x,z,w,d})}return out}
 export function faceDimensions(room,face){const r=ROOM_INTERIORS[room];return face==='floor'||face==='ceiling'?{w:r.width,h:r.length}:{w:face==='left'||face==='right'?r.length:r.width,h:r.height}}
