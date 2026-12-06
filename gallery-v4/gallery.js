@@ -56,7 +56,7 @@ function syncDockSurface(){
 function staggerDockItems(el,id){
  for(const a of dockItemAnimations.get(el)||[])a.cancel();
  const items=id==='menu'?[el.querySelector('.menu-top'),...el.querySelectorAll('#navigation a')]:[el.querySelector('.category-picker'),el.querySelector('#search'),el.querySelector('#space-reset')];
- const animations=items.filter(Boolean).map((node,i)=>node.animate([{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:460,delay:90+i*58,easing:MOTION.ease,fill:'backwards'}));dockItemAnimations.set(el,animations);
+ const animations=items.filter(Boolean).map((node,i)=>node.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:500,delay:220+i*65,easing:MOTION.ease,fill:'backwards'}));dockItemAnimations.set(el,animations);
 }
 function setDockPanel(next,{focus=false}={}){
  if(!dock||dock.hidden||dockPanel===next)return;
@@ -91,6 +91,9 @@ function setupDock(){
   }});if(damicoPill){const classic=dock.querySelector('.dock-pill');classic.inert=true;classic.setAttribute('aria-hidden','true');dock.classList.add('damico-pill-ready');dock.classList.remove('continuous-dock');const prefs=document.createElement('div');prefs.className='damico-preferences';const languageCopy=$('#language').cloneNode(true);languageCopy.removeAttribute('id');prefs.append(languageCopy);for(const a of document.querySelectorAll('footer a[href*="kontakt.php"],footer a[href*="datenschutz.php"]'))prefs.append(a.cloneNode(true));dockFilter.append(prefs);damicoPill.setLanguage(lang);}}
   catch(error){console.warn('V9 pill unavailable; using classic dock',error);damicoPill?.dispose();damicoPill=null;dock.querySelector('.besuden-damico-pill')?.remove();dock.classList.remove('damico-pill-ready');dock.classList.add('continuous-dock');syncDockSurface();const classic=dock.querySelector('.dock-pill');classic.inert=false;classic.removeAttribute('aria-hidden');}
  }
+ // The shared surface clips the content throughout its expansion. Keep the
+ // optional canvas-pill experiment separate from the standard V1 capsule.
+ if(dock.classList.contains('continuous-dock')){dockSurface.removeAttribute('aria-hidden');dockSurface.append(dockMenu,dockFilter);syncDockSurface();}
 }
 dockHome.addEventListener('click',()=>{setDockPanel(null);if(location.hash!=='#works')history.pushState({galleryPage:'works'},'','#works');navigate('works');});
 dockSearch.addEventListener('click',e=>{if(dockPanel==='filter'){setDockPanel(null);return;}if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}setDockPanel('filter',{focus:e.detail===0});});

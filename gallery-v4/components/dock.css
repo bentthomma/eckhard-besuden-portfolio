@@ -101,3 +101,15 @@
 .gallery-dock.continuous-dock #dock-filter{padding-bottom:82px}
 .gallery-dock.continuous-dock #dock-menu{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){.gallery-dock.continuous-dock .dock-surface{transition:none!important}}
+
+/* Contain every menu row within the actual animated capsule. The category
+   list participates in the same surface's measured height; no detached card. */
+.gallery-dock.continuous-dock .dock-surface{overflow:hidden;isolation:isolate}
+.gallery-dock.continuous-dock .dock-surface>.dock-expand:not([inert]){pointer-events:auto}
+.gallery-dock.continuous-dock .dock-surface>.dock-expand[inert]{pointer-events:none}
+.gallery-dock.continuous-dock #dock-filter{max-height:calc(100dvh - 28px - env(safe-area-inset-bottom));overflow:auto;scrollbar-width:none}
+.gallery-dock.continuous-dock #dock-filter::-webkit-scrollbar{display:none}
+.gallery-dock.continuous-dock #dock-filter .category-picker{display:flex;flex-direction:column-reverse;gap:7px}
+.gallery-dock.continuous-dock .category-options{position:relative;inset:auto;width:100%;box-shadow:none;background:transparent;border:0;padding:2px 0;max-height:min(345px,max(44px,calc(100dvh - 245px - env(safe-area-inset-bottom))))}
+.gallery-dock.continuous-dock .category-options[hidden]{display:none!important}
+.gallery-dock.continuous-dock .category-options [role=option]{border-radius:12px}
