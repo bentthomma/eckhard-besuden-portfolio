@@ -17,7 +17,7 @@
 .canvas-preview .world-art.loaded{animation:none!important;transform:none}
 .canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:none}
 .canvas-preview:not(.canvas-complete) .gallery-dock .dock-pill{opacity:0}
-.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) cubic-bezier(.22,.78,.25,1) calc(var(--intro-dock-start,5200ms) - var(--motion-elapsed)) both}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) cubic-bezier(.22,.78,.25,1) calc(var(--intro-dock-start,7200ms) - var(--motion-elapsed)) both}
 @keyframes canvas-pill{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}
 .canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}

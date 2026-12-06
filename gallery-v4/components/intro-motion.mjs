@@ -1,4 +1,4 @@
-import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames} from './intro-clock.mjs';
+import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames,ART_REVEAL_EASE} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
 import {sharedFrontFrames} from './title-front.mjs';
@@ -44,7 +44,7 @@ export function alignArtworkFront(el,g){
  if(!previewEnabled()||finished||timelineStart===null||!el?.animate)return;
  frontAnimation?.cancel();
  const frames=root.classList.contains('title-front')?sharedFrontFrames(g):[{opacity:0},{opacity:1}];
- frontAnimation=el.animate(frames,{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:'cubic-bezier(.42,0,.28,1)',fill:'both'});
+ frontAnimation=el.animate(frames,{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:ART_REVEAL_EASE,fill:'both'});
  frontAnimation.startTime=timelineStart;
 }
 function dimensions(){

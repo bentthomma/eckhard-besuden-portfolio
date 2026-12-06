@@ -2,9 +2,9 @@
 export const INTRO=Object.freeze({
  canvas:{start:0,duration:2800},
  wordmark:{start:2280,duration:1720},
- art:{start:4200,duration:1000},
- dock:{start:5200,duration:600},
- end:5800,stagger:200
+ art:{start:4200,duration:3000},
+ dock:{start:7200,duration:600},
+ end:7800,stagger:200
 });
 export function elapsedAt(start,now){return Math.max(0,Math.min(INTRO.end,now-start));}
 export function remainingDelay(phase,elapsed,offset=0){return phase.start+offset-elapsed;}
@@ -20,3 +20,6 @@ export function identityRevealPhase(part,index=0){
  throw new Error('Unknown identity part: '+part);
 }
 export function identityFrames(travel){return [{opacity:0,transform:`translate3d(0,${travel}px,0)`},{opacity:1,transform:'translate3d(0,0,0)'}];}
+
+// A slow, continuous outward front, without the previous steep acceleration.
+export const ART_REVEAL_EASE='cubic-bezier(.35,.12,.50,1)';
