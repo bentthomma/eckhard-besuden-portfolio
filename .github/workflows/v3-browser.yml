@@ -10,6 +10,7 @@ on:
       - qa/v3-6-graphics
       - qa/v3-7-walls
       - qa/v3-8-architecture
+      - qa/v3-9-genesis
   workflow_dispatch:
 permissions:
   contents: read
