@@ -9,3 +9,5 @@ export function detailMatch(item,kind,query,developer){if(item.kind==="version"|
 // Expanded preview preserves the original iframe and its aspect ratio.
 export function previewRect(w,h,ratio){const compact=w<=760||h<=500,margin=compact?12:36,bar=w<=760?54:56,availW=Math.max(1,w-2*margin),availH=Math.max(1,h-2*margin-bar);if(compact)return {left:margin,top:margin,width:availW,height:Math.max(1,h-2*margin)};const width=Math.min(availW,availH*ratio),height=width/ratio+bar;return {left:(w-width)/2,top:(h-height)/2,width,height}}
 export function flipTransform(from,to){return 'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')'}
+
+export const MOTION=Object.freeze({entry:2200,open:920,close:760,phase:380,curve:"cubic-bezier(.42,0,.22,1)"});

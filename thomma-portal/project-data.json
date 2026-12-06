@@ -4,7 +4,7 @@
     "name": "Eckhard Besuden",
     "subtitle": "Website und Werkverwaltung",
     "date": "2026-12-06",
-    "summary": "Zwei Website-Entwürfe. Eine gemeinsame Werkverwaltung. Ein zusammenhängendes IT-Projekt."
+    "summary": "Website und Werkverwaltung"
   },
   "archive": {
     "count": 758,
@@ -47,17 +47,17 @@
       "kind": "version",
       "status": "preview",
       "label": "V1",
-      "title": "Galerie",
+      "title": "Freie Bilderwand",
       "subtitle": "",
-      "description": "Klassisches Portfolio mit Bilderwand, Suche, Kategorien und Werkansichten. Responsive 2D-Oberfläche auf Basis des bestehenden Werkarchivs.",
-      "review": "Darstellung, Typografie, Werkdetails und mobile Bedienung abstimmen.",
-      "preview": "https://eckhard-besuden.vercel.app/?utm_source=chatgpt.com",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/master",
-      "branch": "master",
-      "sha": "ee9a3354ceef58a32cf9df1f49684418b7f33454",
-      "deployment": "dpl_Ahw3yH3N6v3jZzAnHBrt9iei6rWC",
+      "description": "Kunst entdecken, Werke öffnen und frei durch die Galerie navigieren.",
+      "review": "Anordnung, Typografie und Bedienung gemeinsam abstimmen.",
+      "preview": "https://eckhard-besuden-v1.vercel.app/",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/portal-v1-embed/docs/V4-EXPERIENCE.md",
+      "branch": "portal-v1-embed",
+      "sha": "28f6c548d868e8bb04a59eefcbde37043e83973a",
+      "deployment": "dpl_3dTppgC3yDZ5FZsqXEMyuekX1MHe",
       "build": "READY",
-      "target": "production",
+      "target": "preview",
       "date": "2026-12-06",
       "featured": true
     },
@@ -66,36 +66,19 @@
       "kind": "version",
       "status": "preview",
       "label": "V2",
-      "title": "Digitales Atelier",
+      "title": "Begehbare Galerie",
       "subtitle": "",
-      "description": "Interaktives 3D-Atelier mit Perspektivwechsel, direktem Zugriff auf Gemälde und einer klassischen Galerie als Alternative.",
-      "review": "Raumwirkung, Interaktion, WebGL-Leistung und mobile Darstellung prüfen.",
-      "preview": "https://eckhard-besuden-v2.vercel.app/?utm_source=chatgpt.com#works",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
-      "branch": "website-v2",
-      "sha": "7077fc6c7fbf118d587c47722a9cd9b2699f8dd5",
-      "deployment": "dpl_2sAwjXHwCArGJGTwN3iRndSrnm75",
+      "description": "Ein virtueller Ausstellungsraum, den man mit Maus oder Touch erkundet.",
+      "review": "Raumwirkung und Navigation gemeinsam beurteilen.",
+      "preview": "https://eckhard-besuden-v3.vercel.app/?utm_source=chatgpt.com",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
+      "branch": "website-v3",
+      "sha": "5b141a4c03f2cafc358694500191694e5d998c8b",
+      "deployment": "dpl_DXK3ePd1faq3b7zZYG5KUtgecbzp",
       "build": "READY",
       "target": "production",
       "date": "2026-12-06",
       "featured": true
-    },
-    {
-      "id": "v3",
-      "kind": "history",
-      "status": "archived",
-      "label": "V3",
-      "title": "Begehbare Galerie · technische Studie",
-      "description": "Eigenständiger Raum-Prototyp. Als Entwicklungsstand dokumentiert, nicht Teil der beiden Kundenvarianten.",
-      "review": "Offen: Wegführung, Mobilbedienung und GPU-Verbrauch.",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
-      "branch": "website-v3",
-      "sha": "cc882c437d796a167e8aa7bfa7088a9e29c5d582",
-      "deployment": "dpl_fmqrBUcLM5ka2jDTzX7xhj6u4gE5",
-      "build": "READY",
-      "target": "production",
-      "date": "2026-12-06",
-      "archivedPreview": "https://eckhard-besuden-v3.vercel.app/"
     },
     {
       "id": "gallery-v3",
@@ -111,25 +94,7 @@
       "deployment": "dpl_AiwqTwKVV7QBreyv7igo54SyVrZ6",
       "build": "READY",
       "target": "preview",
-      "date": "2026-12-06",
-      "archivedPreview": "https://eckhard-besuden-88ik5enkl-benedikt-thomma.vercel.app"
-    },
-    {
-      "id": "exhibition-v4",
-      "kind": "study",
-      "status": "archived",
-      "label": "V4 · Raumstudie",
-      "title": "Infinite Exhibition Space",
-      "subtitle": "",
-      "description": "Virtualisierte Ausstellungsfläche als technische Studie; nicht als dritte Kundenvariante.",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
-      "branch": "v4-exhibition-space",
-      "sha": "d355305f859261c2582e9b01716e2807e8988f3b",
-      "deployment": "dpl_6roz73GbvkwPqm7BvnKCp4ha4efU",
-      "build": "READY",
-      "target": "preview",
-      "date": "2026-12-06",
-      "archivedPreview": "https://eckhard-besuden-548pc1fiu-benedikt-thomma.vercel.app"
+      "date": "2026-12-06"
     },
     {
       "id": "v2-earlier",
@@ -144,8 +109,7 @@
       "deployment": "dpl_2sj52X2r4KobZKJEwqFEXJ5vPd79",
       "build": "READY",
       "target": "historical",
-      "date": "2026-12-06",
-      "archivedPreview": "https://eckhard-besuden-v2-q46x615ac-benedikt-thomma.vercel.app"
+      "date": "2026-12-06"
     },
     {
       "id": "david-lee",
@@ -195,7 +159,7 @@
       "status": "direction",
       "label": "Einstieg",
       "title": "Leinwand-Intro",
-      "description": "Aus Schwarz entsteht die Leinwand. Danach erscheinen Name und Werke. Gestaltungsrichtung für V4.",
+      "description": "Leinwand- und Schriftzug-Reveal für die freie Bilderwand. Gestalterische Abnahme offen.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
       "date": "2026-12-06"
     },
@@ -225,7 +189,7 @@
       "status": "open",
       "label": "Nächster Schritt",
       "title": "Website-Richtung auswählen",
-      "description": "V1 und V2 vergleichen; eine Website-Richtung auswählen und anschliessend ausarbeiten.",
+      "description": "Freie Bilderwand und begehbare Galerie vergleichen, die gewünschte Richtung auswählen und gezielt weiterentwickeln.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
       "date": "2026-12-06"
     },
@@ -253,21 +217,24 @@
       "deployment": "dpl_Fc5okq6wV4tn4shyggPPkmMvheVq",
       "build": "READY",
       "target": "historical",
-      "date": "2026-12-06",
-      "archivedPreview": "https://eckhard-besuden-v2-test-k1j1pxu8y-benedikt-thomma.vercel.app"
+      "date": "2026-12-06"
     },
     {
       "id": "admin-demo",
       "kind": "admin",
       "status": "demo",
       "label": "Admin-Panel",
-      "title": "Werkverwaltung",
-      "description": "Interaktive Demo für Werkbestand, Bearbeitung, neue Werke und eine getrennte Veröffentlichungsvorschau für Website und Instagram.",
-      "review": "Bedienung abstimmen. Danach zentrale Datenbank, Anmeldung und echte Veröffentlichungsfunktionen umsetzen.",
-      "preview": "https://benedikt-thomma.space/admin-preview/",
-      "localPath": "/admin-preview/",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-V3-INTERACTION-AND-STATE.md",
-      "date": "2026-12-06"
+      "title": "Besuden Studio",
+      "description": "Werke, Ausstellungen und Veröffentlichungen verwalten.",
+      "review": "Designvorschau mit lokalen Testdaten; produktive Anbindung folgt separat.",
+      "preview": "https://eckhard-besuden-studio.vercel.app/",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/admin-design-preview/studio",
+      "date": "2026-12-06",
+      "branch": "admin-design-preview",
+      "sha": "049d509b67b390d71605536eb94cab4297008d4f",
+      "deployment": "dpl_5PhpBgBy2sXXeB9vQxB5RNYyVWEi",
+      "build": "READY",
+      "target": "production"
     },
     {
       "id": "api",
@@ -305,7 +272,7 @@
       "status": "verified",
       "label": "Infrastruktur",
       "title": "GitHub und Vercel",
-      "description": "V1 und V2 sind eigenständige GitHub-Branches und Vercel-Projekte. Beide wurden erfolgreich gebaut. Die finale Freigabe steht aus.",
+      "description": "V1, V2 und Studio verfügen über eigene Vorschau-Deployments. Kundennamen sind unabhängig von technischen Branch-Namen.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-V1.md",
       "date": "2026-12-06"
     },
@@ -338,41 +305,56 @@
       "description": "Synchronisation und Pflege von Ausstellungsterminen in der zentralen Werkverwaltung sind spezifiziert; produktive Anbindung und Abnahme fehlen.",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/admin-cms/docs/ADMIN-CMS-EXHIBITIONS-SYNC.md",
       "date": "2026-12-06"
+    },
+    {
+      "id": "archive-atelier",
+      "kind": "history",
+      "status": "archived",
+      "label": "Atelier-Studie",
+      "title": "Archivierter Atelier-Entwurf",
+      "subtitle": "",
+      "description": "Der frühere Entwurf gehört nicht mehr zur Kundenauswahl.",
+      "review": "Raumwirkung, Interaktion, WebGL-Leistung und mobile Darstellung prüfen.",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v2/studio-v2/README.md",
+      "branch": "website-v2",
+      "sha": "7077fc6c7fbf118d587c47722a9cd9b2699f8dd5",
+      "deployment": "dpl_2sAwjXHwCArGJGTwN3iRndSrnm75",
+      "build": "READY",
+      "target": "production",
+      "date": "2026-12-06"
     }
   ],
   "notes": {
-    "source": "Abgleich von GitHub und Vercel am 06.12.2026. V1 und V2 sind separate gebaute Website-Entwürfe. Admin-Panel: bestehende interaktive, nichtproduktive Portal-Demo. Eine weiterführende CMS-Designstudie befindet sich separat auf GitHub. Reale Browser-, Geräte- und Kundenabnahme offen.",
-    "dedup": "Weitere technische Studien und alte Versionen werden nur in der internen Dokumentation geführt. Sie sind keine zusätzlichen Kundenvarianten. Stand ist ein redaktionell abgeglichener Snapshot, keine automatische GitHub-/Vercel-Synchronisierung."
+    "source": "V1: letzter erfolgreich gebauter Stand der freien Bilderwand mit gezielter Frame-Freigabe. Der aktuelle V4-Entwicklungsstand hat eine fehlgeschlagene Layoutprüfung (390×844); diese bleibt unverändert aktiv. V2: technisch website-v3. Studio: eigenständige Designvorschau mit lokalem Speicher, ohne produktive Backend- oder Instagram-Anbindung. Buildstatus ist keine Browser- oder Kundenabnahme.",
+    "dedup": "Die frühere Atelier-V2 und weitere Studien bleiben in der internen Git-Historie. Sie sind keine Kundenversionen. Dokumentation auf Abruf; redaktionell abgeglichener Datenstand, keine automatische Synchronisation."
   },
   "phases": [
     {
       "id": "concept",
-      "label": "Entwürfe",
+      "label": "Entwurf",
       "status": "Verfügbar",
-      "title": "Zwei Wege für das Portfolio",
-      "description": "Die Galerie und das digitale Atelier sind eigenständige, gebaute Entwürfe. Beide können direkt angesehen und verglichen werden.",
+      "title": "Zwei Richtungen",
+      "description": "Beide Website-Entwürfe sind als Vorschau verfügbar.",
       "tasks": [
-        "V1 – responsive Galerie",
-        "V2 – interaktives Atelier",
-        "Vergleich der beiden Richtungen"
+        "Freie Bilderwand",
+        "Begehbare Galerie"
       ],
       "items": [
         "hosting",
         "archive"
       ],
-      "action": "Vorschauen vergleichen",
+      "action": "Entwürfe ansehen",
       "target": "previews"
     },
     {
       "id": "decision",
-      "label": "Gestaltung",
-      "status": "Nächster Entscheid",
-      "title": "Welche Richtung soll weiterentwickelt werden?",
-      "description": "V1 und V2 gemeinsam beurteilen. Danach die gewählte Website hinsichtlich Typografie, Werkanzeige und Bedienung ausarbeiten.",
+      "label": "Abstimmung",
+      "status": "Aktuell",
+      "title": "Die Website-Richtung festlegen.",
+      "description": "V1 und V2 vergleichen. Danach die gewählte Gestaltung gezielt weiterentwickeln.",
       "tasks": [
         "Website-Richtung auswählen",
-        "Schriftzug und Bildsprache abstimmen",
-        "Mobile Bedienung und Übergänge prüfen"
+        "Bedienung und Gestaltung abstimmen"
       ],
       "items": [
         "review",
@@ -380,19 +362,18 @@
         "art-focus",
         "testing"
       ],
-      "action": "Entscheidungen ansehen",
-      "target": "decision"
+      "action": "Entwürfe vergleichen",
+      "target": "previews"
     },
     {
       "id": "system",
-      "label": "Werkverwaltung",
-      "status": "UI-Demo",
-      "title": "Ein System für alle Werke",
-      "description": "Der Künstler soll Werke selbst verwalten und bewusst für die Website oder Instagram freigeben können. Die Oberfläche ist als Demo verfügbar; die produktive Anbindung fehlt.",
+      "label": "Umsetzung",
+      "status": "In Vorbereitung",
+      "title": "Eine Werkverwaltung für alles.",
+      "description": "Das Studio testen. Gemeinsame Datenbank, Rechte und echte Veröffentlichungen folgen separat.",
       "tasks": [
-        "Bedienablauf im Admin-Panel prüfen",
-        "Zentrale Werk-API und Rechte umsetzen",
-        "Instagram und Ausstellungstermine integrieren"
+        "Studio testen",
+        "Backend und Veröffentlichung anbinden"
       ],
       "items": [
         "api",
@@ -401,26 +382,25 @@
         "exhibitions",
         "image-quality"
       ],
-      "action": "Admin-Panel ansehen",
+      "action": "Studio ausprobieren",
       "target": "admin-demo"
     },
     {
       "id": "release",
       "label": "Übergabe",
       "status": "Offen",
-      "title": "Von der Vorschau zur veröffentlichten Website",
-      "description": "Die ausgewählte Website mit der Werkverwaltung verbinden, Inhalte prüfen und die gesamte Lösung auf echten Geräten abnehmen.",
+      "title": "Bereit für die Veröffentlichung.",
+      "description": "Website und Studio verbinden, Inhalte und Bedienung abnehmen, Betrieb vorbereiten.",
       "tasks": [
-        "Datenmigration und Bildqualität prüfen",
-        "Browser- und Sicherheitsabnahme",
-        "Domain, Betrieb und Übergabe festlegen"
+        "Integration abnehmen",
+        "Betrieb und Übergabe"
       ],
       "items": [
         "release",
         "testing",
         "image-quality"
       ],
-      "action": "Arbeitspakete ansehen",
+      "action": "Offene Arbeiten",
       "target": "work"
     }
   ],
