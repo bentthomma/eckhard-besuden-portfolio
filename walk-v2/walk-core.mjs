@@ -92,3 +92,14 @@ export function angularStep(value,target,velocity,dt,{response=.19,maxRate=2.2,w
 export function alongRoute(p,route,distance){let prev=p;for(const next of route){const length=dist(prev,next);if(length>=distance&&length>1e-8)return lerpPoint(prev,next,distance/length);distance-=length;prev=next}return prev}
 export function walkingGaze(p,route,current,art=null){const remaining=routeLength(p,route);if(remaining<.05)return{yaw:current,pitch:null};const ahead=alongRoute(p,route,Math.min(remaining,1.65));let heading=cameraYaw(p,ahead),delta=wrapAngle(heading-current);const deadzone=.36;heading=current+Math.sign(delta)*Math.max(0,Math.abs(delta)-deadzone);let pitch=null;if(art){const t=clamp(1-remaining/3.1,0,1),weight=t*t*(3-2*t),toArt=cameraYaw(p,art);heading+=wrapAngle(toArt-heading)*weight;pitch=Math.atan2(art.y-EYE_HEIGHT,Math.max(.3,dist(p,art)))*weight}return{yaw:heading,pitch};}
 export function detailFit(w,h,bounds){if(!w||!h||!bounds.width||!bounds.height)return null;const scale=Math.min(bounds.width/w,bounds.height/h),width=w*scale,height=h*scale;return{left:bounds.left+(bounds.width-width)/2,top:bounds.top+(bounds.height-height)/2,width,height}}
+
+// One shared destination for the complete waterfall installation, not a
+// close-up of its animated surface. On very narrow screens the room width
+// bounds the achievable framing; the visitor remains free to look around.
+export function waterView(fov=55,aspect=1.6){
+ const pool=ATRIUM.pool,faceX=pool.x+pool.w/2-.045-.17-.008,halfV=Math.tan(clamp(fov,35,100)*Math.PI/360);
+ const distance=Math.max(5.8,4.25/(2*halfV*.82),pool.d/(2*halfV*Math.max(.25,aspect)*.80));
+ const slot={x:faceX,z:pool.z,y:2.10};
+ const point=clampFloor({x:faceX-distance,z:pool.z+.45});
+ return {slot,point,distance:dist(point,slot)};
+}
