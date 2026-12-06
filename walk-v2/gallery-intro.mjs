@@ -7,22 +7,21 @@ export const GENESIS_END=5400;
 export function genesisState(elapsed){
  const t=clamp(elapsed,0,GENESIS_END);
  return {coverage:.012+1.058*phase(t,450,3050),fine:phase(t,2900,3850),micro:phase(t,3650,4450),exact:phase(t,4300,4850),
- title:1-phase(t,800,1880),subtitle:1-phase(t,350,900),dock:phase(t,4450,5200),top:phase(t,4750,5350),hint:phase(t,5050,5400),
+ title:1-phase(t,800,1880),subtitle:1-phase(t,350,900),dock:phase(t,4850,5200),top:phase(t,4975,5350),hint:phase(t,5150,5400),
  phase:t<850?'seed':t<3050?'construct':t<4850?'resolve':t<GENESIS_END?'interface':'done',done:t>=GENESIS_END};
 }
 export function galleryIntro({stage,request,reduced,onFinish=()=>{}}){
  const root=document.getElementById('gallery-intro'),title=document.getElementById('intro-title'),subtitle=document.getElementById('genesis-caption'),body=document.documentElement;
- let seen=false;try{seen=sessionStorage.getItem('besuden-v3.9-genesis')==='1'}catch{}
- let active=!seen&&!reduced.matches,start=null,state=genesisState(0);
+ let active=!reduced.matches,start=null,state=genesisState(0);
  const events=['pointerdown','keydown','wheel','touchstart'];
  function themeReady(){document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f0efeb')}
- function finish(){if(!active)return;active=false;themeReady();root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint'])body.style.removeProperty('--intro-'+key);
- body.dataset.intro='done';body.dataset.introProgress='1.0000';try{sessionStorage.setItem('besuden-v3.9-genesis','1')}catch{}for(const event of events)window.removeEventListener(event,finish,true);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);onFinish();request()}
+ function finish(){if(!active)return;active=false;themeReady();root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint'])body.style.removeProperty('--intro-'+key);for(const key of ['dock','top','hint'])delete body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)];
+ body.dataset.intro='done';body.dataset.introProgress='1.0000';for(const event of events)window.removeEventListener(event,finish,true);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);onFinish();request()}
  function visibility(){if(document.hidden)finish()}
  function motionChange(){if(reduced.matches)finish()}
  function begin(now){if(!active){body.dataset.intro='done';themeReady();return}if(start!==null)return;start=now;root.hidden=false;body.classList.add('gallery-intro-running');for(const event of events)window.addEventListener(event,finish,{capture:true,passive:true});document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
  function frame(now){if(!active||start===null)return false;state=genesisState(now-start);if(state.done){finish();return false}
- title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint'])body.style.setProperty('--intro-'+key,String(state[key]));body.dataset.intro=state.phase;body.dataset.introProgress=(Math.min(1,state.coverage/1.07)).toFixed(4);return true}
+ title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint']){body.style.setProperty('--intro-'+key,String(state[key]));body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]=state[key]>0?'visible':'hidden'}body.dataset.intro=state.phase;body.dataset.introProgress=(Math.min(1,state.coverage/1.07)).toFixed(4);return true}
  return{begin,frame,finish,get active(){return active},get state(){return state}};
 }
 // Material reveal is no longer needed. Keep the identity wrapper for the
