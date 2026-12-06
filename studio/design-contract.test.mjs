@@ -34,7 +34,7 @@ test('hover feedback is scoped to pointer-capable devices without artwork croppi
 test('closing never draws a returning or shrinking selection circle',()=>{const p=readFileSync('studio/pill-v9.mjs','utf8');assert.doesNotMatch(p,/\b(?:beginCarry|stepCarry|drawCarried|returnAt|arrivalAt|stopReturn)\b/);assert.doesNotMatch(p,/ctx\.arc\(width\/2,166/);assert.match(p,/if\(aim\)\{\s*const selection/);assert.match(p,/haptic\(tune\.confirm,true\);close\(\)/);assert.match(p,/setOpen\(false\);resetRing\(\);animate\(\)/)});
 
 test('gallery reconciles stable work identities and reveals only newly mounted artwork',()=>{const r=js.slice(js.indexOf('function renderWorks()'),js.indexOf('function queueLayout()'));assert.match(r,/previous\.dataset\.fingerprint===fingerprint/);assert.match(r,/grid\.insertBefore\(node/);assert.doesNotMatch(r,/replaceChildren\(frag\)/);assert.match(r,/watchArt\(item\.img,item\.key,item\.delay\)/);const m=readFileSync('studio/motion.mjs','utf8');assert.match(m,/seenArt\.has\(item\.key\)/);assert.match(m,/img\.complete\|\|!img\.naturalWidth/);assert.match(m,/IntersectionObserver/)});
-test('expandable controls share one reversible height controller',()=>{assert.match(js,/panelOpen\(by\("optional-fields"\),open,\{motion\}\)/);assert.match(js,/panelOpen\(panel,open,\{motion\}\)/);assert.match(js,/setOptionalFields\(!quickMode,\{motion:false\}\)/);assert.equal((html.match(/class="disclosure-body"/g)||[]).length,2);const m=readFileSync('studio/motion.mjs','utf8');assert.match(m,/const startH=node.hidden\?0:node.getBoundingClientRect\(\).height/);assert.match(m,/node\.inert=!open/);assert.match(m,/prior\.anim\?\.cancel\(\)/);assert.match(m,/settlePanels\(\)/)});
+test('expandable controls share one reversible height controller',()=>{assert.match(js,/panelOpen\(by\("optional-fields"\),open,\{motion\}\)/);assert.match(js,/panel.hidden=!open;panel.inert=!open/);assert.match(js,/setOptionalFields\(!quickMode,\{motion:false\}\)/);assert.equal((html.match(/class="disclosure-body"/g)||[]).length,2);const m=readFileSync('studio/motion.mjs','utf8');assert.match(m,/const startH=node.hidden\?0:node.getBoundingClientRect\(\).height/);assert.match(m,/node\.inert=!open/);assert.match(m,/prior\.anim\?\.cancel\(\)/);assert.match(m,/settlePanels\(\)/)});
 test('image flight preserves intrinsic aspect and stays below navigation',()=>{const m=readFileSync('studio/motion.mjs','utf8');assert.match(m,/Math.min\(r.width\/w,r.height\/h\)/);assert.match(m,/zIndex:'8'/);assert.match(m,/scale\(\$\{end.width\/rect.width\}\)/);assert.doesNotMatch(m,/translateY\(-3px\)/)});
 
 test('left dock action is contextual and does not navigate to the active gallery',()=>{assert.match(js,/if\(action==="werke"&&screen==="works"\)\{setDockSearch\(!dockSearchOpen,\{focus:true\}\);return\}/);assert.match(js,/text\("dock-left-label",inWorks\?"Suche":"Werke"\)/);assert.match(js,/button.removeAttribute\("aria-current"\)/);assert.match(js,/const target=\{werke:"works"/);assert.equal((html.match(/id="search-toggle"/g)||[]).length,1);assert.doesNotMatch(html,/\bid="filter-toggle"/)});
@@ -54,7 +54,7 @@ test('open menu has no overlay or common panel and paints individual labelled co
 });
 test('search follows V1 compact rounded fields without removing Studio filters',()=>{
  const h=html.slice(html.indexOf('<section id="dock-search-panel"'),html.indexOf('<nav id="nav"'));
- assert.match(h,/placeholder="Werk suchen"/);assert.match(h,/class="dock-search-row"/);
+ assert.match(h,/placeholder="Werk suchen"/);assert.match(h,/class="tools dock-search-row"/);
  assert.match(h,/id="category"/);assert.match(h,/id="filter"/);assert.doesNotMatch(h,/dock-search-head/);
  assert.match(css,/border:1px solid #c9c2b7;border-radius:999px/);assert.match(js,/by\("clear-search"\)\.hidden=!by\("search"\)\.value/);
 });
@@ -106,3 +106,5 @@ test('access secrets are never embedded in public invite page',()=>{const p=read
 
 test('authenticated calendar uses central API and explicit publication text',()=>{assert.match(js,/if\(!accessPilot\)\{state=await mutate/);assert.match(js,/eventRequest\(\{\.\.\.action,expectedRevision:expected/);assert.match(html,/id="event-publish-note"/)});
 test('native V1 tools row has equal controls and collapsed extra filters',()=>{assert.match(html,/class="tools dock-search-row"/);assert.match(html,/id="dock-advanced"/);assert.match(css,/\.dock-search-panel \.tools input#search,\.dock-search-panel \.tools select\{width:0;min-width:0;max-width:none;flex:1/)});
+
+test('search reveal is the V1 200ms lift without height morphing',()=>{assert.match(js,/dockSearchAnimation\?\.cancel\(\)/);assert.match(js,/translateX\(-50%\) translateY\(9px\)/);assert.match(css,/font:14px StudioV1Search,Arial,sans-serif/)});

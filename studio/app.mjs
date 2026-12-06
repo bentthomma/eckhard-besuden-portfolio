@@ -12,7 +12,7 @@ let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty
 let layoutRAF=0,lastGridWidth=0,reviewTab="web",lastRenderedState=null,lastRenderSignature="",screenGeneration=0;
 const scrollPositions=new Map();
 let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false,navigating=false;
-let dockSearchOpen=false;
+let dockSearchOpen=false,dockSearchAnimation=null;
 let categoryManager=false,categoryAction=null,categorySelection=null,categoryFromSettings=false,categoryRevision=0,eventOriginal=null,sourceMode="all",sourceFromSettings=false;
 let statusTimer=0,sourceBusy=false,sourceError="",sourceAttempted=false,editingSource=null;
 const hasPicture=()=>Boolean(editing&&(editing.imageBlob||editing.path&&editing.width>0&&editing.height>0));
@@ -60,7 +60,9 @@ function setDockSearch(open,{motion=true,focus=false}={}){
  if(dockSearchOpen===open&&panel.hidden===!open)return;
  dockSearchOpen=open;
  if(screen==="works")button.setAttribute("aria-expanded",String(open));
- panelOpen(panel,open,{motion});
+ dockSearchAnimation?.cancel();dockSearchAnimation=null;
+ panel.hidden=!open;panel.inert=!open;
+ if(open&&motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&panel.animate)dockSearchAnimation=panel.animate([{opacity:0,transform:"translateX(-50%) translateY(9px)"},{opacity:1,transform:"translateX(-50%)"}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"});
  if(open)by("clear-search").hidden=!by("search").value;
  if(focus){if(open){if(matchMedia("(pointer:fine)").matches)by("search").focus({preventScroll:true})}
  else button.focus({preventScroll:true})}
@@ -469,7 +471,7 @@ async function loadCentralEvents(){
 async function storeEvent(action){
  if(!accessPilot){state=await mutate(s=>change(s,base.works,base.rooms,action));return}
  if(!centralEvents)throw Error("Kalender noch nicht verfügbar.");
- const expected=action.expectedEvent?.revision??centralEvents[action.id]?.revision??0;
+ const expected=action.expectedEvent?.revision??0;
  try{
   const result=await eventRequest({...action,expectedRevision:expected,expectedEvent:undefined,preserveStatus:undefined});
   centralEvents={...centralEvents,[result.event.id]:result.event}
@@ -645,7 +647,7 @@ async function boot(){
   [base,state]=await Promise.all([baseData(),readState()]);
   syncCategories();
   booted=true;by("main").setAttribute("aria-busy","false");
-  if(accessPilot){by("back-public").hidden=false;loadCentralEvents()}
+  if(accessPilot){by("back-public").hidden=false;by("back-public").href=location.hostname==="eckhard-besuden-studio.vercel.app"?"/preview/v1/":"/";loadCentralEvents()}
   const hash=location.hash;
   if(hash.startsWith("#werk=")){const id=decodeURIComponent(hash.slice(6));if(entry(state,base.works,id)){history.replaceState({studio:"editor",id},"",hash);await openEditor(id,{push:false});return}}
   const target=hash.slice(1);const selected=["exhibitions","previews"].includes(target)?target:"works";history.replaceState({studio:selected},"",selected==="works"?studioHome:"#"+selected);setScreen(selected,{scroll:false})
