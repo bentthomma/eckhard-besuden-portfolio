@@ -1,5 +1,5 @@
 /* Image-first detail, aligned to the actual picture instead of the far viewport edge. */
-#detail{padding:0;background:transparent;--detail-pad:clamp(12px,2vw,28px);--detail-gap:clamp(18px,2.2vw,36px);--side-width:clamp(210px,20vw,280px);--detail-ratio:1}
+#detail{padding:0;background:transparent;--detail-pad:clamp(12px,2vw,28px);--detail-gap:clamp(18px,2.2vw,36px);--side-width:clamp(268px,20vw,290px);--detail-ratio:1}
 #detail .detail-scrim{background:var(--paper)}
 #detail .detail-panel{--frame-h:calc(100dvh - 2*var(--detail-pad) - 16px);--frame-w:min(calc(var(--detail-ratio)*var(--frame-h)),calc(100vw - 2*var(--detail-pad) - var(--side-width) - var(--detail-gap)));width:min(calc(100% - 2*var(--detail-pad)),calc(var(--frame-w) + var(--side-width) + var(--detail-gap)));height:auto;min-height:0;max-height:calc(100dvh - 2*var(--detail-pad));display:grid;grid-template-columns:minmax(0,1fr) var(--side-width);align-items:center;gap:var(--detail-gap);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
 #detail .detail-art{min-width:0;min-height:0;width:100%;height:min(var(--frame-h),calc(var(--frame-w)/var(--detail-ratio)))}
@@ -38,5 +38,5 @@
  #detail .detail-nav{margin:8px auto 0}
  #detail summary{justify-content:center}
 }
-@media(max-height:440px) and (orientation:landscape){#detail{--detail-pad:8px;--detail-gap:14px;--side-width:246px}#detail .detail-info h2{font-size:25px}#detail .detail-nav{margin-top:8px}}
+@media(max-height:440px) and (orientation:landscape){#detail{--detail-pad:8px;--detail-gap:14px;--side-width:268px}#detail .detail-info h2{font-size:25px}#detail .detail-nav{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#detail .detail-nav button{transition:none!important}#detail .detail-nav button:active{transform:none}}
