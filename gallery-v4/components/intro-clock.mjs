@@ -23,5 +23,5 @@ export function identityRevealPhase(part,index=0){
 }
 export function identityFrames(travel){return [{opacity:0,transform:`translate3d(0,${travel}px,0)`},{opacity:1,transform:'translate3d(0,0,0)'}];}
 
-// A long, gravity-inspired descending pigment reveal on the shared clock.
+// A slow, distributed pigment reveal on the shared clock.
 export const ART_REVEAL_EASE=MOTION.ease;

@@ -1,16 +1,19 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {splatPlan,splatContour,splatGrowth,paperOpacity,surfaceSize} from './components/paint-splats.mjs';
 import {perimeterGeometry,perimeterPath,perimeterSvg} from './components/edge-shape.mjs';
-test('independent, staggered ink spots descend across all screen formats without an opaque cloud',()=>{
+test('independent ink spots appear across all screen formats without a directional sweep',()=>{
  for(const [w,h] of [[320,568],[390,844],[844,390],[1440,900],[2560,1080]]){
   const drops=splatPlan(w,h),main=drops.filter(d=>!d.satellite),sat=drops.filter(d=>d.satellite);
-  assert.ok(main.length>=12&&main.length<=28);assert.ok(sat.length>=9);
-  assert.ok(main.filter(d=>d.birth<.16).every(d=>d.y<.1));assert.ok(main.filter(d=>d.y>.8).every(d=>d.birth>.6));
+  assert.equal(main.length,14);assert.equal(sat.length,12);
+  const early=main.filter(d=>d.birth<.20);
+  assert.ok(early.length>=4);assert.ok(early.some(d=>d.y<.30));assert.ok(early.some(d=>d.y>.70));assert.ok(early.some(d=>d.y>=.30&&d.y<=.70));assert.ok(early.some(d=>d.x<.25)&&early.some(d=>d.x>.75));
+  const mean=(a,f)=>a.reduce((s,d)=>s+f(d),0)/a.length;const bx=mean(main,d=>d.birth),by=mean(main,d=>d.y),cov=mean(main,d=>(d.birth-bx)*(d.y-by));
+  const corr=cov/Math.sqrt(mean(main,d=>(d.birth-bx)**2)*mean(main,d=>(d.y-by)**2));assert.ok(Math.abs(corr)<.35,'births must not follow a vertical front');
   assert.ok(main.some(d=>d.birth<.12));assert.ok(main.some(d=>d.birth>.7));assert.deepEqual(drops,splatPlan(w,h));
   for(const d of drops){assert.equal(splatGrowth(d,0),0);let last=0;for(let i=0;i<=100;i++){const s=splatGrowth(d,i/100);assert.ok(s>=last-1e-9);last=s;}assert.ok(last>0);}
   const size=surfaceSize(w,h,3);assert.ok(size.width*size.height<=1252000);
  }
- assert.equal(paperOpacity(0),1);assert.equal(paperOpacity(1),0);
+ assert.equal(paperOpacity(0),1);assert.equal(paperOpacity(.96),1);assert.equal(paperOpacity(1),0);
 });
 test('ink rims are distinct star-shaped contours, not blurred rectangles',()=>{
  const a=splatContour(1),b=splatContour(2),r=a.map(([x,y])=>Math.hypot(x,y));

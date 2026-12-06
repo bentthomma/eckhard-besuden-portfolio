@@ -2,17 +2,45 @@
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 const random=(seed,n)=>{let x=Math.imul(seed+17,0x45d9f3b)^Math.imul(n+31,0x119de1f3);x=Math.imul(x^(x>>>16),0x45d9f3b);return ((x^(x>>>16))>>>0)/4294967295;};
-export function splatPlan(w,h){
- const columns=clamp(Math.round(3.5*w/h),3,7),drops=[];
- for(let row=0;row<4;row++)for(let col=0;col<columns;col++){
-  const seed=row*11+col+1,r=n=>random(seed,n),x=(col+.5+(r(1)-.5)*.34)/columns;
-  const y=[.025,.305,.595,.895][row]+(r(2)-.5)*(row===0?.10:.17);
-  const birth=[.018,.22,.435,.62][row]+r(3)*(row===0?.13:.17);
-  const rx=(.76+r(4)*.27)/columns,ry=[.23,.22,.24,.235][row]*(.76+r(5)*.48);
-  drops.push({seed,x,y,rx,ry,birth,duration:Math.min(.48+r(6)*.1,.995-birth),satellite:false});
-  if(row<3){const sx=clamp(x+(r(7)<.5?-1:1)*(.23+r(8)*.19)/columns,.018,.982);drops.push({seed:seed+91,x:sx,y:y+.155+r(9)*.07,rx:(.09+r(10)*.16)/columns,ry:.025+r(11)*.045,birth:birth+.095,duration:.27,satellite:true});}
+// Hand-composed, interleaved origins. Birth order is independent of position.
+const ORIGINS=Object.freeze([
+ [.16,.19,.035],[.83,.73,.072],[.105,.53,.105],[.82,.12,.15],
+ [.30,.88,.181],[.61,.28,.235],[.055,.87,.29],[.94,.41,.35],
+ [.35,.075,.69],[.55,.80,.46],[.29,.39,.515],[.71,.94,.575],
+ [.49,.55,.625],[.965,.955,.395]
+]);
+// Fit the final coverage to the viewport once, rather than using a large
+// global dissolve. Assign each small sample cell to the closest ink shape.
+function fitCoverage(main,w,h){
+ const stepsX=Math.max(36,Math.ceil(w/24)),stepsY=Math.max(36,Math.ceil(h/24));
+ const shapes=main.map(d=>splatContour(d.seed%12).map(p=>Math.hypot(...p)));
+ const reach=main.map(()=>0),tau=Math.PI*2;
+ for(let j=0;j<=stepsY;j++)for(let i=0;i<=stepsX;i++){
+  const x=i/stepsX,y=j/stepsY;let best=-1,cost=Infinity;
+  for(let k=0;k<main.length;k++){
+   const d=main[k],dx=(x-d.x)*w/d.stretch,dy=(y-d.y)*h*d.stretch;
+   const q=((Math.atan2(dy,dx)+tau)%tau)/tau*shapes[k].length,idx=Math.floor(q);
+   const r=Math.max(.4,Math.min(shapes[k][idx],shapes[k][(idx+1)%shapes[k].length])-.012);
+   const need=Math.hypot(dx,dy)/(r*.955*1.48);
+   if(need<cost){cost=need;best=k;}
+  }
+  reach[best]=Math.max(reach[best],cost);
  }
- return drops;
+ // The margin covers the space between samples and the stamp's antialias rim.
+ const margin=Math.hypot(w/stepsX,h/stepsY)*.4;
+ return main.map((d,i)=>{const r=reach[i]*1.018+margin;return {...d,rx:r*d.stretch/w,ry:r/d.stretch/h};});
+}
+export function splatPlan(w,h){
+ const aspect=Math.sqrt(clamp(w/h,.62,1.65)),short=Math.min(w,h);
+ const main=fitCoverage(ORIGINS.map(([x,y,birth],i)=>{
+  const seed=i+1,r=n=>random(seed,n),delay=birth+(r(3)-.5)*.014;
+  return {seed,x:clamp(x+(r(1)-.5)*.032,.025,.975),y:clamp(y+(r(2)-.5)*.032,.025,.975),birth:delay,duration:.969+r(6)*.028-delay,stretch:aspect*(.80+r(4)*.40),satellite:false};
+ }),w,h);
+ const satellites=main.slice(0,12).map((d,i)=>{
+  const seed=d.seed+91,r=n=>random(seed,n),a=r(7)*Math.PI*2,dist=short*(.048+r(8)*.057),radius=short*(.012+r(10)*.025);
+  return {seed,x:clamp(d.x+Math.cos(a)*dist/w,.012,.988),y:clamp(d.y+Math.sin(a)*dist/h,.012,.988),rx:radius*(.8+r(11)*.45)/w,ry:radius*(.72+r(12)*.55)/h,birth:d.birth+.065+r(9)*.075,duration:.29+r(13)*.11,satellite:true};
+ });
+ return [...main,...satellites];
 }
 // Uneven, solid-centred shapes with rounded lobes and a few sharp ink fingers.
 export function splatContour(seed,count=144){
@@ -24,8 +52,13 @@ export function splatContour(seed,count=144){
   return [Math.cos(a)*radius,Math.sin(a)*radius];
  });
 }
-export function splatGrowth(drop,t){return smooth((t-drop.birth)/drop.duration)*1.48;}
-export function paperOpacity(t){return 1-smooth((t-.89)/.11);}
+export function splatGrowth(drop,t){
+ const p=clamp((t-drop.birth)/drop.duration,0,1);
+ // Grow gently but keep moving late; avoid a rapid mid-phase rush.
+ const u=clamp((p-.92)/.08,0,1),q=p>.92?.92+.08*(u+u*u-u*u*u):p;
+ return Math.pow(q,.82)*(.8+.2*q)*1.48;
+}
+export function paperOpacity(t){return 1-smooth((t-.975)/.025);}
 export function surfaceSize(w,h,dpr=1){const scale=Math.min(1.25,Math.max(1,dpr),Math.sqrt(1250000/(w*h)));return {width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale))};}
 function createStamp(seed){
  const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable');const pts=splatContour(seed);ctx.fillStyle='#000';
