@@ -42,7 +42,7 @@ const vertex=/* glsl */`
 const waterCommon=/* glsl */`
  uniform float t; varying vec2 v; varying vec3 world;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ float filmNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
  float fresnel(vec3 n,vec3 eye){return .02+.98*pow(1.-clamp(dot(n,eye),0.,1.),5.);}
 `;
@@ -51,18 +51,18 @@ export const verticalWater=waterCommon+/* glsl */`
   // v.y increases upwards. Positive time in the advected coordinate moves
   // the texture downwards. The warp is correlated along each narrow stream.
   float y=v.y+t*.24;
-  float warp=(noise2(vec2(v.x*20.,y*7.))-.5)*.009;
+  float warp=(filmNoise(vec2(v.x*20.,y*7.))-.5)*.009;
   float u=v.x+warp;
-  float ribbons=noise2(vec2(u*115.,y*4.));
-  float fine=noise2(vec2(u*290.,y*12.));
-  float run=noise2(vec2(u*46.,y*21.));
+  float ribbons=filmNoise(vec2(u*115.,y*4.));
+  float fine=filmNoise(vec2(u*290.,y*12.));
+  float run=filmNoise(vec2(u*46.,y*21.));
   float film=.45*ribbons+.35*fine+.20*run;
   float crest=pow(clamp((film-.32)*1.55,0.,1.),3.);
   vec3 n=normalize(vec3(-1.,(run-.5)*.10,(fine-ribbons)*.19));
   vec3 eye=normalize(cameraPosition-world);
   float f=fresnel(n,eye);
   float spec=pow(max(dot(n,normalize(eye+normalize(vec3(-.8,.9,.2)))),0.),24.);
-  float impact=exp(-v.y*28.)*(.5+.5*noise2(vec2(u*65.,t*2.)));
+  float impact=exp(-v.y*28.)*(.5+.5*filmNoise(vec2(u*65.,t*2.)));
   vec3 stone=vec3(.055,.065,.064)*( .80+.35*ribbons);
   vec3 c=mix(stone,vec3(.31,.36,.36),.12+f*.62);
   c+=vec3(.38,.43,.42)*(crest*.55+spec*.18+impact*.27);
@@ -72,10 +72,11 @@ export const verticalWater=waterCommon+/* glsl */`
  }
 `;
 export const poolWater=waterCommon+/* glsl */`
+ uniform float fallU; uniform float poolSpan;
  void main(){
   // Ripples originate near the right (waterfall) edge and decay across
   // the basin. Low amplitude normals, not moving stripes painted on water.
-  float d=(1.-v.x)*1.69;
+  float d=abs(v.x-fallU)*poolSpan;
   float p=d*31.-t*5.1+sin(v.y*17.+t*.62)*.55;
   float a=v.y*41.+v.x*6.-t*1.9;
   float b=v.x*26.-v.y*15.+t*1.3;
@@ -84,11 +85,11 @@ export const poolWater=waterCommon+/* glsl */`
   vec3 eye=normalize(cameraPosition-world);
   float f=fresnel(n,eye);
   float spec=pow(max(dot(n,normalize(eye+normalize(vec3(-.28,1.,.22)))),0.),75.);
-  float cloud=noise2(vec2(v.x*5.,v.y*7.));
+  float cloud=filmNoise(vec2(v.x*5.,v.y*7.));
   vec3 bed=mix(vec3(.041,.052,.051),vec3(.063,.078,.075),cloud);
   vec3 reflected=vec3(.30,.34,.34)+vec3(.11)*smoothstep(.15,.9,reflect(-eye,n).y);
   vec3 c=mix(bed,reflected,f)+vec3(.34,.37,.36)*spec*.32;
-  float foam=exp(-d*20.)*noise2(vec2(v.y*85.,t*2.));
+  float foam=exp(-d*20.)*filmNoise(vec2(v.y*85.,t*2.));
   c+=vec3(.18,.21,.20)*foam;
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
@@ -182,8 +183,8 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
   }
   ctx.putImageData(im,0,0);return material('MeshStandardMaterial',{map:texture(c),roughness:.56});
  }
- function waterPlane(w,h,fragment,x,y,z,rx,ry){
-  const m=material('ShaderMaterial',{uniforms:{t:{value:0}},vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide,toneMapped:true});
+ function waterPlane(w,h,fragment,x,y,z,rx,ry,uniforms={}){
+  const m=material('ShaderMaterial',{uniforms:{t:{value:0},...uniforms},vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide,toneMapped:true});
   const o=mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);o.userData.kind='water-effect';water.push(o);return o;
  }
  if(room===0){
@@ -212,8 +213,9 @@ export function addAtriumFeatures({T,group,room,add,renderer}){
    add(p.w-.196,.025,.012,p.x,.1875,p.z+side*(p.d/2-.092),darkStone,'wall');
   }
   add(.21,.09,p.d-.20,face-.02,waterHeight+.12,p.z,trim,'wall');
-  waterPlane(span,waterHeight-surface,verticalWater,face-.008,(waterHeight+surface)/2,p.z,0,-Math.PI/2);
-  waterPlane(p.w-.196,p.d-.196,poolWater,p.x,surface,p.z,-Math.PI/2,0);
+  const fallX=face-.008,waterWidth=p.w-.196;
+  waterPlane(span,waterHeight-surface,verticalWater,fallX,(waterHeight+surface)/2,p.z,0,-Math.PI/2);
+  waterPlane(waterWidth,p.d-.196,poolWater,p.x,surface,p.z,-Math.PI/2,0,{fallU:{value:.5+(fallX-p.x)/waterWidth},poolSpan:{value:waterWidth}});
   const wash=new T.PointLight(0xd8ebe6,1.6,6,2);wash.position.set(3.4,2.9,p.z);group.add(wash);
 
   const potMat=material('MeshStandardMaterial',{color:0x99978b,roughness:.91});
