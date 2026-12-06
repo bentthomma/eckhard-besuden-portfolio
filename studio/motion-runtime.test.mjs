@@ -60,3 +60,12 @@ test('grid reflow animates surviving visible tiles from previous positions',()=>
  const before=captureGrid(grid);a.left=120;a.top=70;b.parentNode=null;grid.children=[a];moveGrid(grid,before);
  assert.equal(a.animations.length,1);assert.equal(a.animations[0].frames[0].translate,'-110px -30px');assert.equal(b.animations.length,0);cancelEffect(a)
 });
+
+test('floating panel reverses from rendered state and rejects stale completion',async()=>{
+ const {setFloatingPanel}=await import('./design-motion.mjs');
+ const n=new Node({hidden:true});n.setAttribute=()=>{};
+ const first=setFloatingPanel(n,true);assert.equal(n.hidden,false);assert.equal(n.inert,false);
+ n.renderOpacity=.5;const close=setFloatingPanel(n,false);assert.ok(first.cancelled);assert.equal(n.inert,true);assert.equal(close.frames[0].opacity,'0.5');
+ n.renderOpacity=.3;const again=setFloatingPanel(n,true);assert.ok(close.cancelled);assert.equal(again.frames[0].opacity,'0.3');close.onfinish();assert.equal(n.hidden,false);again.onfinish();assert.equal(n.hidden,false);
+ setFloatingPanel(n,false,{animate:false});assert.equal(n.hidden,true);assert.equal(n.inert,true)
+});

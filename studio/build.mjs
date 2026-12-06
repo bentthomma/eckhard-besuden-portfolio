@@ -58,7 +58,7 @@ await write('dist/preview/v2/walk.mjs',walk);
 for(const f of ['walk-core.mjs','walk.css'])await cp('walk-v2/'+f,'dist/preview/v2/'+f);
 await write('dist/preview/v2/walk.css',await read('walk-v2/walk.css')+'\n.dock.has-studio-access{max-width:calc(100vw - 16px)} .dock.has-studio-access button{padding-inline:clamp(6px,1.8vw,16px)} #pilot-studio-link span{color:#84633e}\n');
 for(const f of ['walk.mjs','walk-core.mjs','walk.css'])await rm('dist/'+f,{force:true});
-for(const f of ['catalog-core.mjs','data.mjs','app.mjs','style.css','preview-bridge.mjs','pill-v9.mjs','motion.mjs','calendar-ui.mjs','access.css','access-ui.mjs','access-nav.mjs','events-client.mjs'])await cp('studio/'+f,'dist/studio/'+f);
+for(const f of ['catalog-core.mjs','data.mjs','app.mjs','style.css','preview-bridge.mjs','pill-v9.mjs','motion.mjs','calendar-ui.mjs','design-tokens.css','design-motion.mjs','access.css','access-ui.mjs','access-nav.mjs','events-client.mjs'])await cp('studio/'+f,'dist/studio/'+f);
 await mkdir('dist/studio/vendor',{recursive:true});
 await cp('node_modules/fullcalendar/index.global.min.js','dist/studio/vendor/fullcalendar.js');
 await cp('node_modules/@fullcalendar/core/locales/de.global.min.js','dist/studio/vendor/fullcalendar-de.js');

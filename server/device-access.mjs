@@ -1,4 +1,4 @@
-import {CODE,PIN,UUID,digest,newCode,newToken,deriveInvitationKey,invitationPinHash,devicePinHash,hardenPin,pinCandidates,personName,DEVICE_COOKIE,ENROL_COOKIE,namedToken,namedCookie,cookie,publicSession} from './access-core.mjs';
+import {CODE,PIN,UUID,digest,newCode,newToken,deriveInvitationKey,invitationPinHash,devicePinHash,hardenPin,pinCandidates,personName,DEVICE_COOKIE,ENROL_COOKIE,namedToken,namedCookie,cookie,appendCookies,publicSession} from './access-core.mjs';
 const DAY=86400,deviceAge=365*DAY,sessionAge=365*DAY;
 const activeDevice="revoked_at IS NULL AND expires_at>now()";
 const out=(res,status,data)=>res.status(status).json(data);
@@ -26,7 +26,7 @@ export async function deviceAction(req,res,sql,op,b,info){
   // challenge issuance. An unrelated authenticated session grants nothing here.
   const rows=await sql.query("WITH candidate AS MATERIALIZED (SELECT id,key_hash,((pin_version=1 AND pin_hash=$2) OR (pin_version=2 AND pin_hash=$3)) AS matched FROM studio_access.person_invites WHERE key_hash=$1 AND enabled AND attempts<5 FOR UPDATE), attempt AS (UPDATE studio_access.person_invites i SET attempts=CASE WHEN c.matched THEN 0 ELSE i.attempts+1 END,pin_hash=CASE WHEN c.matched THEN $3 ELSE i.pin_hash END,pin_version=CASE WHEN c.matched THEN 2 ELSE i.pin_version END FROM candidate c WHERE i.id=c.id RETURNING i.id,i.key_hash,c.matched), challenge AS (INSERT INTO studio_access.enrollment_challenges(token_hash,invite_id,expires_at,invite_key_hash) SELECT $4,id,now()+interval '10 minutes',key_hash FROM attempt WHERE matched RETURNING invite_id) SELECT invite_id FROM challenge",[digest(b.linkKey),p.legacy,p.strong,digest(token)]);
   if(!rows.length)return bad(res,401,'PIN falsch oder Einladung gesperrt. Bitte bei Ben melden, falls es nicht klappt.');
-  res.setHeader('Set-Cookie',namedCookie(ENROL_COOKIE,token,600));return out(res,200,{next:'device-pin'})
+  appendCookies(res,namedCookie(ENROL_COOKIE,token,600));return out(res,200,{next:'device-pin'})
  }
  if(op==='enrol-finish'){
   const challenge=credential(req,ENROL_COOKIE);
@@ -36,7 +36,7 @@ export async function deviceAction(req,res,sql,op,b,info){
   // Lock the invitation and challenge so disabling an invitation prevents an unfinished enrolment.
   const rows=await sql.query("WITH eligible AS MATERIALIZED (SELECT c.token_hash,c.invite_id FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND c.invite_key_hash=i.key_hash FOR UPDATE OF c,i), used AS (UPDATE studio_access.enrollment_challenges c SET used_at=now() FROM eligible e WHERE c.token_hash=e.token_hash RETURNING c.invite_id), dev AS (INSERT INTO studio_access.connected_devices(invite_id,key_hash,pin_hash,device,browser,network_prefix,network_seen_at,expires_at,pin_version) SELECT invite_id,$2,$3,$4,$5,$6,now(),now()+($8::bigint*interval '1 second'),2 FROM used RETURNING id), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at,device_id) SELECT $7,'artist',$4,$5,$6,now(),now()+($9::bigint*interval '1 second'),id FROM dev RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'device_enrolled',id FROM issued) SELECT * FROM issued",[digest(challenge),digest(key),verifier,info.device,info.browser,info.network,digest(token),deviceAge,sessionAge]);
   if(!rows.length)return bad(res,409,'Einladung abgelaufen oder abgeschaltet. Bitte erneut öffnen.');
-  res.setHeader('Set-Cookie',[namedCookie(ENROL_COOKIE,'',0),namedCookie(DEVICE_COOKIE,key,deviceAge),cookie(token,sessionAge)]);
+  appendCookies(res,namedCookie(ENROL_COOKIE,'',0),namedCookie(DEVICE_COOKIE,key,deviceAge),cookie(token,sessionAge));
   return out(res,200,publicSession(rows[0]))
  }
  if(op==='device-unlock'){
@@ -45,7 +45,7 @@ export async function deviceAction(req,res,sql,op,b,info){
   const rows=await sql.query("WITH candidate AS MATERIALIZED (SELECT id,((pin_version=1 AND pin_hash=$2) OR (pin_version=2 AND pin_hash=$3)) AS matched FROM studio_access.connected_devices WHERE key_hash=$1 AND "+activeDevice+" AND attempts<5 FOR UPDATE), attempt AS (UPDATE studio_access.connected_devices d SET attempts=CASE WHEN c.matched THEN 0 ELSE d.attempts+1 END,pin_hash=CASE WHEN c.matched THEN $3 ELSE d.pin_hash END,pin_version=CASE WHEN c.matched THEN 2 ELSE d.pin_version END,last_seen=CASE WHEN c.matched THEN now() ELSE d.last_seen END,network_prefix=CASE WHEN c.matched THEN $5 ELSE d.network_prefix END,network_seen_at=CASE WHEN c.matched THEN now() ELSE d.network_seen_at END FROM candidate c WHERE d.id=c.id RETURNING d.id,d.device,d.browser,d.expires_at,c.matched), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at,device_id) SELECT $4,'artist',device,browser,$5,now(),LEAST(expires_at,now()+($6::bigint*interval '1 second')),id FROM attempt WHERE matched RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'device_unlocked',id FROM issued) SELECT * FROM issued",[digest(key),p.legacy,p.strong,digest(token),info.network,sessionAge]);
   if(!rows.length)return bad(res,401,'Geräte-PIN falsch oder Gerät gesperrt. Bei Bedarf erneut verbinden.');
   const age=Math.max(0,Math.min(sessionAge,Math.floor((Date.parse(rows[0].expires_at)-Date.now())/1000)));
-  res.setHeader('Set-Cookie',cookie(token,age));return out(res,200,publicSession(rows[0]))
+  appendCookies(res,cookie(token,age));return out(res,200,publicSession(rows[0]))
  }
  return bad(res,404,'Unbekannte Aktion.');
 }

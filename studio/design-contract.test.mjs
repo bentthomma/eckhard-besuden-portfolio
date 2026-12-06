@@ -102,14 +102,15 @@ test('compact reveals are bounded and cancelled before dialog close',()=>{
 });
 
 test('pilot navigation never drops its authenticated path during normal routing',()=>{assert.match(js,/studioHome=accessPilot\?"\/atelier\/":"\/"/);assert.match(js,/next==="works"\?studioHome/);assert.match(js,/selected==="works"\?studioHome/)});
-test('access secrets are never embedded in public invite page',()=>{const p=readFileSync('studio/access-invite.html','utf8');assert.match(p,/type="password"/);assert.doesNotMatch(p,/[a-f0-9]{64}/);const nav=readFileSync('studio/access-nav.mjs','utf8');assert.match(nav,/op=session/);assert.match(nav,/button.hidden=!\(data\?\.authenticated\|\|data\?\.registered\)/)});
+test('access secrets are never embedded in public invite page',()=>{const p=readFileSync('studio/access-invite.html','utf8');assert.match(p,/type="password"/);assert.doesNotMatch(p,/[a-f0-9]{64}/);const nav=readFileSync('studio/access-nav.mjs','utf8');assert.match(nav,/op=session/);assert.match(nav,/button.hidden=!\(data\?\.authenticated\|\|data\?\.registered\|\|data\?\.ownerRemembered\)/)});
 
 test('authenticated calendar uses central API and explicit publication text',()=>{assert.match(js,/if\(!accessPilot\)\{state=await mutate/);assert.match(js,/eventRequest\(\{\.\.\.action,expectedRevision:expected/);assert.match(html,/id="event-publish-note"/)});
 test('native V1 tools row has equal controls and collapsed extra filters',()=>{assert.match(html,/class="tools dock-search-row"/);assert.match(html,/id="dock-advanced"/);assert.match(css,/\.dock-search-panel \.tools input#search,\.dock-search-panel \.tools select\{width:0;min-width:0;max-width:none;flex:1/)});
 
-test('search reveal is the V1 200ms lift without height morphing',()=>{assert.match(js,/dockSearchAnimation\?\.cancel\(\)/);assert.match(js,/translateX\(-50%\) translateY\(9px\)/);assert.match(css,/font:14px StudioV1Search,Arial,sans-serif/)});
+test('search reveal is the V1 200ms lift without height morphing',()=>{assert.match(js,/dockSearchAnimation=setFloatingPanel\(panel,open/);assert.match(js,/translateX\(-50%\) translateY\(9px\)/);assert.match(css,/font:14px StudioV1Search,Arial,sans-serif/)});
 
 test('device onboarding requires invitation PIN followed by a personal device PIN',()=>{const h=readFileSync('studio/access-invite.html','utf8'),ui=readFileSync('studio/access-ui.mjs','utf8');assert.match(h,/id="device-setup"/);assert.match(h,/id="device-confirm"/);assert.match(ui,/accessRequest\('enrol-start'/);assert.match(ui,/accessRequest\('enrol-finish'/);assert.match(ui,/accessRequest\('device-unlock'/);assert.match(ui,/V1\+'\/#einladung='/)});
+
 test('invitation creation clears errors without displaying fallback error and preserves credentials before refresh',()=>{
  const u=readFileSync('studio/access-ui.mjs','utf8'),h=readFileSync('studio/access-owner.html','utf8');
  assert.match(u,/e==null\?'':e.message\|\|'Bitte erneut versuchen\.'/);
@@ -141,4 +142,48 @@ test('device list refresh is bounded, visibility-aware and does not re-enter the
  assert.match(u,/if\(document.hidden\)stopOwnerRefresh/);
  assert.match(u,/if\(next==='access-connected'\)\{connected\(\);return\}/);
  assert.match(u,/confirmPin:\$\('device-confirm'\)\.value/);
+});
+
+test('administrator enrollment isolation, remembered PIN and explicit recovery are preserved',()=>{
+ const u=readFileSync('studio/access-ui.mjs','utf8'),s=readFileSync('server/access-service.mjs','utf8'),d=readFileSync('server/device-access.mjs','utf8');
+ assert.match(u,/role==='owner'\?'owner-session':'session'/);
+ assert.match(u,/role==='owner'&&!recovery&&!key&&!ownerRemembered/);
+ assert.match(s,/ownerKeyCookie\(link,365\*DAY\)/);
+ assert.match(s,/appendCookies\(res,ownerCookie\(token,maxAge\)\)/);
+ assert.match(s,/FROM admitted WHERE NOT matched/);
+ assert.match(d,/appendCookies\(res,namedCookie\(ENROL_COOKIE,'',0\),namedCookie\(DEVICE_COOKIE,key,deviceAge\),cookie\(token,sessionAge\)\)/);
+ assert.match(u,/accessRequest\('logout',\{role:'owner'\}\)/);
+});
+
+test('final access modal stages the two PIN inputs without weakening server verification',()=>{
+ const h=readFileSync('studio/access-invite.html','utf8'),u=readFileSync('studio/access-ui.mjs','utf8'),n=readFileSync('studio/access-nav.mjs','utf8');
+ assert.match(h,/id="device-choose" class="pin-phase"/);
+ assert.match(h,/id="device-repeat" class="pin-phase" hidden/);
+ assert.match(u,/if\(devicePhase==='choose'\)\{if\(PIN.test\(pin\)\)setDevicePhase\('repeat'\);return\}/);
+ assert.match(u,/confirmPin:\$\('device-confirm'\)\.value/);
+ assert.match(n,/done.onclick=async e=>/);
+ assert.match(u,/if\(disposed\|\|stage===id\)return/);
+ assert.match(u,/all.filter\(d=>d.invite_id===i.id\)/)
+});
+test('public gallery preserves tile identity on filter changes and retains unchanged projections',()=>{
+ const g=readFileSync('gallery-v2/gallery.js','utf8'),s=readFileSync('gallery-v2/spatial-gallery.mjs','utf8');
+ const part=g.slice(g.indexOf('function filter(){'),g.indexOf('function frameGeometry(){'));
+ assert.doesNotMatch(part,/gallery.replaceChildren/);
+ assert.match(part,/prior.get\(key\)/);
+ assert.match(part,/next.every\(\(w,i\)=>workKey\(w\)===workKey\(view\[i\]\)\)/);
+ assert.match(g,/watchArt\(im,b.dataset.key/);
+ assert.match(s,/workKey\(w\)===workKey\(works\[i\]\)/)
+});
+
+test('owner settings entry requires authenticated owner role and draft flush',()=>{
+ assert.match(html,/id="manage-access" class="action-row" href="\/zugang\/" hidden/);
+ assert.match(js,/by\("manage-access"\).hidden=access.role!=="owner"/);
+ assert.match(js,/by\("manage-access"\).addEventListener\("click",async e=>\{e.preventDefault\(\);if\(!await flush\(\)\)return/);
+});
+
+test('remembered administrator with expired session returns to owner PIN, not artist enrollment',()=>{
+ const n=readFileSync('studio/access-nav.mjs','utf8'),s=readFileSync('server/access-service.mjs','utf8');
+ assert.match(n,/else if\(session\?\.ownerRemembered\)location.assign\('\/zugang\/'\)/);
+ assert.match(s,/if\(await rememberedOwner\(req,sql\)\)return redirect\(res,'\/zugang\/'\)/);
+ assert.match(s,/if\(op==='manage'\)\{\s*if\(row\?\.role!=='owner'\)return error/);
 });

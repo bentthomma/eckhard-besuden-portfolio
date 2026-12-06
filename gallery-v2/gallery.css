@@ -1,3 +1,4 @@
+@import url('/studio/design-tokens.css');
 /* Original Collletttivo WOFF2 files, SIL OFL 1.1. */
 @font-face{font-family:Ortica;src:url('/assets/fonts/collletttivo/OrticaLinear-Light.woff2') format('woff2');font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:Ortica;src:url('/assets/fonts/collletttivo/OrticaLinear-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -262,3 +263,10 @@ html.space-fullscreen body{height:100dvh;overflow:hidden;overscroll-behavior:non
 @media(hover:hover){.gallery-dock .dock-button:hover,.gallery-dock #space-reset:hover,.gallery-dock .language:hover,.gallery-dock #spatial-banner .instagram:hover{background:var(--dock-selection)}}
 @media(max-width:650px){.gallery-dock .dock-expand{padding:14px 11px;gap:8px;border-radius:22px}}
 @media(max-height:430px){.gallery-dock .dock-expand{padding:10px 11px;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))}}
+
+:root{--paper:var(--bes-paper);--ink:var(--bes-ink);--muted:var(--bes-muted);--line:var(--bes-line);--motion-ease:var(--bes-ease)}
+.wall[hidden]{display:none!important}
+.gallery-dock .dock-pill{transition:width var(--bes-sheet) var(--bes-ease)}
+.gallery-dock #pilot-studio-link:not([hidden]){animation:bes-studio-in var(--bes-cross) var(--bes-ease) both}
+@keyframes bes-studio-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gallery-dock .dock-pill{transition:none!important}.gallery-dock #pilot-studio-link{animation:none!important}}
