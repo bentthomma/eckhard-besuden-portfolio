@@ -123,3 +123,76 @@ test('optional feature atlas is small, padded and linearly decodable at every fi
  }
  for(const id of ['central-wall','waterfall-back'])assert(FEATURE_FACES.every(f=>a.regions[id+':'+f]));
 });
+
+ // This is a separate real WebGL fixture, not a gallery screenshot or a
+ // synthetic claim about photorealism. CI installs Chromium before tests.
+test('WebGL feature material decodes oriented light fields and preserves source materials',{timeout:60000},async context=>{
+ const {existsSync}=await import('node:fs');
+ const {readFile}=await import('node:fs/promises');
+ let chromium;try{({chromium}=await import('playwright'))}catch(e){if(process.env.CI)throw e;context.skip('Playwright not installed locally');return;}
+ if(!existsSync(chromium.executablePath())&&!process.env.CI){context.skip('Chromium not installed locally');return;}
+ const {default:sharp}=await import('sharp');
+ const png=await sharp({create:{width:2,height:2,channels:3,background:{r:128,g:128,b:128}}}).png().toBuffer();
+ const field=(u,v,values)=>({u,v,us:[-.75,.75],vs:[-.75,.75],values});
+ const fields={
+  'fixture:front':field('x','y',[.25,.25,1.15,1.15]),
+  'fixture:back':field('x','y',[.5,.5,.5,.5]),
+  'fixture:left':field('z','y',[.65,.65,.65,.65]),
+  'fixture:right':field('z','y',[.65,.65,.65,.65]),
+  'fixture:top':field('x','z',[.9,.9,.9,.9])
+ };
+ const pack={albedo:'pixel.png',normal:'pixel.png',roughness:'pixel.png'};
+ const manifest={version:2,range:LIGHT_RANGE,lightPath:'pixel.png',layout:atlasLayout(),materials:{stone:pack,plaster:pack},ranges:[{featureFields:fields}]};
+ const modules={
+  '/museum-materials.mjs':new URL('./museum-materials.mjs',import.meta.url),
+  '/museum-light.mjs':new URL('./museum-light.mjs',import.meta.url),
+  '/walk-core.mjs':new URL('./walk-core.mjs',import.meta.url),
+  '/vendor/three.module.min.js':new URL('../node_modules/three/build/three.module.min.js',import.meta.url),
+  '/vendor/three.core.min.js':new URL('../node_modules/three/build/three.core.min.js',import.meta.url)
+ };
+ let browser;const errors=[];
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const page=await browser.newPage({viewport:{width:128,height:128},deviceScaleFactor:1});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+  await page.route('http://museum.test/**',async route=>{
+   const path=new URL(route.request().url()).pathname;
+   if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0;background:black}</style>'});
+   if(path==='/architecture.json')return route.fulfill({json:manifest});
+   if(path==='/pixel.png')return route.fulfill({contentType:'image/png',body:png});
+   if(modules[path])return route.fulfill({contentType:'text/javascript',body:await readFile(modules[path])});
+   return route.fulfill({status:404,body:'Not found'});
+  });
+  await page.goto('http://museum.test/');
+  const result=await page.evaluate(async()=>{
+   const T=await import('/vendor/three.module.min.js'),{loadMuseumMaterials}=await import('/museum-materials.mjs');
+   const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(128,128,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+   document.body.append(renderer.domElement);
+   const museum=await loadMuseumMaterials(renderer),source=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,emissive:0x0f0f0f});
+   const textureBefore=renderer.info.memory.textures,missing=museum.featureMaterial('absent',source),textureAfterMissing=renderer.info.memory.textures;
+   const material=museum.featureMaterial('fixture',source);
+   if(!material)throw Error('Feature material missing');
+   const textureAfter=renderer.info.memory.textures,scene=new T.Scene(),camera=new T.OrthographicCamera(-1.25,1.25,1.25,-1.25,.1,20),mesh=new T.Mesh(new T.BoxGeometry(2,2,.3),material);
+   scene.add(mesh);
+   const gl=renderer.getContext(),pixel=(x,y)=>{const a=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a]};
+   const shot=(x,y,z)=>{camera.position.set(x,y,z);camera.lookAt(0,0,0);renderer.render(scene,camera);return{bottom:pixel(64,32),top:pixel(64,96),center:pixel(64,64),png:renderer.domElement.toDataURL('image/png').split(',')[1]}};
+   const front=shot(0,0,5),back=shot(0,0,-5),side=shot(5,0,0);
+   const sourceUntouched=source.isMeshStandardMaterial&&source.color.getHex()===0xffffff&&source.roughness===.8&&source.emissive.getHex()===0x0f0f0f;
+   const originalToneMapping=renderer.toneMapping===T.ACESFilmicToneMapping&&renderer.toneMappingExposure===1.06;
+   material.dispose();museum.dispose();mesh.geometry.dispose();source.dispose();renderer.dispose();
+   return{front,back,side,sourceUntouched,originalToneMapping,missing:missing===null,textureBefore,textureAfterMissing,textureAfter};
+  });
+  assert.deepEqual(errors,[]);
+  assert(result.missing&&result.sourceUntouched&&result.originalToneMapping);
+  assert.equal(result.textureBefore,result.textureAfterMissing);
+  assert.equal(result.textureAfter,result.textureBefore+1);
+  assert(result.front.top[0]>result.front.bottom[0]+30,'front gradient must be visible');
+  assert(Math.abs(result.back.top[0]-result.back.bottom[0])<=2,'rear field must be uniform');
+  assert(result.side.center[0]>result.back.center[0]+5,'side field must be selected by world normal');
+  for(const p of [result.front.top,result.front.bottom,result.back.center,result.side.center])assert(Math.max(...p.slice(0,3))-Math.min(...p.slice(0,3))<=2&&p[0]>0&&p[0]<255);
+  console.log('VISUAL_V44_FEATURE_FRONT:'+result.front.png);
+  console.log('VISUAL_V44_FEATURE_BACK:'+result.back.png);
+  console.log('V44 feature WebGL RGB: '+JSON.stringify({frontTop:result.front.top,frontBottom:result.front.bottom,back:result.back.center,side:result.side.center,extraTextures:result.textureAfter-result.textureBefore}));
+ }finally{await browser?.close()}
+});

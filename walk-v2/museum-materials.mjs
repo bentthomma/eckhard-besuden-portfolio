@@ -138,7 +138,9 @@ diffuseColor.rgb=museumShoulder(diffuseColor.rgb);`);
   if(!featureAtlas){const fields=Object.assign({},...data.ranges.map(r=>r.featureFields||{}));featureAtlas=packFeatureFields(fields,data.range);}
   if(!featureAtlas||FEATURE_FACES.some(f=>!featureAtlas.regions[id+':'+f]))return null;
   if(!featureTexture){featureTexture=new T.DataTexture(featureAtlas.pixels,featureAtlas.width,featureAtlas.height,T.RGBAFormat,T.UnsignedByteType);featureTexture.colorSpace=T.NoColorSpace;featureTexture.minFilter=featureTexture.magFilter=T.LinearFilter;featureTexture.generateMipmaps=false;featureTexture.needsUpdate=true;renderer.initTexture(featureTexture);}
-  const material=featureMaterialFor(T,featureAtlas,featureTexture,id,source);if(material)featureMaterials.add(material);return material;
+  const material=featureMaterialFor(T,featureAtlas,featureTexture,id,source);
+  if(material){featureMaterials.add(material);const forget=()=>{featureMaterials.delete(material);material.removeEventListener('dispose',forget)};material.addEventListener('dispose',forget);}
+  return material;
  }
  function dispose(){featureTexture?.dispose();for(const m of featureMaterials)m.dispose();featureMaterials.clear();light.dispose();for(const p of Object.values(packs))for(const t of Object.values(p))t.dispose();for(const m of materials.values())m.dispose();for(const g of geometries)g.dispose();}
  return{surface,featureMaterial,dispose,manifest:data};
