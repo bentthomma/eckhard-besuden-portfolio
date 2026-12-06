@@ -66,10 +66,15 @@ test('wall, pool and seats retain their navigation extents and seat metadata',()
  assert.equal(water.length,2);
  const pool=water.find(o=>o.rotation.x<0),falls=water.find(o=>o.rotation.y<0);
  near(bounds(pool).min.y,bounds(falls).min.y);
+ near(pool.material.uniforms.fallU.value,.5+(falls.position.x-pool.position.x)/pool.material.uniforms.poolSpan.value);
  for(const o of water){box=bounds(o);assert.ok(box.min.x>=p.x-p.w/2-1e-5&&box.max.x<=p.x+p.w/2+1e-5);assert.ok(box.min.z>=p.z-p.d/2-1e-5&&box.max.z<=p.z+p.d/2+1e-5)}
  for(const b of ATRIUM.benches.filter(b=>b.room===0)){
   const seat=hits.find(o=>o.userData.seat===b);assert.ok(seat);assert.equal(seat.userData.kind,'seat');
-  box=bounds(seat);near(box.max.y,.495);near(box.min.x,b.x-b.w/2);near(box.max.z,b.z+b.d/2);
+  box=bounds(seat);near(box.max.y,.495);near(box.min.y,.38);near(box.min.x,b.x-b.w/2);near(box.max.x,b.x+b.w/2);near(box.min.z,b.z-b.d/2);near(box.max.z,b.z+b.d/2);
+  assert.notEqual(seat.geometry,geometry);assert.ok(seat.geometry.attributes.position.count>24);
+  const normals=seat.geometry.attributes.normal;
+  for(let i=0;i<normals.count;i++)near(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i)),1);
+  assert.ok(Array.from(normals.array).some(v=>Math.abs(v)>.1&&Math.abs(v)<.99));
  }
  const instanced=group.children.filter(o=>o.isInstancedMesh);
  assert.equal(instanced.length,2*ATRIUM.plants.length);
