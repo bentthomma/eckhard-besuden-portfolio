@@ -46,7 +46,7 @@ export function guidanceCue(position,yaw,fov,aspect,guide,subject,context={},was
   const arrived=guide.distance<.45;
   const routeBearing=guide.distance>.02?bearing(position,yaw,guide.next):null;
   const eye=finiteXZ(context.viewPosition)?context.viewPosition:position;
-  const visible=subjectInView(eye,yaw,fov,aspect,subject,Number.isFinite(context.pitch)?context.pitch:0,wasExhibit?.98:.90);
+  const visible=subjectInView(eye,yaw,Number.isFinite(context.viewFov)?context.viewFov:fov,aspect,subject,Number.isFinite(context.pitch)?context.pitch:0,wasExhibit?.98:.90);
   const near=guide.distance<=(wasExhibit?3:2.5);
   if(visible&&(arrived||(near&&Math.abs(routeBearing)>=(wasExhibit?45:60)))){
     return{mode:'exhibit',angle:bearing(eye,yaw,subject),routeBearing};
@@ -143,8 +143,9 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     const index=DESTINATIONS.findIndex(d=>d.id===active);
     select(DESTINATIONS[(index+offset+DESTINATIONS.length)%DESTINATIONS.length].id);
   }
-  root.querySelector('#compass-prev').addEventListener('click',()=>{if(actionable())cycle(-1)});
-  root.querySelector('#compass-next').addEventListener('click',()=>{if(actionable())cycle(1)});
+  const prev=root.querySelector('#compass-prev'),next=root.querySelector('#compass-next');
+  prev.addEventListener('click',()=>{if(actionable())cycle(-1)});
+  next.addEventListener('click',()=>{if(actionable())cycle(1)});
   readout.addEventListener('click',()=>{if(actionable())navigate(active)});
   // Left/right on a focused HUD control select destinations rather than
   // propagating into the gallery's global arrow-key camera controls.
@@ -206,6 +207,9 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     lookActive=context.lookActive===true;
     const initializing=doc.documentElement.classList.contains('gallery-intro-running');
     if(root.inert!==initializing)root.inert=initializing;
+    const unavailable=looking();
+    data(root,'lookActive',String(unavailable));
+    for(const button of [prev,readout,next,...buttons.values()])attr(button,'aria-disabled',String(unavailable));
     fitHeader();
     // ResizeObserver/window resize/font readiness invalidates measured bounds.
     // Do not force a layout read after the previous frame's DOM mutations.
@@ -251,7 +255,10 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     const packed=layoutMarks(positions,width);
     for(const m of positions){
       const b=buttons.get(m.id),p=packed.get(m.id);
-      if(!p.visible&&m.focused&&actionable())readout.focus({preventScroll:true});
+      // Preserve keyboard focus even when a fast free-look rotation hides a
+      // previously focused marker. The stable readout remains non-actionable
+      // until the shared input controller has released mouse look.
+      if(!p.visible&&m.focused&&!root.inert)readout.focus({preventScroll:true});
       const returning=b.hidden&&p.visible;
       if(b.hidden===p.visible)b.hidden=!p.visible;
       if(returning&&!m.selected&&!root.inert&&view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches===false){
