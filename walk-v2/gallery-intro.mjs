@@ -15,14 +15,14 @@ export function galleryIntro({stage,request,reduced,audio,onFinish=()=>{}}){
  let active=true,start=null,pausedAt=null,state=genesisState(0,reduced.matches),lastPhase='';
  function themeReady(){document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f0efeb')}
  function finish(){if(!active)return;active=false;themeReady();root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint']){body.style.removeProperty('--intro-'+key);delete body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]}
- body.dataset.intro='done';body.dataset.introProgress='1.0000';skip.hidden=true;document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);skip.removeEventListener('click',finish);audio?.finish();onFinish();request()}
+ body.dataset.intro='done';body.dataset.introProgress='1.0000';skip.hidden=true;document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);skip.removeEventListener('click',finish);audio?.finish(!state.done);onFinish();request()}
  function visibility(){if(document.hidden){pausedAt=performance.now();audio?.pause()}else{if(pausedAt!==null&&start!==null)start+=performance.now()-pausedAt;pausedAt=null;audio?.resume();request()}}
  function motionChange(){if(start!==null&&active){start=performance.now();state=genesisState(0,reduced.matches);request()}}
- function begin(now){if(!active||start!==null)return;start=now;root.hidden=false;skip.hidden=false;body.classList.add('gallery-intro-running');skip.addEventListener('click',finish);document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
+ function begin(now){if(!active||start!==null)return;start=now;audio?.begin();root.hidden=false;skip.hidden=false;body.classList.add('gallery-intro-running');skip.addEventListener('click',finish);document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
  function frame(now){if(!active||start===null)return false;state=genesisState(now-start,reduced.matches);if(state.done){finish();return false}
  title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint']){body.style.setProperty('--intro-'+key,String(state[key]));body.dataset['genesis'+key[0].toUpperCase()+key.slice(1)]=state[key]>0?'visible':'hidden'}
  if(lastPhase!==state.phase){lastPhase=state.phase;const labels={seed:'INITIALIZING ENVIRONMENT',construct:'CONSTRUCTING GALLERY',resolve:'RESOLVING ENVIRONMENT',interface:'CALIBRATING INTERFACE'};status.textContent=labels[state.phase];if(state.phase==='construct'||state.phase==='interface')audio?.setPhase(state.phase)}
- const q=Math.min(1,(now-start)/(reduced.matches?REDUCED_GENESIS_END:GENESIS_END));progress.style.transform='scaleX('+q+')';root.dataset.phase=state.phase;body.dataset.intro=state.phase;body.dataset.introProgress=q.toFixed(4);return true}
+ const q=Math.min(1,(now-start)/(reduced.matches?REDUCED_GENESIS_END:GENESIS_END));progress.style.transform='scaleX('+q+')';document.getElementById('genesis-percent').textContent=String(Math.floor(q*100)).padStart(2,'0')+'%';root.dataset.phase=state.phase;body.dataset.intro=state.phase;body.dataset.introProgress=q.toFixed(4);return true}
  return{begin,frame,finish,get active(){return active},get state(){return state}};
 }
 // Material reveal is no longer needed. Keep the identity wrapper for the
