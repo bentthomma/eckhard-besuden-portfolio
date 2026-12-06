@@ -54,3 +54,13 @@
 .gallery-intro-running .top{opacity:var(--intro-top,0)}
 .gallery-intro-running :is(.hint,.focus,.walk-stop,.guide){opacity:var(--intro-hint,0)}
 @media(max-height:480px){.genesis-caption{margin-top:14px}}
+
+/* V3.10: prevent CSS transition leakage and click-through before Genesis is ready. */
+html.gallery-intro-running .gallery-nav,html.gallery-intro-running .top,html.gallery-intro-running #museum :is(.hint,.focus,.walk-stop,.guide){transition:none!important;animation:none!important;pointer-events:none!important}
+html.gallery-intro-running .gallery-nav{opacity:var(--intro-dock,0)!important}
+html.gallery-intro-running .top{opacity:var(--intro-top,0)!important}
+html.gallery-intro-running #museum :is(.hint,.focus,.walk-stop,.guide){opacity:var(--intro-hint,0)!important}
+html.gallery-intro-running:not([data-genesis-dock="visible"]) .gallery-nav,
+html.gallery-intro-running:not([data-genesis-top="visible"]) .top,
+html.gallery-intro-running:not([data-genesis-hint="visible"]) #museum :is(.hint,.focus,.walk-stop,.guide){visibility:hidden!important}
+html.gallery-intro-running :is(.gallery-nav,.top,.guide,.focus) *{pointer-events:none!important}
