@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks} from './simulation-compass.mjs';
+import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute} from './walk-core.mjs';
+
+test('all six targets retain safe, actual rounded walking distances at desktop and mobile optics',()=>{
+  assert.deepEqual(DESTINATIONS.map(d=>d.id),['center','random','new','water','collection','search']);
+  for(const aspect of [.42,.56,1.6,2.2])for(const start of [ENTRANCE,center(0),center(1),center(2)])for(const d of DESTINATIONS){
+    const goal=destinationPoint(d.id,55,aspect);
+    assert(walkable(goal),d.id);
+    const g=guideRoute(start,goal),route=safeRoute(start,goal);
+    assert(g,d.id);
+    assert(Math.abs(g.distance-routeLength(start,route))<1e-9);
+    assert(g.distance>=dist(start,goal)-1e-8);
+    assert(segmentClear(start,g.next),d.id);
+    let previous=start;
+    for(const point of g.route){assert(segmentClear(previous,point));previous=point}
+  }
+});
+test('route guidance follows safe look-ahead and never points through the partition',()=>{
+  const goal=destinationPoint('search'),g=guideRoute(ENTRANCE,goal);
+  assert(g.distance>dist(ENTRANCE,goal));
+  const candidate=alongRoute(ENTRANCE,g.route,.60);
+  if(segmentClear(ENTRANCE,candidate))assert.deepEqual(g.next,candidate);
+  const arrived=guideRoute(goal,goal);
+  assert.equal(arrived.distance,0);
+  assert.equal(guideRoute({x:0,z:1.15},goal),null);
+});
+test('projection and camera-relative direction are continuous across the yaw seam',()=>{
+  const p={x:0,z:0},q={x:0,z:-1};
+  assert.equal(compassProjection(-180),3);
+  assert.equal(compassProjection(180),97);
+  assert.equal(compassProjection(0),50);
+  assert.equal(bearing(p,0,q),0);
+  assert(Math.abs(bearing(p,Math.PI*2-.001,q)-bearing(p,-.001,q))<1e-8);
+  assert.equal(bearing(p,0,{x:1,z:0}),90);
+});
+test('pixel packing prevents hit-area overlaps, preserves the true pin and prioritizes selection',()=>{
+  const ids=DESTINATIONS.map(d=>d.id),widths=[44,62,44,81,96,60];
+  for(const width of [296,366,440,624,1000])for(const active of ids)for(let yaw=-180;yaw<=180;yaw+=5){
+    const items=ids.map((id,i)=>({id,angle:((yaw+i*23+540)%360)-180,width:widths[i],selected:id===active,wasVisible:i%2===0}));
+    const result=layoutMarks(items,width),visible=[...result.values()].filter(x=>x.visible).sort((a,b)=>a.left-b.left);
+    assert(result.get(active).visible);
+    for(let i=0;i<visible.length;i++){
+      const p=visible[i];assert(p.left>=-1e-8&&p.right<=width+1e-8);
+      if(i)assert(p.left>=visible[i-1].right+6-1e-8);
+    }
+    for(const item of items){
+      const p=result.get(item.id);
+      assert(Math.abs(p.x+p.pinOffset-compassProjection(item.angle)*width/100)<1e-8);
+    }
+  }
+});
+test('edge arrows distinguish left and right; unreachable routes never invent a pin',()=>{
+  const items=[{id:'a',angle:-179,width:90,selected:true},{id:'b',angle:-175,width:50},{id:'c',angle:null,width:44},{id:'d',angle:170,width:50}];
+  const left=layoutMarks(items,300);
+  assert(left.get('a').visible);assert.equal(left.get('a').edge,'left');
+  assert(!left.get('b').visible);assert(!left.get('c').visible);assert(!left.get('d').visible);
+  const right=layoutMarks(items.map(x=>({...x,selected:x.id==='d'})),300);
+  assert(right.get('d').visible);assert.equal(right.get('d').edge,'right');
+});
