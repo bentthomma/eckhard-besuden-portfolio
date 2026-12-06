@@ -80,3 +80,54 @@ html{scroll-padding-bottom:var(--studio-dock-clearance)}
 dialog:modal{inset:0 0 var(--studio-dock-clearance);margin:auto;max-height:calc(100dvh - var(--studio-dock-clearance) - 24px)}
 dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#17171373 calc(100% - var(--studio-dock-clearance)),#17171326 calc(100% - var(--studio-dock-clearance)),#17171326 100%)}
 @media(max-width:600px){dialog.sheet:modal{inset:auto 0 var(--studio-dock-clearance);margin:0;max-height:calc(100dvh - var(--studio-dock-clearance) - 12px);border-radius:14px 14px 0 0;padding-bottom:16px}dialog.review-sheet:modal{padding-bottom:0}.publish-footer{padding-bottom:14px}}
+
+/* Artwork editor refinement: one title, passive art, conditional information.
+   Keep V9 geometry, safe-area and modal contracts unchanged. */
+.bar{min-height:58px}.bar .brand{min-height:48px}
+.editor .subhead{grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr);min-height:58px;align-items:center;border-bottom:1px solid var(--line)}
+.editor .editor-mode{font:400 17px/1.2 StudioInter,system-ui,sans-serif;letter-spacing:-.025em;text-align:center;white-space:nowrap}
+.save-state{display:inline-flex;justify-content:flex-end;align-items:center;gap:5px;min-width:0;text-align:right;color:var(--muted);font-size:12px}
+.save-state svg{display:none;width:20px;height:20px;color:var(--accent);flex:none}
+.save-state[data-state=saved] svg{display:block}
+.save-state[data-state=saved] svg path{stroke-dasharray:1;stroke-dashoffset:1;animation:check 220ms 40ms var(--ease) forwards}
+.save-state[data-state=dirty] #save-text,.save-state[data-state=saved] #save-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.save-state[data-state=dirty]:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted);display:block}
+.save-state[data-state=idle]{visibility:hidden}.save-state[data-state=error]{color:var(--error);overflow-wrap:anywhere}
+.editor .art-frame{margin:0;cursor:default;background:none}
+.editor .art-frame.has-image{min-height:0;aspect-ratio:auto;max-height:none}
+.editor .art-frame img{max-width:100%;width:auto;height:auto;max-height:68vh;object-fit:contain}
+.editor[data-quick=true]{max-width:1060px}
+.editor[data-quick=true] .subhead{max-width:none}
+.editor[data-quick=true][data-picture=true] .editor-grid{max-width:none;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(26px,4.5vw,54px);align-items:start}
+.editor[data-quick=true][data-picture=true] .art-frame.has-image img{max-height:66vh}
+.editor .image-actions{justify-content:flex-end;min-height:0;margin-top:4px}
+.editor .image-actions .quiet{min-height:48px;font-size:13px}
+.editor[data-quick=true][data-picture=false] .image-area{max-width:400px;width:100%;padding:0}
+.editor[data-quick=true][data-picture=false] .editor-grid{min-height:min(52vh,450px);align-content:center;margin:0 auto}
+#quick-intake{text-align:center}
+#quick-intake .intake-glyph{display:grid;place-items:center;color:var(--muted);margin:0 auto 13px}
+#quick-intake .intake-glyph svg{width:42px;height:42px;stroke-width:1.25}
+#quick-intake h2{font-size:24px;font-family:StudioOrtica,Georgia,serif;letter-spacing:-.035em}
+.editor[data-quick=true][data-picture=false] .image-actions{margin-top:22px;gap:4px}
+.editor[data-quick=true][data-picture=false] .image-actions .quiet{min-height:54px}
+.editor[data-quick=true][data-picture=false] .image-actions .quiet:not(:first-child){text-decoration:none}
+@media(pointer:coarse){.editor[data-quick=true][data-picture=false] #choose-photo{border:0;background:transparent}}
+@media(pointer:fine){.editor[data-quick=true][data-picture=false] #choose-camera{border:0;background:transparent}}
+.editor .title-edit textarea{font-family:StudioOrtica,Georgia,serif;font-size:clamp(29px,4vw,43px)!important;letter-spacing:-.035em;line-height:1.14!important;min-height:52px!important;padding:5px 31px 7px 0!important;resize:none;overflow:hidden;border-bottom:1px solid var(--line)}
+.editor .title-edit textarea::placeholder{color:var(--ink);opacity:.74}
+.editor .description-details{border-bottom:1px solid var(--line);padding:0}
+.editor .description-details summary{font-size:14px;color:var(--ink)}
+.editor .description-edit textarea{min-height:72px;padding:4px 0 9px;border:0;font-size:15px;line-height:1.5}
+.editor .quick-more{border-top:0;border-bottom:1px solid var(--line)}
+.editor .quick-more #quick-chevron{display:grid;place-items:center;transition:transform 200ms var(--ease);width:20px}
+.editor .quick-more #quick-chevron svg{width:17px;height:17px}
+.editor .quick-more[aria-expanded=true] #quick-chevron{transform:rotate(90deg)}
+.editor #optional-fields{gap:15px;padding:4px 0}
+.editor[data-quick=true] #quick-actions{margin-top:4px;gap:5px}
+.editor[data-quick=true] #quick-review{min-height:48px;color:var(--muted)}
+.editor[data-quick=true] #quick-review svg{width:17px;height:17px}
+.editor[data-quick=true] #quick-publish{min-height:54px}
+.editor .quick-disclosure{font-size:12px;line-height:1.4;margin:4px 0 0;text-align:center}
+@media(max-width:880px){.editor[data-quick=true][data-picture=true] .editor-grid{grid-template-columns:minmax(0,1fr);gap:8px;max-width:560px}.editor[data-quick=true] .subhead{max-width:560px}.editor[data-quick=true][data-picture=true] .art-frame.has-image img{max-height:45vh}}
+@media(max-width:600px){.bar{min-height:54px}.editor .subhead{grid-template-columns:48px minmax(0,1fr) minmax(48px,1fr);min-height:56px;gap:7px}.editor .subhead .back span{display:none}.editor .editor-mode{font-size:16px}.editor .subhead .back{min-height:48px}.editor .save-state{font-size:11px}.editor .title-edit textarea{font-size:33px!important}.editor[data-quick=true][data-picture=true] .art-frame.has-image img{max-height:42vh}.editor[data-quick=true] .image-actions{margin:0}.editor[data-quick=true][data-picture=false] .editor-grid{min-height:min(48vh,400px)}}
+@media(prefers-reduced-motion:reduce){.save-state[data-state=saved] svg path{animation:none;stroke-dashoffset:0}.editor .quick-more #quick-chevron{transition:none}}

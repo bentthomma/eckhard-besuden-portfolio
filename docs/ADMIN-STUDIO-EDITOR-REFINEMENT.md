@@ -1,0 +1,9 @@
+# Besuden Studio — Editor refinement
+06.12.2026. Design handbook principles: one primary visual center (artwork), contextual rather than permanent status, native controls, 48px actions, no duplicate decisions, real completion before check, 180ms pending threshold, minimal interruptible motion and reduced motion. Related reference: UI-Bibliothek Design/Scanner-V6-Plan.md and Design/Pille-V9-Plan.md; design handbook pages 2, 13, 16, 17, 22, 24, 27, 30–32. Changes use the existing art-first layout; no new font or navigation mechanism.
+- Header label “Testansicht · lokal” removed. Test nature remains explicit beside publication and in settings/receipt; no real Instagram posts.
+- One editor heading and a quiet save indicator. No “Neuer Entwurf” on a blank screen; change dot, actual save/read pending after 180ms, persistent errors, check only after successful local transaction or already stored draft. 
+- Empty capture: one image heading, camera/file choices with device-sensitive priority. No form until a valid image; native file inputs stay out of ordinary tab order. Image becomes passive artwork, a single replace action, neutral frame, preserved aspect ratio. Desktop side-by-side on photo; mobile one column.
+- Title wraps, no clipped long titles; description directly accessible as its own optional disclosure. One advanced “Werkdetails” group, direct technique/size fields; 3D placement remains advanced.
+- One primary button explicitly names selected channels; optional preview/channel entry, no repeated channel summary. Local-only disclosure close to action. 
+- Capture reveal only on a successfully decoded new image, no artificial wait; existing gallery art flight and permanent Pille V9 unchanged.
+- Scope: isolated local Studio preview. Browser and physical device visual/interaction acceptance still open. No claim of pixel-perfect design or production publishing.
