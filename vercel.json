@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node --check walk-v2/walk.mjs && node --test walk-v2/walk-core.test.mjs && node walk-v2/build.mjs",
+  "buildCommand": "node --check walk-v2/walk.mjs && node --test walk-v2/*.test.mjs && node walk-v2/build.mjs",
   "outputDirectory": "dist",
   "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
   "headers": [

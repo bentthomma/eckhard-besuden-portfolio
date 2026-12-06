@@ -5,6 +5,7 @@ on:
       - website-v3
       - qa/v3-2-motion
       - qa/v3-3-gallery
+      - qa/v3-4-identity
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +22,6 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Validate and build
-        run: node --test walk-v2/walk-core.test.mjs && node walk-v2/build.mjs
+        run: node --test walk-v2/*.test.mjs && node walk-v2/build.mjs
       - name: Browser smoke tests
         run: node walk-v2/browser-smoke.mjs

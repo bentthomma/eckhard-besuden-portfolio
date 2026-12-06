@@ -1,6 +1,7 @@
 import {cp,rm,readFile,writeFile,access,mkdir,stat} from 'node:fs/promises';
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
+import {islandAt,hanging} from './islands.mjs';
 if(process.env.VERCEL_GIT_COMMIT_REF&&process.env.VERCEL_GIT_COMMIT_REF!=='website-v3')throw Error('Wrong branch for the V3 gallery build');
 await import('../gallery-v2/build.mjs');
 const works=JSON.parse(await readFile('dist/works.json','utf8'));
@@ -16,6 +17,7 @@ const rooms=[first,second,third];if(rooms.flat().length!==30||new Set(rooms.flat
 await mkdir('dist/textures',{recursive:true});
 let variantCount=0,sourceBytes=0,initialBytes=0,smallCount=0;const quality=[];
 for(const [i,room] of rooms.entries())for(const [j,w] of room.entries()){
+ if(islandAt(i,j))continue;
  const m=await sharp(w.path).metadata();const swapped=m.orientation>=5&&m.orientation<=8;
  w.width=swapped?m.height:m.width;w.height=swapped?m.width:m.height;
  if(!w.width||!w.height)throw Error('Missing image dimensions '+w.path);
@@ -24,13 +26,15 @@ for(const [i,room] of rooms.entries())for(const [j,w] of room.entries()){
  sourceBytes+=(await stat(w.path)).size;
  for(const edge of levels){if(edge===longest&&m.space==='srgb'&&(!m.orientation||m.orientation===1)&&!m.icc){const bytes=(await stat(w.path)).size;w.variants.push({edge,path:w.path,bytes});variantCount++;if(edge===levels[0])initialBytes+=bytes;continue}const path='textures/'+hash+'-v33-'+edge+'.webp';const info=await sharp(w.path).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').webp({quality:edge===longest?96:88,effort:4,lossless:edge===longest}).toFile('dist/'+path);const actual=Math.max(info.width,info.height);if(actual>longest||actual>edge)throw Error('Unexpected image enlargement');w.variants.push({edge:actual,path,bytes:info.size});variantCount++;if(edge===levels[0])initialBytes+=info.size;}
 }
-console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialBytes+' bytes versus '+sourceBytes+' source bytes for all 30 exhibition works (not a page load).');
-await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality},null,2));console.log('Artwork quality: '+smallCount+' of 30 sources have longest edge below 768 px. No upscaling.');
+console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialBytes+' bytes versus '+sourceBytes+' source bytes for all '+hanging(rooms).length+' exhibited works (not a page load).');
+await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
-for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','pill.css','pill.js'])await cp('walk-v2/'+f,'dist/'+f);
+for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs'])await cp('walk-v2/'+f,'dist/'+f);
+await cp('walk-v2/intro-linen.svg','dist/assets/intro-linen.svg');
+await access('dist/assets/fonts/collletttivo/OrticaLinear-Light.woff2');
 await mkdir('dist/vendor',{recursive:true});
 for(const f of ['three.module.min.js','three.core.min.js'])await cp('node_modules/three/build/'+f,'dist/vendor/'+f);
 await cp('node_modules/three/LICENSE','dist/vendor/THREE-LICENSE.txt');
 await access('dist/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2');
-console.log('LIVE GALLERY: '+rooms.flat().length+' selected works in '+rooms.length+' rooms; '+works.length+' archive works validated.');
+console.log('LIVE GALLERY: '+hanging(rooms).length+' exhibited works + 5 editorial islands in '+rooms.length+' rooms; '+works.length+' archive works validated.');
