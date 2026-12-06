@@ -49,7 +49,7 @@
       "label": "V1",
       "title": "Freie Bilderwand",
       "subtitle": "",
-      "description": "Freie, interaktive Bilderwand.",
+      "description": "Kunst direkt entdecken.",
       "review": "Anordnung, Typografie und Bedienung gemeinsam abstimmen.",
       "preview": "https://eckhard-besuden-v1.vercel.app/?utm_source=chatgpt.com#works",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
@@ -68,7 +68,7 @@
       "label": "V2",
       "title": "Begehbare Galerie",
       "subtitle": "",
-      "description": "Virtuelle Ausstellung in drei Räumen.",
+      "description": "Ein virtueller Ausstellungsraum.",
       "review": "Raumwirkung und Navigation gemeinsam beurteilen.",
       "preview": "https://eckhard-besuden-v3.vercel.app/?utm_source=chatgpt.com",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
@@ -325,7 +325,7 @@
     }
   ],
   "notes": {
-    "source": "Abgleich der zugewiesenen Vercel-Deployments am 06.12.2026: V1 67/67 Logiktests, sechs rechnerisch geprüfte Ansichtsgrössen und 757/757 Werkdatensätze. V2 36/36 Logiktests, 758/758 Archivwerke und 25 ausgestellte Werke in drei Räumen. Studio: erfolgreicher Build und 760 Datensätze im lokalen Testbestand; keine produktive Backend-, Login- oder Instagram-Anbindung. Buildprüfungen sind keine visuelle oder Kundenabnahme. Referenzstudie qualitativ. Wortmarke und Display 01 sind eingebunden; weitere Schriftstudien dokumentiert.",
+    "source": "Abgleich der zugewiesenen Vercel-Deployments am 06.12.2026: V1 67/67 Logiktests, sechs rechnerisch geprüfte Ansichtsgrössen und 757/757 Werkdatensätze. V2 36/36 Logiktests, 758/758 Archivwerke und 25 ausgestellte Werke in drei Räumen. Studio: erfolgreicher Build und 760 Datensätze im lokalen Testbestand; keine produktive Backend-, Login- oder Instagram-Anbindung. Buildprüfungen sind keine visuelle oder Kundenabnahme. Referenzstudie qualitativ. Wortmarke und Display 01 sind eingebunden; weitere Schriftstudien dokumentiert. Geräte-Eignung im Vergleich ist qualitativ und designbezogen; keine gemessenen Performance-Werte.",
     "dedup": "V0 ist der letzte erhaltene GitHub-Stand vor dem Redesign vom 06.12.2026 (Commit 40d2490, 09.04.2026). Kein früherer Stand aus 2025 im verbundenen Repository belegt. Der externe Altauftritt und das irrtümlich erstellte V2016-Archiv werden nicht als Vorschau verwendet. Drei aktuelle Projektvorschauen bleiben von V0 getrennt. Datenstand ist ein redaktioneller Abgleich."
   },
   "phases": [
@@ -600,7 +600,7 @@
     "kind": "legacy",
     "label": "V0",
     "title": "Früherer Portfolio-Entwurf",
-    "description": "GitHub-Stand vom 09.04.2026.",
+    "description": "Früherer Portfolio-Entwurf",
     "preview": "https://benedikt-thomma.space/legacy-portfolio/",
     "localPath": "/legacy-portfolio/",
     "status": "reference",
@@ -672,6 +672,69 @@
         "state": "In Vorbereitung",
         "target": null
       }
+    ]
+  },
+  "decisionGuide": {
+    "preferred": "v1",
+    "choices": [
+      {
+        "id": "v1",
+        "title": "Die Bilderwand",
+        "tagline": "Für alle Besucher.",
+        "benefit": "Direkter Zugang zu den Werken",
+        "tradeoff": "Weniger räumliches Erlebnis",
+        "devices": [
+          [
+            "desktop",
+            "Desktop",
+            "intended"
+          ],
+          [
+            "tablet",
+            "Tablet",
+            "intended"
+          ],
+          [
+            "phone",
+            "Mobil",
+            "intended"
+          ]
+        ],
+        "note": "Bevorzugte Richtung von THOMMA. Breite Geräte-Eignung ist ein Designziel, noch keine vollständige Geräteabnahme."
+      },
+      {
+        "id": "v2",
+        "title": "Die begehbare Galerie",
+        "tagline": "Für ein Ausstellungserlebnis.",
+        "benefit": "Kunst räumlich entdecken",
+        "tradeoff": "Höhere Anforderungen an die Grafik",
+        "devices": [
+          [
+            "desktop",
+            "Desktop",
+            "preferred"
+          ],
+          [
+            "tablet",
+            "Tablet",
+            "conditional"
+          ],
+          [
+            "phone",
+            "Mobil",
+            "conditional"
+          ]
+        ],
+        "note": "WebGL-basierter Rundgang. Auf leistungsfähigen Geräten besonders interessant; mobile Bedienung und Leistung müssen abgenommen werden."
+      }
+    ],
+    "next": "Website-Richtung gemeinsam festlegen.",
+    "stage": 1,
+    "stages": [
+      "Entwurf",
+      "Abstimmung",
+      "Umsetzung",
+      "Übergabe"
     ]
   }
 }

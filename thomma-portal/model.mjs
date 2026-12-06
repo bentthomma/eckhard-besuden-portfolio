@@ -14,3 +14,9 @@ export const MOTION=Object.freeze({entry:2200,open:920,close:760,phase:380,curve
 
 // Original website is the comparison baseline; never count it as a new design.
 export function displayPreviews(data){return [data.legacy,...customerPreviews(data)]}
+
+export function aperturePose(g,clock){const p=portalPose(g,ease(clock)),x=p.x,y=p.y,s=p.scale,rx=42*s,ry=46*s;return{x,y,s,left:x-rx,right:x+rx,top:y-ry,bottom:y+ry,opacity:1-p.opacity}}
+const tx=(x,y)=>'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0)';
+export function layerTransforms(g,clock){const p=aperturePose(g,clock),o=.35;return {logo:tx(p.x-326*p.s,p.y-70*p.s)+' scale('+p.s.toFixed(7)+')',corner:tx(p.left,p.top)+' scale('+p.s.toFixed(7)+')',left:tx(Math.min(g.w,p.left+o)-g.w,0),right:tx(Math.max(0,p.right-o),0),top:tx(0,Math.min(g.h,p.top+o)-g.h),bottom:tx(0,Math.max(0,p.bottom-o)),veil:p.opacity}}
+export function motionFrames(g,steps=64){const keys=['logo','corner','left','right','top','bottom','veil'],out=Object.fromEntries(keys.map(k=>[k,[]]));for(let j=0;j<=steps;j++){const offset=j/steps,p=layerTransforms(g,offset);for(const k of keys)out[k].push(k==='veil'?{offset,opacity:p[k]}:{offset,transform:p[k]})}return out}
+export function canMountPreview({entered,entryFlying,viewerSettled,visible,active}){return !!(entered&&!entryFlying&&viewerSettled&&visible&&active)}

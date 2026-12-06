@@ -1,0 +1,19 @@
+/* All reveal work is prepared before the transition, then runs as transform/opacity animations. */
+#entry{background:#fff;contain:layout paint style}
+#entry.flying{background:transparent}
+#entry .portal-plane,#portal-corner,#portal-veil{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden;transform-origin:0 0}
+#entry.flying .portal-plane,#entry.flying #portal-corner,#entry.flying #portal-veil{visibility:visible}
+.portal-plane,#portal-veil{width:100%;height:100%;background:#fff}
+#portal-corner{width:84px;height:92px}
+#portal-logo{position:absolute;left:50%;top:44%;width:min(79vw,1020px,250vh);transform:translate(-50%,-50%);transform-origin:0 0;pointer-events:none;color:#171717}
+#portal-logo svg{width:100%;height:auto;display:block}
+#entry.motion-ready #portal-logo{width:859px;height:140px;top:0;left:0}
+#entry.flying #portal-logo,#entry.flying .portal-plane,#entry.flying #portal-corner{will-change:transform}
+#entry.flying #portal-veil{will-change:opacity}
+@media(max-height:439px){#entry:not(.motion-ready) #portal-logo{top:39%}}
+html.entry #stage.visible{visibility:visible;opacity:1;transform:none}
+#stage{transform:none!important}
+.preview-viewport{opacity:0}.preview-viewport.loaded{opacity:1;transition:opacity 240ms ease}
+.preview-cover .concept-label{position:absolute;left:10px;bottom:10px;font-size:10px;background:#ffffffdf;color:#555;padding:4px 7px;border-radius:3px}
+.preview-cover .loading-label{position:absolute;left:10px;bottom:10px;font-size:12px;background:#fff;color:#444;padding:6px 9px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){#entry *,#stage *{animation:none!important;transition:none!important}}
