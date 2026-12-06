@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass} from './simulation-compass.mjs';
+import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass,compassScale,rearBearing} from './simulation-compass.mjs';
 import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute} from './walk-core.mjs';
 
 test('all six targets retain safe, actual rounded walking distances at desktop and mobile optics',()=>{
@@ -94,4 +94,132 @@ test('mounted HUD cycles through all six destinations, honors Genesis and naviga
   root.nodes['#compass-prev'].click();update();assert.equal(compass.active,'center');
   marks.children.find(b=>b.dataset.destination==='center').click();
   assert.deepEqual(navigations,['random','center']);
+});
+
+test('angular ticks and destination projections share a single rail scale',()=>{
+  for(const width of [296,366,740,1200])for(const degrees of [0,7,29.999,30,127,179,359.9]){
+    const s=compassScale(width,degrees*Math.PI/180);
+    const nearest=Math.floor(s.degrees/30)*30;
+    const relative=nearest-s.degrees;
+    const tick=width*.03+s.offset;
+    assert(Math.abs(tick-width*compassProjection(relative)/100)<1e-8);
+    assert(Math.abs(s.major-s.minor*3)<1e-8);
+  }
+  assert.equal(compassProjection(-95),3);
+  assert.equal(compassProjection(95),97);
+  assert.equal(compassProjection(90),50+90*94/190);
+});
+test('selected rear arrow keeps a stable side at the antipode only',()=>{
+  const start=rearBearing(179,0),cross=rearBearing(-179.5,start.side);
+  assert.equal(cross.side,1);assert.equal(cross.angle,179.5);
+  assert.deepEqual(rearBearing(-177,cross.side),{angle:-177,side:-1});
+  assert.deepEqual(rearBearing(null,-1),{angle:null,side:0});
+});
+
+test('Chromium: actual compass markup, six target clicks, contrast fixtures and responsive geometry', {timeout:60000}, async t=>{
+  const {readFile}=await import('node:fs/promises');
+  let chromium,browser;
+  try{
+    ({chromium}=await import('playwright'));
+    browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  }catch(error){
+    if(process.env.CI)throw error;
+    t.skip('Chromium unavailable locally: '+error.message.split('\\n')[0]);return;
+  }
+  t.after(()=>browser.close());
+  const root=new URL('./',import.meta.url);
+  const index=await readFile(new URL('index.html',root),'utf8');
+  const header=index.match(/<header class="top">[\\s\\S]*?<\\/header>/)?.[0];
+  assert(header,'existing header contract');
+  const cssFiles=['walk.css','gallery-nav.css','identity-v44.css','compass-v44.css'];
+  const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs'];
+  const fixtures=new Map();
+  for(const name of [...cssFiles,...moduleFiles])fixtures.set('/'+name,await readFile(new URL(name,root),'utf8'));
+  // Use the actual project typeface when available. No network or third-party assets.
+  for(const name of ['ApfelGrotezk-Regular.woff2','OrticaLinear-Light.woff2']){
+    const path='/assets/fonts/collletttivo/'+name;
+    try{fixtures.set(path,await readFile(new URL('..'+path,root)))}catch{}
+  }
+  const background='linear-gradient(90deg,#ece9e0 0 50%,#232820 50% 100%)';
+  const html='<!doctype html><html lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1">'+cssFiles.map(x=>'<link rel="stylesheet" href="/'+x+'">').join('')+'</head><body><main id="museum"><div id="stage" style="background:'+background+'"></div>'+header+'</main></body></html>';
+  const errors=[];
+  for(const width of [1100,390,320]){
+    const page=await browser.newPage({viewport:{width,height:width===1100?520:580},deviceScaleFactor:1,hasTouch:width<800,reducedMotion:'reduce'});
+    try{
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.route('**/*',async route=>{
+        const url=new URL(route.request().url());
+        if(url.hostname!=='compass.test')return route.abort();
+        const path=url.pathname;
+        if(path==='/')return route.fulfill({contentType:'text/html',body:html});
+        const data=fixtures.get(path);
+        if(data===undefined)return route.fulfill({status:404,body:'Not found'});
+        return route.fulfill({contentType:path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':'font/woff2',body:data});
+      });
+      await page.goto('http://compass.test/');
+      await page.evaluate(async()=>{
+        const {mountCompass}=await import('/simulation-compass.mjs');
+        const root=document.querySelector('#simulation-compass');
+        await document.fonts.ready;
+        const state={yaw:0,navigations:[]};
+        const update=()=>compass.update({x:0,z:8.55},state.yaw,55,innerWidth/innerHeight,performance.now());
+        const compass=mountCompass(root,{navigate:id=>state.navigations.push(id),request:()=>update()});
+        window.compassFixture={state,update};
+        update();
+      });
+      await page.evaluate(()=>window.compassFixture.update());
+      const hud=page.locator('#simulation-compass');
+      const geometry=await hud.evaluate(e=>{
+        const bounds=el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
+        const b=bounds(e),brand=bounds(document.querySelector('.brand')),help=bounds(document.querySelector('#help'));
+        return{b,brand,help,background:getComputedStyle(e).backgroundColor};
+      });
+      assert.equal(geometry.background,'rgba(0, 0, 0, 0)');
+      assert(geometry.b.x>=0&&geometry.b.right<=width+.5);
+      if(width>800){
+        assert(geometry.b.x>geometry.brand.right&&geometry.b.right<geometry.help.x);
+        assert(geometry.b.width>width*.60);
+      }else assert(geometry.b.y>=Math.max(geometry.brand.bottom,geometry.help.bottom));
+      const seen=new Set();
+      for(let i=0;i<6;i++){
+        const id=await hud.getAttribute('data-target');seen.add(id);
+        const selected=hud.locator('[data-destination="'+id+'"]');
+        assert(await selected.isVisible());
+        assert.equal(await selected.getAttribute('aria-pressed'),'true');
+        const hitAreas=await hud.locator('.compass-mark:visible').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,right:r.right,height:r.height,width:r.width}}).sort((a,b)=>a.x-b.x));
+        for(let j=0;j<hitAreas.length;j++){
+          const box=hitAreas[j];
+          assert(box.width>=44&&box.height>=44);
+          assert(box.x>=geometry.b.x-.5&&box.right<=geometry.b.right+.5);
+          if(j)assert(box.x>=hitAreas[j-1].right+5.5);
+        }
+        await hud.locator('#compass-target').click();
+        await hud.locator('#compass-next').click();
+      }
+      assert.equal(seen.size,6);
+      assert.deepEqual(await page.evaluate(()=>window.compassFixture.state.navigations),['random','new','water','collection','search','center']);
+      assert.equal(await hud.getAttribute('data-target'),'random');
+      await page.locator('#compass-prev').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await hud.getAttribute('data-target'),'center');
+      await page.locator('#compass-next').click();
+      await page.evaluate(()=>{
+        document.documentElement.classList.add('gallery-intro-running');
+        window.compassFixture.update();
+      });
+      assert(await hud.evaluate(e=>e.inert));
+      await page.evaluate(()=>{
+        document.documentElement.classList.remove('gallery-intro-running');
+        window.compassFixture.update();
+      });
+      assert.equal(await hud.evaluate(e=>e.inert),false);
+      for(const yaw of [Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2-.001]){
+        await page.evaluate(y=>{window.compassFixture.state.yaw=y;window.compassFixture.update()},yaw);
+        assert(await hud.locator('[data-destination="random"]').isVisible());
+      }
+      await page.evaluate(()=>{window.compassFixture.state.yaw=0;window.compassFixture.update()});
+      console.log('VISUAL_COMPASS_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+    }finally{await page.close()}
+  }
+  assert.deepEqual(errors,[]);
 });
