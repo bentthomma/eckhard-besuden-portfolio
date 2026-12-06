@@ -4,12 +4,12 @@ export const AUTO_INTERVAL=30*60*1000,SWITCH_DURATION=720;
 export const omittedAt=(room,slot)=>room===SEARCH_ROOM&&slot===SEARCH_SLOT;
 export const randomAt=(room,slot)=>room===RANDOM_ROOM&&slot===RANDOM_SLOT;
 export const latestAt=(room,slot)=>room===NEW_ROOM&&NEW_SLOTS.includes(slot);
-export function exhibitSlot(room,index){const s=slots(room)[index];if(randomAt(room,index))return s;if(latestAt(room,index))return{...s,y:1.66,maxW:2.34,maxH:2.08};return s}
+export function exhibitSlot(room,index){const s=slots(room)[index];if(randomAt(room,index))return s;if(latestAt(room,index))return{...s,y:1.66,maxW:2.18,maxH:2.08};return s}
 export const randomSize=(work,slot)=>fit(work.width,work.height,slot.maxW,slot.maxH);
 export function artworkSize(work,slot,room,index){return randomAt(room,index)||latestAt(room,index)?randomSize(work,slot):exhibitSize(work,slot,room,index)}
 // Frame the whole exhibition wall when the viewport permits. On portrait
 // screens use the furthest safe overview and allow a natural look-around.
-export function wallOverview(kind,fov,aspect){const random=kind==='random',slot=exhibitSlot(random?RANDOM_ROOM:NEW_ROOM,random?RANDOM_SLOT:1),halfV=Math.tan(fov*Math.PI/360),halfH=halfV*Math.max(.25,aspect),width=random?3.24:9.45,height=random?3.40:3.10;const distance=clamp(Math.max(width/(2*halfH*.88),height/(2*halfV*.82)),random?4.45:4.4,8.35);return{slot,point:viewingPoint(slot,distance),distance}}
+export function wallOverview(kind,fov,aspect){const random=kind==='random',slot=exhibitSlot(random?RANDOM_ROOM:NEW_ROOM,random?RANDOM_SLOT:1),halfV=Math.tan(fov*Math.PI/360),halfH=halfV*Math.max(.25,aspect),width=random?3.24:7.58,height=random?3.40:3.10;const distance=clamp(Math.max(width/(2*halfH*.88),height/(2*halfV*.82)),random?4.45:4.4,8.35);return{slot,point:viewingPoint(slot,distance),distance}}
 export function eligible(w){return typeof w?.path==='string'&&w.path.startsWith('assets/bilder/')&&!w.path.split('/').includes('..')&&Number.isFinite(w.width)&&Number.isFinite(w.height)&&w.width>0&&w.height>0&&!/(zertifikat|flanell|schirm|testbild|tragebeutel)/i.test(w.file||w.path)}
 const year=w=>Number.isFinite(Number(w.year))?Number(w.year):0;
 const published=w=>{const value=w.published_at;if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value))return null;const time=Date.parse(value);return Number.isFinite(time)&&time<=Date.now()?time:null};
