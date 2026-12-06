@@ -1,2 +1,98 @@
-/* V4.4 guide-specific design module. The current guide remains the baseline.
-   Scope all new styling to #guide. Shared navigation, HUD and Genesis are owned elsewhere. */
+/* The gallery remains visible. One chapter, one drawing, no tiled cards.
+ * All selectors are scoped; Genesis and shared interaction retain ownership. */
+#guide {
+  --guide-ink:#282723; --guide-muted:#665f55; --guide-paper:#faf8f3;
+  --guide-line:#dcd7cd; --guide-accent:#52665b;
+  position:fixed; inset:auto; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(716px,calc(100% - 36px)); max-width:none; height:auto;
+  max-height:calc(100dvh - max(32px,env(safe-area-inset-top)) - max(32px,env(safe-area-inset-bottom)));
+  display:block; z-index:40; margin:0; padding:0; overflow:auto; overscroll-behavior:contain;
+  border:1px solid #d8d2c7; border-radius:10px; color:var(--guide-ink);
+  background:var(--guide-paper); backdrop-filter:none; box-shadow:0 18px 64px #211c152b;
+  animation:none; scrollbar-width:thin;
+}
+#guide[hidden],#guide [hidden]{display:none!important}
+#guide[data-open="true"]{animation:guide-v44-enter .32s cubic-bezier(.22,1,.36,1) both}
+#guide .guide-shell{width:100%; margin:0; display:grid; gap:0; padding:30px 32px 22px}
+#guide .guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px}
+#guide .guide-kicker,#guide .guide-index{font-size:10px;font-weight:400;text-transform:uppercase;letter-spacing:.13em;line-height:1.5;color:var(--guide-muted);margin:0 0 9px}
+#guide #guide-title{font-family:var(--display-type,Georgia,serif);font-size:clamp(32px,5.3vw,54px);line-height:1.02;letter-spacing:-.045em;color:var(--guide-ink);margin:0;font-weight:400}
+#guide #guide-title:focus{outline:none}
+#guide .guide-icon{display:grid;place-items:center;width:48px;height:48px;min-width:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--guide-ink);transition:background .15s ease}
+#guide .guide-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#guide .guide-icon:hover:not(:disabled){background:#eae6de}
+#guide .guide-icon:disabled{opacity:.25;cursor:default}
+#guide .guide-chapter{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:center;gap:25px;min-height:190px;padding:14px 0 22px;border-block:1px solid var(--guide-line)}
+#guide[data-open="true"] .guide-chapter:not([hidden]){animation:guide-v44-chapter .22s ease-out both}
+#guide .guide-visual{min-width:0;display:grid;place-items:center}
+#guide .guide-diagram{display:block;width:100%;height:auto;overflow:visible;color:#645e53}
+#guide .guide-diagram text{font-family:Apfel,Arial,sans-serif;font-size:10px;fill:currentColor;text-anchor:middle}
+#guide .guide-wall{fill:#eeebe3;stroke:none}
+#guide .guide-line,#guide .guide-faint,#guide .guide-route,#guide .guide-touch-ring{fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+#guide .guide-faint{opacity:.35}
+#guide .guide-art{fill:#e3ded3;stroke:currentColor;stroke-width:1.15}
+#guide .guide-device,#guide .guide-key{fill:var(--guide-paper);stroke:currentColor;stroke-width:1.15;stroke-linejoin:round}
+#guide .guide-accent-fill{fill:var(--guide-accent)}
+#guide .guide-route{stroke:var(--guide-accent);stroke-dasharray:4 4}
+#guide .guide-touch-ring,#guide .guide-pulse{fill:none;stroke:var(--guide-accent);stroke-width:1.5}
+#guide .guide-wood{fill:#c5ae91;stroke:currentColor;stroke-width:1.15}
+#guide .guide-copy{min-width:0}
+#guide .guide-copy .guide-index{font-size:10px;margin-bottom:5px}
+#guide .guide-copy h3{font-family:var(--display-type,Georgia,serif);font-size:clamp(27px,3.2vw,34px);font-weight:400;line-height:1.08;letter-spacing:-.035em;margin:0 0 13px;color:var(--guide-ink)}
+#guide .guide-copy p:not(.guide-index){font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--guide-muted);overflow-wrap:break-word}
+#guide kbd{font:inherit;font-size:12px;display:inline-block;min-width:20px;text-align:center;line-height:1.5;padding:0 4px;border:1px solid #cfc9bd;border-radius:3px;color:var(--guide-ink);white-space:nowrap}
+#guide .guide-touch{display:none}
+#guide .guide-progress{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:9px -8px 5px}
+#guide .guide-steps{display:flex;justify-content:center;align-items:center;gap:2px;min-width:0}
+#guide .guide-steps button{width:48px;min-width:0;min-height:48px;padding:0 4px;display:grid;place-items:center;background:none;color:var(--guide-muted);font-size:11px;font-variant-numeric:tabular-nums;border:0}
+#guide .guide-steps button span{width:100%;border-top:2px solid #d5cfc3;padding-top:6px;line-height:1.25;text-align:center;transition:border-color .15s,color .15s}
+#guide .guide-steps button[aria-current="step"] span{border-color:var(--guide-accent);color:var(--guide-ink);font-weight:600}
+#guide .guide-steps button:hover span{border-color:var(--guide-muted)}
+#guide .guide-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+#guide #look-mode{min-height:48px;padding:0 4px;text-align:left;color:var(--guide-muted);font-size:12px;background:none;border-radius:0;text-decoration:underline;text-decoration-color:#b9b0a1;text-underline-offset:4px}
+#guide #look-mode[aria-pressed="true"]{color:var(--guide-ink);background:none}
+#guide #start{margin-left:auto;min-height:48px;border-radius:4px;padding:0 18px;gap:20px;background:var(--guide-ink);color:#faf8f3;font-size:14px}
+#guide #start:hover{background:#48453e;transform:none}
+#guide #start:active{transform:scale(.98)}
+#guide .guide-note{font-size:11px;color:var(--guide-muted);line-height:1.4;margin:14px 0 0}
+#guide :is(button):focus-visible{outline:2px solid var(--guide-accent);outline-offset:3px}
+#guide .guide-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Two bounded cycles per chapter; hide/close removes all running animations. */
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-look-scene{animation:guide-v44-pan 4s ease-in-out 2 both}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-look-gesture{animation:guide-v44-gesture 4s ease-in-out 2 both}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-moving{animation:guide-v44-walk 4s ease-in-out 2 both}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-pulse{transform-box:fill-box;transform-origin:center;animation:guide-v44-pulse 4s ease-out 2 both}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-pulse-late{animation-delay:.22s}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-key-active{animation:guide-v44-key 4s ease-out 2 both}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-search-art{animation:guide-v44-art 4s ease-out 2 both}
+#guide[data-open="true"] .guide-chapter:not([hidden]) .guide-destination{animation:guide-v44-destination 4s ease-out 2 both}
+@keyframes guide-v44-enter{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes guide-v44-chapter{from{opacity:.45;translate:0 3px}to{opacity:1;translate:0 0}}
+@keyframes guide-v44-pan{0%,100%{transform:translateX(0)}28%,45%{transform:translateX(-31px)}72%{transform:translateX(31px)}}
+@keyframes guide-v44-gesture{0%,100%{transform:translateX(0)}28%,45%{transform:translateX(23px)}72%{transform:translateX(-23px)}}
+@keyframes guide-v44-walk{0%,18%{transform:translate(0,0)}35%{transform:translate(0,-32px)}52%{transform:translate(24px,-54px)}78%,100%{transform:translate(151px,-54px)}}
+@keyframes guide-v44-pulse{0%,12%,100%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1)}39%{opacity:0;transform:scale(2.15)}}
+@keyframes guide-v44-key{0%,100%{fill:var(--guide-paper)}12%,45%{fill:#cdd6ca}55%{fill:var(--guide-paper)}}
+@keyframes guide-v44-art{0%,18%{opacity:.18}55%,100%{opacity:1}}
+@keyframes guide-v44-destination{0%,100%{opacity:1}12%{opacity:.4}45%{opacity:1}}
+@media (hover:none) and (pointer:coarse){#guide .guide-desktop{display:none!important}#guide .guide-touch{display:revert}#guide .guide-actions{justify-content:flex-end}}
+@media(max-width:620px){
+ #guide{width:calc(100% - 24px);max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)))}
+ #guide .guide-shell{padding:20px 18px 16px}
+ #guide .guide-head{margin-bottom:14px;gap:4px}
+ #guide .guide-kicker{font-size:9px;margin-bottom:6px}
+ #guide #guide-title{font-size:35px}
+ #guide .guide-chapter{grid-template-columns:1fr;gap:12px;min-height:0;padding:10px 0 14px;align-items:start}
+ #guide .guide-visual{height:140px}
+ #guide .guide-diagram{width:min(100%,266px);max-height:100%}
+ #guide .guide-copy h3{font-size:29px;margin-bottom:8px}
+ #guide .guide-copy p:not(.guide-index){font-size:13px;margin-top:6px}
+ #guide .guide-progress{margin:3px -5px 3px;gap:3px}
+ #guide .guide-actions{flex-wrap:wrap;gap:4px}
+ #guide #start{flex:1 0 auto;justify-content:space-between;max-width:100%}
+ #guide .guide-note{margin-top:9px;font-size:11px}
+}
+@media(max-height:500px) and (min-width:621px){#guide .guide-shell{padding:16px 22px 14px}#guide .guide-head{margin-bottom:10px}#guide #guide-title{font-size:32px}#guide .guide-chapter{min-height:0;padding:7px 0;gap:16px}#guide .guide-diagram{max-height:112px}#guide .guide-copy h3{font-size:25px;margin-bottom:4px}#guide .guide-progress{margin:2px -8px}#guide .guide-note{margin-top:7px}}
+@media(max-height:600px) and (max-width:620px){#guide .guide-shell{padding:14px 15px 12px}#guide .guide-head{margin-bottom:7px}#guide #guide-title{font-size:29px}#guide .guide-visual{height:100px}#guide .guide-chapter{gap:7px;padding:6px 0 9px}#guide .guide-copy h3{font-size:25px}}
+@media(prefers-reduced-motion:reduce){#guide,#guide *,#guide *::before,#guide *::after{animation:none!important;transition:none!important}}
+@media(forced-colors:active){#guide{border:1px solid CanvasText;box-shadow:none}#guide .guide-steps button[aria-current="step"] span{border-color:Highlight}#guide :is(button):focus-visible{outline-color:Highlight}#guide .guide-diagram{color:CanvasText}#guide .guide-wall,#guide .guide-art,#guide .guide-device,#guide .guide-key{fill:Canvas}#guide .guide-accent-fill{fill:CanvasText}#guide .guide-pulse,#guide .guide-route{stroke:CanvasText}}
