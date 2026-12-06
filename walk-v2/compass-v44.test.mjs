@@ -133,7 +133,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
   assert(start>=0&&end>start,'existing header contract');
   const header=index.slice(start,end+9);
   const cssFiles=['walk.css','gallery-nav.css','identity-v44.css','compass-v44.css'];
-  const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs'];
+  const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs','manual-motion.mjs'];
   const fixtures=new Map();
   for(const name of [...cssFiles,...moduleFiles])fixtures.set('/'+name,await readFile(new URL(name,root),'utf8'));
   // The integration branch shares camera presets via view-v44. Serve its
@@ -170,7 +170,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         const state={yaw:0,navigations:[],position:{x:0,z:8.55},context:{}};
         const update=()=>compass.update(state.position,state.yaw,55,innerWidth/innerHeight,performance.now(),state.context);
         const compass=mountCompass(root,{navigate:id=>state.navigations.push(id),request:()=>update()});
-        window.compassFixture={state,update};
+        window.compassFixture={state,update,compass};
         update();
       });
       await page.evaluate(()=>window.compassFixture.update());
@@ -268,7 +268,9 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
           stage.style.backgroundImage='url("'+path+'")';
           stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
         },artPath);
-        console.log('VISUAL_COMPASS_ART_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+        // GitHub truncates individual lines at 64 KiB. Crop the actual HUD area
+        // so the complete original-art contrast capture remains inspectable.
+        console.log('VISUAL_COMPASS_ART_'+width+':'+(await page.screenshot({type:'jpeg',quality:72,clip:{x:0,y:0,width,height:Math.min(220,width===1100?520:824)}})).toString('base64'));
         await page.locator('#stage').evaluate((stage,bg)=>{stage.style.background=bg},background);
       }
       console.log('VISUAL_COMPASS_EXHIBIT_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
@@ -276,6 +278,58 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       assert.equal(await hud.getAttribute('data-guide-mode'),'route');
       await page.evaluate(()=>{const f=window.compassFixture;f.state.position={x:0,z:8.55};f.state.context={};f.state.yaw=0;f.update()});
       if(width===1100){
+        // The same camera input path the gallery uses: actual collision-safe
+        // WASD integration plus the camera's critically damped angular step.
+        // The test injects camera samples; native pointer lock is tested by
+        // the shared integration harness, not acquired by this component.
+        const result=await page.evaluate(async()=>{
+          const {manualStep}=await import('/manual-motion.mjs');
+          const {angularStep,segmentClear,wrapAngle,walkable}=await import('/walk-core.mjs');
+          const f=window.compassFixture,root=document.querySelector('#simulation-compass');
+          const stage=document.querySelector('#stage'),target=document.querySelector('#compass-target');
+          stage.dataset.mouseLook='relative';target.focus();
+          const keys=new Set(['KeyW','KeyD']);
+          let v={x:0,z:0},yaw=0,velocity=0,goalYaw=0,maxError=0,minGap=Infinity,visible=0;
+          const counts={nav:f.state.navigations.length,selection:root.dataset.target};
+          target.click();document.querySelector('#compass-next').click();
+          if(f.state.navigations.length!==counts.nav||root.dataset.target!==counts.selection)throw Error('HUD activated during free look');
+          const arrow=new KeyboardEvent('keydown',{key:'ArrowRight',code:'ArrowRight',bubbles:true,cancelable:true});
+          target.dispatchEvent(arrow);if(arrow.defaultPrevented||root.dataset.target!==counts.selection)throw Error('HUD intercepted camera keys');
+          for(let i=0;i<360;i++){
+            goalYaw+=.045;
+            const a=angularStep(yaw,goalYaw,velocity,1/60,{response:.095,maxRate:6.4});
+            yaw=a.value;velocity=a.velocity;
+            const old=f.state.position,step=manualStep(old,v,keys,yaw,1/60);
+            if(!walkable(step.position)||!segmentClear(old,step.position))throw Error('movement fixture invalid');
+            v=step.velocity;f.state.position=step.position;f.state.yaw=yaw;
+            f.state.context={pitch:.12*Math.sin(i/25),lookActive:true};
+            f.update();
+            const active=root.querySelector('[data-active="true"]');
+            if(active.hidden||getComputedStyle(active).visibility!=='visible')throw Error('active target vanished at frame '+i);
+            visible++;
+            const marks=root.querySelector('#compass-marks'),rail=marks.getBoundingClientRect();
+            const pin=active.querySelector('i').getBoundingClientRect();
+            const expected=rail.left+rail.width*(50+Math.max(-95,Math.min(95,Number(root.dataset.displayBearing)))*94/190)/100;
+            maxError=Math.max(maxError,Math.abs(pin.left+pin.width/2-expected));
+            const boxes=[...marks.querySelectorAll('button:not([hidden])')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.x-b.x);
+            for(let j=1;j<boxes.length;j++)minGap=Math.min(minGap,boxes[j].x-boxes[j-1].right);
+          }
+          const observer=new MutationObserver(()=>{});
+          observer.observe(root,{subtree:true,attributes:true,childList:true,characterData:true});
+          for(let i=0;i<60;i++)f.update();
+          const idleWrites=observer.takeRecords().length;observer.disconnect();
+          stage.dataset.mouseLook='off';f.state.context={};f.update();
+          document.querySelector('#compass-next').click();
+          if(root.dataset.target===counts.selection)throw Error('HUD did not restore selection after free look');
+          f.compass.select('random');
+          return{visible,maxError,minGap,idleWrites,yaw};
+        });
+        assert.equal(result.visible,360);
+        assert(result.maxError<.2,JSON.stringify(result));
+        assert(result.minGap>=5.5,JSON.stringify(result));
+        assert.equal(result.idleWrites,0,JSON.stringify(result));
+        assert(result.yaw>Math.PI*4,JSON.stringify(result));
+        console.log('COMPASS_MOTION_METRICS:'+JSON.stringify(result));
         // Resize the same mounted HUD instead of relying on clean page loads.
         await page.setViewportSize({width:360,height:620});
         await page.waitForFunction(()=>document.querySelector('#simulation-compass').getBoundingClientRect().width<360);

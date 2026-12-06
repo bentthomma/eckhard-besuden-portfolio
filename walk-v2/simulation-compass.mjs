@@ -127,11 +127,15 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     buttons=new Map(),metrics=new Map();
   let active='random',cache=new Map(),lastF=0,lastA=0,lastWidth=-1,metricsDirty=true,clearanceDirty=true,rearSide=0,previousMode='route';
   const header=root.parentElement,brand=header?.querySelector('.brand'),help=header?.querySelector('#help');
-  const view=doc.defaultView;
+  const view=doc.defaultView,stage=doc.getElementById?.('stage');
+  let lookActive=false;
+  // Read the integrator's existing input state; never acquire/release pointer lock.
+  const looking=()=>lookActive||!!doc.pointerLockElement||['locked','relative'].includes(stage?.dataset.mouseLook);
+  const actionable=()=>!root.inert&&!looking();
   const invalidate=()=>{clearanceDirty=true;metricsDirty=true;request()};
-  if(view?.ResizeObserver&&brand&&help){
+  if(view?.ResizeObserver){
     // Header ownership remains with the integrator; observe, never restyle it.
-    const observer=new view.ResizeObserver(invalidate);observer.observe(brand);observer.observe(help);
+    const observer=new view.ResizeObserver(invalidate);if(brand)observer.observe(brand);if(help)observer.observe(help);observer.observe(marks);
   }
   view?.addEventListener('resize',invalidate);
 
@@ -140,13 +144,13 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     const index=DESTINATIONS.findIndex(d=>d.id===active);
     select(DESTINATIONS[(index+offset+DESTINATIONS.length)%DESTINATIONS.length].id);
   }
-  root.querySelector('#compass-prev').addEventListener('click',()=>cycle(-1));
-  root.querySelector('#compass-next').addEventListener('click',()=>cycle(1));
-  readout.addEventListener('click',()=>navigate(active));
+  root.querySelector('#compass-prev').addEventListener('click',()=>{if(actionable())cycle(-1)});
+  root.querySelector('#compass-next').addEventListener('click',()=>{if(actionable())cycle(1)});
+  readout.addEventListener('click',()=>{if(actionable())navigate(active)});
   // Left/right on a focused HUD control select destinations rather than
   // propagating into the gallery's global arrow-key camera controls.
   root.addEventListener('keydown',event=>{
-    if(root.inert||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    if(!actionable()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
     event.preventDefault();event.stopPropagation();
     cycle(event.key==='ArrowLeft'?-1:1);
@@ -156,7 +160,7 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     b.dataset.destination=d.id;b.setAttribute('aria-label',d.label+' – Ziel wählen');
     b.innerHTML='<i aria-hidden="true"></i><span></span>';
     b.querySelector('span').textContent=d.short;
-    b.addEventListener('click',()=>{select(d.id);navigate(d.id)});
+    b.addEventListener('click',()=>{if(actionable()){select(d.id);navigate(d.id)}});
     marks.append(b);buttons.set(d.id,b);
   }
   doc.fonts?.ready.then(invalidate);
@@ -184,24 +188,38 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     }
     lastWidth=width;metricsDirty=false;
   }
-  // Optional sixth argument: {pitch, viewPosition:{x,y,z},
+  // Avoid writing identical styles/attributes on each RAF: camera motion is
+  // already damped by the consumer, so the compass must track it directly.
+  const styles=new WeakMap(),attributes=new WeakMap();
+  function write(map,el,key,value,apply){
+    let last=map.get(el);if(!last){last=new Map();map.set(el,last)}
+    if(last.get(key)===value)return;
+    last.set(key,value);apply();
+  }
+  const style=(el,key,value)=>write(styles,el,key,value,()=>el.style.setProperty(key,value));
+  const attr=(el,key,value)=>write(attributes,el,key,value,()=>el.setAttribute(key,value));
+  const data=(el,key,value)=>{if(el.dataset[key]!==value)el.dataset[key]=value};
+  // Optional sixth argument: {pitch, viewPosition:{x,y,z}, lookActive,
   // target:{id,point:{x,z},subject:{x,y,z,nx?,nz?}}}. Use the consumer's
   // resolved dynamic viewpoint (e.g. Search Wall) without changing navigate().
   function update(position,yaw,fov,aspect,now,context={}){
     // Genesis disables keyboard as well as pointer navigation while it builds.
+    lookActive=context.lookActive===true;
     const initializing=doc.documentElement.classList.contains('gallery-intro-running');
     if(root.inert!==initializing)root.inert=initializing;
     fitHeader();
-    const width=marks.clientWidth||360;
+    // ResizeObserver/window resize/font readiness invalidates measured bounds.
+    // Do not force a layout read after the previous frame's DOM mutations.
+    const width=metricsDirty||lastWidth<0?(marks.clientWidth||360):lastWidth;
     measure(width);
     const optics=fov!==lastF||Math.abs(aspect-lastA)>.0001;
     lastF=fov;lastA=aspect;
     const {degrees,minor,major,offset}=compassScale(width,yaw);
     const degreeLabel=String(Math.round(degrees)%360).padStart(3,'0')+'°';
     if(heading.textContent!==degreeLabel)heading.textContent=degreeLabel;
-    root.style.setProperty('--tick-step',minor+'px');
-    root.style.setProperty('--major-step',major+'px');
-    root.style.setProperty('--heading-offset',offset+'px');
+    style(root,'--tick-step',minor.toFixed(3)+'px');
+    style(root,'--major-step',major.toFixed(3)+'px');
+    style(root,'--heading-offset',offset.toFixed(3)+'px');
     const positions=DESTINATIONS.map(d=>{
       let c=cache.get(d.id);
       const target=context.target?.id===d.id&&finiteXZ(context.target.point)&&walkable(context.target.point)?context.target:null;
@@ -213,10 +231,15 @@ export function mountCompass(root,{navigate,request=()=>{}}){
         const point=target?{...target.point}:destinationPoint(d.id,fov,aspect);
         c={point,overridden:!!target,origin:{...position},route:safeRoute(position,point)};
         cache.set(d.id,c);
-      }else if(routeStale(position,c)){
-        c.origin={...position};c.route=safeRoute(position,c.point);
+      }else if((!c.sample||c.sample.x!==position.x||c.sample.z!==position.z)&&routeStale(position,c)){
+        c.origin={...position};c.route=safeRoute(position,c.point);c.sample=null;
       }
-      const g=guideAlong(position,c.route),selected=d.id===active;
+      // During pure mouse look reuse the collision-checked guide. A new floor
+      // position invalidates it, even below the route replanning threshold.
+      if(!c.sample||c.sample.x!==position.x||c.sample.z!==position.z){
+        c.sample={x:position.x,z:position.z};c.guide=guideAlong(position,c.route);
+      }
+      const g=c.guide,selected=d.id===active;
       const subject=target?.subject||destinationSubject(d.id);
       const cue=guidanceCue(position,yaw,fov,aspect,g,selected?subject:null,context,selected&&previousMode==='exhibit');
       const rear=selected&&cue.mode==='route'?rearBearing(cue.angle,rearSide):{angle:cue.angle,side:0};
@@ -229,17 +252,18 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     const packed=layoutMarks(positions,width);
     for(const m of positions){
       const b=buttons.get(m.id),p=packed.get(m.id);
-      if(!p.visible&&m.focused&&!root.inert)readout.focus({preventScroll:true});
+      if(!p.visible&&m.focused&&actionable())readout.focus({preventScroll:true});
       const returning=b.hidden&&p.visible;
-      b.hidden=!p.visible;
+      if(b.hidden===p.visible)b.hidden=!p.visible;
       if(returning&&!m.selected&&!root.inert&&view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches===false){
         b.animate?.([{opacity:0},{opacity:1}],{duration:130,easing:'ease-out'});
       }
-      b.style.left=p.x+'px';b.style.setProperty('--pin-offset',p.pinOffset+'px');
-      b.dataset.edge=p.edge;b.dataset.active=String(m.selected);b.dataset.mode=m.mode;
-      b.setAttribute('aria-pressed',String(m.selected));
-      b.title=m.d.label+(m.mode==='exhibit'?' · Werkrichtung':'')+
+      style(b,'left',p.x.toFixed(3)+'px');style(b,'--pin-offset',p.pinOffset.toFixed(3)+'px');
+      data(b,'edge',p.edge);data(b,'active',String(m.selected));data(b,'mode',m.mode);
+      attr(b,'aria-pressed',String(m.selected));
+      const title=m.d.label+(m.mode==='exhibit'?' · Werkrichtung':'')+
         (m.g?' · '+Math.ceil(m.g.distance)+' m zum Blickpunkt':' · Kein Laufweg');
+      if(b.title!==title)b.title=title;
     }
 
     const {d,g,angle,rawAngle,mode}=positions.find(m=>m.id===active);
@@ -250,13 +274,13 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     const label=cue+d.label+' · '+status;
     if(readout.textContent!==label)readout.textContent=label;
     const explanation=mode==='exhibit'?' · Rahmen markiert die Werkrichtung. Entfernung zum vorgesehenen Blickpunkt.':'';
-    readout.setAttribute('aria-label',label+explanation+' – Zu '+d.label+' gehen');
-    readout.title=label+explanation;
-    root.dataset.target=active;
-    root.dataset.bearing=rawAngle===null?'':rawAngle.toFixed(2);
-    root.dataset.displayBearing=angle===null?'':angle.toFixed(2);
-    root.dataset.guideMode=mode;
-    root.dataset.distance=distance===undefined?'':distance.toFixed(2);
+    attr(readout,'aria-label',label+explanation+' – Zu '+d.label+' gehen');
+    if(readout.title!==label+explanation)readout.title=label+explanation;
+    data(root,'target',active);
+    data(root,'bearing',rawAngle===null?'':rawAngle.toFixed(2));
+    data(root,'displayBearing',angle===null?'':angle.toFixed(2));
+    data(root,'guideMode',mode);
+    data(root,'distance',distance===undefined?'':distance.toFixed(2));
   }
   return{update,select,get active(){return active}};
 }
