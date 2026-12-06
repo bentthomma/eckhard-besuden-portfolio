@@ -27,7 +27,7 @@ function markerPosition(){const a=nav.querySelector('[aria-current=page]');if(!a
 function updateDockSelector(){dock.querySelector('.dock-pill').style.setProperty('--dock-index',dockPanel==='filter'?1:dockPanel==='menu'||page!=='works'?2:0);}
 function updateDockPage(){if(page==='works')dockHome.setAttribute('aria-current','page');else dockHome.removeAttribute('aria-current');updateDockSelector();}
 function updateFullscreen(){document.documentElement.classList.toggle('space-fullscreen',page==='works'&&mode==='space');}
-function navigate(next){if(mode==='space'&&all.length){if(category.value!=='all'||search.value){category.value='all';search.value='';filter();}switchPage('works');spatial.goTo(next==='works'?'intro':next);return;}switchPage(next);}
+function navigate(next){if(mode==='space'&&all.length){if(category.value!=='all'||search.value){category.value='all';search.value='';filter();}switchPage('works');if(spatial.goTo(next==='works'?'intro':next))return;}switchPage(next);}
 function switchPage(next,{restore=true}={}){
  if(!pages.includes(next))next='works';
  const changed=next!==page;

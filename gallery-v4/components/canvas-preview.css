@@ -42,3 +42,6 @@
 .title-front.canvas-running:not(.canvas-complete) .world-art.loaded img{animation:none!important;clip-path:none!important;opacity:1}
 .title-front.canvas-complete .world-art{clip-path:none}
 @media(prefers-reduced-motion:reduce){.title-front .world-art{clip-path:none!important}}
+
+/* Content belongs to the exhibition, not the opening animation. */
+.canvas-preview:not(.canvas-complete) .world-module:not(.world-intro){visibility:hidden;pointer-events:none}

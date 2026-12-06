@@ -7,11 +7,15 @@ export function packWorld(works,g,{identity=true}={}){
  const periodX=Math.max(g.w*3.25,naturalH*10.5);
  const introWidth=Math.min(g.w*(g.w<600?.60:.44),520);
  const cells=[];
+ // Keep the opening art-first. The contact island is deliberately rare.
+ const editorial=MODULES.filter(id=>id!=='contact');
+ const contactAfter=Math.floor(works.length/2);
  if(identity)cells.push({kind:'module',id:'intro',ratio:introWidth/naturalH});
  for(let i=0;i<works.length;i++){
   const work=works[i],ratio=Number(work.width)/Number(work.height);
   cells.push({kind:'work',work,index:i,ratio:Number.isFinite(ratio)&&ratio>0?ratio:1});
-  if(i>=7&&(i-7)%10===0)cells.push({kind:'module',id:MODULES[Math.floor((i-7)/10)%MODULES.length],ratio:g.w<600?1.18:1.6});
+  if(i>=23&&(i-23)%12===0&&i<works.length-24)cells.push({kind:'module',id:editorial[Math.floor((i-23)/12)%editorial.length],ratio:g.w<600?1.18:1.6});
+  if(i===contactAfter&&works.length>=48)cells.push({kind:'module',id:'contact',ratio:g.w<600?1.18:1.6});
  }
  if(!cells.length)return {rows:[],periodX,periodY:1,items:[],anchors:new Map(),gap,g};
  // Pick row breaks by accumulated natural widths, not a fixed number of slots.
@@ -25,7 +29,7 @@ export function packWorld(works,g,{identity=true}={}){
   if(sum>=periodX){rows.push(pending);pending=[];sum=0;}
  }
  if(pending.length){if(rows.length&&sum<periodX*.56)rows.at(-1).push(...pending);else rows.push(pending);}
- const bands=rows.map((cells,row)=>{
+ const makeBands=source=>source.map((cells,row)=>{
   // Keep a work, not an information island, at the horizontal centre of
   // ordinary rows. Rotating a periodic row does not change its seams.
   if(row!==0||!identity){const first=cells.findIndex(c=>c.kind==='work');if(first>0)cells=cells.slice(first).concat(cells.slice(0,first));}
@@ -34,6 +38,26 @@ export function packWorld(works,g,{identity=true}={}){
   const height=ratioSum>0?Math.max(1,(periodX-reserved-cells.length*gap)/ratioSum):naturalH;
   return {cells,row,height};
  });
+ // Test both sides of the vertical seam; the final band repeats above the
+ // title. Suppress the *slot* rather than hiding text over an empty hole.
+ // Repacking remaining artwork within each affected band preserves ratios.
+ let bands=makeBands(rows);
+ function protectOpening(){
+  const period=bands.reduce((s,b)=>s+b.height+gap,0),start=-bands[0].height/2;
+  let top=start,changed=false;
+  const kept=[];
+  for(const band of bands){
+   const bottom=top+band.height;
+   const distance=Math.min(...[-period,0,period].map(shift=>Math.max(0,top+shift,-bottom-shift)));
+   const cells=band.cells.filter(cell=>cell.kind==='work'||cell.id==='intro'||distance>=g.h*(cell.id==='contact'?1.75:.80));
+   if(cells.length!==band.cells.length)changed=true;
+   if(cells.length)kept.push(cells);
+   top=bottom+gap;
+  }
+  if(changed)bands=makeBands(kept);
+  return changed;
+ }
+ while(protectOpening()){} // Each pass removes at least one optional island.
  let y=-bands[0].height/2,serial=0;const items=[],anchors=new Map();
  for(const band of bands){
   const widths=band.cells.map(c=>c.id==='intro'?introWidth:c.ratio*band.height);

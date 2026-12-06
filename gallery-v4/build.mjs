@@ -38,9 +38,16 @@ for(const [w,h] of viewports){
  const central=packedItems.find(i=>i.cell.id==='intro'&&i.visible);
  if(!central||Math.abs(central.box.x+central.box.width/2)>1e-7||Math.abs(central.box.y+central.box.height/2)>1e-7)throw Error('Packed identity not centred '+w+'x'+h);
  const boxes=packedItems.filter(i=>i.visible&&i.cell.kind==='work').map(i=>screenBox(i.box,camera,g));
+ const openingEditorial=packedItems.filter(i=>i.visible&&i.cell.kind==='module'&&i.cell.id!=='intro');
+ if(openingEditorial.length)throw Error('Editorial island in initial artwork zone '+w+'x'+h);
+ for(const id of ['about','exhibitions','partner','contact'])if(!packed.anchors.has(id))throw Error('Missing editorial anchor '+id+' '+w+'x'+h);
+ const contacts=packed.items.filter(i=>i.cell.id==='contact');
+ if(contacts.length!==1)throw Error('Expected exactly one contact island');
+ const cb=contacts[0].box,contactClearance=Math.min(...[-packed.periodY,0,packed.periodY].map(y=>Math.max(0,cb.y+y,-(cb.y+cb.height+y))));
+ if(contactClearance<h*1.75-1e-6)throw Error('Contact too close to opening '+w+'x'+h);
  const edgeDistances=openingEdgeDistances(packedItems,g,camera);
  if(!boxes.length||Object.values(edgeDistances).some(d=>d>packed.gap+1e-6))throw Error('Packed opening leaves more than one designed gutter at '+w+'x'+h+': '+JSON.stringify(edgeDistances));
- checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{edgeDistances,visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});
+ checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{edgeDistances,openingEditorial:openingEditorial.length,contactClearance,visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});
 }
 console.log('Real opening geometry: '+checks.length+'/'+viewports.length+' viewports; packed art within one designed gutter of all four edges.');
 console.log('Packed coverage: '+JSON.stringify(checks.map(x=>({viewport:x.viewport,...x.packed}))));

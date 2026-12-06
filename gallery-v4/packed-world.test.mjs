@@ -12,3 +12,21 @@ test('periodic rebasing preserves offsets and visible work keys',()=>{const w=pa
 
 test('information modules never occupy the centre of ordinary packed rows',()=>{for(const g of [geometry(390,844),geometry(1440,900)]){const world=packWorld(works,g);for(const row of world.rows.slice(1)){assert.equal(row.items[0].cell.kind,'work');near(row.items[0].box.x+row.items[0].box.width/2,0);}}});
 test('opening edge checks account for a designed gutter without masking larger voids',()=>{const g={w:100,h:100},cell={kind:'work'},items=[{cell,visible:true,box:{x:-48,y:-47,width:96,height:94}}];assert.deepEqual(openingEdgeDistances(items,g),{left:2,right:2,top:3,bottom:3});});
+
+test('opening is exclusively artwork and the title, including the periodic seam',()=>{
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1440,900],[2560,1080]]){
+  const g=geometry(w,h),world=packWorld(works,g);
+  for(const cy of [-h*.29,0,h*.29,world.periodY,-world.periodY]){
+   const visible=packedWindow(world,{x:0,y:cy},0,1000).filter(i=>i.visible);
+   assert.ok(visible.every(i=>i.cell.kind==='work'||i.cell.id==='intro'));
+  }
+  assert.equal(world.items.filter(i=>i.cell.id==='contact').length,1);
+  for(const id of ['about','exhibitions','partner','contact'])assert.ok(packedAnchor(world,id,{x:0,y:0}));
+  const b=world.items.find(i=>i.cell.id==='contact').box;
+  const clearance=Math.min(...[-world.periodY,0,world.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));
+  assert.ok(clearance>=h*1.75-1e-6,'contact too close '+clearance);
+ }
+});
+test('small catalogues remain full of artworks without invented module anchors',()=>{
+ for(const n of [1,2,7,24,48]){const world=packWorld(works.slice(0,n),geometry(390,844));assert.equal(world.items.filter(i=>i.cell.kind==='work').length,n);assert.ok(packedWindow(world,{x:0,y:0},0,1000).every(i=>i.cell.kind==='work'||i.cell.id==='intro'));}
+});
