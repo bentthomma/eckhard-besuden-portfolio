@@ -12,10 +12,13 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,reduced}){
  function apply(){plane.style.transform='translate3d('+x+'px,'+y+'px,0)';}
  function make(work,index,col,row){
   const b=document.createElement('button');b.type='button';b.className='art';b.dataset.index=String(index);b.dataset.key=workKey(work);b.setAttribute('aria-label',getTitle(work));
-  const im=document.createElement('img');im.src='/'+work.path.split('/').map(encodeURIComponent).join('/');im.alt=getTitle(work);im.width=work.width;im.height=work.height;im.decoding='async';im.draggable=false;im.loading='lazy';
+  const g=spatialBox(work,col,row,cellW,cellH,Math.max(15,cellW*.075));
+  const visible=g.x+x+g.width>0&&g.y+y+g.height>0&&g.x+x<stage.clientWidth&&g.y+y<stage.clientHeight;
+  const nearby=g.x+x+g.width>-cellW*.6&&g.y+y+g.height>-cellH*.6&&g.x+x<stage.clientWidth+cellW*.6&&g.y+y<stage.clientHeight+cellH*.6;
+  const im=document.createElement('img');im.alt=getTitle(work);im.width=work.width;im.height=work.height;im.decoding='async';im.draggable=false;im.loading=nearby?'eager':'lazy';im.fetchPriority=visible?'high':'low';im.src='/'+work.path.split('/').map(encodeURIComponent).join('/');
   const label=document.createElement('span');label.className='art-label';label.textContent=getTitle(work);b.append(im,label);
   im.addEventListener('error',()=>{b.classList.add('failed');b.disabled=true;},{once:true});
-  const g=spatialBox(work,col,row,cellW,cellH,Math.max(15,cellW*.075));b._galleryBox=g;Object.assign(b.style,{left:g.x+'px',top:g.y+'px',width:g.width+'px',height:g.height+'px'});
+  b._galleryBox=g;Object.assign(b.style,{left:g.x+'px',top:g.y+'px',width:g.width+'px',height:g.height+'px'});
   watchArt(im,b.dataset.key+'|'+im.src);
   return b;
  }

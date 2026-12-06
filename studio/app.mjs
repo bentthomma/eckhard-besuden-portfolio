@@ -2,7 +2,7 @@ import {categoryRegistry,resolveCategory,calendarEvents,idOf,entry,catalog,place
 import {baseData,readState,mutate,imageUrl,onChange} from './data.mjs';
 import {renderCalendar,calendarCommand} from './calendar-ui.mjs';
 import {eventRequest,eventMap} from './events-client.mjs';
-import {timing} from './design-motion.mjs';
+import {timing,setFloatingPanel} from './design-motion.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect,revealDialogRows,cancelDialogRows} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
 const accessPilot=location.pathname==="/atelier/"||location.pathname==="/atelier",studioHome=accessPilot?"/atelier/":"/";
@@ -58,12 +58,10 @@ function switchDialog(from,to){
 function setDockSearch(open,{motion=true,focus=false}={}){
  open=Boolean(open&&screen==="works"&&!document.querySelector("dialog[open]"));
  const button=by("search-toggle"),panel=by("dock-search-panel");
- if(dockSearchOpen===open&&panel.hidden===!open)return;
+ if(dockSearchOpen===open&&motion)return;
  dockSearchOpen=open;
  if(screen==="works")button.setAttribute("aria-expanded",String(open));
- dockSearchAnimation?.cancel();dockSearchAnimation=null;
- panel.hidden=!open;panel.inert=!open;
- if(open&&motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&panel.animate)dockSearchAnimation=panel.animate([{opacity:0,transform:"translateX(-50%) translateY(9px)"},{opacity:1,transform:"translateX(-50%)"}],{duration:timing.tab,easing:timing.ease});
+ dockSearchAnimation=setFloatingPanel(panel,open,{animate:motion,base:"translateX(-50%)",lift:"translateX(-50%) translateY(9px)"});
  if(open)by("clear-search").hidden=!by("search").value;
  if(focus){if(open){if(matchMedia("(pointer:fine)").matches)by("search").focus({preventScroll:true})}
  else button.focus({preventScroll:true})}
@@ -574,6 +572,7 @@ async function saveEvent(e){
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
+by("manage-access").addEventListener("click",async e=>{e.preventDefault();if(!await flush())return;location.assign("/zugang/")});
 by("profile").onclick=()=>switchDialog("menu-dialog","profile-dialog");by("back-editor").onclick=()=>route("works");
 by("nav").addEventListener("studio:pill-action",e=>{
  if(!booted||busy||preparing||changingPhoto||navigating||document.querySelector("dialog[open]")){e.preventDefault();return}
@@ -644,7 +643,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)flus
 onChange(async()=>{if(!booted)return;if(screen==="editor"){syncStatus("Änderung in anderem Fenster erkannt");return}try{state=await readState();setScreen(screen,{scroll:false})}catch(e){notify(e.message)}});
 async function boot(){
  try{
-  if(accessPilot){const r=await fetch("/api/studio-access?op=session",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("Zugang konnte gerade nicht geprüft werden. Bitte Seite erneut öffnen.");const access=await r.json();if(!access.authenticated){location.replace(location.hostname==="eckhard-besuden-studio.vercel.app"?"/einladung/":"/#studio-verbinden");return}}
+  if(accessPilot){const r=await fetch("/api/studio-access?op=session",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("Zugang konnte gerade nicht geprüft werden. Bitte Seite erneut öffnen.");const access=await r.json();by("manage-access").hidden=access.role!=="owner";if(!access.authenticated){location.replace(location.hostname==="eckhard-besuden-studio.vercel.app"?"/einladung/":"/#studio-verbinden");return}}
   [base,state]=await Promise.all([baseData(),readState()]);
   syncCategories();
   booted=true;by("main").setAttribute("aria-busy","false");

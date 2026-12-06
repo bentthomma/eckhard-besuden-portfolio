@@ -21,7 +21,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
  let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null,editingInvite=null;
- let key=KEY.test(linkKey)?linkKey:'',ownerRemembered=false,devicePhase='choose',pendingTimer=0;
+ let key=KEY.test(linkKey)?linkKey:'',ownerRemembered=false,devicePhase='choose',pendingTimer=0,phaseAnimation=null;
  let ownerTimer=0,ownerEpoch=0,ownerSignature='',ownerPolling=false;
  const refreshInterval=5000;
  const controls=[...root.querySelectorAll('[data-pin-control]')];
@@ -58,13 +58,13 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
  function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
  function setDevicePhase(next,{motion=true}={}){
-  devicePhase=next;const repeat=next==='repeat';
+  phaseAnimation?.cancel();devicePhase=next;const repeat=next==='repeat';
   $('device-choose').hidden=repeat;$('device-repeat').hidden=!repeat;
   $('device-confirm').required=repeat;$('device-confirm').value='';
   text('device-step-title',repeat?'PIN wiederholen':'Deine PIN wählen');text('device-step-copy',repeat?'Bestätige deine neue PIN.':'Vier Ziffern für dieses Gerät.');text('device-progress',repeat?'03 / 03':'02 / 03');$('device-progress').setAttribute('aria-label',repeat?'Schritt 3 von 3':'Schritt 2 von 3');
   text('device-action-label',repeat?'Gerät verbinden':'Weiter');$('device-back').hidden=!repeat;error('device-error',null);
   if(!repeat)$('device-pin').value='';for(const n of controls)paint(n);updateButtons();
-  const target=$(repeat?'device-repeat':'device-choose');if(motion&&target?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)target.animate([{opacity:0,transform:'translateX('+(repeat?6:-6)+'px)'},{opacity:1,transform:'none'}],{duration:timing.tab,easing:timing.ease});
+  const target=$(repeat?'device-repeat':'device-choose');if(motion&&target?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)phaseAnimation=target.animate([{opacity:0,transform:'translateX('+(repeat?6:-6)+'px)'},{opacity:1,transform:'none'}],{duration:timing.tab,easing:timing.ease});
   if(motion)$(repeat?'device-confirm':'device-pin').focus({preventScroll:true})
  }
  function recoveryMode(){
@@ -257,7 +257,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   }catch(e){if(role==='owner'){show('access-login');recoveryMode();error('access-error',e)}else{show(key?'access-login':'access-missing');if(key)error('access-error',e)}}
  }
  if(role==='owner'){document.addEventListener('visibilitychange',onOwnerVisibility);window.addEventListener('focus',onOwnerVisibility);window.addEventListener('pageshow',onOwnerVisibility)}
- const controller={dispose(){disposed=true;clearTimeout(pendingTimer);ownerEpoch++;stopOwnerRefresh();document.removeEventListener('visibilitychange',onOwnerVisibility);window.removeEventListener('focus',onOwnerVisibility);window.removeEventListener('pageshow',onOwnerVisibility);animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
+ const controller={dispose(){disposed=true;phaseAnimation?.cancel();clearTimeout(pendingTimer);ownerEpoch++;stopOwnerRefresh();document.removeEventListener('visibilitychange',onOwnerVisibility);window.removeEventListener('focus',onOwnerVisibility);window.removeEventListener('pageshow',onOwnerVisibility);animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
  root._besudenAccess=controller;boot();return controller
 }
 if(typeof document!=='undefined'&&document.documentElement.dataset.accessRole){

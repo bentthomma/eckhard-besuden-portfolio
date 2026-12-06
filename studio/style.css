@@ -305,3 +305,5 @@ dialog[data-handoff=out]::backdrop,dialog[data-handoff=in]::backdrop{transition:
 
 /* Shared palette: the public artwork remains the source of colour. */
 :root{--paper:var(--bes-paper);--ink:var(--bes-ink);--muted:var(--bes-muted);--line:var(--bes-line);--accent:var(--bes-olive);--error:var(--bes-danger);--ease:var(--bes-ease)}
+
+#manage-access .action-icon{color:var(--bes-ochre)}

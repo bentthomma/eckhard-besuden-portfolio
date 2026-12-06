@@ -107,3 +107,5 @@
 #device-count{margin-top:4px}
 @media(max-width:480px){#access-enrol-dialog{padding:26px 20px 20px}#access-enrol-dialog h1{font-size:28px}#access-enrol-dialog .access-shell{min-height:304px}.owner-row.person-device-row{padding-left:15px;margin-left:6px}}
 @media(prefers-reduced-motion:reduce){#access-enrol-dialog[open],#access-connected .access-success path,.access-step.access-pending .access-primary:after{animation:none!important}}
+
+.access-step{position:relative}.access-page .access-progress{top:0;right:0}.access-page .access-step .access-progress{font-size:10px}

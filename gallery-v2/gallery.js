@@ -1,6 +1,6 @@
 import {MOTION,columnCount,masonry,contain,clampView,zoomAt,routeHash,workKey,workHash,visibleRect} from './gallery-core.mjs';
 import {createSpatial} from './spatial-gallery.mjs';
-import {timing} from '/studio/design-motion.mjs';
+import {timing,setFloatingPanel} from '/studio/design-motion.mjs';
 import {watchArt,unwatchArt,revealElement,cancelEffect} from '/studio/motion.mjs';
 'use strict';
 const $=s=>document.querySelector(s);
@@ -9,7 +9,7 @@ const dialog=$('#detail'),panel=dialog.querySelector('.detail-panel'),scrim=dial
 const nav=$('#navigation'),marker=nav.querySelector('.nav-marker'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let mode='wall',activeSource=null,wallScroll=0;
 const dock=$('#gallery-dock'),dockMenu=$('#dock-menu'),dockFilter=$('#dock-filter'),dockHome=$('#dock-home'),dockSearch=$('#dock-search'),dockMore=$('#dock-more');
-let dockPanel=null,dockAnimations=[],pageAnimation=null;
+let dockPanel=null,pageAnimation=null;
 const spatial=createSpatial({stage:$('#spatial-stage'),plane:$('#spatial-plane'),empty:$('#space-empty'),onOpen:(i,b)=>openDetail(i,b),getTitle:w=>title(w),reduced});
 const pages=['works','exhibitions','about','contact'],BATCH=20,positions=Object.fromEntries(pages.map(p=>[p,0]));
 let all=[],view=[],byKey=new Map(),tileMap=new Map(),shown=0,lang='de',page='works',active=-1,opener=null,savedScroll=0,phase='closed',generation=0,flight=null,panelAnim=null,scrimAnim=null,imageAnim=null,imageVersion=0,copyVersion=0,wallA=null,wallB=null,layoutStates=new WeakMap(),observer=null,resize=null,layoutQueued=false,loadQueued=false,zoomView={s:1,x:0,y:0},points=new Map(),moved=false,lastTap=null,gesture=null;
@@ -39,10 +39,10 @@ nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey|
 $('.wordmark').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}else window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});setDockPanel(null);});
 function setDockPanel(next,{focus=false}={}){
  if(!dock||dock.hidden)return;const target=next==='menu'?dockMenu:next==='filter'?dockFilter:null;
- if(dockPanel===next)return;dockAnimations.forEach(a=>a.cancel());dockAnimations=[];const previous=dockPanel;dockPanel=next;
- for(const [id,el] of [['menu',dockMenu],['filter',dockFilter]]){const show=next===id;el.hidden=!show;el.inert=!show;}
+ if(dockPanel===next)return;const previous=dockPanel;dockPanel=next;
+ for(const [id,el] of [['menu',dockMenu],['filter',dockFilter]])setFloatingPanel(el,next===id,{animate:!document.hidden});
  dockSearch.setAttribute('aria-expanded',String(next==='filter'));dockMore.setAttribute('aria-expanded',String(next==='menu'));
- if(target){markerPosition();if(!reduced.matches&&target.animate)dockAnimations.push(target.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:timing.tab,easing:timing.ease}));}
+ if(target)markerPosition();
  if(focus){if(target){const first=next==='menu'?nav.querySelector('[aria-current=page]'):search;first?.focus({preventScroll:true});}else if(previous==='menu')dockMore.focus({preventScroll:true});else if(previous==='filter')dockSearch.focus({preventScroll:true});}
 }
 function setupDock(){
@@ -98,6 +98,7 @@ function filter(){
  if(next.length===view.length&&next.every((w,i)=>workKey(w)===workKey(view[i]))){updateCount();return}
  const before=new Map();
  if(mode==='wall'&&!reduced.matches&&!document.hidden)for(const b of tileMap.values()){const r=rect(b);if(visibleRect(r,innerWidth,innerHeight))before.set(b,r)}
+ for(const b of tileMap.values())b.getAnimations?.().filter(a=>a.id==='gallery-filter').forEach(a=>a.cancel());
  const prior=tileMap;view=next;wallScroll=0;
  spatial.setWorks(view);
  const limit=Math.min(view.length,Math.max(BATCH,Math.min(shown,80)));
@@ -204,7 +205,7 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||!dialog.open||pha
 share.addEventListener('click',async()=>{if(share.disabled)return;const stamp=++copyVersion,link=location.href;share.disabled=true;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(link);if(stamp!==copyVersion)return;share.dataset.state='success';$('#share-check').hidden=false;text($('#share-status'),t('Link kopiert.','Link copied.'));}catch{if(stamp!==copyVersion)return;const input=$('#share-fallback');input.value=link;input.hidden=false;text($('#share-status'),t('Link zum manuellen Kopieren.','Select and copy the link.'));input.focus();input.select();}finally{if(stamp===copyVersion)share.disabled=false;}});
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 window.addEventListener('resize',queueLayout,{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pageAnimation?.cancel();dockAnimations.forEach(a=>a.cancel());for(const b of tileMap.values())b.getAnimations?.().filter(a=>a.id==='gallery-filter').forEach(a=>a.cancel())}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pageAnimation?.cancel();setFloatingPanel(dockMenu,dockPanel==='menu',{animate:false});setFloatingPanel(dockFilter,dockPanel==='filter',{animate:false});for(const b of tileMap.values())b.getAnimations?.().filter(a=>a.id==='gallery-filter').forEach(a=>a.cancel())}});
 if('ResizeObserver' in window){resize=new ResizeObserver(queueLayout);resize.observe(nav);}
 document.fonts?.ready.then(markerPosition);
 async function init(){
