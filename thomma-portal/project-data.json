@@ -325,7 +325,7 @@
     }
   ],
   "notes": {
-    "source": "Abgleich der zugewiesenen Vercel-Deployments am 06.12.2026: V1 67/67 Logiktests, sechs rechnerisch geprüfte Ansichtsgrössen und 757/757 Werkdatensätze. V2 36/36 Logiktests, 758/758 Archivwerke und 25 ausgestellte Werke in drei Räumen. Studio: erfolgreicher Build und 760 Datensätze im lokalen Testbestand; keine produktive Backend-, Login- oder Instagram-Anbindung. Buildprüfungen sind keine visuelle oder Kundenabnahme. Referenzstudie qualitativ. Wortmarke und Display 01 sind eingebunden; weitere Schriftstudien dokumentiert. Geräte-Eignung im Vergleich ist qualitativ und designbezogen; keine gemessenen Performance-Werte.",
+    "source": "Abgleich der zugewiesenen Vercel-Deployments am 06.12.2026: V1 67/67 Logiktests, sechs rechnerisch geprüfte Ansichtsgrössen und 757/757 Werkdatensätze. V2 36/36 Logiktests, 758/758 Archivwerke und 25 ausgestellte Werke in drei Räumen. Studio: erfolgreicher Build und 760 Datensätze im lokalen Testbestand; keine produktive Backend-, Login- oder Instagram-Anbindung. Buildprüfungen sind keine visuelle oder Kundenabnahme. Referenzstudie qualitativ. Wortmarke und Display 01 sind eingebunden; weitere Schriftstudien dokumentiert. Geräte-Eignung im Vergleich ist qualitativ und designbezogen; keine gemessenen Performance-Werte. THOMMA Raum: Website und Studio als echte ausgewählte Miniatur, 3D-Galerie als gekennzeichnetes Werkmotiv bis zum ausdrücklichen Öffnen (verhindert WebGL-Intro in der kleinen Tafel).",
     "dedup": "Ein Besuden-Projekt mit drei Funktionsbereichen. Die drei Vorschauen sind technisch separat; gemeinsame Navigation, Datenanbindung und produktive Freigabe fehlen. V0 bleibt im Archiv."
   },
   "phases": [

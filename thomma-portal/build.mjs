@@ -13,4 +13,4 @@ const guard='<script>document.addEventListener("submit",function(e){e.preventDef
 fs.writeFileSync(legacyOut+'/index.html',oldPage.replace('</head>',guard+'</head>'));
 assert.equal(d.legacy.localPath,'/legacy-portfolio/');
 console.log('Archived GitHub portfolio: 40d2490 (09.04.2026); original HTML and metadata hashes verified.');
-console.log('THOMMA PROJECT SPACE: floorless spatial gallery, isolated live renderer and flat comparison. Build complete.');
+assert(html.includes('id="room-controls"')&&!html.includes('id="room-live-text"'));console.log('THOMMA: edge-to-edge spatial view, single selector, adaptive mobile and on-demand 3D. Build complete.');

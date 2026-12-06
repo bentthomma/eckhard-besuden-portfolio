@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {cameraPose,nearestStation,roomGeometry,projectStation,panelTransform,dragCamera,interpolateCamera,roomFrameAllowed,roomViewerRect} from './space-model.mjs';
+import {cameraPose,nearestStation,roomGeometry,projectStation,panelTransform,dragCamera,interpolateCamera,roomFrameAllowed,roomViewerRect,roomAutoPreview} from './space-model.mjs';
 const data=JSON.parse(fs.readFileSync('project-data.json','utf8'));
 test('one project with three functional stations and website centered at entry',()=>{assert.deepEqual(data.space.order,['admin-demo','v1','v2']);assert.equal(data.space.initial,'v1');for(const s of data.space.stations)assert(fs.existsSync(s.image));assert.equal(new Set(data.space.stations.map(s=>s.id)).size,3)});
 test('camera is constrained to the gallery arc and dolly range',()=>{assert.deepEqual(cameraPose(-20,-20),{position:0,depth:-.16});assert.deepEqual(cameraPose(99,99),{position:2,depth:.16});assert.equal(nearestStation(1.49),1);assert.equal(nearestStation(1.51),2)});
@@ -9,3 +9,7 @@ test('no live iframe during O reveal, camera movement, hidden room or closing vi
 test('full preview fits screen in every orientation',()=>{for(const [w,h] of [[1920,1080],[1440,900],[390,844],[320,568],[844,390]]){const r=roomViewerRect(w,h);assert(r.left>=0&&r.top>=0&&r.width>0&&r.height>0&&r.left+r.width<=w&&r.top+r.height<=h)}});
 
 test('website is centered between studio and gallery, archive excluded',()=>{assert.equal(data.space.order[1],'v1');assert.equal(data.space.stations.find(s=>s.id==='v1').label,'Website');assert.equal(data.space.stations.find(s=>s.id==='v2').label,'3D-Galerie');assert(!data.space.order.includes('v0'))});
+
+test('room has no arbitrary desktop width ceiling and fits small screens',()=>{for(const [w,h] of [[320,255],[390,340],[768,420],[1440,600],[1920,810],[2560,1000]]){const g=roomGeometry(w,h);assert(g.width<=w*.88&&g.height<=h*.911);assert(g.height>0);assert.equal(g.cy,h/2)}assert(roomGeometry(2560,1000).width>1200)});
+test('3D renderer only starts when explicitly opened',()=>{assert(roomAutoPreview('v1'));assert(roomAutoPreview('admin-demo'));assert(!roomAutoPreview('v2'))});
+test('single room selector and no redundant live labels or arrow navigation',()=>{const h=fs.readFileSync('index.html','utf8'),s=fs.readFileSync('space.mjs','utf8');assert(h.includes('id="room-controls"'));for(const id of ['room-live-text','room-expand','room-nav','room-dots','room-prev','room-next','top-details'])assert(!h.includes('id="'+id+'"')&&!s.includes("$('"+id+"')"));assert(!s.includes('room-panel-meta'));assert(!s.includes('room-recommendation'))});
