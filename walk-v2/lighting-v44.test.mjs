@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion} from './museum-light.mjs';
+import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES} from './museum-light.mjs';
 import {DOORS,ROOM_HEIGHTS,ATRIUM} from './walk-core.mjs';
 
 const solutions=[0,1,2].map(r=>solveRoom(r));
@@ -88,4 +88,38 @@ test('neutral feature fields preserve rectangular orientation and complete finit
  }
  assert.equal(fields['central-wall:front'].u,'x');assert.equal(fields['central-wall:front'].v,'y');
  assert.equal(fields['central-wall:top'].v,'z');assert.equal(Object.keys(featureFields(solutions[1])).length,0);
+});
+
+test('floor contact remains open at both sides of each real doorway',()=>{
+ for(let r=0;r<2;r++){const d=DOORS[r];
+  for(const [room,v] of [[r,1],[r+1,0]]){
+   const [u]=faceUV(room,'floor',{x:d.x,y:0,z:d.z});
+   const [solid]=faceUV(room,'floor',{x:d.x>0?-2.9:2.9,y:0,z:d.z});
+   assert(contactOcclusion(room,'floor',u,v)>contactOcclusion(room,'floor',solid,v)+.19);
+   assert(contactOcclusion(room,'floor',u,v)>.95);
+  }
+ }
+});
+test('architecture shoulder preserves midtones and bounds highlights monotonically',()=>{
+ assert.equal(architectureShoulder(0),0);assert.equal(architectureShoulder(.25),.25);
+ assert.equal(architectureShoulder(DISPLAY_KNEE),DISPLAY_KNEE);
+ let prev=0;for(let i=0;i<=1000;i++){
+  const e=architectureShoulder(i/100);
+  assert(e>=prev&&e<DISPLAY_LIMIT);prev=e;
+ }
+ assert(architectureShoulder(1.2)<.9);
+});
+test('optional feature atlas is small, padded and linearly decodable at every field sample',()=>{
+ const fields=featureFields(solutions[0]),a=packFeatureFields(fields);
+ assert(a&&a.width*a.height*4<8192);
+ assert.equal(packFeatureFields({}),null);
+ const decode=(x,y)=>{const k=(y*a.width+x)*4;return (a.pixels[k]*256+a.pixels[k+1])*a.range/65535};
+ for(const [key,f] of Object.entries(fields)){
+  const r=a.regions[key],x=Math.round(r.uv[0]*a.width-.5),y=Math.round(r.uv[1]*a.height-.5),nx=f.us.length,ny=f.vs.length;
+  assert.equal(r.size[0],nx);assert.equal(r.size[1],ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)assert(Math.abs(decode(x+i,y+j)-f.values[j*nx+i])<=a.range/65535);
+  for(let i=0;i<nx;i++){assert.equal(decode(x+i,y-1),decode(x+i,y));assert.equal(decode(x+i,y+ny),decode(x+i,y+ny-1))}
+  for(let j=0;j<ny;j++){assert.equal(decode(x-1,y+j),decode(x,y+j));assert.equal(decode(x+nx,y+j),decode(x+nx-1,y+j))}
+ }
+ for(const id of ['central-wall','waterfall-back'])assert(FEATURE_FACES.every(f=>a.regions[id+':'+f]));
 });
