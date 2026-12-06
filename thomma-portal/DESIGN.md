@@ -60,3 +60,6 @@ Scrollleisten des Portals sind ausgeblendet, Scrollen per Rad, Touch und Tastatu
 
 ## V2016 — sichtbarer Direktvergleich
 V2016 steht als erster sichtbarer Eintrag neben V1, V2 und Studio, nicht unter der Dokumentation. Ab 1280px vier gleichwertige Vorschauflächen in einer Reihe, darunter responsiv zwei bzw. eine. Alle vier echten iframe-URLs laden eager hinter dem Einstieg. Originalwebsite bleibt extern unverändert; zusätzlicher sichtbarer Original-Link bei V2016. Die ruhigen Vergrösserungs- und Intro-Animationen bleiben unverändert. Die öffentliche Erreichbarkeit ist belegt; Browser-Einbettung kann vom fremden Server blockiert werden und wurde nicht visuell abgenommen. Der getrennte Archivbranch ist unabhängig vom Kundenportal.
+
+## Korrektur des Vergleichsstands
+Nicht die externe Website oder das V2016-Webarchiv verwenden. V0 enthält den tatsächlichen letzten GitHub-Portfolio-Stand vor dem Dezember-Redesign, Commit 40d2490e8cafb4d1c6370841db9d98326e388063 vom 09.04.2026. Das ursprüngliche Repository wurde im April 2026 angelegt; ein 2025-Stand ist nicht belegt. Der originale Git-Tree ist unverändert als Unterbaum eingebunden; im statischen Build werden nur Website-Dateien ausgeliefert und Formular-Submits als Archivvorschau gesperrt. Keine Designänderungen an V0. Andere Website-Versionen und ihre URLs bleiben unverändert.
