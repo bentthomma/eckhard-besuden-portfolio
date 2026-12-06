@@ -122,6 +122,11 @@
 #language.language-switch button:active{transform:scale(.94)}
 #language.language-switch button:focus-visible{outline:2px solid #82796e;outline-offset:-2px}
 @media(hover:hover){#language.language-switch button:not([aria-pressed=true]):hover{color:#151412}}
+/* The glyphs derive their contrast from the moving field itself, so
+   even the transition midpoint never uses mismatched foreground colours. */
+@supports(mix-blend-mode:difference){#language.language-switch button,#language.language-switch button[aria-pressed=true]{color:#fff;mix-blend-mode:difference;transition:transform 180ms var(--motion-ease)}#language.language-switch button:focus-visible{outline-color:#fff}}
+@supports not (mix-blend-mode:difference){#language .language-indicator,#language.language-switch button{transition:none}}
+@media(forced-colors:active){#language .language-indicator{display:none}#language.language-switch button,#language.language-switch button[aria-pressed=true]{mix-blend-mode:normal;color:ButtonText}#language.language-switch button[aria-pressed=true]{background:Highlight;color:HighlightText}#language.language-switch button:focus-visible{outline-color:ButtonText}}
 @media(prefers-reduced-motion:reduce){#language .language-indicator,#language.language-switch button{transition:none!important}}
 .gallery-dock #dock-menu #navigation{border-top:0;border-bottom:0}
 .gallery-dock #dock-menu #navigation a:last-of-type{border-bottom:0}
