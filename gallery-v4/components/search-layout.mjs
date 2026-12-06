@@ -2,9 +2,26 @@ import {clamp,workKey} from '../gallery-core.mjs';
 import {screenBox,intersects} from './world-layout.mjs';
 // Finite, centred justified rows for filtered works: no duplicate paintings
 // and no unreachable empty columns. The last short row is not stretched.
-export function searchLayout(works,g){
+export function searchLayout(works,g,{sizes=null}={}){
  const gap=clamp(Math.min(g.w,g.h)*.018,7,16),outer=Math.max(gap,Math.min(32,g.w*.025)),width=Math.max(1,g.w-2*outer);
  const natural=clamp(Math.min(g.h*.34,g.w*.37),94,320);
+ // Visible paintings retain their size when the query changes. Shelves
+ // are repacked around their existing proportions, rather than stretching
+ // every survivor to a new justified row on each keystroke.
+ if(sizes?.size){
+  const rows=[];let row=[],used=0;
+  for(let i=0;i<works.length;i++){const work=works[i],r=Number(work.width)/Number(work.height),ratio=Number.isFinite(r)&&r>0?r:1;
+   const saved=sizes.get(workKey(work)),height=Math.min(width/ratio,saved?.height>0?saved.height:natural),w=height*ratio;
+   if(row.length&&used+gap+w>width+1e-6){rows.push(row);row=[];used=0;}
+   row.push({cell:{kind:'work',work,index:i,ratio},width:w,height});used+=w+(row.length>1?gap:0);
+  }
+  if(row.length)rows.push(row);
+  const bands=rows.map(row=>({row,height:Math.max(...row.map(x=>x.height)),width:row.reduce((sum,x)=>sum+x.width,0)+gap*(row.length-1)}));
+  const total=bands.reduce((sum,b)=>sum+b.height,0)+Math.max(0,bands.length-1)*gap;
+  let y=-g.h/2+Math.max(outer,(g.h-total)/2);const items=[];
+  for(const b of bands){let x=-b.width/2;for(const entry of b.row){const {cell,width,height}=entry;items.push({id:'search:'+workKey(cell.work),cell,box:{x,y:y+(b.height-height)/2,width,height},col:0,row:0});x+=width+gap;}y+=b.height+gap;}
+  return {items,maxY:Math.max(0,total+outer*2-g.h),g,gap};
+ }
  const rows=[];let row=[],sum=0;
  for(let i=0;i<works.length;i++){const work=works[i],r=Number(work.width)/Number(work.height),ratio=Number.isFinite(r)&&r>0?r:1;
   const next=sum+ratio,filled=next*natural+row.length*gap;
@@ -25,3 +42,6 @@ export function searchWindow(layout,camera,margin,maxNodes){const {g}=layout;ret
 // For repeated wall tiles, prefer the closest actual visual position.
 export function takeClosest(pool,key,to){const choices=pool.get(key);if(!choices?.length)return null;const distance=r=>Math.hypot(r.rect.left+r.rect.width/2-(to.left+to.width/2),r.rect.top+r.rect.height/2-(to.top+to.height/2));let index=0;for(let i=1;i<choices.length;i++)if(distance(choices[i])<distance(choices[index]))index=i;return choices.splice(index,1)[0];}
 export function flipTransform(from,to){if(!(from.width>0&&from.height>0&&to.width>0&&to.height>0))return null;return 'translate3d('+(from.left-to.left)+'px,'+(from.top-to.top)+'px,0) scale('+from.width/to.width+','+from.height/to.height+')';}
+
+// Positional reflow never interpolates width, height or scale.
+export function positionTransform(from,to){if(!(from.width>0&&from.height>0&&to.width>0&&to.height>0))return null;const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;return 'translate3d('+dx+'px,'+dy+'px,0)';}
