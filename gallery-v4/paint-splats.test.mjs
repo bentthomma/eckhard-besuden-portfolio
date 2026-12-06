@@ -9,7 +9,7 @@ test('independent ink spots appear across all screen formats without a direction
   assert.ok(early.length>=4);assert.ok(early.some(d=>d.y<.30));assert.ok(early.some(d=>d.y>.70));assert.ok(early.some(d=>d.y>=.30&&d.y<=.70));assert.ok(early.some(d=>d.x<.25)&&early.some(d=>d.x>.75));
   const mean=(a,f)=>a.reduce((s,d)=>s+f(d),0)/a.length;const bx=mean(main,d=>d.birth),by=mean(main,d=>d.y),cov=mean(main,d=>(d.birth-bx)*(d.y-by));
   const corr=cov/Math.sqrt(mean(main,d=>(d.birth-bx)**2)*mean(main,d=>(d.y-by)**2));assert.ok(Math.abs(corr)<.35,'births must not follow a vertical front');
-  assert.ok(main.some(d=>d.birth<.12));assert.ok(main.some(d=>d.birth>.7));assert.deepEqual(drops,splatPlan(w,h));
+  assert.ok(main.some(d=>d.birth<.12));assert.ok(main.some(d=>d.birth>.65&&d.y<.30),'late paint may originate at the top, not at a descending front');assert.deepEqual(drops,splatPlan(w,h));
   for(const d of drops){assert.equal(splatGrowth(d,0),0);let last=0;for(let i=0;i<=100;i++){const s=splatGrowth(d,i/100);assert.ok(s>=last-1e-9);last=s;}assert.ok(last>0);}
   const size=surfaceSize(w,h,3);assert.ok(size.width*size.height<=1252000);
  }
