@@ -38,16 +38,13 @@
 .art-front{position:absolute;pointer-events:none;overflow:visible}
 .art-origin{position:absolute;left:50%;top:50%;width:0;height:0}
 .canvas-preview:not(.canvas-complete) .art-front{opacity:0}
-/* Wet pigment descends from several irregular upper-edge lobes. One
-   precomputed alpha texture, one animated position, no distortion of the art. */
-.paint-title-front:not(.canvas-complete) .art-front,
-.art-front.front-settling{
- opacity:1;
- mask-image:url('/components/painterly-mask.v2.png');
- mask-mode:alpha;mask-position:50% var(--paint-mask-start,-233vh);mask-repeat:no-repeat;
- mask-size:100% var(--paint-mask-height,245vh);
-}
-.canvas-complete .art-front:not(.front-settling){mask-image:none;opacity:1}
+/* One bounded canvas covers only the artworks. Independent, solid ink
+   stamps remove its white pixels; the wordmark stays above the paint. */
+.art-front{isolation:isolate}
+.canvas-preview:not(.canvas-complete) .art-front.paint-splats-active{opacity:1}
+.paint-splat-cover{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+.canvas-complete .art-front{mask-image:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.paint-splat-cover{display:none!important}}
 .canvas-complete .world-intro :is(.preview-wordmark > span,.preview-wordmark > img,.module-eyebrow,.module-line){opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.canvas-preview .art-front{opacity:1!important;mask-image:none!important;clip-path:none!important}.canvas-preview .world-intro :is(.preview-wordmark > span,.preview-wordmark > img,.module-eyebrow,.module-line){opacity:1!important;transform:none!important}}
 

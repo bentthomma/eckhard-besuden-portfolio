@@ -61,8 +61,6 @@
 .gallery-dock #dock-menu::-webkit-scrollbar{display:none}
 .gallery-dock .dock-pill{z-index:1}
 .gallery-dock[data-panel="menu"]:not(.damico-pill-ready) .dock-pill{background:transparent;border-color:transparent;box-shadow:none}
-.gallery-dock #dock-menu .menu-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.gallery-dock .menu-caption{font:12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .language-switch,.gallery-dock .language-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--dock-edge,#ded9d1);border-radius:999px;background:#eeebe5;min-width:0;min-height:0;box-shadow:none}
 .language-switch button{border:0;min-width:53px;min-height:44px;border-radius:999px;padding:0 10px;background:transparent;font:600 15px var(--sans);color:var(--ink);transition:background-color var(--motion-selector) var(--motion-ease),color var(--motion-selector) var(--motion-ease)}
 .language-switch button[aria-pressed=true]{background:#292724;color:#fff}
@@ -113,3 +111,9 @@
 .gallery-dock.continuous-dock .category-options{position:relative;inset:auto;width:100%;box-shadow:none;background:transparent;border:0;padding:2px 0;max-height:min(345px,max(44px,calc(100dvh - 245px - env(safe-area-inset-bottom))))}
 .gallery-dock.continuous-dock .category-options[hidden]{display:none!important}
 .gallery-dock.continuous-dock .category-options [role=option]{border-radius:12px}
+
+/* Language is persistent page chrome, never part of the growing menu. */
+#language.language-switch{position:fixed;top:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-top));right:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-right));z-index:70;display:inline-flex;align-items:center;gap:3px;padding:3px;background:#f9f8f5;border:1px solid #dedbd4;border-radius:999px;box-shadow:0 2px 10px #29272414;isolation:isolate;pointer-events:auto}
+#language.language-switch button{min-width:44px;min-height:44px;padding:0 9px;font-size:13px;letter-spacing:.035em}
+.gallery-dock #dock-menu #navigation{border-top:0;border-bottom:0}
+.gallery-dock #dock-menu #navigation a:last-of-type{border-bottom:0}

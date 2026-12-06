@@ -2,11 +2,11 @@ import {MOTION} from '../gallery-core.mjs';
 import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames,ART_REVEAL_EASE} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
-import {PAINT_MASK_URL,PAINT_FLOW_EASE,paintFrontGeometry,paintFrontFrames} from './paint-mask.mjs';
+import {mountSplashReveal} from './paint-splats.mjs';
 const root=document.documentElement;
 let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
 const wordmarkAnimations=new WeakMap();
-let frontAnimation=null,frontTarget=null,frontEnd=null,frontGeometry=null;
+let frontAnimation=null,frontTarget=null,frontEffect=null;
 export const previewEnabled=()=>root.classList.contains('canvas-preview');
 export function previewWordmark(){
  const h=document.createElement('h1');h.className='preview-wordmark';
@@ -40,16 +40,14 @@ export function alignWordmark(el){
   a.startTime=timelineStart;wordmarkAnimations.set(node,a);
  }
 }
-// One descending pigment field covers the stationary artwork surface only.
+// A single transparent paper surface reveals the stationary paintings.
 export function alignArtworkFront(el,g){
- if(!previewEnabled()||finished||timelineStart===null||!el?.animate)return;
- frontAnimation?.cancel();
- frontGeometry=g;
- const pigment=paintFrontGeometry(g);el.style.setProperty('--paint-mask-height',pigment.height+'px');el.style.setProperty('--paint-mask-start',pigment.start+'px');
- const frames=root.classList.contains('paint-title-front')?paintFrontFrames(g):[{opacity:0},{opacity:1}];
- frontTarget=el;frontEnd=frames.at(-1);
- frontAnimation=el.animate(frames,{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:root.classList.contains('paint-title-front')?PAINT_FLOW_EASE:ART_REVEAL_EASE,fill:'both'});
- frontAnimation.startTime=timelineStart;
+ if(!previewEnabled()||finished||started===null)return;
+ frontAnimation?.cancel();frontAnimation=null;frontEffect?.dispose();frontEffect=null;frontTarget=el;
+ try{frontEffect=mountSplashReveal(el,g,{elapsed:()=>performance.now()-started,start:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger});}catch(error){console.warn('Splat reveal unavailable; using dissolve',error);}
+ if(frontEffect)return;
+ if(el.animate&&timelineStart!==null){frontAnimation=el.animate([{opacity:0},{opacity:1}],{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:ART_REVEAL_EASE,fill:'both'});frontAnimation.startTime=timelineStart;}
+ else el.classList.add('paint-splats-active');
 }
 function dimensions(){
  const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(6,Math.min(18,window.innerWidth*.012));
@@ -63,27 +61,20 @@ export function finishPreview({settle=false}={}){
  if(!previewEnabled()||finished)return;
  const parts=[...document.querySelectorAll('.world-intro')].flatMap(identityParts);
  const snapshots=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?parts.map(({node})=>{const style=getComputedStyle(node);return {node,opacity:Number(style.opacity),transform:style.transform==='none'?'translate3d(0,0,0)':style.transform};}):[];
- // Capture the mask's real position before releasing the intro. A click or
- // scroll may shorten the reveal, but must not instantly expose the wall.
  const animateSettle=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- const wall=animateSettle&&frontTarget?.isConnected&&frontAnimation?frontTarget:null;
- const soft=Boolean(wall&&frontEnd?.maskPosition);
- const from=wall?(soft?{maskPosition:getComputedStyle(wall).maskPosition}:{opacity:Number(getComputedStyle(wall).opacity)}):null;
- if(soft)wall.classList.add('front-settling');
- finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();frontAnimation?.cancel();frontAnimation=null;
- if(wall&&from&&frontEnd&&wall.animate){
-  const release=wall.animate([from,frontEnd],{duration:MOTION.settle,easing:MOTION.ease,fill:'both'});
-  const clear=()=>{wall.classList.remove('front-settling');release.cancel();};
-  release.finished.then(clear,clear);
- }
- frontTarget=null;frontEnd=null;frontGeometry=null;
+ const fallback=animateSettle&&!frontEffect&&frontTarget?.isConnected&&frontAnimation?{el:frontTarget,opacity:Number(getComputedStyle(frontTarget).opacity)}:null;
+ finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');
+ for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();
+ frontEffect?.dispose({settle:animateSettle});frontEffect=null;frontAnimation?.cancel();frontAnimation=null;
+ if(fallback?.el.animate)fallback.el.animate([{opacity:fallback.opacity},{opacity:1}],{duration:MOTION.settle,easing:MOTION.ease});
+ frontTarget=null;
  // Interruptible text: finish from the current visual state, without an opacity snap.
  for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:MOTION.settle,easing:MOTION.ease});}
  document.getElementById('canvas-veil')?.remove();
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
 }
-function interrupt(e){if(e?.type==='keydown'&&['Shift','Alt','Control','Meta','CapsLock'].includes(e.key))return;finishPreview({settle:true});}
+function interrupt(e){if(e?.target?.closest?.('#language'))return;if(e?.type==='keydown'&&['Shift','Alt','Control','Meta','CapsLock'].includes(e.key))return;finishPreview({settle:true});}
 export function installMotionPreview({onFinish,reduced}){
  if(!previewEnabled())return;
  finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
@@ -91,14 +82,10 @@ export function installMotionPreview({onFinish,reduced}){
  for(const [name,phase] of Object.entries(INTRO)){if(typeof phase==='object'){root.style.setProperty('--intro-'+name+'-start',phase.start+'ms');root.style.setProperty('--intro-'+name+'-duration',phase.duration+'ms');}}
  preparePreviewIdentity(document.getElementById('initial-identity'));
  if(reduced.matches||timelineStart===null||!Element.prototype.animate){finishPreview();return;}
- // The local, preloaded alpha texture is static; unsupported/failed mask loads use a soft dissolve.
- if(CSS.supports('mask-image',`url("${PAINT_MASK_URL}")`)&&CSS.supports('mask-position','50% -100px')){
-  root.classList.add('paint-title-front');const mask=new Image();mask.onerror=()=>{if(finished)return;root.classList.remove('paint-title-front');if(frontTarget&&frontGeometry)alignArtworkFront(frontTarget,frontGeometry);};mask.src=PAINT_MASK_URL;
- }
  root.classList.add('canvas-running');
  // Remove the full-screen black mask as soon as its own phase is over.
  document.getElementById('canvas-cutout')?.addEventListener('animationend',()=>document.getElementById('canvas-veil')?.remove(),{once:true});
- for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true,once:true});
+ for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview();});
  reduced.addEventListener?.('change',e=>{if(e.matches)finishPreview();});
  endTimer=setTimeout(finishPreview,INTRO.end);
