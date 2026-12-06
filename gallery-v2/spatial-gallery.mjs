@@ -51,7 +51,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,reduced}){
  }
  function reset(){stop();x=tx=0;y=ty=0;constrain();apply();render(true);}
  function setWorks(list){stop();works=list;cleanup();empty.hidden=!!list.length;if(active){geom();reset();}}
- function setActive(value){if(active===value)return;active=value;if(!active){cancelDrag();stop();return;}geom();constrain();apply();render(true);}
+ function setActive(value){if(active===value)return;active=value;if(!active){cancelDrag();stop();return;}resize();}
  function freeze(){paused=true;cancelDrag();stop();}
  function resume(){paused=false;if(active)render(true);}
  function cancelDrag(){if(drag){const id=drag.id;drag=null;try{stage.releasePointerCapture(id);}catch{}}stage.classList.remove('is-dragging');}

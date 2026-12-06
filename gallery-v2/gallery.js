@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s);
 const gallery=$('#gallery'),more=$('#more'),sentinel=$('#sentinel'),search=$('#search'),category=$('#category'),count=$('#count');
 const dialog=$('#detail'),panel=dialog.querySelector('.detail-panel'),scrim=dialog.querySelector('.detail-scrim'),picture=$('#detail-image'),zoom=$('#zoom'),share=$('#share');
 const nav=$('#navigation'),marker=nav.querySelector('.nav-marker'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let mode='wall',activeSource=null;
+let mode='wall',activeSource=null,wallScroll=0;
 const spatial=createSpatial({stage:$('#spatial-stage'),plane:$('#spatial-plane'),empty:$('#space-empty'),onOpen:(i,b)=>openDetail(i,b),getTitle:w=>title(w),reduced});
 const pages=['works','exhibitions','about','contact'],BATCH=20,positions=Object.fromEntries(pages.map(p=>[p,0]));
 let all=[],view=[],byKey=new Map(),tileMap=new Map(),shown=0,lang='de',page='works',active=-1,opener=null,savedScroll=0,phase='closed',generation=0,flight=null,panelAnim=null,scrimAnim=null,imageAnim=null,imageVersion=0,copyVersion=0,wallA=null,wallB=null,layoutStates=new WeakMap(),observer=null,resize=null,layoutQueued=false,loadQueued=false,zoomView={s:1,x:0,y:0},points=new Map(),moved=false,lastTap=null,gesture=null;
@@ -18,21 +18,22 @@ const rect=e=>e?.getBoundingClientRect();
 function text(e,value){e.textContent=value??'';}
 function translate(root=document){root.querySelectorAll('[data-de][data-en]').forEach(e=>text(e,e.dataset[lang]));}
 function markerPosition(){const a=nav.querySelector('[aria-current=page]');if(!a)return;marker.style.transform='translateX('+a.offsetLeft+'px) scaleX('+a.offsetWidth+')';}
+function updateFullscreen(){document.documentElement.classList.toggle('space-fullscreen',page==='works'&&mode==='space');}
 function switchPage(next,{restore=true}={}){
  if(!pages.includes(next))next='works';
  const changed=next!==page;
- if(changed)positions[page]=window.scrollY;
+ if(changed){positions[page]=window.scrollY;if(page==='works'&&mode==='wall')wallScroll=window.scrollY;}
  pages.forEach(p=>{document.getElementById(p).hidden=p!==next;});
  nav.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+next;a.classList.toggle('nav-active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- page=next;markerPosition();
+ page=next;updateFullscreen();markerPosition();
  spatial.setActive(next==='works'&&mode==='space'&&all.length>0);
  if(next==='works'&&mode==='wall'){layoutAll();checkMore();}
- if(changed&&restore)window.scrollTo(0,positions[next]||0);
+ if(changed&&restore)window.scrollTo(0,next==='works'?(mode==='space'?0:wallScroll):(positions[next]||0));
 }
 nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const next=routeHash(a.hash).page;if(next===page)return;history.pushState({galleryPage:next},'',a.hash);switchPage(next);});
 $('.wordmark').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}else window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});});
 function updateCategories(){const chosen=category.value;category.replaceChildren(new Option(t('Alle Werke','All works'),'all'));const cats=new Map(all.map(w=>[w.category,cat(w)]));for(const [key,label] of cats)category.add(new Option(label,key));category.value=Array.from(category.options).some(o=>o.value===chosen)?chosen:'all';}
-function setMode(next){if(next!=='space'&&next!=='wall')return;mode=next;$('#spatial-view').hidden=mode!=='space';$('#flat-view').hidden=mode!=='wall';$('#space-hint').hidden=mode!=='space';$('#space-reset').hidden=mode!=='space';$('#space-mode').setAttribute('aria-pressed',String(mode==='space'));$('#wall-mode').setAttribute('aria-pressed',String(mode==='wall'));spatial.setActive(page==='works'&&mode==='space');if(mode==='wall'){layoutAll();checkMore();}else if(page==='works')window.scrollTo(0,0);}
+function setMode(next){if(next!=='space'&&next!=='wall')return;const changed=mode!==next;if(changed&&page==='works'&&mode==='wall')wallScroll=window.scrollY;mode=next;$('#spatial-view').hidden=mode!=='space';$('#flat-view').hidden=mode!=='wall';$('#space-hint').hidden=mode!=='space';$('#space-reset').hidden=mode!=='space';$('#space-mode').setAttribute('aria-pressed',String(mode==='space'));$('#wall-mode').setAttribute('aria-pressed',String(mode==='wall'));updateFullscreen();spatial.setActive(page==='works'&&mode==='space');markerPosition();if(page==='works'&&mode==='wall'){layoutAll();if(changed)window.scrollTo(0,wallScroll);checkMore();}else if(page==='works')window.scrollTo(0,0);}
 $('#space-mode').addEventListener('click',()=>setMode('space'));$('#wall-mode').addEventListener('click',()=>setMode('wall'));$('#space-reset').addEventListener('click',()=>spatial.reset());
 function updateCount(){text(count,t(shown+' von '+view.length+' Werken',shown+' of '+view.length+' works'));more.hidden=shown>=view.length;sentinel.hidden=shown>=view.length;}
 function resetCopy(){copyVersion++;share.disabled=false;share.dataset.state='ready';$('#share-check').hidden=true;text($('#share-label'),t('Link kopieren','Copy link'));text($('#share-status'),'');$('#share-fallback').hidden=true;}
@@ -67,6 +68,7 @@ function renderMore(){
 }
 function checkMore(){if(loadQueued||mode!=='wall'||page!=='works'||shown>=view.length||!all.length||!('IntersectionObserver' in window))return;loadQueued=true;requestAnimationFrame(()=>{loadQueued=false;if(mode==='wall'&&page==='works'&&shown<view.length&&rect(sentinel).top<innerHeight+400)renderMore();});}
 function filter(){
+ wallScroll=0;
  const q=search.value.trim().toLocaleLowerCase();view=all.filter(w=>(category.value==='all'||w.category===category.value)&&(!q||[w.title_de,w.title_en,w.year,w.category_de,w.category_en].join(' ').toLocaleLowerCase().includes(q)));
  spatial.setWorks(view);$('#spatial-banner').hidden=category.value!=='all'||Boolean(search.value.trim());if(wallA)resize?.unobserve(wallA);if(wallB)resize?.unobserve(wallB);gallery.replaceChildren();wallA=wallB=null;tileMap=new Map();shown=0;renderMore();updateCount();if(!view.length){const p=document.createElement('p');p.className='empty';text(p,t('Keine Werke gefunden.','No works found.'));gallery.append(p);}
 }
