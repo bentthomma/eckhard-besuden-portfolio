@@ -16,7 +16,7 @@ const used=new Set(keyworks.map(x=>x.path)),latest=latestSelection(works,3,used)
 if(latest.works.length!==3)throw Error('Not enough works for New Images');for(const w of latest.works)used.add(w.path);
 function pick(pool,n){const out=[];for(const w of pool){if(out.length>=n)break;if(!valid(w)||used.has(w.path))continue;used.add(w.path);out.push(w);}if(out.length!==n)throw Error('Not enough eligible artwork');return out;}
 const abstract=works.filter(w=>w.category==='abstrakt'),figurative=works.filter(w=>['seebilder','frauen','blumen','tiere','sonstige'].includes(w.category));
-const first=[...keyworks,...pick(works,8)],second=[...latest.works,...pick(abstract,7)],third=pick(figurative,10);
+const first=[...latest.works,keyworks[0],...pick(works,1),keyworks[1],...pick(works,4)],second=pick(abstract,10),third=pick(figurative,10);
 const rooms=[first,second,third];if(rooms.flat().length!==30||new Set(rooms.flat().map(w=>w.path)).size!==30)throw Error('Exhibition count/uniqueness failed');
 await mkdir('dist/textures',{recursive:true});
 let variantCount=0,sourceBytes=0,initialBytes=0,smallCount=0;const quality=[],baseTiles=[];let baseGpu=0;
@@ -42,7 +42,7 @@ console.log('V3.5 base atlas: '+baseTiles.length+' works; '+atlas.length+' bytes
 console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialBytes+' bytes versus '+sourceBytes+' source bytes for all '+hanging(rooms).length+' exhibited works (not a page load).');
 await writeFile('dist/rooms.json',JSON.stringify(rooms));
 await writeFile('dist/exhibitions.json',JSON.stringify({latest:{basis:latest.basis,room:NEW_ROOM,slots:NEW_SLOTS,paths:latest.works.map(w=>w.path)},random:{room:RANDOM_ROOM,slot:RANDOM_SLOT,eligible:works.filter(eligible).length}}));
-console.log('Exhibition walls: New Images '+latest.basis+' '+latest.works.map(w=>w.title_de+' ('+w.year+')').join(' / ')+'; random archive pool '+works.filter(eligible).length);await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality,baseAtlas:{path:atlasPath,bytes:atlas.length,estimatedGpuBytes:baseGpu,count:baseTiles.length,width:atlasWidth,height:atlasHeight}},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
+console.log('Exhibition walls: New Creations '+latest.basis+' '+latest.works.map(w=>w.title_de+' ('+w.year+')').join(' / ')+'; random archive pool '+works.filter(eligible).length);await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality,baseAtlas:{path:atlasPath,bytes:atlas.length,estimatedGpuBytes:baseGpu,count:baseTiles.length,width:atlasWidth,height:atlasHeight}},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
 await bakeMuseum();
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
