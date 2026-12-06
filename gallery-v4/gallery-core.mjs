@@ -1,5 +1,5 @@
 /* Pure geometry and routing: testable without a browser. */
-export const MOTION=Object.freeze({enter:340,exit:240,cross:200,ease:'cubic-bezier(.22,.78,.25,1)'});
+export const MOTION=Object.freeze({enter:480,exit:360,cross:240,ease:'cubic-bezier(.22,.78,.25,1)'});
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function columnCount(width){return width<=650?2:width<=900?3:width<=1250?4:5;}
 export function masonry(width,columns,gap,ratios,previous=null){
