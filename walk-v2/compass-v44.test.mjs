@@ -207,6 +207,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       await page.keyboard.press('Enter');
       assert.equal(await hud.getAttribute('data-target'),'center');
       await page.locator('#compass-next').click();
+      assert.equal(await hud.getAttribute('data-target'),'random','next after keyboard previous');
       await page.evaluate(()=>{
         document.documentElement.classList.add('gallery-intro-running');
         window.compassFixture.update();
@@ -217,9 +218,13 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         window.compassFixture.update();
       });
       assert.equal(await hud.evaluate(e=>e.inert),false);
+      assert.equal(await hud.getAttribute('data-target'),'random','selection survives Genesis');
+      const markState=()=>hud.evaluate(e=>{const b=e.querySelector('[data-destination="random"]'),r=b.getBoundingClientRect(),s=getComputedStyle(b);return{target:e.dataset.target,bearing:e.dataset.bearing,distance:e.dataset.distance,hidden:b.hidden,active:b.dataset.active,display:s.display,visibility:s.visibility,opacity:s.opacity,rect:{x:r.x,y:r.y,width:r.width,height:r.height},html:document.documentElement.className}});
       for(const yaw of [Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2-.001]){
         await page.evaluate(y=>{window.compassFixture.state.yaw=y;window.compassFixture.update()},yaw);
-        assert(await hud.locator('[data-destination="random"]').isVisible());
+        const actual=await markState();
+        assert.equal(actual.target,'random',JSON.stringify({width,yaw,actual}));
+        assert(await hud.locator('[data-destination="random"]').isVisible(),JSON.stringify({width,yaw,actual}));
       }
       await page.evaluate(()=>{window.compassFixture.state.yaw=0;window.compassFixture.update()});
       console.log('VISUAL_COMPASS_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
