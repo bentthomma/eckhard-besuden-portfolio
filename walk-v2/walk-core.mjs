@@ -8,7 +8,7 @@ export const bounds=i=>({front:FRONT-i*LENGTH,back:FRONT-(i+1)*LENGTH});
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function walkable(p,r=CLEAR){if(!Number.isFinite(p.x)||!Number.isFinite(p.z))return false;if(Math.abs(p.x)>WIDTH/2-r-THICK||p.z>FRONT-r-THICK||p.z<FRONT-ROOMS*LENGTH+r+THICK)return false;return DOORS.every(d=>Math.abs(p.z-d.z)>r+THICK||Math.abs(p.x-d.x)<=HALF_DOOR-r);}
 export function clampFloor(p){const q={x:clamp(p.x,-WIDTH/2+CLEAR+THICK+.03,WIDTH/2-CLEAR-THICK-.03),z:clamp(p.z,FRONT-ROOMS*LENGTH+CLEAR+THICK+.03,FRONT-CLEAR-THICK-.03)};for(const d of DOORS){if(Math.abs(q.z-d.z)<=CLEAR+THICK&&Math.abs(q.x-d.x)>HALF_DOOR-CLEAR){q.z=d.z+(q.z>=d.z?1:-1)*(CLEAR+THICK+.035)}}return q;}
-export function segmentClear(a,b,r=CLEAR){const n=Math.max(1,Math.ceil(dist(a,b)/.10));for(let i=0;i<=n;i++){const t=i/n;if(!walkable({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t},r))return false;}return true;}
+export function segmentClear(a,b,r=CLEAR){if(!walkable(a,r)||!walkable(b,r))return false;const dz=b.z-a.z;for(const d of DOORS){const lo=d.z-r-THICK,hi=d.z+r+THICK;if(Math.abs(dz)<1e-12){if(a.z<lo||a.z>hi)continue;if(Math.max(Math.abs(a.x-d.x),Math.abs(b.x-d.x))>HALF_DOOR-r)return false;continue}const t1=(lo-a.z)/dz,t2=(hi-a.z)/dz,t0=Math.max(0,Math.min(t1,t2)),t3=Math.min(1,Math.max(t1,t2));if(t0>t3)continue;const dx=b.x-a.x,x0=a.x+dx*t0,x1=a.x+dx*t3;if(Math.max(Math.abs(x0-d.x),Math.abs(x1-d.x))>HALF_DOOR-r)return false;}return true;}
 export function lineOfSight(a,b){if(!Number.isFinite(a.x+b.x+a.z+b.z))return false;for(const d of DOORS){const delta=b.z-a.z;if(Math.abs(delta)<1e-7)continue;const t=(d.z-a.z)/delta;if(t<=.0001||t>=.9999)continue;const x=a.x+(b.x-a.x)*t;if(Math.abs(x-d.x)>HALF_DOOR-.025)return false;}return true;}
 export function planPath(start,end){if(!walkable(start))return[];const goal=clampFloor(end);if(!walkable(goal))return[];if(segmentClear(start,goal))return[goal];const from=roomOf(start.z),to=roomOf(goal.z),step=to>from?1:-1;const nodes=[start,goal];for(const d of DOORS){nodes.push({x:d.x,z:d.z+.72},{x:d.x,z:d.z-.72});}for(let i=0;i<ROOMS;i++)nodes.push(center(i));const best=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),used=new Set();best[0]=0;for(let k=0;k<nodes.length;k++){let u=-1;for(let i=0;i<nodes.length;i++)if(!used.has(i)&&(u<0||best[i]<best[u]))u=i;if(u<0||!Number.isFinite(best[u]))break;if(u===1)break;used.add(u);for(let v=1;v<nodes.length;v++){if(used.has(v)||!segmentClear(nodes[u],nodes[v]))continue;const d=best[u]+dist(nodes[u],nodes[v]);if(d<best[v]){best[v]=d;prev[v]=u}}}if(!Number.isFinite(best[1]))return[];const path=[];for(let u=1;u>0;u=prev[u]){if(u<0)return[];path.unshift(nodes[u])}return path;}
 export function slots(i){const {front,back}=bounds(i),result=[];for(const [side,x,rot,nx] of [['left',-4.81,Math.PI/2,1],['right',4.81,-Math.PI/2,-1]])for(const z of [front-2.1,front-5,front-7.9])result.push({side,x,z,y:1.7,rot,nx,nz:0,maxW:2.2,maxH:2.04});for(const [side,z,rot,nz,door] of [['front',front-.18,Math.PI,-1,i===0?null:DOORS[i-1]],['back',back+.18,0,1,i===ROOMS-1?null:DOORS[i]]]){let spans=door?[[-4.77,door.x-HALF_DOOR-.10],[door.x+HALF_DOOR+.10,4.77]]:[[-4.77,-.20],[.20,4.77]];for(const [a,b] of spans){result.push({side,x:(a+b)/2,z,y:1.7,rot,nx:0,nz,maxW:Math.min(2.55,b-a-.25),maxH:2.04});}}return result;}
@@ -20,7 +20,54 @@ export function pointerMode(type,button){if(type==='mouse')return button===2?'lo
 export function pointerAction(mode,moved,cancel=false){return !cancel&&!moved&&(mode==='select'||mode==='touch')?'select':'none'}
 
 export const EYE_HEIGHT=1.62, WALK_SPEED=1.45;
-export function lookDelta(mode,dx,dy,sensitivity){const sign=mode==='look'?1:-1;return {yaw:sign*dx*sensitivity,pitch:-sign*dy*sensitivity};}
+export function lookDelta(mode,dx,dy,sensitivity){const sign=mode==='look'||mode==='trackpad'?1:-1;return {yaw:sign*dx*sensitivity,pitch:-sign*dy*sensitivity};}
 export function viewingDistance(size,fov,aspect){const halfVertical=Math.tan(fov*Math.PI/360),halfHorizontal=halfVertical*Math.max(.25,aspect);return clamp(Math.max(size.w/(2*halfHorizontal*.76),size.h/(2*halfVertical*.74)),1.25,5.35);}
 export function chooseTexture(variants,pixels,existing=null){if(!Array.isArray(variants)||!variants.length)return null;const sorted=variants.slice().sort((a,b)=>a.edge-b.edge),required=Math.max(1,pixels)*1.12;const selected=sorted.find(v=>v.edge>=required)||sorted.at(-1);if(existing&&existing.edge>=selected.edge)return existing;if(existing&&required<=existing.edge*1.15)return existing;return selected;}
 export function walkVelocity(previous,remaining,dt){const desired=Math.min(WALK_SPEED,Math.sqrt(Math.max(0,remaining)*2*1.25));return previous+(desired-previous)*(1-Math.exp(-Math.max(0,dt)*5));}
+
+export function routeLength(start,route){let n=0,p=start;for(const q of route){n+=dist(p,q);p=q}return n}
+const lerpPoint=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
+const unit=(a,b)=>{const d=dist(a,b);return d>1e-8?{x:(b.x-a.x)/d,z:(b.z-a.z)/d}:{x:0,z:0}};
+const dot=(a,b)=>a.x*b.x+a.z*b.z;
+export function roundedRoute(start,route){if(!route.length)return[];const src=[start,...route],out=[];let last=start;for(let i=1;i<src.length-1;i++){const a=src[i-1],b=src[i],c=src[i+1],d1=dist(a,b),d2=dist(b,c);if(d1<.035||d2<.035){out.push(b);last=b;continue}let accepted=false;for(const radius of [.62,.38,.20,.09]){const cut=Math.min(radius,d1*.38,d2*.38),entry=lerpPoint(b,a,cut/d1),exit=lerpPoint(b,c,cut/d2);const steps=Math.max(5,Math.ceil(cut*20)),curve=[entry];for(let j=1;j<=steps;j++){const t=j/steps;curve.push(lerpPoint(lerpPoint(entry,b,t),lerpPoint(b,exit,t),t))}let prev=last;if(curve.every(q=>{const ok=segmentClear(prev,q);prev=q;return ok})&&segmentClear(exit,c)){out.push(...curve.filter((q,j)=>j>0||dist(last,q)>1e-6));last=exit;accepted=true;break}}if(!accepted){out.push(b);last=b}}
+ const goal=src.at(-1);if(dist(last,goal)>1e-8||!out.length)out.push(goal);let prev=start;if(!out.every(q=>{const ok=segmentClear(prev,q);prev=q;return ok}))return route.slice();return out;}
+export function safeRoute(start,end){return roundedRoute(start,planPath(start,end))}
+export function bestViewingPoint(start,slot,size,fov,aspect){const optimal=viewingDistance(size,fov,aspect),tangent={x:Math.cos(slot.rot),z:-Math.sin(slot.rot)},origin={x:slot.x,z:slot.z};let best=null;for(const k of [1,1.16,.86,1.35,.72])for(const side of [0,-.42,.42,-.8,.8]){const d=clamp(optimal*k,1.12,5.5),q=clampFloor({x:slot.x+slot.nx*d+tangent.x*side,z:slot.z+slot.nz*d+tangent.z*side});const actual=(q.x-slot.x)*slot.nx+(q.z-slot.z)*slot.nz;if(actual<.9||!walkable(q))continue;const half=size.w*.49;if(![-half,0,half].every(x=>lineOfSight(q,{x:origin.x+tangent.x*x,z:origin.z+tangent.z*x})))continue;const route=safeRoute(start,q);if(!route.length)continue;const cameraAngle=Math.abs(Math.atan2((q.x-slot.x)*tangent.x+(q.z-slot.z)*tangent.z,actual));const score=routeLength(start,route)+Math.abs(actual-optimal)*1.7+cameraAngle*2.5+(actual<optimal*.85?2:0);if(!best||score<best.score)best={point:q,route,score}}return best;}
+export function cameraYaw(from,to){return Math.atan2(to.x-from.x,-(to.z-from.z))}
+export const PITCH_LIMIT=55*Math.PI/180;
+export class WalkMotion{
+ constructor(position){if(!walkable(position))throw Error('Invalid start');this.position={...position};this.route=[];this.speed=0;this.heading={x:0,z:-1};this.braking=false;this.pending=null;this.goal=null;this.arrival=false}
+ get moving(){return this.route.length>0||this.braking||!!this.pending}
+ get remaining(){return routeLength(this.position,this.route)}
+ get state(){return this.braking?'braking':this.moving?'walking':'idle'}
+ clear(){this.route=[];this.speed=0;this.braking=false;this.pending=null;this.goal=null;this.arrival=false}
+ go(end,prepared){if(!end||!Number.isFinite(end.x)||!Number.isFinite(end.z))return false;const goal=clampFloor(end);let route=Array.isArray(prepared)?prepared.slice():safeRoute(this.position,goal);let prev=this.position;if(!route.length||dist(route.at(-1),goal)>.001||!route.every(q=>{const valid=segmentClear(prev,q);prev=q;return valid}))route=safeRoute(this.position,goal);if(!route.length)return false;this.arrival=false;
+ const first=route.find(q=>dist(this.position,q)>.03);if(!first){this.clear();this.position={...goal};this.arrival=true;return true}
+ const heading=unit(this.position,first);this.goal={...goal};
+ if(this.speed>.20&&this.route.length&&dot(this.heading,heading)<.60){this.pending={...goal};this.braking=true;return true}
+ this.pending=null;this.braking=false;this.route=route;this.heading=heading;return true}
+ halt(immediate=false){this.pending=null;this.arrival=false;this.goal=null;if(immediate||this.speed<.025||!this.route.length){this.clear();return}this.braking=true}
+ consume(length){while(this.route.length&&length>1e-8){const next=this.route[0],d=dist(this.position,next);if(d<1e-7){this.position={...next};this.route.shift();continue}const direction=unit(this.position,next),candidate=length>=d?next:lerpPoint(this.position,next,length/d);if(!segmentClear(this.position,candidate)){this.clear();return false}this.heading=direction;this.position={...candidate};if(length>=d){this.route.shift();length-=d}else length=0}return true}
+ tick(dt){this.arrival=false;if(!this.moving)return false;let t=Math.min(.10,Math.max(0,dt));if(t===0)return false;const wasMoving=this.moving;
+ while(t>1e-8&&this.moving){const step=Math.min(t,.025);t-=step;const remaining=this.remaining;if(this.braking){const nextSpeed=Math.max(0,this.speed-3.4*step);if(!this.consume(Math.min(remaining,(this.speed+nextSpeed)*step*.5)))break;this.speed=nextSpeed;if(this.speed<.001||!this.route.length){const pending=this.pending;this.clear();if(pending)this.go(pending);else break}continue}
+ if(!this.route.length){this.clear();break}if(remaining<.009){this.consume(remaining);this.clear();this.arrival=true;break}
+ let targetSpeed=Math.min(WALK_SPEED,Math.sqrt(2*1.65*remaining));if(this.route.length>1){const h1=unit(this.position,this.route[0]),h2=unit(this.route[0],this.route[1]),angle=Math.acos(clamp(dot(h1,h2),-1,1));if(angle>.45){const cornerSpeed=clamp(.90-angle*.27,.28,.85);targetSpeed=Math.min(targetSpeed,Math.sqrt(cornerSpeed*cornerSpeed+2*1.65*dist(this.position,this.route[0])))}}
+ const old=this.speed,next=clamp(targetSpeed,Math.max(0,old-2.4*step),old+1.55*step),travel=Math.min(remaining,Math.max(0,(old+next)*step*.5));if(!this.consume(travel))break;this.speed=next;if(!this.route.length){this.clear();this.arrival=true;break}}
+ return wasMoving}
+ teleport(goal){const q=clampFloor(goal);if(!walkable(q))return false;this.clear();this.position=q;this.arrival=true;return true}
+}
+export class PointerSession{
+ constructor(){this.contacts=new Set();this.active=null;this.blocked=false}
+ down(e,trackpad=false){const type=e.pointerType,mouse=type==='mouse';if(this.contacts.has(e.pointerId))return{accepted:false};this.contacts.add(e.pointerId);
+ if(this.contacts.size>1){this.blocked=true;this.active=null;return{accepted:true,blocked:true}}
+ const mode=mouse?(e.button===2?'look':e.button===0?(trackpad?'trackpad':'select'):null):e.button===0?'touch':null;
+ if(!mode||this.blocked){this.blocked=true;return{accepted:false}}const a={id:e.pointerId,mode,button:e.button,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false,look:mode==='look',type};this.active=a;return{accepted:true,beginLook:a.look}}
+ move(e){const a=this.active;if(!a||a.id!==e.pointerId||this.blocked)return{active:false};
+ if(a.type==='mouse'){if((e.buttons&3)===3&&a.mode!=='look'){a.mode='look';a.moved=true;a.look=true;a.button=2;const dx=e.clientX-a.x,dy=e.clientY-a.y;a.x=e.clientX;a.y=e.clientY;return{active:true,beginLook:true,mode:'look',dx,dy}}if(!(e.buttons&(a.mode==='look'?2:1))){this.active=null;this.blocked=true;return{active:true,cancelled:true}}}
+ const threshold=a.mode==='look'?0:a.type==='touch'?9:5,nowMoved=Math.hypot(e.clientX-a.startX,e.clientY-a.startY)>threshold;let beginLook=false,dx=e.clientX-a.x,dy=e.clientY-a.y;if(!a.moved&&nowMoved){a.moved=true;if(a.mode!=='select'&&!a.look){a.look=true;beginLook=true;dx=e.clientX-a.startX;dy=e.clientY-a.startY}}
+ a.x=e.clientX;a.y=e.clientY;return{active:true,beginLook,mode:a.mode,dx:a.look&&a.moved?dx:0,dy:a.look&&a.moved?dy:0}}
+ up(e,cancel=false){const a=this.active;this.contacts.delete(e.pointerId);const valid=!!a&&a.id===e.pointerId&&!this.blocked&&!cancel;
+ const moved=valid&&(a.moved||Math.hypot(e.clientX-a.startX,e.clientY-a.startY)>(a.type==='touch'?9:5));const select=valid&&!moved&&a.mode!=='look'&&(a.type!=='mouse'||e.button===0);
+ if(a?.id===e.pointerId)this.active=null;if(!this.contacts.size){this.blocked=false;this.active=null}return select?'select':'none'}
+ reset(){this.contacts.clear();this.active=null;this.blocked=false}
+}
