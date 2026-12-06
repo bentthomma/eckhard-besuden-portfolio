@@ -19,3 +19,11 @@ test('guide selection is bounded and rejects invalid indices',()=>{
 test('guide has reduced motion, a finite demo cycle and no external resources',()=>{
  assert.match(css,/prefers-reduced-motion:reduce/);assert.doesNotMatch(css,/\binfinite\b/);assert.doesNotMatch(html,/(?:src|href)="https?:/);assert.match(html,/aria-live="polite"/);assert.match(html,/aria-modal="false"/);
 });
+
+test('replay and visible progression preserve the exit action and original controls',()=>{
+ assert.match(html,/data-guide-replay[^>]+aria-label="Demonstration wiederholen"/);
+ assert.match(html,/data-guide-next[^>]*><span>Weiter<\/span>/);
+ assert.match(css,/block-size:204px/);assert.match(css,/data-demo="true"/);
+ assert.match(css,/4s ease-in-out 1 both/);assert.match(css,/guide-v44-pan-touch/);
+ assert.match(css,/data-page-visible="false"/);
+});
