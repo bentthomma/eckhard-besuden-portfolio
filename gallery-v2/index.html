@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eckhard Besuden — Malerei</title>
+<meta name="description" content="Eckhard Besuden. Abstrakte und konkrete Malerei. Entdecken Sie die Werke, Ausstellungen und die antideterministische Malerei.">
+<meta name="theme-color" content="#f9f8f5">
+<meta property="og:title" content="Eckhard Besuden — Malerei">
+<meta property="og:description" content="Abstrakte und konkrete Malerei.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/gallery.css">
+<script defer src="/gallery.js"></script>
+</head>
+<body>
+<a class="skip" href="#works">Zu den Werken</a>
+<header class="header" id="top">
+ <a class="wordmark" href="/">Eckhard Besuden</a>
+ <nav aria-label="Hauptnavigation">
+  <a class="nav-active" href="#works" data-de="Werke" data-en="Works">Werke</a>
+  <a href="#exhibitions" data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</a>
+  <a href="#about" data-de="Über" data-en="About">Über</a>
+  <a href="#contact" data-de="Kontakt" data-en="Contact">Kontakt</a>
+ </nav>
+ <button id="language" class="language" type="button" aria-label="Switch to English">EN</button>
+</header>
+<main id="main">
+ <section id="works" class="gallery-section" aria-labelledby="works-title">
+  <div class="gallery-top">
+   <div><div class="accent-line"></div><h1 id="works-title" data-de="Werke" data-en="Works">Werke</h1><p class="sub" data-de="Malerei" data-en="Painting">Malerei</p></div>
+   <div class="tools">
+    <label class="sr-only" for="search" data-de="Werk suchen" data-en="Find artwork">Werk suchen</label>
+    <input id="search" type="search" placeholder="Werk suchen" autocomplete="off">
+    <label class="sr-only" for="category" data-de="Kategorie" data-en="Category">Kategorie</label>
+    <select id="category" aria-label="Kategorie"><option value="all">Alle Werke</option></select>
+   </div>
+  </div>
+  <div id="gallery" aria-label="Bildergalerie"><!-- INITIAL_GALLERY --></div>
+  <div id="sentinel" class="sentinel"></div>
+  <div class="gallery-end"><p id="count" aria-live="polite"></p><button id="more" type="button" data-de="Weitere Werke" data-en="More works">Weitere Werke</button></div>
+  <noscript><p>Für die vollständige Galerie und die Werkansicht bitte JavaScript aktivieren.</p></noscript>
+ </section>
+ <template id="partner-template">
+  <aside class="partner" aria-label="Letzte Ausstellung">
+   <div class="partner-title"><div class="accent-line"></div><p class="eyebrow" data-de="Letzte Ausstellung" data-en="Latest exhibition">Letzte Ausstellung</p><h2>Konstanz 2026</h2></div>
+   <div class="partner-info"><p data-de="Bürgersaal Konstanz · 27.–28. November 2026" data-en="Bürgersaal Konstanz · 27–28 November 2026">Bürgersaal Konstanz · 27.–28. November 2026</p><a href="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch" target="_blank" rel="noopener noreferrer" data-de="Ausstellungen & Termine ↗" data-en="Exhibitions & dates ↗">Ausstellungen & Termine ↗</a></div>
+   <a class="instagram" href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r=".8" fill="currentColor" stroke="none"/></svg>@eckhardbesuden <span aria-hidden="true">↗</span></a>
+  </aside>
+ </template>
+ <section id="exhibitions" class="editorial exhibitions">
+  <p class="eyebrow" data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</p>
+  <h2 data-de="Malerei begegnen." data-en="Encounter painting.">Malerei begegnen.</h2>
+  <p data-de="Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026." data-en="Solo exhibition at Bürgersaal Konstanz, 27–28 November 2026.">Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026.</p>
+  <p><a href="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch" target="_blank" rel="noopener noreferrer" data-de="Alle Ausstellungstermine ↗" data-en="All exhibition dates ↗">Alle Ausstellungstermine ↗</a></p>
+  <p><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></p>
+ </section>
+ <section id="about" class="editorial about">
+  <img src="/assets/bilder/portrait/Eckhard20201210.jpg" alt="Eckhard Besuden" loading="lazy" decoding="async">
+  <div><p class="eyebrow" data-de="Über" data-en="About">Über</p><h2>Eckhard Besuden</h2><p data-de="Maler aus Allensbach am Bodensee. Autodidakt. Abstrakte und konkrete Malerei." data-en="Painter from Allensbach on Lake Constance. Self-taught. Abstract and figurative painting.">Maler aus Allensbach am Bodensee. Autodidakt. Abstrakte und konkrete Malerei.</p><blockquote data-de="Das Wichtige an der Arbeit ist nur noch das Bild." data-en="What matters in the work is the painting itself.">Das Wichtige an der Arbeit ist nur noch das Bild.</blockquote><p data-de="Antideterminismus stellt das einzelne Werk und seine Wirkung auf den Betrachter in den Mittelpunkt." data-en="Antideterminism places the individual work and its effect on the viewer at the centre.">Antideterminismus stellt das einzelne Werk und seine Wirkung auf den Betrachter in den Mittelpunkt.</p><a href="https://www.eckhard-besuden.de/" target="_blank" rel="noopener noreferrer" data-de="Mehr zur Malerei ↗" data-en="More about the painting ↗">Mehr zur Malerei ↗</a></div>
+ </section>
+ <section id="contact" class="editorial contact"><p class="eyebrow" data-de="Kontakt" data-en="Contact">Kontakt</p><h2 data-de="In Verbindung bleiben." data-en="Get in touch.">In Verbindung bleiben.</h2><p><a href="mailto:EckhardBesuden@web.de">EckhardBesuden@web.de</a><br><a href="tel:+49753398779">+49 7533 98779</a><br><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">@eckhardbesuden ↗</a></p></section>
+</main>
+<footer><span>© 2006–2026 Eckhard Besuden</span><div><a href="https://www.eckhard-besuden.de/deutsch/kontakt.php" data-de="Impressum" data-en="Legal notice">Impressum</a><a href="https://www.eckhard-besuden.de/deutsch/datenschutz.php" data-de="Datenschutz" data-en="Privacy">Datenschutz</a><a href="#top" data-de="Nach oben ↑" data-en="Back to top ↑">Nach oben ↑</a></div></footer>
+<dialog id="detail" aria-labelledby="detail-title">
+ <div class="detail-panel">
+  <button id="close" class="close icon-button" type="button" aria-label="Schließen">×</button>
+  <div class="detail-art"><button id="zoom" class="zoom-frame" type="button" aria-label="Bild vergrößern"><img id="detail-image" alt=""></button><p class="image-hint" data-de="Bild antippen zum Vergrößern" data-en="Tap artwork to zoom">Bild antippen zum Vergrößern</p></div>
+  <div class="detail-info"><p class="eyebrow" id="detail-category"></p><h2 id="detail-title"></h2><p class="year" id="detail-year"></p><div class="accent-line"></div><dl id="detail-meta"></dl><a id="inquire" data-de="Werk anfragen ↗" data-en="Inquire about artwork ↗">Werk anfragen ↗</a><div class="detail-nav"><button id="prev" class="icon-button" type="button" aria-label="Vorheriges Werk">←</button><span id="position"></span><button id="next" class="icon-button" type="button" aria-label="Nächstes Werk">→</button></div><button id="share" type="button" class="share" data-de="Link kopieren" data-en="Copy link">Link kopieren</button><p id="share-status" aria-live="polite"></p></div>
+ </div>
+</dialog>
+</body></html>
