@@ -213,11 +213,13 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         window.compassFixture.update();
       });
       assert(await hud.evaluate(e=>e.inert));
+      assert.equal(await hud.evaluate(e=>getComputedStyle(e).visibility),'hidden');
       await page.evaluate(()=>{
         document.documentElement.classList.remove('gallery-intro-running');
         window.compassFixture.update();
       });
       assert.equal(await hud.evaluate(e=>e.inert),false);
+      assert.equal(await hud.evaluate(e=>getComputedStyle(e).visibility),'visible');
       assert.equal(await hud.getAttribute('data-target'),'random','selection survives Genesis');
       const markState=()=>hud.evaluate(e=>{const b=e.querySelector('[data-destination="random"]'),r=b.getBoundingClientRect(),s=getComputedStyle(b);return{target:e.dataset.target,bearing:e.dataset.bearing,distance:e.dataset.distance,hidden:b.hidden,active:b.dataset.active,display:s.display,visibility:s.visibility,opacity:s.opacity,rect:{x:r.x,y:r.y,width:r.width,height:r.height},html:document.documentElement.className}});
       for(const yaw of [Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2-.001]){

@@ -134,7 +134,8 @@ export function mountCompass(root,{navigate,request=()=>{}}){
   }
   function update(position,yaw,fov,aspect,now){
     // Genesis disables keyboard as well as pointer navigation while it builds.
-    root.inert=doc.documentElement.classList.contains('gallery-intro-running');
+    const initializing=doc.documentElement.classList.contains('gallery-intro-running');
+    if(root.inert!==initializing)root.inert=initializing;
     fitHeader();
     const width=marks.clientWidth||360;
     measure(width);
