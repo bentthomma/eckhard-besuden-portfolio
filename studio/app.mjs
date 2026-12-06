@@ -1,4 +1,4 @@
-import {categories,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel} from './catalog-core.mjs';
+import {categories,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel,pendingSourceRows,importableHistory,acceptSourceRows} from './catalog-core.mjs';
 import {baseData,readState,mutate,reset,imageUrl,onChange} from './data.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
@@ -8,7 +8,7 @@ let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty
 let layoutRAF=0,lastGridWidth=0,reviewTab="web",lastRenderedState=null,lastRenderSignature="",screenGeneration=0;
 const scrollPositions=new Map();
 let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false,navigating=false;
-let statusTimer=0,imageReveal=null;
+let statusTimer=0,imageReveal=null,sourceBusy=false,sourceError="",sourceAttempted=false,editingSource=null;
 const hasPicture=()=>Boolean(editing&&(editing.imageBlob||editing.path&&editing.width>0&&editing.height>0));
 const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
 const titleOf=w=>w?.title_de||w?.title_en||"Ohne Titel";
@@ -338,13 +338,50 @@ function renderEvents(){
   for(const e of rows){const row=el("div","line-row"),content=el("div");content.append(el("h2","",e.title),el("p","muted",e.venue+" · "+dateRange(e)+(e.visible?"":" · Ausgeblendet")));const b=el("button","secondary","Bearbeiten");b.onclick=()=>openEvent(e);row.append(content,b);list.append(row)}
  }
  if(!events.length)list.append(el("p","note","Noch keine Ausstellungen."));
+ renderSources();
+ if(!sourceAttempted&&(!state.sourceScan?.fetchedAt||Date.now()-Date.parse(state.sourceScan.fetchedAt)>21600000)){sourceAttempted=true;scanSource()}
 }
-function openEvent(e=null){
- editingEvent=e?.id||"event-"+uuid();text("event-heading",e?"Ausstellung bearbeiten":"Neue Ausstellung");by("event-title").value=e?.title||"";by("event-venue").value=e?.venue||"";by("event-start").value=e?.startDate||"";by("event-end").value=e?.endDate||"";by("event-visible").checked=e?.visible??true;by("event-cancelled").checked=e?.cancelled??false;text("event-error","");openDialog("event-dialog");
+function renderSources(){
+ const list=by("source-candidates"),rows=pendingSourceRows(state),history=importableHistory(state);
+ list.replaceChildren();
+ text("source-summary",sourceBusy?"Wird geprüft …":sourceError?"Prüfung fehlgeschlagen":rows.length?rows.length+" gefunden":state.sourceScan?"Geprüft":"Nicht geprüft");
+ text("source-status",sourceError|| (state.sourceScan?"Quelle abgerufen: "+new Date(state.sourceScan.fetchedAt).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"Noch kein erfolgreicher Abgleich."));
+ by("scan-source").disabled=sourceBusy;by("import-history").hidden=!history.length;by("import-history").disabled=sourceBusy||busy;
+ text("import-history",history.length+" vergangene Termine übernehmen");
+ for(const r of rows){
+  const row=el("div","line-row"),content=el("div");
+  content.append(el("h2","",r.venue),el("p","muted",r.rawDate+(r.review?" · "+r.reason:"")));
+  const button=el("button","secondary",r.review?"Prüfen":"Übernehmen");button.type="button";button.onclick=()=>openEvent({...r,visible:true,cancelled:false},r);
+  row.append(content,button);list.append(row)
+ }
+}
+async function scanSource(){
+ if(sourceBusy||!booted)return;sourceBusy=true;sourceError="";renderSources();
+ try{
+  const response=await fetch("/api/exhibitions-source",{signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error("Terminseite derzeit nicht erreichbar. Bestehende Einträge bleiben erhalten.");
+  const data=await response.json();
+  if(data.source!=="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch"||!Number.isFinite(Date.parse(data.fetchedAt))||!Array.isArray(data.rows)||data.rows.length<3||data.rows.length>250||!data.rows.every(r=>/^[a-f0-9]{32}$/.test(r.sourceKey)&&typeof r.venue==="string"&&typeof r.rawDate==="string"))throw Error("Terminformat nicht erkannt. Es wurde nichts übernommen.");
+  state=await mutate(s=>({...s,sourceScan:data}));
+ }catch(e){sourceError=e.message||"Terminprüfung fehlgeschlagen."}
+ finally{sourceBusy=false;if(screen==="exhibitions")renderSources()}
+}
+async function importHistory(){
+ if(busy||sourceBusy)return;
+ const keys=importableHistory(state).map(r=>r.sourceKey);if(!keys.length)return;
+ if(!await confirm("Vergangene Termine übernehmen?",keys.length+" Termine werden in den lokalen Website-Vorschauen ergänzt. Neue oder unklare Termine bleiben zur Prüfung.","Übernehmen"))return;
+ busy=true;
+ try{state=await mutate(s=>acceptSourceRows(s,base.works,base.rooms,keys,{historicalOnly:true}));renderEvents();notify("Vergangene Termine übernommen.")}
+ catch(e){sourceError=e.message;renderSources()}finally{busy=false;renderSources()}
+}
+
+function openEvent(e=null,source=null){
+ editingSource=source||e?.sourceKey&&e||null;
+ editingEvent=e?.id||(source?"source-"+source.sourceKey:"event-"+uuid());text("event-heading",source?"Ausstellung prüfen":e?"Ausstellung bearbeiten":"Neue Ausstellung");by("event-title").value=e?.title||"";by("event-venue").value=e?.venue||"";by("event-start").value=e?.startDate||"";by("event-end").value=e?.endDate||"";by("event-visible").checked=e?.visible??true;by("event-cancelled").checked=e?.cancelled??false;text("event-error","");openDialog("event-dialog");
 }
 async function saveEvent(e){
  e.preventDefault();if(busy)return;busy=true;
- const event={title:by("event-title").value.trim(),venue:by("event-venue").value.trim(),startDate:by("event-start").value,endDate:by("event-end").value,visible:by("event-visible").checked,cancelled:by("event-cancelled").checked};
+ const event={...(editingSource?{source:editingSource.source,sourceKey:editingSource.sourceKey,sourceDescription:editingSource.description||editingSource.sourceDescription}:{}),title:by("event-title").value.trim(),venue:by("event-venue").value.trim(),startDate:by("event-start").value,endDate:by("event-end").value,visible:by("event-visible").checked,cancelled:by("event-cancelled").checked};
  try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"saveEvent",id:editingEvent,event}));closeDialog("event-dialog");renderEvents();notify("Ausstellung in der Testansicht gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
@@ -389,9 +426,12 @@ by("visibility").onclick=visibility;by("confirm-cancel").onclick=()=>settleConfi
 by("confirm-dialog").addEventListener("cancel",e=>{e.preventDefault();settleConfirm(false)});
 by("result-done").onclick=async()=>{closeDialog("result-dialog");await route("works")};by("result-view").onclick=async()=>{closeDialog("result-dialog");await route("previews")};by("result-dialog").addEventListener("cancel",()=>{setTimeout(()=>route("works"),0)});by("review-dialog").addEventListener("close",()=>resetSheet(by("review-stage")));
 by("new-event").onclick=()=>openEvent();by("event-form").onsubmit=saveEvent;
+by("scan-source").onclick=scanSource;by("import-history").onclick=importHistory;
+by("instagram-connect").onclick=()=>{closeDialog("profile-dialog");openDialog("instagram-setup-dialog")};
+by("open-sources").onclick=async()=>{closeDialog("profile-dialog");if(await route("exhibitions"))by("source-details").open=true};
 by("reset").onclick=async()=>{closeDialog("profile-dialog");if(await confirm("Testdaten zurücksetzen?","Alle auf diesem Browser hinzugefügten Bilder und Teständerungen werden entfernt. Die echten Websites bleiben unverändert.","Testdaten entfernen")){try{state=await reset();activeId=null;editing=null;dirty=false;setScreen("works");history.replaceState({studio:"works"},"","/");notify("Testdaten zurückgesetzt.")}catch(e){notify(e.message)}}};
 window.addEventListener("popstate",async e=>{
- for(const id of ["confirm-dialog","result-dialog","review-dialog","image-source-dialog","event-dialog","profile-dialog","menu-dialog"])if(by(id).open){if(id==="confirm-dialog")settleConfirm(false);else closeDialog(id);history.pushState({studio:screen,id:activeId},"",screen==="editor"?"#werk="+encodeURIComponent(activeId):"#"+screen);return}
+ for(const id of ["confirm-dialog","result-dialog","review-dialog","image-source-dialog","event-dialog","instagram-setup-dialog","profile-dialog","menu-dialog"])if(by(id).open){if(id==="confirm-dialog")settleConfirm(false);else closeDialog(id);history.pushState({studio:screen,id:activeId},"",screen==="editor"?"#werk="+encodeURIComponent(activeId):"#"+screen);return}
  if(!booted)return;const target=e.state?.studio||"works";
  if(target==="editor"&&e.state?.id){await openEditor(e.state.id,{push:false})}
  else if(!await route(screens.includes(target)?target:"works",{push:false}))history.replaceState({studio:"editor",id:activeId},"","#werk="+encodeURIComponent(activeId))

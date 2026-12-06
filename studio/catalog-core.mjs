@@ -81,3 +81,20 @@ export function dateRange(e){const f=x=>x.split("-").reverse().join(".");return 
 export function quickWorkDefaults(w){return {...w,title_de:w.title_de?.trim()||"Ohne Titel",category:Object.hasOwn(categories,w.category)?w.category:"sonstige",year:w.year??null}}
 export function quickChannelDefaults(record){return {web:true,ig:!record?.published&&!record?.ig}}
 export function quickPublicationLabel(web,ig){return web&&ig?"Website & Instagram testen":web?"Auf Website testen":ig?"Instagram-Test erstellen":"Kanäle auswählen"}
+
+// Local preview imports are proposals until explicitly accepted.
+const sourceName=s=>String(s||'').normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('de').replace(/[^a-z0-9]+/g,' ').trim();
+export function pendingSourceRows(state){
+ const existing=eventsFor(state),dismissed=new Set(state.dismissedSources||[]);
+ return (state.sourceScan?.rows||[]).filter(r=>!dismissed.has(r.sourceKey)&&!existing.some(e=>e.sourceKey===r.sourceKey||(r.startDate===e.startDate&&r.endDate===e.endDate&&sourceName(r.venue)===sourceName(e.venue))));
+}
+export function importableHistory(state,today=localToday()){return pendingSourceRows(state).filter(r=>!r.review&&r.startDate&&r.endDate&&r.endDate<today)}
+export function acceptSourceRows(state,base,rooms,keys,{historicalOnly=false,today=localToday()}={}){
+ const available=historicalOnly?importableHistory(state,today):pendingSourceRows(state).filter(r=>!r.review&&r.startDate&&r.endDate);
+ const allowed=new Set(keys);let next=state;
+ for(const r of available){
+  if(!allowed.has(r.sourceKey))continue;
+  next=change(next,base,rooms,{type:'saveEvent',id:'source-'+r.sourceKey,event:{title:r.title,venue:r.venue,startDate:r.startDate,endDate:r.endDate,visible:true,cancelled:false,source:r.source,sourceKey:r.sourceKey,sourceDescription:r.description}});
+ }
+ return next;
+}
