@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const html=readFileSync('studio/index.html','utf8'),js=readFileSync('studio/app.mjs','utf8'),css=readFileSync('studio/style.css','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]),idSet=new Set(ids);
+test('unique DOM identifiers',()=>assert.equal(ids.length,idSet.size));
+test('literal app by()/text() targets exist',()=>{for(const m of js.matchAll(/\b(?:by|text)\("([^"]+)"/g))assert.ok(idSet.has(m[1]),'missing '+m[1])});
+test('label and accessible control references exist',()=>{for(const m of html.matchAll(/\b(?:for|aria-controls|aria-labelledby)="([^"]+)"/g))for(const id of m[1].split(/\s+/))assert.ok(idSet.has(id),'missing '+id)});
+test('real controls exist for both separate channels and previews',()=>{for(const id of ['channel-web','channel-ig','preview-web-tab','preview-ig-tab','review-image','review-ig-image','caption','publish','result-channels'])assert.ok(idSet.has(id))});
+test('local test disclosure remains explicit',()=>{assert.match(html,/Testansicht · lokal/);assert.match(html,/Nur in diesem Browser\. Kein echter Beitrag\./);assert.match(html,/Simulation/)});
+test('native motion preference and stable work overview',()=>{assert.match(css,/prefers-reduced-motion/);assert.doesNotMatch(css,/\.screen\{[^}]*animation:/)});
+test('no external publishing network request from studio UI',()=>assert.doesNotMatch(js,/graph\.instagram|graph\.facebook|https:\/\/api\.instagram/));

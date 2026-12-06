@@ -3,7 +3,8 @@ import {baseData,readState,mutate,reset,imageUrl,onChange} from './data.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
 const controls=["title","edit-category","year","description","technique","dimensions","slot"];
 const screens=["works","editor","history","exhibitions","previews"];
-let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty=false,pending=Promise.resolve(),timer=0,shown=48,filtered=[],listScroll=0,editingEvent=null,toastTimer=0,confirmResolve=null,busy=false,booted=false,changingPhoto=false;
+let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty=false,saving=null,timer=0,shown=48,filtered=[],listScroll=0,editingEvent=null,toastTimer=0,confirmResolve=null,busy=false,booted=false,changingPhoto=false;
+let layoutRAF=0,lastGridWidth=0,reviewTab="web";
 const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
 const titleOf=w=>w?.title_de||w?.title_en||"Ohne Titel";
 const current=()=>entry(state,base.works,activeId);
@@ -16,14 +17,15 @@ function fail(e,id="editor-error"){text(id,e?.message||"Das hat nicht funktionie
 function closeDialog(id){const d=by(id);if(d.open)d.close()}
 function openDialog(id){const d=by(id);if(!d.open)d.showModal()}
 function setScreen(next,{scroll=true}={}){
- screen=next;screens.forEach(s=>{by(s).hidden=s!==next});by("nav").hidden=next==="editor";
+ screen=next;document.body.dataset.view=next;screens.forEach(s=>{by(s).hidden=s!==next});by("nav").hidden=next==="editor";
+ if(next==="works")queueLayout();
  document.querySelectorAll("[data-screen]").forEach(b=>{if(b.dataset.screen===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(next==="works"){renderWorks();if(scroll)requestAnimationFrame(()=>window.scrollTo(0,listScroll))}
  else if(next==="history")renderHistory();else if(next==="exhibitions")renderEvents();
  if(next!=="works"&&scroll)window.scrollTo(0,0);
 }
 async function route(next,{push=true}={}){
- if(!booted||busy)return false;
+ if(!booted||busy||changingPhoto)return false;
  if(screen==="editor"&&next!=="editor"){if(!await flush())return false;activeId=null;editing=null}
  if(screen==="works"&&next!=="works")listScroll=window.scrollY;
  setScreen(next);if(push)history.pushState({studio:next},"",next==="works"?"/":"#"+next);
@@ -34,20 +36,38 @@ function renderWorks(){
  const q=normalize(by("search").value.trim()),cat=by("category").value,f=by("filter").value;
  filtered=catalog(state,base.works).filter(r=>{const w=r.draft||r.published;return(!q||values(w).includes(q))&&(!cat||w.category===cat)&&(f==="all"||(f==="draft"&&r.draft)||(f==="public"&&r.published&&!r.hidden)||(f==="hidden"&&r.hidden))});
  const total=filtered.length;
- text("count",total+" "+(total===1?"Werk":"Werke"));
+ text("count",String(total));
+ const filterCount=Number(Boolean(cat))+Number(f!=="all");text("filter-name",filterCount?"Filter · "+filterCount:"Filter");
  const frag=document.createDocumentFragment();
  for(const r of filtered.slice(0,shown)){
   const w=r.draft||r.published,b=el("button","tile"),frame=el("span","thumb"),img=new Image();
   b.type="button";b.setAttribute("aria-label",titleOf(w)+" bearbeiten");img.alt=titleOf(w);img.loading="lazy";img.decoding="async";
-  if(w.width>0&&w.height>0){img.width=w.width;img.height=w.height}
+  if(w.width>0&&w.height>0){img.width=w.width;img.height=w.height;frame.style.setProperty("--art-ratio",String(Math.max(.22,Math.min(5,w.width/w.height))))}
   if(w.imageBlob||w.path&&w.width>0&&w.height>0){img.src=imageUrl(w);img.onerror=()=>{frame.replaceChildren(el("span","missing","Bild nicht verfügbar"))};frame.append(img)}
   else frame.append(el("span","missing","Noch kein Bild"));
-  const meta=el("span","tile-meta"),label=r.hidden?"Ausgeblendet":r.published?r.draft?"Online · Änderungen offen":"Online":"Entwurf";
-  meta.append(document.createTextNode([w.year,categories[w.category]||w.category_de].filter(Boolean).join(" · ")+" "),el("span","",label));
-  b.append(frame,el("strong","",titleOf(w)),meta);b.addEventListener("click",()=>openEditor(r.id));frag.append(b)
+  const label=r.hidden?"Ausgeblendet":r.published?r.draft?"Änderungen offen":"":"Entwurf";
+  b.append(frame,el("strong","",titleOf(w)));
+  if(w.year)b.append(el("span","tile-meta",String(w.year)));
+  if(label)b.append(el("span","exception"+(r.hidden?" hidden-work":""),label));
+  b.addEventListener("click",()=>openEditor(r.id));frag.append(b)
  }
- by("grid").replaceChildren(frag);by("empty").hidden=total>0;by("more").hidden=shown>=total;
+ by("grid").replaceChildren(frag);by("empty").hidden=total>0;by("more").hidden=shown>=total;queueLayout();
 }
+function queueLayout(){if(layoutRAF||screen!=="works")return;layoutRAF=requestAnimationFrame(()=>{layoutRAF=0;layoutWorks()})}
+function layoutWorks(){
+ const grid=by("grid"),width=grid.clientWidth;if(!width||screen!=="works")return;
+ const tiles=[...grid.children],columns=innerWidth<=600?2:innerWidth<=880?3:innerWidth<1250?4:5,gap=innerWidth<=600?9:14,vertical=innerWidth<=600?15:20;
+ if(!tiles.length){grid.style.height="0px";return}
+ const col=(width-(columns-1)*gap)/columns;
+ grid.classList.add("masonry-ready");
+ for(const tile of tiles)tile.style.width=col+"px";
+ const heights=tiles.map(t=>t.offsetHeight),bottoms=Array(columns).fill(0);
+ tiles.forEach((tile,i)=>{let c=0;for(let j=1;j<columns;j++)if(bottoms[j]<bottoms[c])c=j;tile.style.left=(c*(col+gap))+"px";tile.style.top=bottoms[c]+"px";bottoms[c]+=heights[i]+vertical});
+ grid.style.height=Math.max(0,...bottoms.map(v=>v? v-vertical:0))+"px";lastGridWidth=width;
+}
+if("ResizeObserver" in window)new ResizeObserver(()=>{if(screen==="works"&&by("grid").clientWidth!==lastGridWidth)queueLayout()}).observe(by("grid"));
+window.addEventListener("resize",queueLayout,{passive:true});document.fonts?.ready.then(queueLayout);
+
 function slotFor(id){
  const p=placementIds(state,base.rooms).flat();const i=p.indexOf(id);return i<0?null:i
 }
@@ -68,29 +88,29 @@ function updateSlotNote(){
 }
 function displayImage(){
  const image=by("work-image"),present=Boolean(editing.imageBlob||editing.path&&editing.width>0);
- image.hidden=!present;by("image-prompt").hidden=present;
+ image.hidden=!present;by("image-prompt").hidden=present;by("photo-label").classList.toggle("has-image",present);text("photo-action",present?"Bild ersetzen":"Bild auswählen");
  if(present){image.src=imageUrl(editing);image.alt=titleOf(editing);image.onerror=()=>text("image-error","Dieses Bild kann nicht angezeigt werden.")}
  else image.removeAttribute("src");
 }
 function syncStatus(msg){text("save-state",msg)}
 function renderEditor(){
  const r=current();text("editor-title",r?.published?"Werk bearbeiten":"Neues Werk");
- text("editor-status",r?.hidden?"Dieses Werk ist ausgeblendet.":r?.published?"Das öffentliche Werk ändert sich erst bei der Freigabe.":"Dein Entwurf wird auf diesem Gerät gesichert.");
+ text("editor-status",r?.hidden?"Ausgeblendet":r?.published&&r.draft?"Änderungen noch nicht veröffentlicht":"");by("editor-status").hidden=!by("editor-status").textContent;
  by("title").value=editing.title_de||"";by("edit-category").value=editing.category||"";by("year").value=editing.year??"";by("description").value=editing.description_de||"";by("technique").value=editing.technique_de||"";by("dimensions").value=editing.dimensions||"";
  setSlots(r?.draft&&editing._desiredSlot!==undefined?editing._desiredSlot:slotFor(activeId));
  const b=by("visibility");b.hidden=!r?.published;b.textContent=r?.hidden?"Werk wieder anzeigen":"Von der Website ausblenden";
- displayImage();text("editor-error","");text("image-error","");syncStatus(r?.draft?"Entwurf gespeichert":r?.published?"":"Neuer Entwurf");by("room-details").open=false;
+ displayImage();text("editor-error","");text("image-error","");syncStatus(r?.draft?"Entwurf gespeichert":r?.published?"":"Neuer Entwurf");by("room-details").open=false;by("extra-details").open=false;
 }
 async function openEditor(id=null,{push=true}={}){
  if(!booted||busy)return;
- if(screen==="editor"&&!await flush())return;
+ if(changingPhoto||screen==="editor"&&!await flush())return;
  if(screen==="works")listScroll=window.scrollY;
  const existing=id?entry(state,base.works,id):null;activeId=id||"new-"+uuid();
  const w=existing?.draft||existing?.published;
  editing=w?{...w,_studioId:activeId}:{_studioId:activeId,path:"studio/"+activeId+".jpg",file:activeId+".jpg",title_de:"",category:"",year:null,description_de:"",technique_de:"",dimensions:"",width:0,height:0};
  expectedUpdated=existing?.updated||0;dirty=false;setScreen("editor");renderEditor();
  if(push)history.pushState({studio:"editor",id:activeId},"","#werk="+encodeURIComponent(activeId));
- if(!w)by("title").focus({preventScroll:true});
+ if(!w)by("choose-photo").focus({preventScroll:true});else by("back-editor").focus({preventScroll:true});
 }
 function readForm(){
  if(!editing)return null;
@@ -101,10 +121,10 @@ function markDirty(){
  if(!editing)return;editing=readForm();dirty=true;syncStatus("Wird gespeichert …");clearTimeout(timer);timer=setTimeout(()=>flush(),650)
 }
 function flush(){
- clearTimeout(timer);if(!editing||!activeId)return pending.then(()=>true,()=>false);
- if(!dirty)return pending.then(()=>true,()=>false);
+ clearTimeout(timer);if(saving)return saving.then(ok=>ok&&dirty?flush():ok);
+ if(!editing||!activeId||!dirty)return Promise.resolve(true);
  const id=activeId,snapshot={...editing};dirty=false;
- const save=async()=>{
+ saving=(async()=>{
   try{
    const saved=await mutate(s=>{
     const existing=entry(s,base.works,id);
@@ -115,8 +135,9 @@ function flush(){
    if(activeId===id&&!dirty){syncStatus("Entwurf gespeichert");text("editor-error","")}
    return true;
   }catch(e){if(activeId===id){dirty=true;syncStatus("Noch nicht gespeichert");fail(e)}return false}
- };
- pending=pending.then(save,save);return pending
+  finally{saving=null}
+ })();
+ return saving.then(ok=>ok&&dirty?flush():ok);
 }
 function validate(){
  const w=readForm();if(!w?.imageBlob&&!(w?.width>0&&w?.height>0)){fail(Error("Bitte zuerst ein Bild auswählen."));by("choose-photo").focus();return false}
@@ -127,7 +148,7 @@ function validate(){
 }
 async function photo(file){
  if(!file||!editing||changingPhoto)return;
- changingPhoto=true;text("image-error","");const id=activeId;
+ changingPhoto=true;text("image-error","");syncStatus("Bild wird gelesen …");const id=activeId;
  try{
   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Bitte ein JPG-, PNG- oder WebP-Bild auswählen. HEIC wird in dieser Testansicht noch nicht unterstützt.");
   if(file.size>25*1024*1024)throw Error("Dieses Bild ist grösser als 25 MB. Bitte eine kleinere Testaufnahme wählen.");
@@ -139,7 +160,7 @@ async function photo(file){
   if(!width||!height||width*height>60e6)throw Error("Dieses Bild hat eine nicht unterstützte Auflösung.");
   if(activeId!==id)return;
   editing={...readForm(),imageBlob:file,imageKey:uuid(),width,height};displayImage();markDirty();await flush()
- }catch(e){fail(e,"image-error")}finally{changingPhoto=false;by("photo").value="";by("camera").value=""}
+ }catch(e){fail(e,"image-error");syncStatus(dirty?"Noch nicht gespeichert":current()?.draft?"Entwurf gespeichert":"")}finally{changingPhoto=false;by("photo").value="";by("camera").value=""}
 }
 function confirm(title,message,yes){
  if(confirmResolve)return Promise.resolve(false);
@@ -147,11 +168,20 @@ function confirm(title,message,yes){
  by("confirm-cancel").focus();return new Promise(resolve=>confirmResolve=resolve);
 }
 function settleConfirm(value){if(!confirmResolve)return;const r=confirmResolve;confirmResolve=null;closeDialog("confirm-dialog");r(value)}
+function choosePreview(tab){
+ reviewTab=tab;by("review-stage").dataset.preview=tab;
+ by("preview-web-tab").setAttribute("aria-pressed",String(tab==="web"));
+ by("preview-ig-tab").setAttribute("aria-pressed",String(tab==="ig"));
+}
 function updateReview(){
- const web=by("channel-web").checked,ig=by("channel-ig").checked,old=current();
- by("caption-label").hidden=!ig;by("repost-line").hidden=!ig||old?.ig?.state!=="simulated";
- by("publish").disabled=busy||(!web&&!ig)||(ig&&old?.ig?.state==="simulated"&&!by("repost").checked);
- text("publish",web&&ig?"Website & Instagram testen":web?"Auf Website testen":ig?"Instagram-Test erstellen":"Veröffentlichungsort wählen");
+ const web=by("channel-web").checked,ig=by("channel-ig").checked,old=current(),length=by("caption").value.length;
+ by("preview-web").hidden=!web;by("preview-ig").hidden=!ig;by("review-stage").hidden=!web&&!ig;by("review-none").hidden=web||ig;
+ by("review-stage").dataset.only=web&&ig?"both":web?"web":"ig";by("preview-switch").hidden=!(web&&ig);
+ if(reviewTab==="web"&&!web&&ig)choosePreview("ig");else if(reviewTab==="ig"&&!ig&&web)choosePreview("web");else choosePreview(reviewTab);
+ by("repost-line").hidden=!ig||old?.ig?.state!=="simulated";
+ by("publish").disabled=busy||(!web&&!ig)||(ig&&(length>2200||old?.ig?.state==="simulated"&&!by("repost").checked));
+ text("caption-count",length+" / 2200");by("caption-count").classList.toggle("error",length>2200);
+ text("publish",busy?"Wird gespeichert …":web&&ig?"Website & Instagram testen":web?"Auf Website testen":ig?"Instagram-Test erstellen":"Veröffentlichungsort wählen");
  const slot=editing?._desiredSlot,other=slot!=null?placementIds(state,base.rooms).flat()[slot]:null;
  by("replace-note").hidden=!web||!other||other===activeId;
  if(!by("replace-note").hidden){const r=entry(state,base.works,other);text("replace-note","Im Rundgang ersetzt das Werk "+titleOf(r?.published||r?.draft)+". Das bisherige Werk bleibt im Archiv.")}
@@ -159,27 +189,36 @@ function updateReview(){
 async function review(e){
  e.preventDefault();if(busy||changingPhoto||!validate())return;
  if(!await flush())return;
- const w=editing,r=current();
- by("review-image").src=imageUrl(w);by("review-image").alt=titleOf(w);text("review-title",titleOf(w));
+ const w=editing,r=current(),src=imageUrl(w);
+ for(const id of ["review-image","review-ig-image"]){by(id).src=src;by(id).alt=titleOf(w)}
+ text("review-title",titleOf(w));text("review-meta",[w.year,categories[w.category],w.technique_de,w.dimensions].filter(Boolean).join(" · "));text("review-description",w.description_de||"");
  by("channel-web").checked=true;by("channel-ig").checked=!r?.published&&!r?.ig;by("repost").checked=false;
- by("caption").value=captionFor(w);text("review-error","");updateReview();openDialog("review-dialog");
+ by("caption").value=w._igCaption??captionFor(w);text("review-error","");choosePreview("web");updateReview();openDialog("review-dialog");
+}
+function renderReceipt(web,ig){
+ const root=by("result-channels");root.replaceChildren();
+ for(const [channel,selected,status] of [["Website",web,"Lokal freigegeben"],["Instagram",ig,"Simuliert"]]){
+  if(!selected)continue;const row=el("div");row.append(el("span","",channel),el("span","",status));root.append(row)
+ }
 }
 async function publish(){
  if(busy||by("publish").disabled)return;
- busy=true;by("publish").disabled=true;by("publish").setAttribute("aria-busy","true");
- const id=activeId,web=by("channel-web").checked,ig=by("channel-ig").checked,slot=editing._desiredSlot;
- const expected=expectedUpdated,approvedSlotOccupant=slot==null?null:placementIds(state,base.rooms).flat()[slot];
+ busy=true;by("publish").setAttribute("aria-busy","true");
+ for(const id of ["channel-web","channel-ig","repost","reset-caption"])by(id).disabled=true;
+ by("caption").readOnly=true;updateReview();
  try{
+  if(!await flush())throw Error("Der Entwurf ist noch nicht gespeichert. Bitte erneut versuchen.");
+  const id=activeId,web=by("channel-web").checked,ig=by("channel-ig").checked,slot=editing._desiredSlot;
+  const expected=expectedUpdated,caption=by("caption").value,repost=by("repost").checked,approvedSlotOccupant=slot==null?null:placementIds(state,base.rooms).flat()[slot];
   state=await mutate(s=>{
    if((entry(s,base.works,id)?.updated||0)!==expected)throw Error("Der Entwurf wurde geändert. Bitte Vorschau erneut öffnen.");
    if(web&&slot!=null&&placementIds(s,base.rooms).flat()[slot]!==approvedSlotOccupant)throw Error("Der Ausstellungsplatz wurde geändert. Bitte Vorschau erneut öffnen.");
-   return change(s,base.works,base.rooms,{type:"publish",id,website:web,instagram:ig,slot,caption:by("caption").value,repost:by("repost").checked,now:Math.max(Date.now(),expected+1)});
+   return change(s,base.works,base.rooms,{type:"publish",id,website:web,instagram:ig,slot,caption,repost,now:Math.max(Date.now(),expected+1)});
   });
-  expectedUpdated=state.items[id].updated;dirty=false;
-  closeDialog("review-dialog");text("result-heading",web?"Website-Test gespeichert":"Instagram-Test erstellt");
-  text("result-text",web?(ig?"Beide Website-Vorschauen wurden aktualisiert. Der Instagram-Beitrag wurde nur simuliert.":"Das Werk ist in den beiden Website-Testansichten freigegeben."):"Der Beitrag wurde nur simuliert. Es wurde nichts an Instagram gesendet.");
+  expectedUpdated=state.items[id].updated;dirty=false;renderReceipt(web,ig);
+  closeDialog("review-dialog");text("result-heading","Gespeichert");text("result-text","Deine Teständerung bleibt auf diesem Browser.");
   by("result-view").hidden=!web;openDialog("result-dialog");
- }catch(e){fail(e,"review-error")}finally{busy=false;by("publish").removeAttribute("aria-busy");updateReview()}
+ }catch(e){fail(e,"review-error")}finally{busy=false;by("publish").removeAttribute("aria-busy");for(const id of ["channel-web","channel-ig","repost","reset-caption"])by(id).disabled=false;by("caption").readOnly=false;updateReview()}
 }
 async function visibility(){
  if(busy||!activeId)return;
@@ -219,7 +258,14 @@ async function saveEvent(e){
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
-by("menu").onclick=()=>openDialog("menu-dialog");by("profile").onclick=()=>openDialog("profile-dialog");by("show-previews").onclick=()=>route("previews");by("add").onclick=()=>openEditor();by("back-editor").onclick=()=>route("works");
+by("menu").onclick=()=>openDialog("menu-dialog");by("profile").onclick=()=>{closeDialog("menu-dialog");openDialog("profile-dialog")};by("add").onclick=()=>openEditor();by("back-editor").onclick=()=>route("works");
+function togglePanel(panel,toggle,focus){const open=by(panel).hidden;by(panel).hidden=!open;by(toggle).setAttribute("aria-expanded",String(open));if(open&&focus)by(focus).focus({preventScroll:true})}
+by("search-toggle").onclick=()=>togglePanel("search-panel","search-toggle","search");by("filter-toggle").onclick=()=>togglePanel("filter-panel","filter-toggle","category");
+by("clear-search").onclick=()=>{by("search").value="";shown=48;renderWorks();by("search").focus()};
+by("reset-filters").onclick=()=>{by("category").value="";by("filter").value="all";shown=48;renderWorks()};
+by("preview-web-tab").onclick=()=>choosePreview("web");by("preview-ig-tab").onclick=()=>choosePreview("ig");
+by("caption").addEventListener("input",()=>{if(!editing)return;editing={...editing,_igCaption:by("caption").value};markDirty();updateReview()});
+by("reset-caption").onclick=()=>{if(!editing)return;delete editing._igCaption;by("caption").value=captionFor(editing);markDirty();updateReview()};
 for(const id of ["search","category","filter"])by(id).addEventListener(id==="search"?"input":"change",()=>{shown=48;renderWorks()});
 by("clear-filters").onclick=()=>{by("search").value="";by("category").value="";by("filter").value="all";shown=48;renderWorks()};
 by("more").onclick=()=>{shown+=48;renderWorks()};
@@ -234,12 +280,12 @@ by("result-done").onclick=async()=>{closeDialog("result-dialog");await route("wo
 by("new-event").onclick=()=>openEvent();by("event-form").onsubmit=saveEvent;
 by("reset").onclick=async()=>{closeDialog("profile-dialog");if(await confirm("Testdaten zurücksetzen?","Alle auf diesem Browser hinzugefügten Bilder und Teständerungen werden entfernt. Die echten Websites bleiben unverändert.","Testdaten entfernen")){try{state=await reset();activeId=null;editing=null;dirty=false;setScreen("works");history.replaceState({studio:"works"},"","/");notify("Testdaten zurückgesetzt.")}catch(e){notify(e.message)}}};
 window.addEventListener("popstate",async e=>{
- for(const id of ["review-dialog","menu-dialog","profile-dialog","event-dialog","result-dialog","confirm-dialog"])if(by(id).open){if(id==="confirm-dialog")settleConfirm(false);else closeDialog(id);history.pushState({studio:screen,id:activeId},"",screen==="editor"?"#werk="+encodeURIComponent(activeId):"#"+screen);return}
+ for(const id of ["confirm-dialog","result-dialog","review-dialog","event-dialog","profile-dialog","menu-dialog"])if(by(id).open){if(id==="confirm-dialog")settleConfirm(false);else closeDialog(id);history.pushState({studio:screen,id:activeId},"",screen==="editor"?"#werk="+encodeURIComponent(activeId):"#"+screen);return}
  if(!booted)return;const target=e.state?.studio||"works";
  if(target==="editor"&&e.state?.id){await openEditor(e.state.id,{push:false})}
  else if(!await route(screens.includes(target)?target:"works",{push:false}))history.replaceState({studio:"editor",id:activeId},"","#werk="+encodeURIComponent(activeId))
 });
-window.addEventListener("beforeunload",e=>{if(dirty||changingPhoto||busy){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",e=>{if(dirty||saving||changingPhoto||busy){e.preventDefault();e.returnValue=""}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)flush()});
 onChange(async()=>{if(!booted)return;if(screen==="editor"){syncStatus("Änderung in anderem Fenster erkannt");return}try{state=await readState();setScreen(screen,{scroll:false})}catch(e){notify(e.message)}});
 async function boot(){

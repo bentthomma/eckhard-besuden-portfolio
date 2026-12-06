@@ -16,7 +16,7 @@ export function catalog(state,base){
  return [...ids].map(id=>({id,...entry(state,base,id)})).filter(x=>x.published||x.draft).sort((a,b)=>b.updated-a.updated);
 }
 export function publicCatalog(state,base){
- return catalog(state,base).filter(r=>r.published&&!r.hidden).map(r=>({...r.published,_studioId:r.id}));
+ return catalog(state,base).filter(r=>r.published&&!r.hidden).map(r=>{const {_igCaption,_desiredSlot,...publicWork}=r.published;return {...publicWork,_studioId:r.id}});
 }
 export function placementIds(state,rooms){return state.placements||rooms.map(room=>room.map(w=>w?idOf(w):null))}
 export function roomProjection(state,base,rooms){

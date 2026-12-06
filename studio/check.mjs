@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process';
 for(const args of [
  ['--check','studio/app.mjs'],['--check','studio/data.mjs'],['--check','studio/preview-bridge.mjs'],
- ['--test','studio/catalog-core.test.mjs','gallery-v2/gallery-core.test.mjs','walk-v2/walk-core.test.mjs'],
+ ['--test','studio/catalog-core.test.mjs','studio/design-contract.test.mjs','gallery-v2/gallery-core.test.mjs','walk-v2/walk-core.test.mjs'],
  ['admin-lab/publication-model.test.mjs'],['admin-lab/exhibition-dates.test.mjs'],['studio/build.mjs'],
  ['--check','dist/preview/v1/gallery.js'],['--check','dist/preview/v1/spatial-gallery.mjs'],['--check','dist/preview/v2/walk.mjs']
 ]){
