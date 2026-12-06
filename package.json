@@ -5,6 +5,8 @@
   "dependencies": {
     "three": "0.180.0",
     "sharp": "0.34.5",
-    "parse5": "7.2.1"
+    "parse5": "7.2.1",
+    "fullcalendar": "6.1.22",
+    "@fullcalendar/core": "6.1.22"
   }
 }

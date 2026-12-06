@@ -3,9 +3,9 @@
 'use strict';
 const root=document.querySelector('#nav'),home=document.getElementById('pill-center'),modules=document.getElementById('pill-modules'),shade=document.getElementById('pill-shade');
 const buttons=Array.from(root.querySelectorAll('button')),nameOf=b=>b===home?'home':b.dataset.action;
-const extra=['termine','website','verlauf','optionen'],order=[...extra,'werke','home','neu'];
-const orbit=['werke','termine','website','verlauf','optionen','neu'];
-const bands=[['werke',-145,-75],['termine',-75,-41],['website',-41,0],['verlauf',0,41],['optionen',41,75],['neu',75,145]];
+const extra=['termine','optionen'],order=[...extra,'werke','home','neu'];
+const orbit=['werke','termine','optionen','neu'];
+const bands=[['werke',-145,-75],['termine',-75,0],['optionen',0,75],['neu',75,145]];
 const DEAD=15,RETURN=9,HYST=5,HOLD=320,STABLE=40,HAPTIC_GAP=75;
 const defaults=Object.freeze({enter:220,stagger:45,exit:200,ring:260,magnet:27,return:18,damping:.83,bend:12,touch:7,detent:10,confirm:16,tab:200});
 const tune={...defaults},EXIT_STAGGER=22;
@@ -127,8 +127,8 @@ function measure(force=false){
   capsule=0;setCapsule(cw);satelliteClip=new Path2D();satelliteClip.rect(0,0,width,200);satelliteClip.addPath(capsule);
   for(const item of ordered){
     const {name,secondary,b,g}=item,i=extra.indexOf(name);
-    g.x=secondary?clamp(width*[43,119,221,297][i]/340,29,width-29):cx+(name==='werke'?-1:name==='neu'?1:0)*((cw-12)/3);
-    g.y=secondary?(i===0||i===3?94:42)-(i===0||i===3?clamp((300-width)*.16,0,12):0):166;
+    g.x=secondary?clamp(width*[112,228][i]/340,29,width-29):cx+(name==='werke'?-1:name==='neu'?1:0)*((cw-12)/3);
+    g.y=secondary?74:166;
     g.w=g.h=secondary?54:48;g.r=g.w/2;
     ctx.font=item.font;item.halfLabel=item.label?ctx.measureText(item.label).width/2+3:0;
     if(secondary){b.style.left=g.x+'px';b.style.top=g.y+'px';b.style.width=Math.min(64,Math.max(48,width*.21))+'px';}
@@ -142,7 +142,7 @@ function measure(force=false){
   const shift=(width-oldWidth)/2;channels.x.p+=shift;updateDestinations();return true;
 }
 function orbitPoint(value){
-  const q=clamp(value,0,5),i=Math.min(4,Math.floor(q)),t=q-i,s=arcSegments[i];
+  const q=clamp(value,0,orbit.length-1),i=Math.min(orbit.length-2,Math.floor(q)),t=q-i,s=arcSegments[i];
   const poly=a=>((a[3]*t+a[2])*t+a[1])*t+a[0];
   outer.x=clamp(poly(s.x),25,width-25);outer.y=clamp(poly(s.y),27,166);return outer;
 }
@@ -270,7 +270,7 @@ function reset(){
   if(id!==undefined)releaseCapture(id);updateDestinations();animate();
 }
 // Besuden host owns content navigation. Keep the V9 action/return renderer unchanged.
-const tabNames={werke:'Werke',neu:'Neu',termine:'Ausstellungen',website:'Website',verlauf:'Verlauf'};
+const tabNames={werke:'Werke',neu:'Neu',termine:'Ausstellungen'};
 const demoPanels=new Map();
 function stopTabAnimation(){}
 function activateTab(name){
