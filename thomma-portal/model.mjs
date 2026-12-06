@@ -20,3 +20,8 @@ const tx=(x,y)=>'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0)';
 export function layerTransforms(g,clock){const p=aperturePose(g,clock),o=.35;return {logo:tx(p.x-326*p.s,p.y-70*p.s)+' scale('+p.s.toFixed(7)+')',corner:tx(p.left,p.top)+' scale('+p.s.toFixed(7)+')',left:tx(Math.min(g.w,p.left+o)-g.w,0),right:tx(Math.max(0,p.right-o),0),top:tx(0,Math.min(g.h,p.top+o)-g.h),bottom:tx(0,Math.max(0,p.bottom-o)),veil:p.opacity}}
 export function motionFrames(g,steps=64){const keys=['logo','corner','left','right','top','bottom','veil'],out=Object.fromEntries(keys.map(k=>[k,[]]));for(let j=0;j<=steps;j++){const offset=j/steps,p=layerTransforms(g,offset);for(const k of keys)out[k].push(k==='veil'?{offset,opacity:p[k]}:{offset,transform:p[k]})}return out}
 export function canMountPreview({entered,entryFlying,viewerSettled,visible,active}){return !!(entered&&!entryFlying&&viewerSettled&&visible&&active)}
+
+export function previewPoolLimit(width,saveData=false){return width<=760||saveData?1:2}
+export function selectPreviewTargets(entries,limit){return entries.filter(e=>e.ratio>=.12&&e.pixels>=40).sort((a,b)=>b.ratio-a.ratio||a.priority-b.priority).slice(0,limit).map(e=>e.id)}
+export function canMountThumbnail({entered,entryFlying,visible,viewerOpen,transitioning}){return !!(entered&&!entryFlying&&visible&&!viewerOpen&&!transitioning)}
+export function entryButtonSpec(w,h){const compact=h<=440,short=h<=340;return {width:Math.min(w-40,compact?350:Math.max(290,Math.min(480,w*.30))),height:short?54:compact?64:w<=480?80:96,bottom:short?10:compact?18:Math.max(24,h*.14)}}

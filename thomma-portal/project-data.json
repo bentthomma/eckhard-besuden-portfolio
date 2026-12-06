@@ -680,7 +680,7 @@
       {
         "id": "v1",
         "title": "Die Bilderwand",
-        "tagline": "Für alle Besucher.",
+        "tagline": "Für möglichst viele Geräte.",
         "benefit": "Direkter Zugang zu den Werken",
         "tradeoff": "Weniger räumliches Erlebnis",
         "devices": [
@@ -705,9 +705,9 @@
       {
         "id": "v2",
         "title": "Die begehbare Galerie",
-        "tagline": "Für ein Ausstellungserlebnis.",
+        "tagline": "Für leistungsfähige Geräte.",
         "benefit": "Kunst räumlich entdecken",
-        "tradeoff": "Höhere Anforderungen an die Grafik",
+        "tradeoff": "WebGL und mehr Grafikleistung nötig",
         "devices": [
           [
             "desktop",
@@ -725,7 +725,7 @@
             "conditional"
           ]
         ],
-        "note": "WebGL-basierter Rundgang. Auf leistungsfähigen Geräten besonders interessant; mobile Bedienung und Leistung müssen abgenommen werden."
+        "note": "WebGL-basierter Rundgang; in einem öffentlichen Testbrowser war nur der Fallback verfügbar. Eignung von Tablet und Mobilgeräten separat prüfen."
       }
     ],
     "next": "Website-Richtung gemeinsam festlegen.",
