@@ -17,7 +17,7 @@ const $=s=>document.querySelector(s),stage=$('#stage'),reduced=matchMedia('(pref
 const title=w=>w.title_de||w.title_en||w.file||'Ohne Titel',cat=w=>w.category_de||w.category||'',meta=w=>[w.year,w.technique_de,w.dimensions].filter(Boolean).join(' · '),url=w=>'/'+w.path.split('/').map(encodeURIComponent).join('/');
 let roomData=[],archive=null,archivePromise=null,archiveFiltered=[],archiveCount=0,detailWork=null,focusWork=null,world=null,detailSequence=[],detailToken=0;
 const artDialog=$('#art-dialog'),archiveDialog=$('#archive-dialog'),infoDialog=$('#info-dialog');
-const simulationAudio=createSimulationAudio({root:$('#simulation-controls'),button:$('#simulation-sound'),caption:$('#simulation-caption')});
+const simulationAudio=createSimulationAudio({root:$('#simulation-controls'),button:$('#simulation-sound'),menuButton:$('#simulation-sound-menu'),caption:$('#simulation-caption')});
 const nav=mountGalleryNav($('#gallery-pill'),{onChange:mode=>{if(mode!=='closed')world?.stop(true);world?.refresh()}});
 function setMap(open){if(open)nav.set('rooms');else if(nav.mode==='rooms')nav.close();if(open)world?.refresh()}
 function showGuide(open){$('#guide').hidden=!open;if(!open){try{sessionStorage.setItem('besuden-v3-guide','1')}catch{}}world?.refresh()}
@@ -91,7 +91,7 @@ async function boot(data){
  let raf=0,last=performance.now(),lastCull=-Infinity,dirty=true,disposed=false,first=false,readyToRender=false,lastHover=0,qualityScale=1,frameMean=.025,qualityFrames=0,lastQuality=0,continuous=false;
  const statsEnabled=new URLSearchParams(location.search).get('stats')==='1';let randomWall=null,collectionCycle=null,searchArt=null,searchJob=null,seated=null,seatAnchor=null,seatBlend=0,lastFloorTap=null;const reservedArt=new Set();
  const keys=new Set();let manualVelocity={x:0,z:0};const manualMoving=()=>movementHeld(keys)||Math.hypot(manualVelocity.x,manualVelocity.z)>.014;const lookingKeys=()=>['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].some(k=>keys.has(k));
- const compass=mountCompass($('#simulation-compass'),{navigate:id=>{nav.close();if(id==='center')toRoom(0);else if(id==='collection')toRoom(1);else if(id==='search'){if(searchArt)approach(searchArt.work,searchArt);else{nav.set('search',true);quickSearch()}}else visitWall(id)}});
+ const compass=mountCompass($('#simulation-compass'),{request,navigate:id=>{nav.close();if(id==='center')toRoom(0);else if(id==='collection')toRoom(1);else if(id==='search'){if(searchArt)approach(searchArt.work,searchArt);else{nav.set('search',true);quickSearch()}}else visitWall(id)}});
  $('#render-stats').hidden=!statsEnabled;
  let genesisPass=null;
  const introMotion=galleryIntro({stage,request,reduced,audio:simulationAudio,onFinish:()=>{genesisPass?.dispose();genesisPass=null;lastCull=-Infinity;if(statsEnabled)stage.dataset.genesisActive='false';if(introMotion.state.done){try{if(!sessionStorage.getItem('besuden-v3-guide'))showGuide(true)}catch{}}}});
@@ -263,5 +263,5 @@ async function boot(data){
  if(disposed)return;
  world={stop,approach,toRoom,toEntrance,visitIsland,visitWall,isRandom,nextRandom,visitSearch,sit,stand,refresh:request,toggleTrackpad,modal,artRect};readyToRender=true;motionUI();resize();last=performance.now();request();
 }
-function fallback(message){$('#loading').hidden=false;$('#loading').classList.remove('fade');$('#load-status').textContent=message;$('#fallback-archive').hidden=false;$('#fallback-reload').hidden=false;$('#help').hidden=true;$('#walk-stop').hidden=true;$('#map-toggle').disabled=true;$('#hint').hidden=true;}
+function fallback(message){simulationAudio.abort();$('#loading').hidden=false;$('#loading').classList.remove('fade');$('#load-status').textContent=message;$('#fallback-archive').hidden=false;$('#fallback-reload').hidden=false;$('#help').hidden=true;$('#walk-stop').hidden=true;$('#map-toggle').disabled=true;$('#hint').hidden=true;}
 fetch('/rooms.json').then(r=>{if(!r.ok)throw Error('Room manifest '+r.status);return r.json()}).then(boot).catch(e=>{console.warn('Gallery unavailable',e);fallback('Diese 3D-Ansicht konnte nicht gestartet werden. Das Werkarchiv bleibt verfügbar.');});
