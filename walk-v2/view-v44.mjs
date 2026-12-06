@@ -184,15 +184,19 @@ export function seatedComposition(bench,fov,aspect,size){
  }
  if(!best)throw Error('Invalid seated composition');
  const {score,...result}=best;
- return {...result,subject:{...subject},eye:{...eye,y:height}};
+ const target={x:eye.x+sy*d,z:eye.z-cy*d,y:height+Math.tan(result.pitch)*d};
+ const baseBounds=projectComposition(eye,target,vertices,base,a,height);
+ const {bounds}=result;
+ return {...result,baseBounds,fullyVisible:Math.max(-bounds.minX,bounds.maxX,-bounds.minY,bounds.maxY)<=1,
+  subject:{...subject},eye:{...eye,y:height}};
 }
 
 // The existing consumer computes look-at before the seat-height transition.
 // Return a virtual target from the standing approach whose yaw/pitch exactly
 // matches the desired final seated direction. This is not a new walk anchor.
 // FOV widening remains opt-in for the integrator via seatedComposition().
-export function seatView(bench,fov,aspect){
- const point=benchApproach(bench),v=seatedComposition(bench,fov,aspect);
+export function seatView(bench,fov,aspect,size){
+ const point=benchApproach(bench),v=seatedComposition(bench,fov,aspect,size);
  return {point,slot:aim(point,v.yaw,v.pitch,dist(v.eye,v.subject))};
 }
 
