@@ -27,3 +27,13 @@
 #initial-identity .module-copy{width:min(53vw,610px);animation:identity-entry 420ms cubic-bezier(.22,.78,.25,1) both}
 @media(max-width:650px){#initial-identity .module-copy{width:calc(66vw - 16px)}}
 @media(prefers-reduced-motion:reduce){#initial-identity .module-copy{animation:none!important}}
+
+/* V1: visual separation without alteration of the actual painting. */
+.spatial-stage .world-art{box-shadow:0 1px 2px #26211b20,0 5px 12px #26211b18;outline:1px solid #26211b13;outline-offset:0;border-radius:0}
+.spatial-stage .world-art img{filter:none!important;object-fit:contain}
+.spatial-stage .world-art:focus-visible{outline:2px solid #504a43;outline-offset:3px}
+.spatial-stage .world-art:not(.loaded){box-shadow:none;outline-color:transparent}
+.spatial-stage.lite-effects .world-art{box-shadow:0 1px 3px #26211b20}
+.identity-off #initial-identity{display:none!important}
+.spatial-stage .world-module{padding:clamp(6px,1.2vw,18px)}
+.spatial-stage .world-module:not(.world-intro) .module-copy{max-width:420px}

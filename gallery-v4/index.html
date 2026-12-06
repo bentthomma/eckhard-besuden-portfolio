@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/components/intro.css">
 <link rel="stylesheet" href="/components/edge.css">
 <link rel="stylesheet" href="/components/dock.css">
-<script>if(new URLSearchParams(location.search).get("motion")==="canvas")document.documentElement.classList.add("canvas-preview")</script>
+<script>const galleryParams=new URLSearchParams(location.search);if(galleryParams.get("motion")==="canvas")document.documentElement.classList.add("canvas-preview");if(galleryParams.get("identity")==="off")document.documentElement.classList.add("identity-off")</script>
 <link rel="stylesheet" href="/components/canvas-preview.css">
 <script type="module" src="/gallery.js"></script>
 </head>
