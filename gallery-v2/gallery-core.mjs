@@ -21,7 +21,7 @@ export function contain(width,height,ratio){
 export function clampView(view,frame,image){
  const s=clamp(view.s,1,4);
  const bx=Math.max(0,(image.width*s-frame.width)/2),by=Math.max(0,(image.height*s-frame.height)/2);
- return {s,x:clamp(view.x,-bx,bx),y:clamp(view.y,-by,by)};
+ return {s,x:clamp(view.x,-bx,bx)||0,y:clamp(view.y,-by,by)||0};
 }
 export function zoomAt(view,next,anchor,frame,image,delta={x:0,y:0}){
  const s=clamp(next,1,4),k=s/view.s;
