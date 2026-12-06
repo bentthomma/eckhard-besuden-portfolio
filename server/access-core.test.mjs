@@ -12,3 +12,22 @@ test('PIN credentials bind four decimal digits to a private role-specific key',a
 test('device and enrollment cookies are independent and bound to four digit PIN',async()=>{const {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,namedToken,devicePinHash}=await import('./access-core.mjs');const d=newToken(),e=newToken();assert.notEqual(devicePinHash(d,'0001'),devicePinHash(e,'0001'));assert.throws(()=>devicePinHash(d,'12345'));assert.equal(namedToken(namedCookie(DEVICE_COOKIE,d,100),DEVICE_COOKIE),d);assert.equal(namedToken(namedCookie(ENROL_COOKIE,e,100),DEVICE_COOKIE),'')});
 
 test('invitation derivation is stable, seed-specific and secret-specific',async()=>{const {deriveInvitationKey}=await import('./access-core.mjs');const seed=newCode(),secret=newCode(),key=deriveInvitationKey(seed,secret);assert.match(key,CODE);assert.equal(deriveInvitationKey(seed,secret),key);assert.notEqual(deriveInvitationKey(newCode(),secret),key);assert.notEqual(deriveInvitationKey(seed,newCode()),key);assert.throws(()=>deriveInvitationKey(seed,'bad'))});
+
+test('invitation rename and remove validate input and report the database result',async()=>{
+ const {ownerDeviceAction}=await import('./device-access.mjs');
+ const id='00000000-0000-4000-8000-000000000001',queries=[];
+ let result=[{id,name:'Eckhard'}];
+ const sql={query:async(q,params)=>{queries.push({q,params});return result}};
+ const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
+ const hash='a'.repeat(64),actor="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role='owner'";
+ assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-rename',{id,name:'  Eckhard  '},res)).code,200);
+ assert.deepEqual(queries[0].params,[hash,id,'Eckhard']);
+ assert.match(queries[0].q,/SET name=\$3/);
+ assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-rename',{id,name:' '},res)).code,400);
+ assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-delete',{id},res)).code,400);
+ assert.equal(queries.length,1);
+ result=[{removed:false}];assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-delete',{id,confirm:true},res)).code,409);
+ result=[{removed:true}];assert.equal((await ownerDeviceAction(sql,hash,actor,'invite-delete',{id,confirm:true},res)).code,200);
+ assert.match(queries.at(-1).q,/studio_access.remove_person_access\(\$1,\$2::uuid\)/);
+ assert.deepEqual(queries.at(-1).params,[hash,id]);
+});
