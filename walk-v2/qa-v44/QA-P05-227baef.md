@@ -2,7 +2,7 @@
 
 Date: 07.12.2026 (Europe/Zurich). Immutable candidate: [227baef0ba906036876be1389bad6ccee728d2b6](https://github.com/bentthomma/eckhard-besuden-portfolio/commit/227baef0ba906036876be1389bad6ccee728d2b6). QA ownership: reports only in walk-v2/qa-v44/ on qa/v44-quality. No source, test, integration, staging, production or deployment writes.
 
-**Checkpoint disposition: BLOCKIERT for full combined acceptance (exact run 47716026592 still in progress); product NO-GO.** Repository synchronization and static contract review are complete. No new confirmed P0. Two old P1 source-contract omissions are now corrected in the integrated implementation, pending exact runtime acceptance. The older P04 report is not a verdict on this new candidate.
+**Final disposition: QA-P05 READY; product NO-GO for outstanding visual packages.** Repository synchronization and exact combined acceptance review complete: 136/136 tests, full Chromium/WebGL success, 21 current screenshots independently inspected. Both prior P1 source-contract omissions and the seated HUD/artwork conflict are resolved for the tested cases. No new confirmed P0 or P1 integrated product defect. Section 6 supersedes the provisional CI and gate statements below. No release promotion.
 
 ## 1. Source of truth and actual refs
 
@@ -83,3 +83,48 @@ Browser harness newly asserts central seat actual art dimensions, optical plan t
 - Product NO-GO until combined evidence and material visual requirements are resolved; production alias separately verified by integrator before promotion.
 
 Status: QA-P05 BLOCKIERT only for missing exact P05 completed CI/current screenshots. Synchronization report written on own branch. Next user continuation: re-read live queue and current exact HEAD, use current CI evidence rather than infer acceptance from worker logs. No deployment.
+
+
+## 6. Final exact-commit CI and visual acceptance (supersedes checkpoint)
+
+[Run 47716026592](https://github.com/bentthomma/eckhard-besuden-portfolio/actions/runs/47716026592), [job 146292345977](https://github.com/bentthomma/eckhard-besuden-portfolio/actions/runs/47716026592/job/146292345977) for 227baef0ba906036876be1389bad6ccee728d2b6: completed success. **136/136 tests; 0 failed; Validate and build and full Chromium/WebGL successful**, last PASS no uncaught browser or WebGL shader errors at 23:28:48 UTC 06.12.2026 (00:28:48 CET 07.12.2026). QA did not initiate or rerun CI, but independently read exact logs and decoded/inspected 21 current images.
+
+### Closed issues (tested scope)
+- QA-P04-01: actual integrated guide desktop/keyboard and touch/landscape PASS, first WASD key enables look, final release restores pointer. 13 viewport/input fixture combinations passed. Actual hold/move, mobile look/find and landscape rest images reviewed; readable instructional UI, touch variation and fitting landscape. Existing chapter fade in MOVE capture is transient, not evidence of persistent unreadable text. This closes the earlier incomplete tutorial contract. No additional UX work without a concrete defect.
+- QA-P04-02: actual personal Search Wall arrival and compass target/distance assertion PASS for selected 2017 search result; no art popup. Actual VISUAL_V44_SEARCH_WALL shows complete painting, "Search Wall · Hier", separate bottom controls. Source shared target and repeat navigation adapter present. This closes the earlier missing contract. Extreme different aspect artwork, resizing mid-route and multiple repeat approaches are still expanded coverage, not demonstrated defects.
+- QA-P04-03: physical seat, bounded lens, portrait composition, resize retains gaze, standing lens restored PASS. **Actual** desktop image now shows entire painted surface with Aufstehen and pill beneath it; compass readout touches wall's Random title region but not painted surface. Portrait image (412×824) shows whole painted surface including both side edges, bottom edge, separate compass/header and controls. Physical anchor unchanged x=0, z=5.44, eye 1.120 m. Desktop standing FOV 55° → 67.9700°, pitch .1811; portrait standing FOV 76.6000° → 84.9657°, pitch .1711; both seatBlend 1.0000 and under 96° cap. This is a major actual improvement over P04's occluded art. No new owned Camera module defect. CA-P05 can be closed for tested case. Not proof of every possible artwork or true mobile hardware; portrait test is resized reduced-motion desktop context.
+
+### Remaining visual priorities, confirmed on current P05 images
+| ID | Classification / priority | Current evidence and owner |
+|---|---|---|
+| QA-P05-AR-01 | P2 visual quality, OPEN | VISUAL_ARCHITECTURE_WATER and BAKED/GENESIS_FINAL: numerous disconnected bright streaks, weak visible sheet/impact cue, nearly flat dark pool. VISUAL_ARCHITECTURE_RANDOM: thin see-through crowns. Architecture-owned source unchanged. AR-P04 remain assigned. Need continuous downward flow on temporal samples, plausible impact and denser natural foliage without collision/budget regression. |
+| QA-P05-LI-02 | P2 visual quality, OPEN | VISUAL_V44_MOBILE: bright dotted/serrated skylight lower edge and fine diagonals; GENESIS_FINAL desktop edge also visible. Isolated VISUAL_V44_REVEAL_NEW shows a smoother plausible inset, but combined issue remains. Lighting/central geometry coordination; cause not established from JPEG, do not assert physically verified light leak. Inspect original full-resolution PNG and isolate AA/UV/geometry at same pose. New compact layout still excluded for the independently diagnosed worker test error. |
+| QA-P05-ID-01 | P2 design refinement, OPEN | VISUAL_GENESIS_SEED: strong legible large provisional mark. Header in mobile and desktop images still has delicate joins, optical spacing/contrast needing assigned refinement. No font recovery or artist approval claim. ID-P04 remains required. |
+| QA-P05-EV-01 | P3 evidence hygiene, not product defect | BAKED and several actual GUIDE images contain white debug stats strip because test context uses stats=1. Final Genesis and seated images demonstrate scene without strip. When taking future acceptance screenshots, ensure stats hidden consistently before capture; do not treat the debug strip as production UI. Main/test owner only. |
+
+Positive results: entrance composition still balances whole central work with water and bench; New Creations three artworks fully framed; both rear room triplets readable and balanced; mobile entrance complete painting; no new visual regression in observed gallery views. Compass actual exhibit cue at mobile entry/seat is stable, "Blickpunkt" specifies distance to viewpoint (1 m/3 m respectively), not distance to painting. Fixtures on mixed artwork and split dark/light background retain visible labels and transparent rail. No additional compass package warranted.
+
+### Exact quantitative and functional evidence
+- Compass motion fixture 360 visible samples, maxError .03314184210529447, minGap 12.25, idleWrites 0; all-target stress 864 samples across six targets, maxError .03589763157901871, minGap 9.4375. Values as logged by harness, not independent physical-device benchmarks.
+- Genesis seed black fraction .911, final .001, same camera and temporary pass released; voice decoding and activation, mute, replay/explicit skip/ordinary input gating passed. Reviewed actual seed, resolve, final.
+- Actual browser passed native/relative WASD auto look/release, Escape, Shift, right drag, text input isolation, safe navigation, six target selection, simultaneous walk/look, double click, archive freeze, trackpad, touch drag/multi-touch, compact shell, real philosophy wall arrival, touch help, Random wall readiness/swap/paused archive, Search Wall alignment, seat optics, Collection cycling, no uncaught browser/WebGL errors. No philosophy timeout in this combined run.
+- Matched baked/legacy pose: 3668 diffuse patches; native feature attachment assertions and shader tests pass. No calibrated-light claim.
+- Texture streaming estimated peak bytes: rapid-turn/detail 9,602,056 of 41,943,040, 2 predictive requests, 4 upgrades, sampled variance 62.7; mobile entrance 7,240,796 of 25,165,824; room 2 12,602,524; room 3 14,447,772; desktop and portrait seat 8,027,228; search 8,626,780 (desktop budget 41,943,040). Seat/search modest increases versus P04 expected with framing/streaming; no budget or blank texture regression. Portrait seat uses desktop context budget and is not independent mobile memory verification. No rendering FPS, process heap, total GPU VRAM or sustained device performance inferred.
+- No actual full 360-degree physical walk on a real phone, no independent listening test or direct tab-pause experiment, no physical-device battery/thermal measurements or full-resolution PNG pixel analysis. These are explicitly unverified subcriteria.
+
+### Current image register
+All current screenshots from job 146292345977 log, decoded JPEGs viewed independently, exact 227baef0 (not isolated worker). 13 gallery images: VISUAL_BAKED, VISUAL_ARCHITECTURE_NEW, VISUAL_ARCHITECTURE_RANDOM, VISUAL_ARCHITECTURE_WATER, VISUAL_V44_ROOM_2, VISUAL_V44_ROOM_3, VISUAL_V44_MOBILE, VISUAL_V44_SEATED, VISUAL_V44_SEATED_PORTRAIT, VISUAL_V44_SEARCH_WALL, VISUAL_GENESIS_SEED, VISUAL_GENESIS_RESOLVE, VISUAL_GENESIS_FINAL. 8 additional actual guide/fixture images: VISUAL_GUIDE_WEBGL_DESKTOP_HOLD, VISUAL_GUIDE_WEBGL_DESKTOP_MOVE, VISUAL_GUIDE_WEBGL_MOBILE_LOOK, VISUAL_GUIDE_WEBGL_MOBILE_FIND, VISUAL_GUIDE_WEBGL_LANDSCAPE_REST, VISUAL_COMPASS_ART_1100, VISUAL_COMPASS_EXHIBIT_320, VISUAL_V44_REVEAL_NEW. Earlier five worker captures are separate evidence. File names for new seat views: v44-seated.png and v44-seated_portrait.png. These images are available through logged markers; no duplicate binary commit.
+
+### Final gate matrix, exact P05
+| Gate | Status |
+|---|---|
+| Identity | NOT VERIFIED final refinement / artist approval; current provisional source, large and small rendered mark visible. |
+| Genesis/Signal/voice | PASS tested scope; independent hearing/actual tab-pause verification remains outside this run. |
+| Compass | PASS tested scope; no regression in actual combined behavior and stress fixture. |
+| Lighting | FAIL visual quality goal: actual mobile/desktop skylight seams; earlier integrated lighting functional checks PASS; newest worker revision not imported. |
+| Architecture | FAIL visual quality goal: current water/crowns still unsatisfactory; no proven collision/physics error. |
+| Interaction/camera/collision | PASS tested scope, three earlier QA issues closed in observed scenarios. Additional extreme/asymmetric formats and real-device tests remain unverified, not automatically defects. |
+| Performance | PASS Artwork budget/blank/predictive streaming; NOT VERIFIED aggregate FPS/heap/VRAM/long-run on physical hardware. |
+| Release | NO-GO pending outstanding bounded AR/ID/LI work and combined review of that future exact candidate. |
+
+**Status: READY / QA-P05.** No additional QA-owned product changes. The integrator can close IN-P05 runtime acceptance, UX-P04 and CO-P04 for tested scope, and CA-P05 seated review. Continue AR-P04 and ID-P04; LI-P05 fix exact test failure then review compact layout and actual seam. Prioritize no unnecessary new work. Re-read current GitHub HEAD and exact run on next request. This report is pinned to 227baef0 and cannot attest subsequent commits. No product release approval, branch integration, or deployment.
