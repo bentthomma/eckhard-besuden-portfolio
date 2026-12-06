@@ -1,9 +1,11 @@
 import {categoryRegistry,resolveCategory,calendarEvents,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel,sourceReviewGroups,importableHistory,acceptSourceRows} from './catalog-core.mjs';
 import {baseData,readState,mutate,imageUrl,onChange} from './data.mjs';
 import {renderCalendar,calendarCommand} from './calendar-ui.mjs';
+import {eventRequest,eventMap} from './events-client.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect,revealDialogRows,cancelDialogRows} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
 const accessPilot=location.pathname==="/atelier/"||location.pathname==="/atelier",studioHome=accessPilot?"/atelier/":"/";
+let centralEvents=null,centralError="",centralLoading=null;
 const controls=["title","edit-category","year","description","technique","dimensions","slot"];
 const screens=["works","editor","history","exhibitions","previews"];
 let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty=false,saving=null,timer=0,shown=48,filtered=[],listScroll=0,editingEvent=null,toastTimer=0,confirmResolve=null,busy=false,booted=false,changingPhoto=false;
@@ -90,7 +92,7 @@ function setScreen(next,{scroll=true,motion=true}={}){
  updateDockContext();
  document.querySelectorAll("[data-screen]").forEach(b=>{if(b.dataset.screen===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(next==="works"){syncCategories();renderWorks();layoutWorks()}
- else if(next==="history")renderHistory();else if(next==="exhibitions")renderEvents();
+ else if(next==="history")renderHistory();else if(next==="exhibitions"){renderEvents();if(accessPilot&&changed)loadCentralEvents()}
  if(scroll&&changed)window.scrollTo(0,next==="works"?listScroll:next==="editor"?0:(scrollPositions.get(next)||0));
  if(snapshot)crossfadeSection(snapshot,by(next));
 }
@@ -457,37 +459,56 @@ function renderHistory(){
  for(const h of state.history){const row=el("div","line-row"),content=el("div");content.append(el("h2","",h.label),el("p","muted",h.detail+" · "+new Date(h.at).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})));row.append(content);list.append(row)}
 }
 
+function eventState(){return accessPilot?{...state,events:centralEvents||{}}:state}
+async function loadCentralEvents(){
+ if(!accessPilot)return true;
+ if(centralLoading)return centralLoading;
+ centralLoading=(async()=>{try{centralEvents=eventMap((await eventRequest()).events);centralError="";return true}catch(e){centralError=e.message;return false}finally{centralLoading=null;if(screen==="exhibitions"&&booted)renderEvents()}})();
+ return centralLoading
+}
+async function storeEvent(action){
+ if(!accessPilot){state=await mutate(s=>change(s,base.works,base.rooms,action));return}
+ if(!centralEvents)throw Error("Kalender noch nicht verfügbar.");
+ const expected=action.expectedEvent?.revision??centralEvents[action.id]?.revision??0;
+ try{
+  const result=await eventRequest({...action,expectedRevision:expected,expectedEvent:undefined,preserveStatus:undefined});
+  centralEvents={...centralEvents,[result.event.id]:result.event}
+ }catch(e){await loadCentralEvents();throw e}
+}
 function renderEvents(){
- const list=by("event-list"),events=eventsFor(state),today=localToday();list.replaceChildren();
+ const list=by("event-list"),events=accessPilot&&!centralEvents?[]:eventsFor(eventState()),today=localToday();list.replaceChildren();
  const upcoming=events.filter(e=>!e.cancelled&&e.endDate>=today).sort((a,b)=>a.startDate.localeCompare(b.startDate));
- if(upcoming.length){
+ if(accessPilot&&!centralEvents){list.append(el("p","agenda-empty",centralError||"Termine werden geladen …"))}
+ else if(upcoming.length){
   list.append(el("h2","agenda-heading","Nächste Ausstellungen"));
   for(const e of upcoming.slice(0,4)){
    const row=el("button","agenda-row");row.type="button";row.append(el("span","agenda-date",dateRange(e)),el("span","agenda-name",e.title==="Ausstellung"?e.venue:e.title+" · "+e.venue),el("span","agenda-arrow","›"));row.onclick=()=>openEvent(e);list.append(row)
   }
  }else list.append(el("p","agenda-empty","Keine bevorstehende Ausstellung."));
  by("cancel-event-open").disabled=!events.some(e=>!e.cancelled);
- renderCalendar(by("calendar"),calendarEvents(state),{onEvent:id=>{const e=eventsFor(state).find(e=>e.id===id);if(e)openEvent(e)},onDate:date=>openEvent(null,null,date),month:by("calendar-month"),year:by("calendar-year"),error:by("calendar-error"),active:()=>screen==="exhibitions"});
+ by("new-event").disabled=accessPilot&&!centralEvents;
+ text("event-connect-status",centralError);by("event-connect-status").hidden=!accessPilot||!centralError;
+ renderCalendar(by("calendar"),accessPilot&&!centralEvents?[]:calendarEvents(eventState()),{onEvent:id=>{const e=eventsFor(eventState()).find(e=>e.id===id);if(e)openEvent(e)},onDate:date=>{if(!accessPilot||centralEvents)openEvent(null,null,date)},month:by("calendar-month"),year:by("calendar-year"),error:by("calendar-error"),active:()=>screen==="exhibitions"});
  renderSources();
  if(!sourceAttempted&&(!state.sourceScan?.fetchedAt||Date.now()-Date.parse(state.sourceScan.fetchedAt)>21600000)){sourceAttempted=true;scanSource()}
 }
 function renderCancelEvents(){
  const list=by("cancel-event-list"),q=normalize(by("cancel-event-search").value.trim()),today=localToday();list.replaceChildren();
- const rows=eventsFor(state).filter(e=>!e.cancelled&&(!q||normalize(e.title+" "+e.venue+" "+dateRange(e)).includes(q))).sort((a,b)=>Number(b.endDate>=today)-Number(a.endDate>=today)||(a.endDate>=today&&b.endDate>=today?a.startDate.localeCompare(b.startDate):b.startDate.localeCompare(a.startDate)));
+ const rows=eventsFor(eventState()).filter(e=>!e.cancelled&&(!q||normalize(e.title+" "+e.venue+" "+dateRange(e)).includes(q))).sort((a,b)=>Number(b.endDate>=today)-Number(a.endDate>=today)||(a.endDate>=today&&b.endDate>=today?a.startDate.localeCompare(b.startDate):b.startDate.localeCompare(a.startDate)));
  for(const e of rows){const button=el("button","choice-event");button.type="button";const content=el("span","category-choice-copy");content.append(el("strong","",e.title==="Ausstellung"?e.venue:e.title+" · "+e.venue),el("small","",dateRange(e)));button.append(content,el("span","agenda-arrow","›"));button.onclick=()=>cancelEvent(e);list.append(button)}
  if(!rows.length)list.append(el("p","note","Keine passende Ausstellung."));
 }
 async function cancelEvent(e){
  if(busy)return;
  if(!await confirm("Ausstellung absagen?",e.venue+" · "+dateRange(e)+". Der Termin bleibt gespeichert und wird als abgesagt gekennzeichnet.","Absagen"))return;
- busy=true;try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"cancelEvent",id:e.id}));closeDialog("cancel-event-dialog");renderEvents();notify("Ausstellung abgesagt.")}catch(err){fail(err,"cancel-event-error")}finally{busy=false}
+ busy=true;try{await storeEvent({type:"cancelEvent",id:e.id,expectedEvent:e});closeDialog("cancel-event-dialog");renderEvents();notify("Ausstellung abgesagt.")}catch(err){fail(err,"cancel-event-error")}finally{busy=false}
 }
 async function restoreEvent(){
  if(busy||!eventOriginal?.cancelled)return;
- const id=eventOriginal.id;busy=true;try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"restoreEvent",id}));closeDialog("event-dialog");renderEvents();notify("Absage zurückgenommen.")}catch(e){fail(e,"event-error")}finally{busy=false}
+ const id=eventOriginal.id;busy=true;try{await storeEvent({type:"restoreEvent",id,expectedEvent:eventOriginal});closeDialog("event-dialog");renderEvents();notify("Absage zurückgenommen.")}catch(e){fail(e,"event-error")}finally{busy=false}
 }
 function renderSources(){
- const list=by("source-candidates"),{history,review,relevant}=sourceReviewGroups(state),onlyUpcoming=sourceMode==="upcoming";
+ const list=by("source-candidates"),{history,review,relevant}=sourceReviewGroups(eventState()),onlyUpcoming=sourceMode==="upcoming";
  list.replaceChildren();
  // The calendar shows only current/future, reliably dated proposals.
  // Old archives, uncertain dates and technical health stay in settings.
@@ -529,14 +550,16 @@ async function scanSource(){
 }
 async function importHistory(){
  if(busy||sourceBusy)return;
- const keys=importableHistory(state).map(r=>r.sourceKey);if(!keys.length)return;
- if(!await confirm("Archiv übernehmen?",keys.length+" Termine werden dem Kalender und den lokalen Website-Vorschauen hinzugefügt.","Übernehmen"))return;
+ const rows=importableHistory(eventState()),keys=rows.map(r=>r.sourceKey);if(!keys.length)return;
+ if(!await confirm("Archiv übernehmen?",keys.length+(accessPilot?" Termine werden auf der öffentlichen V1 veröffentlicht.":" Termine werden den lokalen Website-Vorschauen hinzugefügt."),"Übernehmen"))return;
  busy=true;
- try{state=await mutate(s=>acceptSourceRows(s,base.works,base.rooms,keys,{historicalOnly:true}));if(screen==="exhibitions")renderEvents();else renderSources();notify("Termine übernommen.")}
+ try{if(accessPilot){for(const r of rows)await storeEvent({type:"saveEvent",id:"source-"+r.sourceKey,expectedEvent:{revision:0},event:{title:r.title,venue:r.venue,startDate:r.startDate,endDate:r.endDate,sourceKey:r.sourceKey,sourceDescription:r.description}})}else state=await mutate(s=>acceptSourceRows(s,base.works,base.rooms,keys,{historicalOnly:true}));if(screen==="exhibitions")renderEvents();else renderSources();notify("Termine übernommen.")}
  catch(e){sourceError=e.message;renderSources()}finally{busy=false;renderSources()}
 }
 
 function openEvent(e=null,source=null,date=null){
+ if(accessPilot&&!centralEvents){notify("Kalender noch nicht verfügbar.");return}
+ by("event-publish-note").hidden=!accessPilot;text("event-submit",accessPilot?"Speichern und veröffentlichen":"Ausstellung speichern");
  eventOriginal=source?null:e;
  editingSource=source||e?.sourceKey&&e||null;
  editingEvent=e?.id||(source?"source-"+source.sourceKey:"event-"+uuid());text("event-heading",source?"Ausstellung prüfen":e?"Ausstellung bearbeiten":"Neue Ausstellung");by("event-title").value=e?.title||"Ausstellung";by("event-venue").value=e?.venue||"";by("event-start").value=e?.startDate||date||"";by("event-end").value=e?.endDate||date||"";by("event-restore").hidden=!eventOriginal?.cancelled;by("event-status-note").hidden=!eventOriginal?.cancelled&&eventOriginal?.visible!==false;text("event-status-note",eventOriginal?.cancelled?"Abgesagt":"Nicht veröffentlicht");text("event-error","");openDialog("event-dialog");
@@ -544,7 +567,7 @@ function openEvent(e=null,source=null,date=null){
 async function saveEvent(e){
  e.preventDefault();if(busy)return;busy=true;
  const event={...(editingSource?{source:editingSource.source,sourceKey:editingSource.sourceKey,sourceDescription:editingSource.description||editingSource.sourceDescription}:eventOriginal?.source?{source:eventOriginal.source}:{}),title:by("event-title").value.trim(),venue:by("event-venue").value.trim(),startDate:by("event-start").value,endDate:by("event-end").value,visible:eventOriginal?.visible??true,cancelled:eventOriginal?.cancelled??false};
- try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"saveEvent",id:editingEvent,event,expectedEvent:eventOriginal||undefined,preserveStatus:Boolean(eventOriginal)}));closeDialog("event-dialog");if(screen==="exhibitions")renderEvents();else renderSources();notify("Ausstellung gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
+ try{await storeEvent({type:"saveEvent",id:editingEvent,event,expectedEvent:eventOriginal||undefined,preserveStatus:Boolean(eventOriginal)});closeDialog("event-dialog");if(screen==="exhibitions")renderEvents();else renderSources();notify(accessPilot?"Ausstellung auf V1 veröffentlicht.":"Ausstellung gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
@@ -622,6 +645,7 @@ async function boot(){
   [base,state]=await Promise.all([baseData(),readState()]);
   syncCategories();
   booted=true;by("main").setAttribute("aria-busy","false");
+  if(accessPilot){by("back-public").hidden=false;loadCentralEvents()}
   const hash=location.hash;
   if(hash.startsWith("#werk=")){const id=decodeURIComponent(hash.slice(6));if(entry(state,base.works,id)){history.replaceState({studio:"editor",id},"",hash);await openEditor(id,{push:false});return}}
   const target=hash.slice(1);const selected=["exhibitions","previews"].includes(target)?target:"works";history.replaceState({studio:selected},"",selected==="works"?studioHome:"#"+selected);setScreen(selected,{scroll:false})

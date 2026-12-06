@@ -1,11 +1,12 @@
 // FullCalendar Standard 6.1.22, locally vendored during build.
-let instance=null,loading=null,latest=null,lastEvents='',currentView='',resizeBound=false,eventSource=null;
+let instance=null,loading=null,latest=null,lastEvents='',currentView='',resizeBound=false,eventSource=null,lastMonth='',calendarReveal=null;
 const small=matchMedia('(max-width:600px)');
 function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Kalender konnte nicht geladen werden.'))};document.head.append(s)})}
 async function library(){if(!loading)loading=(async()=>{if(!globalThis.FullCalendar?.Calendar)await loadScript('/studio/vendor/fullcalendar.js');await loadScript('/studio/vendor/fullcalendar-de.js');return globalThis.FullCalendar})().catch(e=>{loading=null;throw e});return loading}
 function view(){return small.matches?'listMonth':'dayGridMonth'}
 function years(events,year){const out=new Set([year,new Date().getFullYear()]);for(const e of events){out.add(Number(e.start.slice(0,4)));out.add(Number(e.end.slice(0,4)))}const min=Math.min(...out),max=Math.max(...out);return Array.from({length:Math.min(250,max-min+1)},(_,i)=>min+i).reverse()}
 function labels(info){
+ const key=info.view.currentStart.toISOString().slice(0,7);if(key!==lastMonth){lastMonth=key;const body=latest?.host?.querySelector('.fc-view-harness');calendarReveal?.cancel();if(body?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)calendarReveal=body.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,.78,.25,1)'})}
  if(!latest)return;const d=instance?.getDate()||info.view.currentStart;
  latest.opts.month.textContent=new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric'}).format(d);
  const y=d.getFullYear(),select=latest.opts.year,vals=years(latest.events,y);

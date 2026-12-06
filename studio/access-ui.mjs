@@ -1,4 +1,6 @@
 const $=id=>document.getElementById(id),role=document.documentElement.dataset.accessRole;
+const liveGallery=['eckhard-besuden.vercel.app','eckhard-besuden-v1.vercel.app'].includes(location.hostname);
+if(liveGallery){const link=document.querySelector('#access-connected a.primary');if(link)link.href='/'}
 let owner=null,busy=false;
 async function request(op,body){
  const r=await fetch('/api/studio-access?op='+op,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),credentials:'same-origin',cache:'no-store'});
