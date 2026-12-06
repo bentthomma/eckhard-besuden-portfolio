@@ -17,7 +17,7 @@ on:
       - qa/living-gallery-simulation
       - qa/living-gallery-signal
       - qa/living-gallery-v44-integration
-      - qa/v44-packet-integration-r3
+      - 'qa/v44-packet-integration-r*'
       - qa/v44-identity
       - qa/v44-compass
       - qa/v44-architecture

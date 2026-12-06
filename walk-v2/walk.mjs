@@ -10,7 +10,7 @@ import {cameraFov,entranceView,exhibitionView,roomView,seatView,artworkView,seat
 import {mountGuide} from './guide-v44.mjs';
 import {loadBaseAtlas,createArtworkStream,visibleFrom} from './gallery-textures.mjs';
 import {loadMuseumMaterials} from './museum-materials.mjs';
-import {lightPanels,ceilingCells,LIGHT_Y} from './museum-light.mjs';
+import {lightPanels,ceilingCells,ceilingRevealBoxes,LIGHT_Y} from './museum-light.mjs';
 import {addAtriumFeatures} from './atrium.mjs';
 import {createFeatureLighting,matchFeature} from './feature-light-v44.mjs';
 import {createCollectionCycle} from './collection-cycle.mjs';
@@ -143,7 +143,10 @@ async function boot(data){
  // True ceiling openings. The light source sits above the structural ceiling;
  // the perimeter reveals provide visible depth from oblique viewpoints.
  for(const cell of ceilingCells(i)){add(cell.w,.14,cell.d,cell.x,height+.07,cell.z,materials.ceiling,'wall');if(museum)museum.surface(g,i,'ceiling',{x:cell.x,y:height-.0015,z:cell.z,w:cell.w,h:cell.d,rotationX:Math.PI/2})}
- for(const [x,z,w,d] of lightPanels(i)){const recess=-LIGHT_Y,cy=height+recess/2;add(w,.022,d,x,height+recess+.011,z,lightMat,'wall');for(const side of [-1,1]){add(.018,recess,d,x+side*(w/2+.009),cy,z,ceilingRecess,'wall');add(w+.036,recess,.018,x,cy,z+side*(d/2+.009),ceilingRecess,'wall')}}
+ for(const [x,z,w,d] of lightPanels(i)){const recess=-LIGHT_Y;add(w,.022,d,x,height+recess+.011,z,lightMat,'wall')}
+ // Use the lighting module's tested inset and butt joints, avoiding coplanar structural faces.
+ const revealFinish=museum?.revealMaterial?.(i)||ceilingRecess;
+ const ceilingReveals=ceilingRevealBoxes(i).map(c=>add(c.w,c.h,c.d,c.x,c.y,c.z,revealFinish,'wall'));
  const featureLight=createFeatureLighting({T,manifest:museum?.manifest,room:i,featureMaterial:museum?.featureMaterial}),featureMeshes=[];
  const addFeature=(w,h,d,x,y,z,m,kind)=>{const mesh=add(w,h,d,x,y,z,m,kind);if(museum){const box=matchFeature(i,w,h,d,x,y,z,kind);if(box)featureMeshes.push({mesh,box})}return mesh};
  const features=addAtriumFeatures({T,group:g,room:i,add:addFeature,renderer});
@@ -154,7 +157,7 @@ async function boot(data){
  if(i===NEW_ROOM)labels.push(wallMark(g,exhibitSlot(i,1),'New Creations',exhibition.latest.basis==='publication'?'Zuletzt veröffentlicht':'Neueste Werke · Entstehungsjahr',3.40,3.2));
  if(i===RANDOM_ROOM)labels.push(wallMark(g,exhibitSlot(i,RANDOM_SLOT),'Random','Ein Werk aus dem Archiv',3.48,1.16));
  if(i===SEARCH_ROOM)labels.push(wallMark(g,exhibitSlot(i,SEARCH_SLOT),'Search Wall','Dein ausgewähltes Werk',3.45,2.5));
- const record={i,g,hits,arts,labels,features,featureLight,lastSeen:performance.now()};loaded.set(i,record);return record}
+ const record={i,g,hits,arts,labels,features,featureLight,ceilingReveals,lastSeen:performance.now()};loaded.set(i,record);return record}
  function roomDestroy(record){record.featureLight?.dispose();record.features?.dispose();for(const a of record.arts){artworkStream.disposeArt(a);for(const m of a.owned||[])m.dispose()}for(const l of record.labels){l.tex.dispose();l.mat.dispose()}scene.remove(record.g);loaded.delete(record.i)}
  function visibleArt(a){return visibleFrom(a,p,frustum)}
  function releaseWallArt(a){if(a.reserved)reservedArt.delete(a.work.path);a.holder.removeFromParent();artworkStream.disposeArt(a);a.plaque.tex.dispose();a.plaque.mat.dispose();for(const m of a.owned)m.dispose()}
@@ -207,7 +210,7 @@ async function boot(data){
    nav.close();showGuide(false);startPath(best.point,{turn:true,art:{s:slot,work:searchArt.work},route:best.route});request();
   }catch(e){if(art)releaseWallArt(art);else if(data)artworkStream.disposeArt(data.layer);if(searchJob===controller)$('#quick-status').textContent='Werk konnte nicht aufgehängt werden. Erneut wählen.'}finally{clearTimeout(timer);if(searchJob===controller)searchJob=null}
  }
- function stream(now){lastCull=now;artworkStream.update(now,{position:p,yaw,pitch,yawTarget,pitchTarget,yawVelocity,pitchVelocity,route:motion.route,speed:motion.speed,autoTurn:autoTurn&&!manualLook,arrival:arrivalArt?.s||settleArt?.s,targetPath:arrivalArt?.work?.path||settleArt?.work?.path,frustum});if(statsEnabled){stage.dataset.roomGroups=String(loaded.size);stage.dataset.featureLights=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.count||0),0));stage.dataset.nativeFeatureLights=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.nativeCount||0),0));stage.dataset.featureLightsCompiled=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.compiled||0),0));stage.dataset.graphics=museum?'baked':'legacy';stage.dataset.lightPatches=String(museum?.manifest.ranges.reduce((n,r)=>n+r.patches,0)||0)}}
+ function stream(now){lastCull=now;artworkStream.update(now,{position:p,yaw,pitch,yawTarget,pitchTarget,yawVelocity,pitchVelocity,route:motion.route,speed:motion.speed,autoTurn:autoTurn&&!manualLook,arrival:arrivalArt?.s||settleArt?.s,targetPath:arrivalArt?.work?.path||settleArt?.work?.path,frustum});if(statsEnabled){stage.dataset.roomGroups=String(loaded.size);stage.dataset.featureLights=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.count||0),0));stage.dataset.nativeFeatureLights=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.nativeCount||0),0));stage.dataset.featureLightsCompiled=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.compiled||0),0));stage.dataset.graphics=museum?'baked':'legacy';stage.dataset.ceilingReveals=JSON.stringify((loaded.get(roomOf(p.z))?.ceilingReveals||[]).map(m=>[m.position.x,m.position.y,m.position.z,m.scale.x,m.scale.y,m.scale.z]));stage.dataset.lightPatches=String(museum?.manifest.ranges.reduce((n,r)=>n+r.patches,0)||0)}}
  function refreshRoom(){const room=roomOf(p.z);if(room!==activeRoom){activeRoom=room;$('#room-name').textContent='0'+(room+1)+' · '+names[room];for(const b of document.querySelectorAll('[data-room]'))b.setAttribute('aria-current',String(Number(b.dataset.room)===room))}if(!$('#map').hidden)$('#map-person').setAttribute('transform','translate('+((p.x+5)*10+15).toFixed(2)+' '+((p.z+24)*10+15).toFixed(2)+') rotate('+(yaw*180/Math.PI).toFixed(1)+')')}
  function setLookAt(s){const at={x:p.x,z:p.z-(seatAnchor?(benchApproach(seatAnchor).z-seatAnchor.z)*seatBlend:0)},eye=EYE_HEIGHT-.50*seatBlend;yawTarget=yaw+wrapAngle(cameraYaw(at,s)-yaw);pitchTarget=clamp(Math.atan2(s.y-eye,Math.hypot(s.x-at.x,s.z-at.z)),-PITCH_LIMIT,PITCH_LIMIT)}
  // Sitting changes the physical eye and the optical focal length together.
