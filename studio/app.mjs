@@ -8,6 +8,7 @@ let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty
 let layoutRAF=0,lastGridWidth=0,reviewTab="web",lastRenderedState=null,lastRenderSignature="",screenGeneration=0;
 const scrollPositions=new Map();
 let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false,navigating=false;
+let dockSearchOpen=false;
 let statusTimer=0,sourceBusy=false,sourceError="",sourceAttempted=false,editingSource=null;
 const hasPicture=()=>Boolean(editing&&(editing.imageBlob||editing.path&&editing.width>0&&editing.height>0));
 const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
@@ -21,15 +22,35 @@ function notify(message){clearTimeout(toastTimer);const toast=by("toast"),wasHid
 function fail(e,id="editor-error"){text(id,e?.message||"Das hat nicht funktioniert. Bitte erneut versuchen.")}
 function closeDialog(id){const d=by(id);if(id==="review-dialog")resetSheet(by("review-stage"));if(d.open)d.close()}
 function openDialog(id){const d=by(id);if(!d.open)d.showModal()}
+function setDockSearch(open,{motion=true,focus=false}={}){
+ open=Boolean(open&&screen==="works"&&!document.querySelector("dialog[open]"));
+ const button=by("search-toggle"),panel=by("dock-search-panel");
+ if(dockSearchOpen===open&&panel.hidden===!open)return;
+ dockSearchOpen=open;
+ if(screen==="works")button.setAttribute("aria-expanded",String(open));
+ panelOpen(panel,open,{motion});
+ if(focus){if(open){if(matchMedia("(pointer:fine)").matches)by("search").focus({preventScroll:true})}
+ else button.focus({preventScroll:true})}
+}
+function updateDockContext(){
+ const inWorks=screen==="works",button=by("search-toggle");
+ by("dock-left-search").hidden=!inWorks;by("dock-left-gallery").hidden=inWorks;
+ text("dock-left-label",inWorks?"Suche":"Werke");
+ button.setAttribute("aria-label",inWorks?"Suche und Filter":"Zur Werkübersicht");
+ button.removeAttribute("aria-current");
+ if(inWorks){button.setAttribute("aria-controls","dock-search-panel");button.setAttribute("aria-expanded",String(dockSearchOpen))}
+ else{button.removeAttribute("aria-controls");button.removeAttribute("aria-expanded")}
+}
 function setScreen(next,{scroll=true,motion=true}={}){
  const previous=screen,changed=next!==previous,old=by(previous);
  const snapshot=changed&&motion?captureSection(old):(changed?settleScene():null);
- if(changed){scrollPositions.set(previous,window.scrollY);screenGeneration++}
+ if(changed){setDockSearch(false,{motion:false});scrollPositions.set(previous,window.scrollY);screenGeneration++}
  screen=next;document.body.dataset.view=next;
  for(const s of screens){const node=by(s);node.hidden=s!==next;node.inert=s!==next;node.setAttribute("aria-hidden",String(s!==next))}
  // The dock is a permanent sibling of every Studio screen; never remount or hide it on navigation.
  const nav=by("nav");
  const navAction={works:"werke",editor:quickMode?"neu":"werke",history:"verlauf",exhibitions:"termine",previews:"website"}[next];if(navAction)nav.dispatchEvent(new CustomEvent("studio:pill-screen",{detail:{action:navAction}}));
+ updateDockContext();
  document.querySelectorAll("[data-screen]").forEach(b=>{if(b.dataset.screen===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(next==="works"){renderWorks();layoutWorks()}
  else if(next==="history")renderHistory();else if(next==="exhibitions")renderEvents();
@@ -56,7 +77,7 @@ function renderWorks(){
  filtered=catalog(state,base.works).filter(r=>{const w=r.draft||r.published;return(!q||values(w).includes(q))&&(!cat||w.category===cat)&&(f==="all"||(f==="draft"&&r.draft)||(f==="public"&&r.published&&!r.hidden)||(f==="hidden"&&r.hidden))});
  const total=filtered.length;
  text("count",String(total));
- const filterCount=Number(Boolean(cat))+Number(f!=="all");text("filter-name",filterCount?"Filter · "+filterCount:"Filter");
+ const filterCount=Number(Boolean(cat))+Number(f!=="all");text("filter-name",filterCount?"Suche und Filter · "+filterCount:"Suche und Filter");
  const grid=by('grid'),positions=captureGrid(grid),existing=new Map([...grid.children].map(n=>[n.dataset.workId,n])),next=[],newArt=[];
  for(const r of filtered.slice(0,shown)){
   const w=r.draft||r.published,assetKey=r.id+'|'+(w.imageKey||w.path||''),label=r.hidden?'Ausgeblendet':r.published?r.draft?'Änderungen offen':'':'Entwurf';
@@ -395,27 +416,25 @@ by("profile").onclick=()=>{closeDialog("menu-dialog");openDialog("profile-dialog
 by("nav").addEventListener("studio:pill-action",e=>{
  if(!booted||busy||preparing||changingPhoto||navigating||document.querySelector("dialog[open]")){e.preventDefault();return}
  const action=e.detail.action;
- if(action==="neu"){
+ if(action==="werke"&&screen==="works"){setDockSearch(!dockSearchOpen,{focus:true});return}
+ if(action==="neu"){setDockSearch(false,{motion:false});
   if(screen==="exhibitions"){openEvent();return}
   if(screen==="editor"&&quickMode){by(hasPicture()?"title":matchMedia("(pointer:coarse)").matches?"choose-camera":"choose-photo").focus({preventScroll:true});return}
   openEditor();return
  }
- if(action==="optionen"){openDialog("profile-dialog");return}
+ if(action==="optionen"){setDockSearch(false,{motion:false});openDialog("profile-dialog");return}
  const target={werke:"works",termine:"exhibitions",website:"previews",verlauf:"history"}[action];if(target)route(target)
 });
-function togglePanel(panel,toggle,focus){
- const button=by(toggle),open=button.getAttribute("aria-expanded")!=="true";
- button.setAttribute("aria-expanded",String(open));panelOpen(by(panel),open);
- if(open&&focus)by(focus).focus({preventScroll:true});else if(!open)button.focus({preventScroll:true})
-}
-by("search-toggle").onclick=()=>togglePanel("search-panel","search-toggle","search");by("filter-toggle").onclick=()=>togglePanel("filter-panel","filter-toggle","category");
-by("clear-search").onclick=()=>{by("search").value="";shown=48;renderWorks();by("search").focus()};
-by("reset-filters").onclick=()=>{by("category").value="";by("filter").value="all";shown=48;renderWorks()};
+by("nav").addEventListener("studio:pill-menu",e=>{if(e.detail.open)setDockSearch(false,{motion:false})});
+document.addEventListener("pointerdown",e=>{if(dockSearchOpen&&!by("dock-search-panel").contains(e.target)&&!by("nav").contains(e.target))setDockSearch(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dockSearchOpen&&!document.querySelector("dialog[open]")){e.preventDefault();setDockSearch(false,{focus:true})}});
+by("clear-search").onclick=()=>{by("search").value="";shown=48;window.scrollTo(0,0);renderWorks();by("search").focus({preventScroll:true})};
+by("reset-filters").onclick=()=>{by("category").value="";by("filter").value="all";shown=48;window.scrollTo(0,0);renderWorks()};
 by("preview-web-tab").onclick=()=>choosePreview("web");by("preview-ig-tab").onclick=()=>choosePreview("ig");
 by("caption").addEventListener("input",()=>{if(!editing)return;editing={...editing,_igCaption:by("caption").value};markDirty();updateReview()});
 by("reset-caption").onclick=()=>{if(!editing)return;delete editing._igCaption;by("caption").value=captionFor(editing);markDirty();updateReview()};
-for(const id of ["search","category","filter"])by(id).addEventListener(id==="search"?"input":"change",()=>{shown=48;renderWorks()});
-by("clear-filters").onclick=()=>{by("search").value="";by("category").value="";by("filter").value="all";shown=48;renderWorks()};
+for(const id of ["search","category","filter"])by(id).addEventListener(id==="search"?"input":"change",()=>{shown=48;window.scrollTo(0,0);renderWorks()});
+by("clear-filters").onclick=()=>{by("search").value="";by("category").value="";by("filter").value="all";shown=48;window.scrollTo(0,0);renderWorks()};
 by("more").onclick=()=>{shown+=48;renderWorks()};
 for(const id of controls.filter(id=>id!=="title"))by(id).addEventListener(id==="slot"||id==="edit-category"?"change":"input",()=>{if(id==="slot")updateSlotNote();markDirty();if(quickMode)refreshQuick()});
 by("untitled").onclick=()=>{by("title").value="Ohne Titel";fitTitle();markDirty()};

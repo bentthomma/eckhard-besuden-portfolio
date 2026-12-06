@@ -16,11 +16,11 @@ const options=new URLSearchParams(location.search),hapticEnabled=options.get('ha
 const canvas=root.querySelector('canvas'),ctx=typeof Path2D==='function'?canvas.getContext('2d',{alpha:true}):null;
 if(!ctx){
   canvas.hidden=true;root.classList.add('static-fallback');let opened=false;
-  function toggle(on){opened=on;root.dataset.open=String(on);shade.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));modules.inert=!on;modules.setAttribute('aria-hidden',String(!on))}
+  function toggle(on){opened=on;root.dataset.open=String(on);shade.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));modules.inert=!on;modules.setAttribute('aria-hidden',String(!on));root.dispatchEvent(new CustomEvent('studio:pill-menu',{detail:{open:on}}))}
   home.addEventListener('click',()=>toggle(!opened));shade.addEventListener('click',()=>toggle(false));
   for(const b of buttons)if(b!==home)b.addEventListener('click',()=>{toggle(false);root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,detail:{action:nameOf(b),version:'v9'}}))});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){toggle(false);home.focus()}});
-  root.addEventListener('studio:pill-screen',e=>{for(const b of buttons){if(nameOf(b)===e.detail.action)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});
+  root.addEventListener('studio:pill-screen',e=>{for(const b of buttons){if(nameOf(b)!=='werke'&&nameOf(b)===e.detail.action)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});
   root.addEventListener('studio:pill-visibility',()=>toggle(false));toggle(false);return;
 }
 function roundedPath(x,y,w,h,r){
@@ -171,6 +171,7 @@ function reveal(item,to,delay,now){
 function setOpen(on){
   if(opened===on)return;
   opened=on;root.dataset.open=String(on);shade.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));
+  root.dispatchEvent(new CustomEvent('studio:pill-menu',{detail:{open:on}}));
   syncHitTargets(on);const now=performance.now();
   for(let i=0;i<satellites.length;i++)reveal(satellites[i],on?1:0,on?i*tune.stagger:(satellites.length-1-i)*EXIT_STAGGER,now);
   updateHitTargets();updateDestinations();animate();
@@ -275,7 +276,7 @@ function stopTabAnimation(){}
 function activateTab(name){
  if(!(name in tabNames))return;
  activeTab=name;root.dataset.activeTab=name;animate();
- for(const b of buttons){if(nameOf(b)===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ for(const b of buttons){if(nameOf(b)!=='werke'&&nameOf(b)===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 }
 listen(root,'studio:pill-screen',e=>activateTab(e.detail.action));
 function tapMenu(){

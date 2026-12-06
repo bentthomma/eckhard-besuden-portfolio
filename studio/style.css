@@ -198,3 +198,19 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 #nav.static-fallback .pill-secondary{background:var(--dock-surface);border-color:var(--dock-edge);box-shadow:0 6px 28px #211e1926}
 .pill-shade{background:linear-gradient(to top,#f9f8f5fa 0px,#f9f8f5f5 240px,#f9f8f500 410px)}
 @media(max-height:360px){.pill-shade{background:#f9f8f5f5}}
+
+/* Context-sensitive V1-style dock: the left slot is Search only in Works.
+   Search and both filters are one panel above the same fixed capsule. */
+.dock-search-panel{position:fixed;z-index:11;left:50%;bottom:calc(var(--studio-dock-bottom) + 78px);transform:translateX(-50%);width:min(390px,calc(100vw - 28px));max-width:calc(100vw - 28px);box-sizing:border-box;overflow:visible}
+.dock-search-surface{box-sizing:border-box;width:100%;max-height:min(55dvh,420px);overflow:auto;overscroll-behavior:contain;background:#f9f8f5;border:1px solid #ded9d1;border-radius:24px;padding:16px 16px 12px;box-shadow:0 6px 28px #211e1926}
+.dock-search-head{font-size:14px;color:var(--muted);padding:0 2px 9px}
+.dock-search-panel .search-panel{margin:0 0 12px;padding:0;display:flex;align-items:center;gap:4px}
+.dock-search-panel .search{flex:1;min-width:0}
+.dock-search-panel .search input{width:100%;min-width:0;font-size:16px;background:#fff}
+.dock-search-panel .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0;padding:0;border:0}
+.dock-search-panel .filters label{min-width:0;display:flex;flex-direction:column;gap:5px}
+.dock-search-panel .filters select{width:100%;min-width:0;max-width:100%;height:46px;border-radius:10px;border:1px solid #ded9d1;padding:0 8px;background:#fdfcf9;color:var(--ink);font:14px StudioInter,system-ui,sans-serif}
+.dock-search-panel #reset-filters{grid-column:1/-1;justify-self:end;min-height:44px;padding:0 4px;font-size:13px}
+#nav .pill-primary svg[hidden]{display:none!important}
+@media(max-width:650px){.dock-search-surface{padding:13px 12px 9px;border-radius:22px}}
+@media(max-height:430px){.dock-search-surface{max-height:calc(100dvh - var(--studio-dock-bottom) - 94px);padding:10px}}
