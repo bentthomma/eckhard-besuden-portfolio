@@ -2,6 +2,7 @@ import {MOTION,columnCount,masonry,contain,clampView,zoomAt,routeHash,workKey,wo
 import {createSpatial} from './components/spatial-gallery.mjs';
 import {gallerySource,detailSource} from './components/image-loader.mjs';
 import {installMotionPreview,syncPreviewElement,finishPreview} from './components/intro-motion.mjs';
+import {mountDamicoPill} from './components/damico-pill.mjs';
 'use strict';
 const $=s=>document.querySelector(s);
 const gallery=$('#gallery'),more=$('#more'),sentinel=$('#sentinel'),search=$('#search'),category=$('#category'),count=$('#count');
@@ -9,9 +10,10 @@ const dialog=$('#detail'),panel=dialog.querySelector('.detail-panel'),scrim=dial
 const nav=$('#navigation'),marker=nav.querySelector('.nav-marker'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let mode='wall',activeSource=null,wallScroll=0;
 const dock=$('#gallery-dock'),dockMenu=$('#dock-menu'),dockFilter=$('#dock-filter'),dockHome=$('#dock-home'),dockSearch=$('#dock-search'),dockMore=$('#dock-more');
-let dockPanel=null;const dockAnimations=new Map();
+let dockPanel=null,damicoPill=null;const dockAnimations=new Map();
+function focusDockButton(button){(damicoPill?.button(button===dockHome?'home':button===dockSearch?'search':'menu')||button).focus({preventScroll:true});}
 const spatial=createSpatial({stage:$('#spatial-stage'),plane:$('#spatial-plane'),empty:$('#space-empty'),onOpen:(i,b)=>openDetail(i,b),getTitle:w=>title(w),getLanguage:()=>lang,reduced});
-const pages=['works','exhibitions','about','contact'],BATCH=20,positions=Object.fromEntries(pages.map(p=>[p,0]));
+const pages=['works','exhibitions','about','partner','contact'],BATCH=20,positions=Object.fromEntries(pages.map(p=>[p,0]));
 let all=[],view=[],byKey=new Map(),tileMap=new Map(),shown=0,lang='de',page='works',active=-1,opener=null,savedScroll=0,phase='closed',generation=0,flight=null,panelAnim=null,scrimAnim=null,imageAnim=null,imageVersion=0,copyVersion=0,wallA=null,wallB=null,layoutStates=new WeakMap(),observer=null,resize=null,layoutQueued=false,loadQueued=false,zoomView={s:1,x:0,y:0},points=new Map(),moved=false,lastTap=null,gesture=null;
 history.scrollRestoration='manual';
 const t=(de,en)=>lang==='en'?en:de;
@@ -42,7 +44,7 @@ $('.wordmark').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey|
 function setDockPanel(next,{focus=false}={}){
  if(!dock||dock.hidden||dockPanel===next)return;
  const previous=dockPanel;dockPanel=next;
- dockSearch.setAttribute('aria-expanded',String(next==='filter'));dockMore.setAttribute('aria-expanded',String(next==='menu'));updateDockSelector();
+ dockSearch.setAttribute('aria-expanded',String(next==='filter'));dockMore.setAttribute('aria-expanded',String(next==='menu'));damicoPill?.setPanel(next);updateDockSelector();
  const target=next==='menu'?dockMenu:next==='filter'?dockFilter:null;
  for(const [id,el] of [['menu',dockMenu],['filter',dockFilter]]){
   const show=next===id,wasHidden=el.hidden;
@@ -50,7 +52,7 @@ function setDockPanel(next,{focus=false}={}){
   const fromOpacity=style?Number(style.opacity):0,fromTransform=style?.transform||'translateY(10px)';
   dockAnimations.get(el)?.cancel();dockAnimations.delete(el);
   if(!show&&wasHidden)continue;
-  if(!show&&el.contains(document.activeElement)){(next==='filter'?dockSearch:next==='menu'?dockMore:previous==='filter'?dockSearch:dockMore).focus({preventScroll:true});}
+  if(!show&&el.contains(document.activeElement)){focusDockButton(next==='filter'?dockSearch:next==='menu'?dockMore:previous==='filter'?dockSearch:dockMore);}
   el.hidden=false;el.inert=!show;el.setAttribute('aria-hidden',String(!show));
   el.style.opacity=show?'1':'0';el.style.transform=show?'none':'translateY(10px)';
   if(reduced.matches||!el.animate){el.hidden=!show;continue;}
@@ -59,12 +61,19 @@ function setDockPanel(next,{focus=false}={}){
   a.finished.then(()=>{if(dockAnimations.get(el)!==a)return;dockAnimations.delete(el);if(!show&&dockPanel!==id)el.hidden=true;}).catch(()=>{});
  }
  if(target){markerPosition();}
- if(focus){if(target){const first=next==='menu'?nav.querySelector('[aria-current=page]'):search;first?.focus({preventScroll:true});}else if(previous==='menu')dockMore.focus({preventScroll:true});else if(previous==='filter')dockSearch.focus({preventScroll:true});}
+ if(focus){if(target){const first=next==='menu'?nav.querySelector('[aria-current=page]'):search;first?.focus({preventScroll:true});}else if(previous==='menu')focusDockButton(dockMore);else if(previous==='filter')focusDockButton(dockSearch);}
 }
 function setupDock(){
  dockMenu.append($('.wordmark'),nav,$('#language'),$('#spatial-banner'));
  dockFilter.append($('.tools'),$('#view-tools'));
  syncPreviewElement(dock);dock.hidden=false;document.documentElement.classList.add('dock-ready');updateDockPage();
+ if(new URLSearchParams(location.search).get('pill')==='damico'){
+  try{damicoPill=mountDamicoPill(dock,{onOpen:on=>{if(on)setDockPanel(null);},onAction:action=>{
+   if(action==='home'){dockHome.click();return;}if(action==='search'){dockSearch.click();return;}
+   if(['about','exhibitions','partner','contact'].includes(action)){setDockPanel(null);if(location.hash!=='#'+action)history.pushState({galleryPage:action},'','#'+action);navigate(action);}
+  }});if(damicoPill){const classic=dock.querySelector('.dock-pill');classic.inert=true;classic.setAttribute('aria-hidden','true');dock.classList.add('damico-pill-ready');const prefs=document.createElement('div');prefs.className='damico-preferences';prefs.append($('#language'));for(const a of document.querySelectorAll('footer a[href*="kontakt.php"],footer a[href*="datenschutz.php"]'))prefs.append(a.cloneNode(true));dockFilter.append(prefs);damicoPill.setLanguage(lang);}}
+  catch(error){console.warn('V9 pill unavailable; using classic dock',error);damicoPill?.dispose();damicoPill=null;dock.querySelector('.besuden-damico-pill')?.remove();dock.classList.remove('damico-pill-ready');const classic=dock.querySelector('.dock-pill');classic.inert=false;classic.removeAttribute('aria-hidden');}
+ }
 }
 dockHome.addEventListener('click',()=>{setDockPanel(null);if(location.hash!=='#works')history.pushState({galleryPage:'works'},'','#works');navigate('works');});
 dockSearch.addEventListener('click',e=>{if(dockPanel==='filter'){setDockPanel(null);return;}if(page!=='works'){history.pushState({galleryPage:'works'},'','#works');switchPage('works');}setDockPanel('filter',{focus:e.detail===0});});
@@ -80,7 +89,7 @@ function applyLanguage(){
  document.documentElement.lang=lang;translate();search.placeholder=t('Werk suchen','Find artwork');category.setAttribute('aria-label',t('Kategorie','Category'));
  dock.querySelector('.dock-pill').setAttribute('aria-label',t('Galerie-Navigation','Gallery navigation'));dockHome.setAttribute('aria-label',t('Werke','Works'));dockHome.title=t('Werke','Works');dockSearch.setAttribute('aria-label',t('Galerie suchen und filtern','Search and filter gallery'));dockSearch.title=t('Filter','Filter');dockMore.setAttribute('aria-label',t('Menü','Menu'));dockMore.title=t('Menü','Menu');nav.setAttribute('aria-label',t('Hauptnavigation','Main navigation'));$('#language').textContent=t('EN','DE');$('#language').setAttribute('aria-label',t('Switch to English','Auf Deutsch wechseln'));
  $('#close').setAttribute('aria-label',t('Schließen','Close'));$('#prev').setAttribute('aria-label',t('Vorheriges Werk','Previous artwork'));$('#next').setAttribute('aria-label',t('Nächstes Werk','Next artwork'));zoom.setAttribute('aria-label',t('Gemälde, Doppeltippen zum Zoomen','Artwork, double tap to zoom'));
- updateCategories();for(const [k,b] of tileMap){const w=byKey.get(k);if(w){b.setAttribute('aria-label',title(w));b.querySelector('img').alt=title(w);text(b.querySelector('.art-label'),title(w));}}updateCount();spatial.setLanguage();$('#spatial-stage').setAttribute('aria-label',t('Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen.','Interactive image wall. Use arrows to move and Tab to select artwork.'));$('#space-reset').setAttribute('aria-label',t('Galerieposition zurücksetzen','Reset gallery position'));updateZoom();resetCopy();if(active>=0&&dialog.open)fillMeta(view[active],active);const empty=gallery.querySelector('.empty');if(empty)text(empty,t('Keine Werke gefunden.','No works found.'));markerPosition();
+ updateCategories();for(const [k,b] of tileMap){const w=byKey.get(k);if(w){b.setAttribute('aria-label',title(w));b.querySelector('img').alt=title(w);text(b.querySelector('.art-label'),title(w));}}updateCount();spatial.setLanguage();damicoPill?.setLanguage(lang);$('#spatial-stage').setAttribute('aria-label',t('Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen.','Interactive image wall. Use arrows to move and Tab to select artwork.'));$('#space-reset').setAttribute('aria-label',t('Galerieposition zurücksetzen','Reset gallery position'));updateZoom();resetCopy();if(active>=0&&dialog.open)fillMeta(view[active],active);const empty=gallery.querySelector('.empty');if(empty)text(empty,t('Keine Werke gefunden.','No works found.'));markerPosition();
 }
 function createTile(w){const b=document.createElement('button');b.type='button';b.className='art';b.dataset.key=workKey(w);b.setAttribute('aria-label',title(w));const im=document.createElement('img');im.alt=title(w);im.width=w.width;im.height=w.height;im.loading=shown<8?'eager':'lazy';im.decoding='async';im.src=gallerySource(w,Math.min(420,innerWidth/2));const label=document.createElement('span');label.className='art-label';text(label,title(w));b.append(im,label);tileMap.set(workKey(w),b);return b;}
 function makeWall(){const w=document.createElement('div');w.className='wall';gallery.append(w);resize?.observe(w);return w;}
@@ -153,7 +162,7 @@ function openDetail(i,button=null,writeHistory=true){
  if(visibleRect(from,innerWidth,innerHeight))runFlight(from,to,button?.querySelector('img')?.currentSrc||picture.src,MOTION.enter,token,done);else done();
 }
 function finishClose(token,restore){
- if(token!==generation)return;stopFlight();panelAnim?.cancel();scrimAnim?.cancel();imageAnim?.cancel();picture.style.visibility='';picture.style.opacity='1';dialog.close();clearSource();spatial.resume();document.documentElement.style.overflow='';phase='closed';active=-1;imageVersion++;resetZoom();resetCopy();if(restore&&page==='works'){window.scrollTo(0,savedScroll);if(opener?.isConnected)opener.focus({preventScroll:true});else dockHome.focus({preventScroll:true});}opener=null;
+ if(token!==generation)return;stopFlight();panelAnim?.cancel();scrimAnim?.cancel();imageAnim?.cancel();picture.style.visibility='';picture.style.opacity='1';dialog.close();clearSource();spatial.resume();document.documentElement.style.overflow='';phase='closed';active=-1;imageVersion++;resetZoom();resetCopy();if(restore&&page==='works'){window.scrollTo(0,savedScroll);if(opener?.isConnected)opener.focus({preventScroll:true});else focusDockButton(dockHome);}opener=null;
 }
 function closeDetail(immediate=false){
  if(!dialog.open)return;if(phase==='closing'&&!immediate)return;const token=++generation;const prior=stopFlight(),wasZoomed=zoomView.s>1.001;resetZoom();const from=wasZoomed?null:prior||rect(picture);phase='closing';imageVersion++;imageAnim?.cancel();const w=view[active],key=w&&workKey(w),tile=w&&(activeSource?.isConnected&&activeSource.dataset.key===key?activeSource:(mode==='space'?spatial.findTile(key):tileMap.get(key)));const target=tile&&rect(tile.querySelector('img'));

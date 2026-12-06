@@ -11,7 +11,7 @@ test('pinch holds focal point when within bounds',()=>{const f={width:400,height
 test('pinch midpoint translation',()=>{const f={width:400,height:400};const v=zoomAt({s:2,x:0,y:0},2,{x:0,y:0},f,f,{x:30,y:-40});assert.deepEqual(v,{s:2,x:30,y:-40});});
 test('zoom range and pan limits',()=>{const f={width:400,height:300},i={width:300,height:300};assert.deepEqual(clampView({s:9,x:900,y:-900},f,i),{s:4,x:400,y:-450});assert.deepEqual(clampView({s:.2,x:100,y:-100},f,i),{s:1,x:0,y:0});});
 test('zooming back to fit resets pan',()=>{const f={width:400,height:300},i={width:300,height:300};const v=zoomAt({s:2.2,x:100,y:-130},1,{x:50,y:50},f,i);assert.deepEqual(v,{s:1,x:0,y:0});});
-test('route all four pages and fallback',()=>{for(const page of ['works','exhibitions','about','contact'])assert.deepEqual(routeHash('#'+page),{page,key:null});assert.equal(routeHash('#unknown').page,'works');});
+test('route all five pages and fallback',()=>{for(const page of ['works','exhibitions','about','partner','contact'])assert.deepEqual(routeHash('#'+page),{page,key:null});assert.equal(routeHash('#unknown').page,'works');});
 test('artwork link encodes special characters',()=>{const w={category:'abstrakt',file:'ä & #.jpg'};assert.deepEqual(routeHash(workHash(w)),{page:'works',key:'abstrakt/ä & #.jpg'});});
 test('malformed links never throw',()=>assert.deepEqual(routeHash('#werk=%bad'),{page:'works',key:null}));
 test('offscreen works do not initiate a flight',()=>{assert.equal(visibleRect({left:0,top:900,width:100,height:100},400,800),false);assert.equal(visibleRect({left:0,top:-40,width:100,height:100},400,800),true);});

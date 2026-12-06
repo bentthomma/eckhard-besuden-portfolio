@@ -29,7 +29,7 @@ export function zoomAt(view,next,anchor,frame,image,delta={x:0,y:0}){
 }
 export function routeHash(hash){
  if(hash.startsWith('#werk=')){try{return {page:'works',key:decodeURIComponent(hash.slice(6))}}catch{return {page:'works',key:null}}}
- const h=hash.slice(1);return {page:['works','exhibitions','about','contact'].includes(h)?h:'works',key:null};
+ const h=hash.slice(1);return {page:['works','exhibitions','about','partner','contact'].includes(h)?h:'works',key:null};
 }
 export const workKey=w=>w.category+'/'+w.file;
 export function workHash(w){return '#werk='+encodeURIComponent(workKey(w));}
