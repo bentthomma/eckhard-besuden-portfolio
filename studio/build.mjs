@@ -17,7 +17,8 @@ v1=replace(v1,'<!-- INITIAL_GALLERY -->','','V1 no stale initial HTML');
 v1=replace(v1,'<p data-de="Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026." data-en="Solo exhibition at Bürgersaal Konstanz, 27–28 November 2026.">Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026.</p>','<div id="studio-events">Ausstellungstermine werden geladen …</div>','V1 exhibition register');
 v1=replace(v1,'<h2>Konstanz 2026</h2>','<h2>Ausstellungen</h2>','V1 event heading');
 v1=replace(v1,'<p data-de="Bürgersaal Konstanz · 27.–28. November 2026" data-en="Bürgersaal Konstanz · 27–28 November 2026">Bürgersaal Konstanz · 27.–28. November 2026</p>','<p>Ausstellungstermine</p>','V1 partner date');
-v1=replace(v1,'</body>','<script type="module" src="/studio/preview-bridge.mjs"></script></body>','V1 bridge');
+v1=replace(v1,' </div>\n</div>\n<dialog id="detail"'," <button id=\"pilot-studio-link\" class=\"dock-button\" type=\"button\" aria-label=\"Studio öffnen\" hidden><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m14 5 5 5M4 20l4.5-1 12-12-4-4-12 12L4 20z\"/></svg><span>Studio</span></button>\n </div>\n</div>\n<dialog id=\"detail\"" ,'V1 access control');
+v1=replace(v1,'</body>','<script type="module" src="/studio/preview-bridge.mjs"></script><script type="module" src="/studio/access-nav.mjs"></script></body>','V1 bridge');
 await write('dist/preview/v1/index.html',v1);
 let js=await read('gallery-v2/gallery.js');
 js="import {publicWorks,imageUrl} from '/studio/data.mjs';\n"+js;
@@ -32,7 +33,7 @@ await write('dist/preview/v1/spatial-gallery.mjs',spatial);
 let core=await read('gallery-v2/gallery-core.mjs');
 core=replace(core,"export const workKey=w=>w.category+'/'+w.file;","export const workKey=w=>w._studioId?.startsWith('assets/bilder/')?w._studioId.slice('assets/bilder/'.length):w._studioId||w.category+'/'+w.file;","V1 stable identity");
 await write('dist/preview/v1/gallery-core.mjs',core);
-await cp('gallery-v2/gallery.css','dist/preview/v1/gallery.css');
+await write('dist/preview/v1/gallery.css',await read('gallery-v2/gallery.css')+'\n.gallery-dock .dock-pill.has-studio-access{width:268px;max-width:calc(100vw - 24px)}\n#pilot-studio-link svg{color:#84633e}\n#pilot-studio-link[hidden]{display:none!important}\n');
 // Current V3.1 (website-v3 e47d7d27) is V2 for the new product naming.
 let v2=await read('walk-v2/index.html');
 v2=replace(v2,'<html lang="de">','<html lang="de" data-studio-version="V2">','V2 version');
@@ -40,7 +41,8 @@ v2=v2.replaceAll('Live Gallery V3','Live Gallery V2').replaceAll('LIVE GALLERY /
 v2=replace(v2,'href="/walk.css"','href="/preview/v2/walk.css"','V2 CSS');
 v2=replace(v2,'src="/walk.mjs"','src="/preview/v2/walk.mjs"','V2 script');
 v2=replace(v2,'<h3>Letzte Ausstellung</h3><p>Konstanz · Bürgersaal · 27.–28. November 2026</p>','<h3>Ausstellungen</h3><div id="studio-events">Ausstellungstermine werden geladen …</div>','V2 exhibitions');
-v2=replace(v2,'</body>','<script type="module" src="/studio/preview-bridge.mjs"></script></body>','V2 bridge');
+v2=replace(v2,'<button id="info-open"><span>↗</span> Info</button></nav>',"<button id=\"info-open\"><span>↗</span> Info</button><button id=\"pilot-studio-link\" type=\"button\" aria-label=\"Studio öffnen\" hidden><span aria-hidden=\"true\">✎</span> Studio</button></nav>",'V2 access control');
+v2=replace(v2,'</body>','<script type="module" src="/studio/preview-bridge.mjs"></script><script type="module" src="/studio/access-nav.mjs"></script></body>','V2 bridge');
 await write('dist/preview/v2/index.html',v2);
 let walk=await read('walk-v2/walk.mjs');
 walk="import {publicWorks,publicRooms,imageUrl} from '/studio/data.mjs';\n"+walk;
@@ -54,12 +56,14 @@ walk=replace(walk,"path:a.work.path}","path:a.work.path,_studioUrl:a.work._studi
 walk=replace(walk,"$('#art-meta').textContent=meta(w);","$('#art-meta').textContent=[meta(w),w.description_de].filter(Boolean).join(' · ');","V2 descriptions");
 await write('dist/preview/v2/walk.mjs',walk);
 for(const f of ['walk-core.mjs','walk.css'])await cp('walk-v2/'+f,'dist/preview/v2/'+f);
+await write('dist/preview/v2/walk.css',await read('walk-v2/walk.css')+'\n.dock.has-studio-access{max-width:calc(100vw - 16px)} .dock.has-studio-access button{padding-inline:clamp(6px,1.8vw,16px)} #pilot-studio-link span{color:#84633e}\n');
 for(const f of ['walk.mjs','walk-core.mjs','walk.css'])await rm('dist/'+f,{force:true});
-for(const f of ['catalog-core.mjs','data.mjs','app.mjs','style.css','preview-bridge.mjs','pill-v9.mjs','motion.mjs','calendar-ui.mjs'])await cp('studio/'+f,'dist/studio/'+f);
+for(const f of ['catalog-core.mjs','data.mjs','app.mjs','style.css','preview-bridge.mjs','pill-v9.mjs','motion.mjs','calendar-ui.mjs','access.css','access-ui.mjs','access-nav.mjs'])await cp('studio/'+f,'dist/studio/'+f);
 await mkdir('dist/studio/vendor',{recursive:true});
 await cp('node_modules/fullcalendar/index.global.min.js','dist/studio/vendor/fullcalendar.js');
 await cp('node_modules/@fullcalendar/core/locales/de.global.min.js','dist/studio/vendor/fullcalendar-de.js');
 await cp('studio/index.html','dist/index.html');
+for(const [dir,file] of [['einladung','access-invite.html'],['zugang','access-owner.html']]){await mkdir('dist/'+dir,{recursive:true});await cp('studio/'+file,'dist/'+dir+'/index.html')}
 await write('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const p of ['dist/index.html','dist/preview/v1/index.html','dist/preview/v2/index.html','dist/studio/data.mjs','dist/vendor/three.module.min.js','dist/works.json','dist/rooms.json'])await access(p);
 console.log('Studio design: '+works.length+' archive records, '+union.length+' distinct works including room-only keyworks, 30 room slots; V1 and V2 share the local catalog. No live publishing.');

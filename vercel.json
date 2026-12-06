@@ -33,6 +33,39 @@
           "value": "public, max-age=3600"
         }
       ]
+    },
+    {
+      "source": "/(einladung|zugang)(/.*)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+        }
+      ]
     }
-  ]
+  ],
+  "rewrites": [
+    {
+      "source": "/atelier",
+      "destination": "/api/studio-access?op=atelier"
+    },
+    {
+      "source": "/atelier/",
+      "destination": "/api/studio-access?op=atelier"
+    }
+  ],
+  "functions": {
+    "api/studio-access.js": {
+      "includeFiles": "studio/index.html",
+      "maxDuration": 20
+    }
+  }
 }

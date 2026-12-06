@@ -100,3 +100,6 @@ test('compact reveals are bounded and cancelled before dialog close',()=>{
  assert.match(js,/cancelDialogRows\(d\);d.close\(\)/);
  assert.match(css,/dialog\[data-handoff=out\]::backdrop,dialog\[data-handoff=in\]::backdrop/);
 });
+
+test('pilot navigation never drops its authenticated path during normal routing',()=>{assert.match(js,/studioHome=accessPilot\?"\/atelier\/":"\/"/);assert.match(js,/next==="works"\?studioHome/);assert.match(js,/selected==="works"\?studioHome/)});
+test('access secrets are never embedded in public invite page',()=>{const p=readFileSync('studio/access-invite.html','utf8');assert.match(p,/type="password"/);assert.doesNotMatch(p,/[a-f0-9]{64}/);const nav=readFileSync('studio/access-nav.mjs','utf8');assert.match(nav,/op=session/);assert.match(nav,/button.hidden=!data\?\.authenticated/)});

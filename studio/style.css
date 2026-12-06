@@ -276,3 +276,15 @@ dialog[data-handoff=out]::backdrop,dialog[data-handoff=in]::backdrop{transition:
 @media(hover:hover) and (pointer:fine){.action-row:hover:not(:disabled){background:#eae5dc}.compact-heading .icon-btn:hover:not(:disabled){background:#eae5dc}}
 @media(max-width:600px){dialog.compact-sheet:modal{max-width:calc(100% - 24px);width:420px;inset:auto 0 calc(var(--studio-dock-clearance) + 4px);margin:0 auto;border-radius:24px;padding:12px 12px 14px}.compact-sheet .compact-heading h2{font-size:21px}.action-row{gap:12px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){.action-row{transition:none!important}.action-row:active:not(:disabled){transform:none}}
+
+/* Quiet pigment accents */
+:root{--icon-blue:#526f80;--icon-rose:#8c586d;--icon-ochre:#84633e;--icon-olive:#627247;--icon-violet:#6d687d}
+#instagram-connect>.action-icon,.connection-symbol svg,.ig-account svg{color:var(--icon-rose)}
+#open-sources>.action-icon,[data-screen=exhibitions]>.action-icon,.action-icon[data-icon=calendar],.upcoming-review-symbol svg,#cancel-event-open svg{color:var(--icon-blue)}
+#manage-categories-settings>.action-icon,.action-icon[data-icon=tag],#category-rename>.action-icon,#category-open>svg{color:var(--icon-ochre)}
+#source-camera>.action-icon,#source-file>.action-icon,#category-add>.action-icon,#nav .pill-primary [data-action=neu] svg{color:var(--icon-olive)}
+#category-manage>.action-icon,#profile>.action-icon,#category-merge>.action-icon{color:var(--icon-violet)}
+#nav .pill-primary #dock-left-search,#nav .pill-primary #dock-left-gallery{color:var(--icon-blue)}
+#nav.static-fallback .pill-secondary [data-action=termine] svg{stroke:var(--icon-blue)}
+#nav.static-fallback .pill-secondary [data-action=optionen] svg{stroke:var(--icon-violet)}
+.connection-symbol svg{stroke:currentColor}

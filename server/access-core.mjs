@@ -1,0 +1,44 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {isIP} from 'node:net';
+export const COOKIE='__Host-besuden-session';
+export const CODE=/^[0-9a-f]{64}$/;
+export const TOKEN=/^[A-Za-z0-9_-]{43}$/;
+export const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const digest=v=>createHash('sha256').update(v,'utf8').digest('hex');
+export const newCode=()=>randomBytes(32).toString('hex');
+export const newToken=()=>randomBytes(32).toString('base64url');
+export function cookie(token,maxAge){
+ if(token&&!TOKEN.test(token))throw Error('Invalid session token');
+ if(!Number.isSafeInteger(maxAge)||maxAge<0)throw Error('Invalid cookie lifetime');
+ return COOKIE+'='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+maxAge;
+}
+export function getToken(raw){
+ if(typeof raw!=='string'||raw.length>8192)return '';
+ const values=raw.split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'=')).map(x=>x.slice(COOKIE.length+1));
+ return values.length===1&&TOKEN.test(values[0])?values[0]:'';
+}
+export function originOK(headers,origin){
+ return typeof origin==='string'&&origin.startsWith('https://')&&headers.origin===origin&&
+  (!headers['sec-fetch-site']||headers['sec-fetch-site']==='same-origin')&&
+  /^application\/json(?:;|$)/i.test(String(headers['content-type']||''));
+}
+export function networkPrefix(raw){
+ let ip=typeof raw==='string'?raw.trim():'';
+ if(ip.startsWith('::ffff:')&&isIP(ip.slice(7))===4)ip=ip.slice(7);
+ if(isIP(ip)===4)return ip.split('.').slice(0,3).join('.')+'.0/24';
+ if(isIP(ip)===6&&!ip.includes('.')){
+  const parts=ip.split('::'),left=parts[0]?parts[0].split(':'):[],right=parts.length>1&&parts[1]?parts[1].split(':'):[];
+  const all=parts.length===2?[...left,...Array(8-left.length-right.length).fill('0'),...right]:left;
+  if(all.length===8)return all.slice(0,4).map(x=>parseInt(x,16).toString(16)).join(':')+'::/64';
+ }
+ return null;
+}
+export function clientInfo(headers,name){
+ const ua=String(headers['user-agent']||'').slice(0,512);
+ const os=/iPhone|iPad/i.test(ua)?'iPhone / iPad':/Android/i.test(ua)?'Android':/Windows/i.test(ua)?'Windows':/Macintosh|Mac OS/i.test(ua)?'Mac':/Linux/i.test(ua)?'Linux':'Unbekanntes Gerät';
+ const browser=/Edg(?:A|iOS)?\//.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Browser';
+ const device=typeof name==='string'?name.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim().slice(0,60):'';
+ return {device:device?device+' · '+os:os,browser,network:networkPrefix(headers['x-vercel-forwarded-for'])};
+}
+export function publicSession(row){return row?{authenticated:true,role:row.role,expiresAt:row.expires_at}:{authenticated:false}}
+export const allowedRole=x=>x==='owner'||x==='artist';

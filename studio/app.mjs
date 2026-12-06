@@ -3,6 +3,7 @@ import {baseData,readState,mutate,imageUrl,onChange} from './data.mjs';
 import {renderCalendar,calendarCommand} from './calendar-ui.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect,revealDialogRows,cancelDialogRows} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
+const accessPilot=location.pathname==="/atelier/"||location.pathname==="/atelier",studioHome=accessPilot?"/atelier/":"/";
 const controls=["title","edit-category","year","description","technique","dimensions","slot"];
 const screens=["works","editor","history","exhibitions","previews"];
 let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty=false,saving=null,timer=0,shown=48,filtered=[],listScroll=0,editingEvent=null,toastTimer=0,confirmResolve=null,busy=false,booted=false,changingPhoto=false;
@@ -24,7 +25,7 @@ function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.
 const iconPaths={"chevron":"m9 5 7 7-7 7","tag":"M4 4h8l8 8-8 8-8-8V4z M8 8h.01","check":"m5 12 4 4L19 6","calendar":"M5 5h14v16H5z M8 3v4M16 3v4M5 10h14 M8 14h2m4 0h2m-8 3h2"};
 function actionIcon(name,cls="action-icon"){
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
- svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("class",cls);path.setAttribute("d",iconPaths[name]);svg.append(path);return svg
+ svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("class",cls);svg.setAttribute("data-icon",name);path.setAttribute("d",iconPaths[name]);svg.append(path);return svg
 }
 function actionRow(title,subtitle,{icon,selected=false,chevron=true}={}){
  const b=el("button","action-row");b.type="button";b.dataset.revealRow="";
@@ -101,7 +102,7 @@ async function route(next,{push=true}={}){
  const returnId=screen==="editor"&&next==="works"?activeId:null,returnArt=returnId?captureArt(by("work-image")):null;
  if(screen==="editor"&&next!=="editor"){if(!await flush())return false;activeId=null;editing=null}
  if(screen==="works"&&next!=="works")listScroll=window.scrollY;
- setScreen(next);if(push)history.pushState({studio:next},"",next==="works"?"/":"#"+next);
+ setScreen(next);if(push)history.pushState({studio:next},"",next==="works"?studioHome:"#"+next);
  if(returnId){const tile=[...by("grid").children].find(n=>n.dataset.workId===returnId);if(tile){tile.focus({preventScroll:true});const token=screenGeneration;requestAnimationFrame(()=>{if(screenGeneration===token)flyArt(returnArt,tile.querySelector("img"))})}else by("search-toggle").focus({preventScroll:true})}
  return true;
  }finally{navigating=false}
@@ -617,12 +618,13 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)flus
 onChange(async()=>{if(!booted)return;if(screen==="editor"){syncStatus("Änderung in anderem Fenster erkannt");return}try{state=await readState();setScreen(screen,{scroll:false})}catch(e){notify(e.message)}});
 async function boot(){
  try{
+  if(accessPilot){const r=await fetch("/api/studio-access?op=session",{cache:"no-store"});if(!r.ok||!(await r.json()).authenticated){location.replace("/einladung/");return}}
   [base,state]=await Promise.all([baseData(),readState()]);
   syncCategories();
   booted=true;by("main").setAttribute("aria-busy","false");
   const hash=location.hash;
   if(hash.startsWith("#werk=")){const id=decodeURIComponent(hash.slice(6));if(entry(state,base.works,id)){history.replaceState({studio:"editor",id},"",hash);await openEditor(id,{push:false});return}}
-  const target=hash.slice(1);const selected=["exhibitions","previews"].includes(target)?target:"works";history.replaceState({studio:selected},"",selected==="works"?"/":"#"+selected);setScreen(selected,{scroll:false})
+  const target=hash.slice(1);const selected=["exhibitions","previews"].includes(target)?target:"works";history.replaceState({studio:selected},"",selected==="works"?studioHome:"#"+selected);setScreen(selected,{scroll:false})
  }catch(e){by("main").setAttribute("aria-busy","false");by("fatal").hidden=false;text("fatal","Studio konnte nicht geladen werden: "+e.message+". Bitte Seite neu laden.");by("nav").inert=true;by("nav").setAttribute("aria-disabled","true")}
 }
 boot();

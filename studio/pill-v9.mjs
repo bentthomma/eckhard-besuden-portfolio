@@ -10,6 +10,7 @@ const DEAD=15,RETURN=9,HYST=5,HOLD=320,STABLE=40,HAPTIC_GAP=75;
 const defaults=Object.freeze({enter:220,stagger:45,exit:200,ring:260,magnet:27,return:18,damping:.83,bend:12,touch:7,detent:10,confirm:16,tab:200});
 const tune={...defaults},EXIT_STAGGER=22;
 const C={surface:'#f9f8f5',outline:'#ded9d1',glyph:'#282522',selection:'#eae5dc',ring:'#847b6f',ink:'#282522',muted:'#6b6258',active:'#282522'};
+const iconInk={termine:'#526F80',optionen:'#6D687D'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const options=new URLSearchParams(location.search),hapticEnabled=options.get('haptic')!=='0';
@@ -194,7 +195,7 @@ function paintGlyph(item,dark,icon=true,label=true,ink=C.ink){
   ctx.globalAlpha=alpha;
   if(icon){
     ctx.save();ctx.translate(x-size/2,y-size/2);ctx.scale(size/24,size/24);
-    ctx.strokeStyle=dark?ink:C.glyph;ctx.lineWidth=1.55;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(item.path);ctx.restore();
+    ctx.strokeStyle=dark?ink:(iconInk[item.name]||C.glyph);ctx.lineWidth=1.55;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(item.path);ctx.restore();
   }
   if(label&&item.label&&item.labelAlpha>.001){ctx.globalAlpha=item.labelAlpha;ctx.font=item.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=dark?ink:item.name===activeTab||item.secondary&&target===item.name?C.active:C.muted;ctx.fillText(item.label,x,item.labelY)}
   ctx.globalAlpha=1;

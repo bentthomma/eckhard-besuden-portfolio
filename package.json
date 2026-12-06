@@ -7,6 +7,7 @@
     "sharp": "0.34.5",
     "parse5": "7.2.1",
     "fullcalendar": "6.1.22",
-    "@fullcalendar/core": "6.1.22"
+    "@fullcalendar/core": "6.1.22",
+    "@neondatabase/serverless": "1.2.2"
   }
 }
