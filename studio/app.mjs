@@ -33,6 +33,7 @@ function setDockSearch(open,{motion=true,focus=false}={}){
  dockSearchOpen=open;
  if(screen==="works")button.setAttribute("aria-expanded",String(open));
  panelOpen(panel,open,{motion});
+ if(open)by("clear-search").hidden=!by("search").value;
  if(focus){if(open){if(matchMedia("(pointer:fine)").matches)by("search").focus({preventScroll:true})}
  else button.focus({preventScroll:true})}
 }
@@ -88,6 +89,7 @@ function renderWorks(){
  const total=filtered.length;
  text("count",String(total));
  const filterCount=Number(Boolean(cat))+Number(f!=="all");text("filter-name",filterCount?"Suche und Filter · "+filterCount:"Suche und Filter");
+ by("clear-search").hidden=!by("search").value;
  const grid=by('grid'),positions=captureGrid(grid),existing=new Map([...grid.children].map(n=>[n.dataset.workId,n])),next=[],newArt=[];
  for(const r of filtered.slice(0,shown)){
   const w=r.draft||r.published,assetKey=r.id+'|'+(w.imageKey||w.path||''),label=r.hidden?'Ausgeblendet':r.published?r.draft?'Änderungen offen':'':'Entwurf';

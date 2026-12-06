@@ -1,7 +1,7 @@
 // Besuden V1 native fixed primary dock; adapted from gallery-v2/gallery.css at ee9a3354. V9 satellite spring, orbit, gesture and haptics retained; no hover-triggered label or closing ring.
 (() => {
 'use strict';
-const root=document.querySelector('#nav'),home=document.getElementById('pill-center'),modules=document.getElementById('pill-modules'),shade=document.getElementById('pill-shade');
+const root=document.querySelector('#nav'),home=document.getElementById('pill-center'),modules=document.getElementById('pill-modules');
 const buttons=Array.from(root.querySelectorAll('button')),nameOf=b=>b===home?'home':b.dataset.action;
 const extra=['termine','optionen'],order=[...extra,'werke','home','neu'];
 const orbit=['werke','termine','optionen','neu'];
@@ -16,8 +16,9 @@ const options=new URLSearchParams(location.search),hapticEnabled=options.get('ha
 const canvas=root.querySelector('canvas'),ctx=typeof Path2D==='function'?canvas.getContext('2d',{alpha:true}):null;
 if(!ctx){
   canvas.hidden=true;root.classList.add('static-fallback');let opened=false;
-  function toggle(on){opened=on;root.dataset.open=String(on);shade.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));modules.inert=!on;modules.setAttribute('aria-hidden',String(!on));root.dispatchEvent(new CustomEvent('studio:pill-menu',{detail:{open:on}}))}
-  home.addEventListener('click',()=>toggle(!opened));shade.addEventListener('click',()=>toggle(false));
+  function toggle(on){opened=on;root.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));modules.inert=!on;modules.setAttribute('aria-hidden',String(!on));root.dispatchEvent(new CustomEvent('studio:pill-menu',{detail:{open:on}}))}
+  home.addEventListener('click',()=>toggle(!opened));
+  document.addEventListener('pointerdown',e=>{if(opened&&!root.contains(e.target))toggle(false)});
   for(const b of buttons)if(b!==home)b.addEventListener('click',()=>{toggle(false);root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,detail:{action:nameOf(b),version:'v9'}}))});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){toggle(false);home.focus()}});
   root.addEventListener('studio:pill-screen',e=>{for(const b of buttons){if(nameOf(b)!=='werke'&&nameOf(b)===e.detail.action)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});
@@ -170,7 +171,7 @@ function reveal(item,to,delay,now){
 }
 function setOpen(on){
   if(opened===on)return;
-  opened=on;root.dataset.open=String(on);shade.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));
+  opened=on;root.dataset.open=String(on);home.setAttribute('aria-expanded',String(on));
   root.dispatchEvent(new CustomEvent('studio:pill-menu',{detail:{open:on}}));
   syncHitTargets(on);const now=performance.now();
   for(let i=0;i<satellites.length;i++)reveal(satellites[i],on?1:0,on?i*tune.stagger:(satellites.length-1-i)*EXIT_STAGGER,now);
@@ -179,7 +180,7 @@ function setOpen(on){
 function prepare(item){
   const {g,secondary,p}=item,phase=secondary?clamp(p,0,1):1;
   item.alpha=secondary?clamp(phase/.65,0,1):1;
-  item.labelAlpha=secondary?item.alpha*clamp((phase-.48)/.52,0,1):1;
+  item.labelAlpha=secondary?0:1;
   if(item.alpha<=.001)return false;
   const pose=itemPose(item);item.x=pose.x;item.y=pose.y;item.size=pose.size*(item.name==='home'?channels.press.p:1);
   item.labelY=(secondary?pose.y:g.y)+(secondary?40*mix(.82,1,phase):16);
@@ -203,7 +204,7 @@ function draw(now=performance.now()){
   // The fixed primary bar is native HTML/CSS, matching public V1.
   // Canvas only paints secondary modules and their intentional gesture selector.
   ctx.save();ctx.clip(satelliteClip,'evenodd');
-  for(const item of satellites)if(prepare(item))paintGlyph(item,false);
+  for(const item of satellites)if(prepare(item))paintGlyph(item,false,true,false);
   ctx.restore();
   // The selector exists ONLY while deliberately aiming at an expanded module.
   const aim=extra.includes(target)&&!!(press?.moved||directPress);
@@ -332,7 +333,7 @@ function end(e){
 function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;reset();suppress=true;setTarget('home');setOpen(before)}
 function close(){hovered=null;reset();clearDirect();setTarget('home');setOpen(false);resetRing();animate()}
 function suspend(){
-  hidden=true;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();opened=false;target='home';root.dataset.open='false';shade.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
+  hidden=true;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();opened=false;target='home';root.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
   for(const item of satellites){item.p=0;item.to=0;item.duration=0;item.v=0}
   updateDestinations();if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;
   try{if(typeof navigator.vibrate==='function')navigator.vibrate(0)}catch(_){}
