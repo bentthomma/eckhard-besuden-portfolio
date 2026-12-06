@@ -10,7 +10,7 @@ export async function loadMuseumMaterials(renderer){const response=await fetch('
  function material(room,face){
   const key=room+':'+face;if(materials.has(key))return materials.get(key);
   const floor=face==='floor',pack=floor?packs.stone:packs.plaster;
-  const tints=floor?[0xf2efe9,0xe8edef,0xece7de]:[0xfffdfa,0xf5f9ff,0xfffaf2];
+  const tints=floor?[0xf1efeb,0xebedef,0xeeeae4]:[0xfffefa,0xf9fbff,0xfffcf6];
   const m=new T.MeshBasicMaterial({color:tints[room],map:pack.map,toneMapped:true,side:T.FrontSide});
   const panels=lightPanels(room),ceiling=ROOM_HEIGHTS[room]-LIGHT_Y;
   const uniforms={irradiance:{value:light},normal:{value:pack.normalMap},rough:{value:pack.roughnessMap},range:{value:data.range},ceiling:{value:ceiling},panelA:{value:new T.Vector4(...panels[0])},panelB:{value:new T.Vector4(...(panels[1]||[0,0,0,0]))}};
@@ -36,21 +36,24 @@ float panelReflect(vec2 p,vec4 panel,float feather){
 vec3 energy=texture2D(museumIrradiance,vMuseumUV).rgb*museumRange;
 vec3 grain=texture2D(museumNormal,vMapUv).rgb*2.0-1.0;
 float rough=texture2D(museumRough,vMapUv).g;
-float micro=1.0+grain.y*${floor?'.10':'.12'}+grain.x*.035;
-diffuseColor.rgb*=energy*${floor?'1.60':'1.74'}*micro;
+float micro=1.0+grain.y*${floor?'.055':'.045'}+grain.x*.025;
+diffuseColor.rgb*=energy*${floor?'1.32':'1.46'}*micro;
 ${floor?`vec3 viewDir=normalize(cameraPosition-vMuseumWorld);
 vec3 surfaceNormal=normalize(vec3(grain.x*.095,1.0,grain.y*.095));
 vec3 reflection=reflect(-viewDir,surfaceNormal);
 if(reflection.y>.04){
  float travel=(museumCeiling-vMuseumWorld.y)/reflection.y;
  vec2 at=vMuseumWorld.xz+reflection.xz*travel;
- float feather=.38+rough*1.3;
- float reflected=max(panelReflect(at,museumPanelA,feather),panelReflect(at,museumPanelB,feather));
- float fresnel=.025+.075*pow(1.0-max(dot(viewDir,surfaceNormal),0.0),3.0);
- diffuseColor.rgb+=vec3(1.0,.99,.97)*reflected*fresnel*(1.0-rough*.68);
+ float feather=.26+rough*.95;
+ vec2 apertureAt=vMuseumWorld.xz+reflection.xz*((museumCeiling-${-LIGHT_Y}-vMuseumWorld.y)/reflection.y);
+ float a=min(panelReflect(at,museumPanelA,feather),panelReflect(apertureAt,museumPanelA,feather));
+ float b=min(panelReflect(at,museumPanelB,feather),panelReflect(apertureAt,museumPanelB,feather));
+ float reflected=max(a,b);
+ float fresnel=.025+.06*pow(1.0-max(dot(viewDir,surfaceNormal),0.0),5.0);
+ diffuseColor.rgb+=vec3(1.0)*reflected*fresnel*(1.0-rough*.68);
 }`:'diffuseColor.rgb*=1.0+(rough-.85)*.055;'}`);
   };
-  m.customProgramCacheKey=()=>floor?'museum-v310-floor':'museum-v310-plaster';
+  m.customProgramCacheKey=()=>floor?'museum-v44-floor':'museum-v44-plaster';
   materials.set(key,m);return m
  }
  // The visible surface uses actual full-world UVs; partition slabs sample their
