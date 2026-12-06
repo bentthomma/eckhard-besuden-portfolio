@@ -15,6 +15,7 @@ on:
       - qa/living-gallery-atrium
       - qa/living-gallery-materials
       - qa/living-gallery-simulation
+      - qa/living-gallery-signal
   workflow_dispatch:
 permissions:
   contents: read
