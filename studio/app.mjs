@@ -7,7 +7,7 @@ const screens=["works","editor","history","exhibitions","previews"];
 let base,state,screen="works",activeId=null,editing=null,expectedUpdated=0,dirty=false,saving=null,timer=0,shown=48,filtered=[],listScroll=0,editingEvent=null,toastTimer=0,confirmResolve=null,busy=false,booted=false,changingPhoto=false;
 let layoutRAF=0,lastGridWidth=0,reviewTab="web",lastRenderedState=null,lastRenderSignature="",screenGeneration=0;
 const scrollPositions=new Map();
-let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false;
+let quickMode=false,quickTargets={web:true,ig:true},preparing=false,quickLocked=false,navigating=false;
 const hasPicture=()=>Boolean(editing&&(editing.imageBlob||editing.path&&editing.width>0&&editing.height>0));
 const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
 const titleOf=w=>w?.title_de||w?.title_en||"Ohne Titel";
@@ -26,9 +26,9 @@ function setScreen(next,{scroll=true,motion=true}={}){
  if(changed){scrollPositions.set(previous,window.scrollY);screenGeneration++}
  screen=next;document.body.dataset.view=next;
  for(const s of screens){const node=by(s);node.hidden=s!==next;node.inert=s!==next;node.setAttribute("aria-hidden",String(s!==next))}
- const nav=by("nav"),hide=next==="editor";
- if(nav.hidden!==hide){nav.hidden=hide;nav.dispatchEvent(new CustomEvent("studio:pill-visibility",{detail:{visible:!hide}}))}
- const navAction={works:"werke",history:"verlauf",exhibitions:"termine",previews:"website"}[next];if(navAction)nav.dispatchEvent(new CustomEvent("studio:pill-screen",{detail:{action:navAction}}));
+ // The dock is a permanent sibling of every Studio screen; never remount or hide it on navigation.
+ const nav=by("nav");
+ const navAction={works:"werke",editor:quickMode?"neu":"werke",history:"verlauf",exhibitions:"termine",previews:"website"}[next];if(navAction)nav.dispatchEvent(new CustomEvent("studio:pill-screen",{detail:{action:navAction}}));
  document.querySelectorAll("[data-screen]").forEach(b=>{if(b.dataset.screen===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(next==="works"){renderWorks();layoutWorks()}
  else if(next==="history")renderHistory();else if(next==="exhibitions")renderEvents();
@@ -36,14 +36,17 @@ function setScreen(next,{scroll=true,motion=true}={}){
  if(snapshot)crossfadeSection(snapshot,by(next));
 }
 async function route(next,{push=true}={}){
- if(!booted||busy||preparing||changingPhoto)return false;
+ if(!booted||busy||preparing||changingPhoto||navigating)return false;
  if(next===screen){if(next==="works")layoutWorks();return true}
+ navigating=true;
+ try{
  const returnId=screen==="editor"&&next==="works"?activeId:null,returnArt=returnId?captureArt(by("work-image")):null;
  if(screen==="editor"&&next!=="editor"){if(!await flush())return false;activeId=null;editing=null}
  if(screen==="works"&&next!=="works")listScroll=window.scrollY;
  setScreen(next);if(push)history.pushState({studio:next},"",next==="works"?"/":"#"+next);
  if(returnId){const tile=[...by("grid").children].find(n=>n.dataset.workId===returnId);if(tile){tile.focus({preventScroll:true});const token=screenGeneration;requestAnimationFrame(()=>{if(screenGeneration===token)flyArt(returnArt,tile.querySelector("img"))})}else by("search-toggle").focus({preventScroll:true})}
  return true;
+ }finally{navigating=false}
 }
 function renderWorks(){
  if(!state||!base)return;
@@ -133,8 +136,10 @@ function renderEditor(){
  displayImage();text("editor-error","");text("image-error","");syncStatus(r?.draft?"Entwurf gespeichert":r?.published?"":"Neuer Entwurf");by("room-details").open=false;by("extra-details").open=false;
 }
 async function openEditor(id=null,{push=true,art=null}={}){
- if(!booted||busy||preparing)return;
- if(changingPhoto||screen==="editor"&&!await flush())return;
+ if(!booted||busy||preparing||navigating||changingPhoto)return false;
+ navigating=true;
+ try{
+ if(screen==="editor"&&!await flush())return false;
  if(screen==="works")listScroll=window.scrollY;
  const existing=id?entry(state,base.works,id):null;activeId=id||"new-"+uuid();quickMode=!existing?.published;quickTargets=quickChannelDefaults(existing);
  const w=existing?.draft||existing?.published;
@@ -143,6 +148,8 @@ async function openEditor(id=null,{push=true,art=null}={}){
  const token=screenGeneration;if(art)requestAnimationFrame(()=>{if(screenGeneration===token)flyArt(art,by("work-image"))});
  if(push)history.pushState({studio:"editor",id:activeId},"","#werk="+encodeURIComponent(activeId));
  if(quickMode&&!hasPicture())by("choose-camera").focus({preventScroll:true});else by("back-editor").focus({preventScroll:true});
+ return true;
+ }finally{navigating=false}
 }
 function readForm(){
  if(!editing)return null;
@@ -312,9 +319,13 @@ document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click"
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
 by("profile").onclick=()=>{closeDialog("menu-dialog");openDialog("profile-dialog")};by("back-editor").onclick=()=>route("works");
 by("nav").addEventListener("studio:pill-action",e=>{
- if(!booted||busy||preparing||changingPhoto)return;
+ if(!booted||busy||preparing||changingPhoto||navigating||document.querySelector("dialog[open]")){e.preventDefault();return}
  const action=e.detail.action;
- if(action==="neu"){if(screen==="exhibitions")openEvent();else openEditor();return}
+ if(action==="neu"){
+  if(screen==="exhibitions"){openEvent();return}
+  if(screen==="editor"&&quickMode){by(hasPicture()?"title":"choose-camera").focus({preventScroll:true});return}
+  openEditor();return
+ }
  if(action==="optionen"){openDialog("profile-dialog");return}
  const target={werke:"works",termine:"exhibitions",website:"previews",verlauf:"history"}[action];if(target)route(target)
 });
@@ -360,6 +371,6 @@ async function boot(){
   const hash=location.hash;
   if(hash.startsWith("#werk=")){const id=decodeURIComponent(hash.slice(6));if(entry(state,base.works,id)){history.replaceState({studio:"editor",id},"",hash);await openEditor(id,{push:false});return}}
   const target=hash.slice(1);const selected=["history","exhibitions","previews"].includes(target)?target:"works";history.replaceState({studio:selected},"",selected==="works"?"/":"#"+selected);setScreen(selected,{scroll:false})
- }catch(e){by("main").setAttribute("aria-busy","false");by("fatal").hidden=false;text("fatal","Studio konnte nicht geladen werden: "+e.message+". Bitte Seite neu laden.");by("nav").hidden=true}
+ }catch(e){by("main").setAttribute("aria-busy","false");by("fatal").hidden=false;text("fatal","Studio konnte nicht geladen werden: "+e.message+". Bitte Seite neu laden.");by("nav").inert=true;by("nav").setAttribute("aria-disabled","true")}
 }
 boot();

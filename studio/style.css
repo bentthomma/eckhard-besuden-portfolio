@@ -65,3 +65,18 @@ dialog:not([open])::backdrop{pointer-events:none}
 .editor[data-quick=true][data-picture=false] .art-frame{display:none}.editor[data-quick=true][data-picture=false] .editor-grid{max-width:400px}.editor[data-quick=true][data-picture=false] .image-area{padding:clamp(38px,12vh,100px) 0 0}.editor[data-quick=true][data-picture=false] #quick-intake h1{font-family:StudioOrtica,Georgia,serif;font-size:clamp(32px,7vw,43px);margin-bottom:9px}.editor[data-quick=true][data-picture=false] #quick-intake p{color:var(--muted);font-size:15px}.editor[data-quick=true][data-picture=false] .image-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:24px}.editor[data-quick=true][data-picture=false] .image-actions .quiet{justify-content:center;min-height:56px;padding:12px 18px;font-size:16px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none}.editor[data-quick=true][data-picture=false] #choose-camera{order:-1;background:var(--accent);border-color:var(--accent);color:#fff}
 @media(pointer:fine){.editor[data-quick=true][data-picture=false] #choose-camera{order:0;background:none;border-color:var(--line);color:var(--ink)}.editor[data-quick=true][data-picture=false] #choose-photo{order:-1;background:var(--accent);border-color:var(--accent);color:#fff}}
 @media(max-width:600px){.editor[data-quick=true]{padding-bottom:max(22px,env(safe-area-inset-bottom))}.editor[data-quick=true] .art-frame.has-image img{max-height:43vh}.editor[data-quick=true] .editor-grid{gap:8px}.editor[data-quick=true] .subhead{margin-bottom:8px}.editor[data-quick=true] #quick-actions{gap:4px}.editor[data-quick=true] #quick-review{gap:12px}.quick-change{text-align:right}.editor[data-quick=true] .image-actions .quiet{flex:0 1 auto}}
+
+/* Permanent Studio dock: 180×66 capsule remains at the same viewport anchor.
+   Page actions stay above it in document flow; no fixed competing bottom bars. */
+:root{--studio-dock-bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));--studio-dock-clearance:calc(var(--studio-dock-bottom) + 66px + 14px)}
+html{scroll-padding-bottom:var(--studio-dock-clearance)}
+.studio-pill{bottom:var(--studio-dock-bottom)}
+.screen,.screen.editor,.screen.editor[data-quick=true]{padding-bottom:calc(var(--studio-dock-clearance) + 22px)}
+.editor .editor-foot{position:static;inset:auto;z-index:auto;padding:10px 0 0;border-top:0;background:transparent}
+.editor .editor-foot .primary{margin:0;max-width:none}
+.toast{bottom:var(--studio-dock-clearance)}
+/* Modal confirmation is still modal: the dock is visible below the panel,
+   but native top-layer inertness prevents unrelated navigation while deciding. */
+dialog:modal{inset:0 0 var(--studio-dock-clearance);margin:auto;max-height:calc(100dvh - var(--studio-dock-clearance) - 24px)}
+dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#17171373 calc(100% - var(--studio-dock-clearance)),#17171326 calc(100% - var(--studio-dock-clearance)),#17171326 100%)}
+@media(max-width:600px){dialog.sheet:modal{inset:auto 0 var(--studio-dock-clearance);margin:0;max-height:calc(100dvh - var(--studio-dock-clearance) - 12px);border-radius:14px 14px 0 0;padding-bottom:16px}dialog.review-sheet:modal{padding-bottom:0}.publish-footer{padding-bottom:14px}}

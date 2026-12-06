@@ -20,6 +20,7 @@ if(!ctx){
   home.addEventListener('click',()=>toggle(!opened));shade.addEventListener('click',()=>toggle(false));
   for(const b of buttons)if(b!==home)b.addEventListener('click',()=>{toggle(false);root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,detail:{action:nameOf(b),version:'v9'}}))});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){toggle(false);home.focus()}});
+  root.addEventListener('studio:pill-screen',e=>{for(const b of buttons){if(nameOf(b)===e.detail.action)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});
   root.addEventListener('studio:pill-visibility',()=>toggle(false));toggle(false);return;
 }
 function roundedPath(x,y,w,h,r){
@@ -358,7 +359,7 @@ function reset(){
 }
 function stopReturn(){returnAt=0;if(carry&&carry.interruptAt===undefined)carry.interruptAt=performance.now();arrivalAt=-Infinity}
 // Besuden host owns content navigation. Keep the V9 action/return renderer unchanged.
-const tabNames={werke:'Werke',termine:'Ausstellungen',website:'Website',verlauf:'Verlauf'};
+const tabNames={werke:'Werke',neu:'Neu',termine:'Ausstellungen',website:'Website',verlauf:'Verlauf'};
 const demoPanels=new Map();
 function stopTabAnimation(){}
 function activateTab(name){
@@ -376,8 +377,10 @@ function emit(action){
   if(hidden||disposed)return;
   const changed=extra.includes(action)&&(activeTab!==action||action==='optionen');
   stopReturn();hovered=null;setTarget(action);
-  if(action==='home'){tapMenu();return}if(action in tabNames)activateTab(action);
-  root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,detail:{action,version:'v9'}}));
+  if(action==='home'){tapMenu();return}
+  // The host confirms the active section only after a successful save/navigation.
+  const accepted=root.dispatchEvent(new CustomEvent('studio:pill-action',{bubbles:true,cancelable:true,detail:{action,version:'v9'}}));
+  if(!accepted){close();return}
   if(hidden||disposed)return;
   clearFeedback();haptic(tune.confirm,true);
   if(reduced.matches){setOpen(false);setTarget('home');finishOutline(true);return}
