@@ -11,3 +11,6 @@
 .walk-stop:hover{background:#fff}.walk-stop:disabled{opacity:.75;cursor:default}.trackpad-note{font-size:12px;color:#6c695f;line-height:1.4;margin:7px 0 17px}.guide #look-mode{width:100%}.guide #look-mode[aria-pressed=true]{background:var(--ink);color:white}.art-error{text-align:center;display:grid;justify-items:center;gap:12px}.art-error p{font-size:15px}.dock button,.circle,.primary,.secondary{min-height:44px}.circle:not(.small){min-width:44px}.small{min-width:34px;min-height:34px}
 @media(max-width:680px){.walk-stop{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 60px)}.dock button{min-height:44px}.guide .trackpad-note{margin-bottom:14px}}
 @media(hover:none) and (pointer:coarse){.guide #look-mode,.guide .trackpad-note{display:none}}
+
+/* Debug information must never capture input or cover the usable dock. */
+#render-stats{pointer-events:none;bottom:auto;top:110px;left:12px;max-width:calc(100% - 24px);overflow-wrap:anywhere;white-space:pre-wrap;opacity:.84}@media(max-width:680px){#render-stats{top:100px;font-size:9px;max-width:55%}}
