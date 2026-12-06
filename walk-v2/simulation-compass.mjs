@@ -105,6 +105,14 @@ export function mountCompass(root,{navigate,request=()=>{}}){
   root.querySelector('#compass-prev').addEventListener('click',()=>cycle(-1));
   root.querySelector('#compass-next').addEventListener('click',()=>cycle(1));
   readout.addEventListener('click',()=>navigate(active));
+  // Left/right on a focused HUD control select destinations rather than
+  // propagating into the gallery's global arrow-key camera controls.
+  root.addEventListener('keydown',event=>{
+    if(root.inert||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();event.stopPropagation();
+    cycle(event.key==='ArrowLeft'?-1:1);
+  });
   for(const d of DESTINATIONS){
     const b=doc.createElement('button');b.type='button';b.className='compass-mark';
     b.dataset.destination=d.id;b.setAttribute('aria-label',d.label+' – Ziel wählen');

@@ -22,6 +22,10 @@ html:not(.gallery-intro-running) #simulation-compass.simulation-hud {
 html.gallery-intro-running:not([data-genesis-top="visible"]) #simulation-compass.simulation-hud {
   visibility: hidden;
 }
+#simulation-compass button {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+}
 #simulation-compass .compass-top {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
@@ -129,7 +133,36 @@ html.gallery-intro-running:not([data-genesis-top="visible"]) #simulation-compass
   text-overflow: clip; text-wrap: balance;
 }
 #simulation-compass #compass-prev, #simulation-compass #compass-next {
-  color: inherit; font-size: 27px; font-weight: 400; line-height: 1;
+  position: relative; display: grid; place-items: center;
+  color: inherit; font-size: 0; -webkit-text-stroke: 0;
+}
+#simulation-compass #compass-prev::before,
+#simulation-compass #compass-prev::after,
+#simulation-compass #compass-next::before,
+#simulation-compass #compass-next::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%); width: 12px; height: 20px;
+  background: var(--hud-key);
+  clip-path: polygon(75% 0,100% 15%,32% 50%,100% 85%,75% 100%,0 50%);
+}
+#simulation-compass #compass-prev::after,
+#simulation-compass #compass-next::after {
+  width: 9px; height: 16px; background: var(--hud-ink);
+}
+#simulation-compass #compass-next::before,
+#simulation-compass #compass-next::after {
+  transform: translate(-50%,-50%) rotate(180deg);
+}
+#simulation-compass #compass-prev:hover::after,
+#simulation-compass #compass-next:hover::after { width: 10px; height: 17px; }
+@media (forced-colors: active) {
+  #simulation-compass #compass-prev, #simulation-compass #compass-next {
+    font-size: 24px;
+  }
+  #simulation-compass #compass-prev::before, #simulation-compass #compass-prev::after,
+  #simulation-compass #compass-next::before, #simulation-compass #compass-next::after {
+    display: none;
+  }
 }
 #simulation-compass button:hover { background: none; }
 #simulation-compass button:hover span,

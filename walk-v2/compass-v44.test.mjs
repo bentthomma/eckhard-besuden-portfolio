@@ -142,7 +142,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
     try{fixtures.set(path,await readFile(new URL('..'+path,root)))}catch{}
   }
   const background='linear-gradient(90deg,#ece9e0 0 50%,#232820 50% 100%)';
-  const html='<!doctype html><html lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1">'+cssFiles.map(x=>'<link rel="stylesheet" href="/'+x+'">').join('')+'</head><body><main id="museum"><div id="stage" style="background:'+background+'"></div>'+header+'</main></body></html>';
+  const html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+cssFiles.map(x=>'<link rel="stylesheet" href="/'+x+'">').join('')+'</head><body><main id="museum"><div id="stage" style="background:'+background+'"></div>'+header+'</main></body></html>';
   const errors=[];
   for(const width of [1100,390,320]){
     const page=await browser.newPage({viewport:{width,height:width===1100?520:580},deviceScaleFactor:1,hasTouch:width<800,reducedMotion:'reduce'});
@@ -152,7 +152,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         const url=new URL(route.request().url());
         if(url.hostname!=='compass.test')return route.abort();
         const path=url.pathname;
-        if(path==='/')return route.fulfill({contentType:'text/html',body:html});
+        if(path==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
         const data=fixtures.get(path);
         if(data===undefined)return route.fulfill({status:404,body:'Not found'});
         return route.fulfill({contentType:path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':'font/woff2',body:data});
@@ -208,6 +208,13 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       assert.equal(await hud.getAttribute('data-target'),'center');
       await page.locator('#compass-next').click();
       assert.equal(await hud.getAttribute('data-target'),'random','next after keyboard previous');
+      await hud.locator('#compass-target').focus();
+      await page.evaluate(()=>{window.compassArrowLeaks=0;window.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))window.compassArrowLeaks++})});
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await hud.getAttribute('data-target'),'new');
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await hud.getAttribute('data-target'),'random');
+      assert.equal(await page.evaluate(()=>window.compassArrowLeaks),0);
       await page.evaluate(()=>{
         document.documentElement.classList.add('gallery-intro-running');
         window.compassFixture.update();
@@ -228,7 +235,7 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         assert.equal(actual.target,'random',JSON.stringify({width,yaw,actual}));
         assert(await hud.locator('[data-destination="random"]').isVisible(),JSON.stringify({width,yaw,actual}));
       }
-      await page.evaluate(()=>{window.compassFixture.state.yaw=0;window.compassFixture.update()});
+      await page.evaluate(()=>{document.activeElement?.blur();window.compassFixture.state.yaw=0;window.compassFixture.update()});
       console.log('VISUAL_COMPASS_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
     }finally{await page.close()}
   }
