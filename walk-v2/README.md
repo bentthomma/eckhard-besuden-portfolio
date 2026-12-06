@@ -1,4 +1,4 @@
-# Walkable Gallery — separate V2 test
+# Walkable Gallery — V3
 Three 10 × 10 m rooms, offset 2.6 m doorways, 3.8 m ceiling, 30 unique original paintings (10 per room). Curatorial selection is automatic and provisional. Image display preserves the original aspect ratio; wall size is illustrative, not necessarily the artwork's actual dimensions.
 
 ## Experience
@@ -9,4 +9,4 @@ Small 30-work manifest first; 758-work metadata fetched only on archive open. Ro
 
 ## Validation
 Build: npm install --ignore-scripts --no-audit --no-fund; node --check walk-v2/walk.mjs && node --test walk-v2/walk-core.test.mjs && node walk-v2/build.mjs.
-Core unit tests validate bounds, offset doorway collision, occlusion, aspect ratio, all art viewing points, randomized path routes. Build validates existing archive and unique selection. Browser/GPU performance and mobile interaction still require manual testing. This branch and Vercel project are separate from website-v2 and master. Do not merge without approval.
+Core unit tests validate bounds, offset doorway collision, occlusion, aspect ratio, all art viewing points, randomized path routes. Build validates existing archive and unique selection. Browser/GPU performance and mobile interaction still require manual testing. This is website-v3. The previous website-v2-gallery-test branch is a historical snapshot; website-v2 and master remain unchanged. Do not merge without approval.
