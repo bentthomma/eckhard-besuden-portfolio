@@ -5,7 +5,7 @@ import {exhibitSlot,RANDOM_ROOM,RANDOM_SLOT,SEARCH_ROOM,SEARCH_SLOT} from './wal
 const rad=Math.PI/180,lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const ratio=a=>Number.isFinite(a)&&a>0?clamp(a,.25,4):1.45;
-const halfV=f=>Math.tan((Number.isFinite(f)?clamp(f,35,85):55)*rad/2);
+const halfV=f=>Math.tan((Number.isFinite(f)?clamp(f,35,96):55)*rad/2);
 const hero=()=>exhibitSlot(RANDOM_ROOM,RANDOM_SLOT);
 const pose=(point,slot,eye=EYE_HEIGHT)=>({yaw:cameraYaw(point,slot),pitch:Math.atan2(slot.y-eye,Math.max(.001,dist(point,slot)))});
 const reach=(p,room)=>walkable(p)&&p.z<bounds(room).front&&p.z>bounds(room).back;
@@ -96,7 +96,7 @@ function waterfallView(fov,aspect){
  }
  return best?{point:best.point,slot:best.slot,distance:best.distance}:{point:{x:-2.5,z:p.z+.34},slot:{x:face,z:p.z,y:2},distance:face+2.5};
 }
-export function exhibitionView(kind,fov,aspect){
+function calculateExhibitionView(kind,fov,aspect){
  if(kind==='water')return waterfallView(fov,aspect);
  if(kind==='random')return randomView(fov,aspect);
  if(kind==='search'){
@@ -104,6 +104,22 @@ export function exhibitionView(kind,fov,aspect){
   const point=v?.point||{x:s.x,z:s.z+3};return {slot:s,point,distance:dist(point,s)};
  }
  return newView(fov,aspect);
+}
+
+// Exhibition destinations use only static room geometry and optical inputs.
+// Cache exact (not rounded) optics, with bounded LRU storage and defensive
+// copies. Callers may modify their result without contaminating another view.
+const PRESET_LIMIT=48,exhibitionCache=new Map();
+const copyView=v=>({...v,point:{...v.point},slot:v.slot?{...v.slot}:null});
+export function exhibitionView(kind,fov,aspect){
+ const k=kind==='water'||kind==='random'||kind==='search'?kind:'new';
+ const vf=Number.isFinite(fov)?clamp(fov,35,96):55,a=ratio(aspect),key=k+':'+vf+':'+a;
+ let v=exhibitionCache.get(key);
+ if(v){exhibitionCache.delete(key);exhibitionCache.set(key,v);return copyView(v)}
+ v=calculateExhibitionView(k,vf,a);
+ exhibitionCache.set(key,v);
+ if(exhibitionCache.size>PRESET_LIMIT)exhibitionCache.delete(exhibitionCache.keys().next().value);
+ return copyView(v);
 }
 
 // Deliberate left-wall sequence in each rear gallery. No inherited yaw.
@@ -133,14 +149,76 @@ export function roomView(room,fov,aspect){
  return {point,slot:{...s,y:s.y+.06*t,z}};
 }
 
-// The consumer currently computes look-at before the seat-height transition.
-// Return a virtual target with the exact desired seated direction from the
-// approach position. The physical seat and walkable anchor remain unchanged.
-export function seatView(bench,fov,aspect){
- const point=benchApproach(bench),eye={x:bench.x,z:bench.z};
- const subject=bench.room===RANDOM_ROOM?{...hero(),y:1.86}:{...exhibitSlot(bench.room,8),y:1.60};
- const yaw=cameraYaw(eye,subject),pitch=Math.atan2(subject.y-(EYE_HEIGHT-.50),dist(eye,subject));
- return {point,slot:aim(point,yaw,pitch,dist(eye,subject))};
+// The physical seated eye is fixed by the runtime. Compute the least lens
+// widening needed for a whole work and a clear upper/lower HUD margin,
+// without changing the camera anchor or requiring a new render pass.
+// Consumers may supply actual work dimensions; absent these, use the maximum
+// slot envelope so rotating works have a stable, conservative recommendation.
+export const SEATED_FOV_MAX=96;
+const DEFAULT_SEAT_FRAME=Object.freeze({x:.90,top:.70,bottom:.57});
+const seatFrame=frame=>({
+ x:Number.isFinite(frame?.x)?clamp(frame.x,.20,1):DEFAULT_SEAT_FRAME.x,
+ top:Number.isFinite(frame?.top)?clamp(frame.top,.15,1):DEFAULT_SEAT_FRAME.top,
+ bottom:Number.isFinite(frame?.bottom)?clamp(frame.bottom,.15,1):DEFAULT_SEAT_FRAME.bottom
+});
+// Pure lens blend: interpolate the logarithm of focal length, not the angle.
+// A monotone optical transition follows the existing seatBlend; the caller
+// owns frame scheduling and manual gaze. It never changes a camera pose.
+export function seatedLensFov(standingFov,targetFov,blend){
+ const base=Number.isFinite(standingFov)?clamp(standingFov,35,SEATED_FOV_MAX):55;
+ const target=Number.isFinite(targetFov)?clamp(targetFov,base,SEATED_FOV_MAX):base;
+ const t=Number.isFinite(blend)?clamp(blend,0,1):0;
+ if(t===0||base===target)return base;
+ if(t===1)return target;
+ return 2*Math.atan(Math.exp(lerp(Math.log(halfV(base)),Math.log(halfV(target)),t)))/rad;
+}
+export function seatedComposition(bench,fov,aspect,size,options={}){
+ const eye={x:bench.x,z:bench.z},height=EYE_HEIGHT-.50;
+ const subject=bench.room===RANDOM_ROOM?hero():exhibitSlot(bench.room,8);
+ const w=Number.isFinite(size?.w)&&size.w>0?Math.min(size.w,subject.maxW):subject.maxW;
+ const h=Number.isFinite(size?.h)&&size.h>0?Math.min(size.h,subject.maxH):subject.maxH;
+ const a=ratio(aspect),base=Number.isFinite(fov)?clamp(fov,35,SEATED_FOV_MAX):55;
+ const vertices=artworkCorners(subject,{w,h}),yaw=cameraYaw(eye,subject),d=dist(eye,subject);
+ const sy=Math.sin(yaw),cy=Math.cos(yaw);
+ const angles=vertices.map(q=>Math.atan2(q.y-height,(q.x-eye.x)*sy-(q.z-eye.z)*cy));
+ const midpoint=(Math.min(...angles)+Math.max(...angles))/2;
+ // Positive NDC y is above the centre. Keep stand-up and navigation clear
+ // where feasible, and avoid an unnaturally steep head tilt.
+ const safe=seatFrame(options?.frame);
+ const ceiling=Number.isFinite(options?.maxFov)?clamp(options.maxFov,base,SEATED_FOV_MAX):SEATED_FOV_MAX;
+ let best=null;
+ for(let i=0;i<=24;i++){
+  const pitch=midpoint-.085+i*.005;
+  const target={x:eye.x+sy*d,z:eye.z-cy*d,y:height+Math.tan(pitch)*d};
+  const unit=projectComposition(eye,target,vertices,90,a,height);
+  if(!unit)continue;
+  const required=2*Math.atan(Math.max(Math.abs(unit.minX)/safe.x,Math.abs(unit.maxX)/safe.x,unit.maxY/safe.top,-unit.minY/safe.bottom))/rad;
+  const actual=clamp(Math.max(base,required),base,ceiling);
+  const box=projectComposition(eye,target,vertices,actual,a,height);
+  const miss=Math.max(0,-safe.x-box.minX,box.maxX-safe.x)+Math.max(0,box.maxY-safe.top,-safe.bottom-box.minY);
+  const centerY=(box.minY+box.maxY)/2;
+  const centerTarget=(safe.top-safe.bottom)/2;
+  const score=miss*80+Math.max(0,required-base)*.055+Math.abs(centerY-centerTarget)*2;
+  if(!best||score<best.score)best={yaw,pitch,fov:actual,requiredFov:required,bounds:box,fits:miss<1e-7,score};
+ }
+ if(!best)throw Error('Invalid seated composition');
+ const {score,...result}=best;
+ const target={x:eye.x+sy*d,z:eye.z-cy*d,y:height+Math.tan(result.pitch)*d};
+ const baseBounds=projectComposition(eye,target,vertices,base,a,height);
+ const {bounds}=result;
+ return {...result,baseBounds,frame:safe,fullyVisible:Math.max(-bounds.minX,bounds.maxX,-bounds.minY,bounds.maxY)<=1,
+  subject:{...subject},eye:{...eye,y:height}};
+}
+
+// The existing consumer computes look-at before the seat-height transition.
+// Return a virtual target from the standing approach whose yaw/pitch exactly
+// matches the desired final seated direction. This is not a new walk anchor.
+// FOV widening remains opt-in for the integrator via seatedComposition().
+// The three-argument consumer has only the standing FOV, so optimize its
+// actual visible frame. An explicit maxFov enables the matching planned gaze.
+export function seatView(bench,fov,aspect,size,options={}){
+ const point=benchApproach(bench),v=seatedComposition(bench,fov,aspect,size,{...options,maxFov:options?.maxFov??fov});
+ return {point,slot:aim(point,v.yaw,v.pitch,dist(v.eye,v.subject))};
 }
 
 // Individual work: prioritize whole-art projection and frontal alignment
@@ -163,6 +241,9 @@ export function artworkView(start,slot,size,fov,aspect){
  candidates.sort((a,b)=>a.score-b.score);
  let best=null;
  for(const c of candidates.slice(0,16)){
+  // Euclidean distance is a lower bound for every safe route. Skip only
+  // candidates that provably cannot beat the current best score.
+  if(best&&c.score+Math.min(40,dist(start,c.point))*.025>=best.score)continue;
   const route=safeRoute(start,c.point);if(!route.length)continue;
   const score=c.score+Math.min(40,routeLength(start,route))*.025;
   if(!best||score<best.score)best={point:c.point,route,score};
