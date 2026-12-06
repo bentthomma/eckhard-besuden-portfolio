@@ -1,5 +1,6 @@
 // Run after build: node walk-v2/browser-smoke.mjs
 import {chromium} from 'playwright';
+import {waterView} from './walk-core.mjs';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -24,7 +25,7 @@ try{
  console.log('VISUAL_LEGACY:'+previous.jpeg.toString('base64'));console.log('VISUAL_BAKED:'+modern.jpeg.toString('base64'));
  console.log('PASS identical viewpoint graphics comparison; '+modern.actual.patches+' diffuse-light patches');
  for(const [key,room] of [['new',0],['random',0]]){await capture.locator('#home').click();await capture.locator('[data-wall="'+key+'"]').click();await capture.waitForFunction(r=>document.querySelector('#stage').dataset.motion==='idle'&&document.querySelector('#room-name').textContent.startsWith('0'+(r+1)),room);await capture.waitForTimeout(350);const shot=await capture.screenshot();await sharp(shot).toFile('v310-'+key+'.png');console.log('VISUAL_ARCHITECTURE_'+key.toUpperCase()+':'+(await sharp(shot).resize(700).jpeg({quality:72}).toBuffer()).toString('base64'))}
- await capture.locator('#home').click();await capture.locator('[data-wall="water"]').click();await capture.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle'&&Math.abs(Number(document.querySelector('#stage').dataset.x)-1.95)<.05);await capture.waitForTimeout(300);
+ await capture.locator('#home').click();await capture.locator('[data-wall="water"]').click();const waterGoal=waterView(55,1100/760).point;await capture.waitForFunction(goal=>{const d=document.querySelector('#stage').dataset;return d.motion==='idle'&&Math.hypot(Number(d.x)-goal.x,Number(d.z)-goal.z)<.05},waterGoal);await capture.waitForTimeout(300);
  const waterShot=await capture.screenshot();await sharp(waterShot).toFile('v41-waterfall.png');console.log('VISUAL_ARCHITECTURE_WATER:'+(await sharp(waterShot).resize(700).jpeg({quality:72}).toBuffer()).toString('base64'));console.log('PASS waterfall viewpoint reachable');
  // Standardized rear-room views and camera metadata for every lighting review.
  async function visualCapture(p,name){await p.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle');const screenshot=await p.screenshot();const pose=await state(p),diagnostics=await p.locator('#stage').evaluate(e=>({graphics:e.dataset.graphics,lightPatches:e.dataset.lightPatches,artPeak:e.dataset.artPeak,artBudget:e.dataset.artBudget,eyeHeight:e.dataset.eyeHeight,baseCount:e.dataset.baseCount}));await sharp(screenshot).toFile('v44-'+name.toLowerCase()+'.png');console.log('VISUAL_POSE_'+name+':'+JSON.stringify({pose,diagnostics,viewport:p.viewportSize()}));console.log('VISUAL_V44_'+name+':'+(await sharp(screenshot).resize(700).jpeg({quality:72}).toBuffer()).toString('base64'));return pose}
