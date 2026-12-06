@@ -1,0 +1,12 @@
+# Walkable Gallery — separate V2 test
+Three 10 × 10 m rooms, offset 2.6 m doorways, 3.8 m ceiling, 30 unique original paintings (10 per room). Curatorial selection is automatic and provisional. Image display preserves the original aspect ratio; wall size is illustrative, not necessarily the artwork's actual dimensions.
+
+## Experience
+Only mouse or touch: drag to look, click/tap floor to walk with wall-aware routing, click/tap a painting to approach and face it, then open full image. The bottom dock offers room map, archive, info. No joystick, no keyboard movement. No invented artwork prices. No physical reconstruction of a real Besuden gallery.
+
+## Loading
+Small 30-work manifest first; 758-work metadata fetched only on archive open. Room groups created for the active room or a visible/nearby portal; removed after short grace. Original image textures requested only when the front-facing painting bounds intersect the camera frustum and a sampled ray clears intervening walls. Maximum 3 concurrent requests, abort on sustained loss of visibility, dispose textures and room geometry after grace. No tracking or external services. Browser HTTP cache may retain previously viewed files; GPU room/texture unloading is independent. Static archive remains available when WebGL is unsupported.
+
+## Validation
+Build: npm install --ignore-scripts --no-audit --no-fund; node --check walk-v2/walk.mjs && node --test walk-v2/walk-core.test.mjs && node walk-v2/build.mjs.
+Core unit tests validate bounds, offset doorway collision, occlusion, aspect ratio, all art viewing points, randomized path routes. Build validates existing archive and unique selection. Browser/GPU performance and mobile interaction still require manual testing. This branch and Vercel project are separate from website-v2 and master. Do not merge without approval.

@@ -1,0 +1,21 @@
+import {cp,rm,readFile,writeFile,access,mkdir} from 'node:fs/promises';
+await import('../gallery-v2/build.mjs');
+const works=JSON.parse(await readFile('dist/works.json','utf8'));
+if(!Array.isArray(works)||!works.length)throw Error('No artwork archive');
+function jpegSize(b){if(b[0]!==255||b[1]!==216)return null;let p=2;while(p+3<b.length){while(b[p]===255)p++;const mark=b[p++];if(mark===217||mark===218)break;if(mark===1||(mark>=208&&mark<=215))continue;const length=b.readUInt16BE(p);if(length<2||p+length>b.length)break;if([192,193,194,195,196,197,198,199,201,202,203,205,206,207].includes(mark)&&length>=7)return {height:b.readUInt16BE(p+3),width:b.readUInt16BE(p+5)};p+=length;}return null;}
+const keyworks=[{title_de:'Seehas ultramarinblau',year:2020,path:'assets/bilder/schluesselwerke/Bild2-2020Seehasgrossultramarinblau.jpg'},{title_de:'Leningrader Variante',year:2017,path:'assets/bilder/schluesselwerke/Bild4-2017LeningraderVariante.jpg'}];
+for(const w of keyworks){const existing=works.find(x=>x.path===w.path);if(existing)Object.assign(w,existing);else{const size=jpegSize(await readFile(w.path));if(!size)throw Error('Invalid keywork '+w.path);Object.assign(w,size,{category:'schluesselwerke',category_de:'Schlüsselwerke'});}}
+const used=new Set(keyworks.map(x=>x.path)),valid=w=>w.width>0&&w.height>0&&!/(zertifikat|flanell|schirm|testbild|tragebeutel)/i.test(w.file||'');
+function pick(pool,n){const out=[];for(const w of pool){if(out.length>=n)break;if(!valid(w)||used.has(w.path))continue;used.add(w.path);out.push(w);}if(out.length!==n)throw Error('Not enough eligible artwork');return out;}
+const abstract=works.filter(w=>w.category==='abstrakt'),figurative=works.filter(w=>['seebilder','frauen','blumen','tiere','sonstige'].includes(w.category));
+const first=[...keyworks,...pick(works,8)],second=pick(abstract,10),third=pick(figurative,10);
+const rooms=[first,second,third];if(rooms.flat().length!==30||new Set(rooms.flat().map(w=>w.path)).size!==30)throw Error('Exhibition count/uniqueness failed');
+await writeFile('dist/rooms.json',JSON.stringify(rooms));
+await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
+for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
+for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs'])await cp('walk-v2/'+f,'dist/'+f);
+await mkdir('dist/vendor',{recursive:true});
+for(const f of ['three.module.min.js','three.core.min.js'])await cp('node_modules/three/build/'+f,'dist/vendor/'+f);
+await cp('node_modules/three/LICENSE','dist/vendor/THREE-LICENSE.txt');
+await access('dist/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2');
+console.log('LIVE GALLERY: '+rooms.flat().length+' selected works in '+rooms.length+' rooms; '+works.length+' archive works validated.');
