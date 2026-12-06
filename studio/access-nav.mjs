@@ -3,8 +3,8 @@ let generation=0,session=null,mount=null,opening=false;
 const button=document.getElementById('pilot-studio-link'),modal=document.getElementById('access-enrol-dialog');
 async function refreshAccess(){
  const seq=++generation;if(!button)return;
- try{const r=await fetch('/api/studio-access?op=session',{credentials:'same-origin',cache:'no-store'}),data=r.ok?await r.json():null;if(seq!==generation)return;session=data;button.hidden=!(data?.authenticated||data?.registered);button.closest('.dock-pill,.dock')?.classList.toggle('has-studio-access',!button.hidden)}
- catch{if(seq===generation){session=null;button.hidden=true;button.closest('.dock-pill,.dock')?.classList.remove('has-studio-access')}}
+ try{const r=await fetch('/api/studio-access?op=session',{credentials:'same-origin',cache:'no-store'}),data=r.ok?await r.json():null;if(seq!==generation||!r.ok)return;session=data;button.hidden=!(data?.authenticated||data?.registered);button.closest('.dock-pill,.dock')?.classList.toggle('has-studio-access',!button.hidden)}
+ catch{/* Keep the last verified display state; every protected action is checked server-side. */}
 }
 function inviteKey(){return location.hash.startsWith('#einladung=')?location.hash.slice(11):''}
 async function openEnrollment({key='',unlock=false}={}){
@@ -13,7 +13,7 @@ async function openEnrollment({key='',unlock=false}={}){
  opening=true;
  try{
   const {mountAccess}=await import('/studio/access-ui.mjs');modal.showModal();mount=mountAccess(modal.querySelector('.access-shell'),{role:'artist',linkKey:key,embedded:true,unlock,onConnected:async()=>{
-   await refreshAccess();const done=modal.querySelector('#access-gallery');if(done){done.onclick=e=>{e.preventDefault();modal.close();if(unlock&&session?.authenticated)location.assign('/atelier/')}}
+   const done=modal.querySelector('#access-gallery');if(done){done.onclick=async e=>{e.preventDefault();await refreshAccess();modal.close();if(unlock&&session?.authenticated)location.assign('/atelier/')}}await refreshAccess();
   }});
  }catch(e){console.warn('Studio login unavailable');location.assign('/einladung/'+(key?'#key='+encodeURIComponent(key):''))}finally{opening=false}
 }

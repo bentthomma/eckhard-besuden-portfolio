@@ -154,3 +154,23 @@ test('administrator enrollment isolation, remembered PIN and explicit recovery a
  assert.match(d,/appendCookies\(res,namedCookie\(ENROL_COOKIE,'',0\),namedCookie\(DEVICE_COOKIE,key,deviceAge\),cookie\(token,sessionAge\)\)/);
  assert.match(u,/accessRequest\('logout',\{role:'owner'\}\)/);
 });
+
+test('final access modal stages the two PIN inputs without weakening server verification',()=>{
+ const h=readFileSync('studio/access-invite.html','utf8'),u=readFileSync('studio/access-ui.mjs','utf8'),n=readFileSync('studio/access-nav.mjs','utf8');
+ assert.match(h,/id="device-choose" class="pin-phase"/);
+ assert.match(h,/id="device-repeat" class="pin-phase" hidden/);
+ assert.match(u,/if\(devicePhase==='choose'\)\{if\(PIN.test\(pin\)\)setDevicePhase\('repeat'\);return\}/);
+ assert.match(u,/confirmPin:\$\('device-confirm'\)\.value/);
+ assert.match(n,/done.onclick=async e=>/);
+ assert.match(u,/if\(disposed\|\|stage===id\)return/);
+ assert.match(u,/all.filter\(d=>d.invite_id===i.id\)/)
+});
+test('public gallery preserves tile identity on filter changes and retains unchanged projections',()=>{
+ const g=readFileSync('gallery-v2/gallery.js','utf8'),s=readFileSync('gallery-v2/spatial-gallery.mjs','utf8');
+ const part=g.slice(g.indexOf('function filter(){'),g.indexOf('function frameGeometry(){'));
+ assert.doesNotMatch(part,/gallery.replaceChildren/);
+ assert.match(part,/prior.get\(key\)/);
+ assert.match(part,/next.every\(\(w,i\)=>workKey\(w\)===workKey\(view\[i\]\)\)/);
+ assert.match(g,/watchArt\(im,b.dataset.key/);
+ assert.match(s,/workKey\(w\)===workKey\(works\[i\]\)/)
+});
