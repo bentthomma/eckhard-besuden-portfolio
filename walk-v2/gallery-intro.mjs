@@ -1,28 +1,74 @@
-
-import {INTRO,phaseProgress} from './intro-clock.mjs';
+// V3.9 Genesis. All visible reconstruction pixels are samples of the real
+// rendered gallery, including artwork, architecture and original display colors.
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-export function frontRadius(width,height,x,y){return Math.hypot(Math.max(x,width-x),Math.max(y,height-y))*1.12+12}
-export function revealState(elapsed){return{paper:ease(phaseProgress(INTRO.canvas,elapsed)),title:1,art:ease(clamp((elapsed-INTRO.art.start)/(INTRO.art.duration+INTRO.stagger),0,1)),curtain:1-ease(clamp((elapsed-INTRO.art.start)/230,0,1)),name:1-ease(clamp((elapsed-5200)/600,0,1)),dock:ease(phaseProgress(INTRO.dock,elapsed)),done:elapsed>=INTRO.end}}
-export function galleryIntro({stage,uniforms,request,reduced}){
- const root=document.getElementById('gallery-intro'),paper=document.getElementById('intro-paper'),title=document.getElementById('intro-title'),dark=document.getElementById('intro-title-dark'),veil=document.getElementById('intro-veil'),body=document.documentElement;
- let seen=false;try{seen=sessionStorage.getItem('besuden-v3.4-intro')==='1'}catch{}
- let active=!seen&&!reduced.matches,start=null;const events=['pointerdown','keydown','wheel','touchstart'];uniforms.enabled.value=active?1:0;
- function finish(){if(!active)return;active=false;uniforms.enabled.value=0;root.hidden=true;body.classList.remove('gallery-intro-running');body.style.removeProperty('--intro-dock');body.dataset.intro='done';try{sessionStorage.setItem('besuden-v3.4-intro','1')}catch{}for(const event of events)window.removeEventListener(event,finish,true);request()}
- function begin(now){if(!active){body.dataset.intro='done';return}if(start!==null)return;start=now;root.hidden=false;body.classList.add('gallery-intro-running');for(const event of events)window.addEventListener(event,finish,{capture:true,passive:true});frame(now);request()}
- function frame(now){if(!active||start===null)return false;const elapsed=Math.max(0,now-start),v=revealState(elapsed);if(v.done){finish();return false}const bounds=stage.getBoundingClientRect(),name=title.getBoundingClientRect(),x=name.left+name.width/2-bounds.left,y=name.top+name.height/2-bounds.top;
- const width=stage.clientWidth,height=stage.clientHeight,dpr=uniforms.dpr.value;
- uniforms.center.value.set(x*dpr,(height-y)*dpr);uniforms.radius.value=v.art*frontRadius(width,height,x,y)*dpr;uniforms.enabled.value=1;
- paper.style.clipPath='circle('+v.paper*frontRadius(width,height,x,y)+'px at '+x+'px '+y+'px)';veil.style.opacity=String(v.curtain);dark.style.clipPath='circle('+v.paper*frontRadius(width,height,x,y)+'px at 50% 50%)';title.style.opacity=String(v.name);body.style.setProperty('--intro-dock',String(v.dock));body.dataset.intro=elapsed<INTRO.art.start?'title':'art';body.dataset.introProgress=v.art.toFixed(4);return true}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});reduced.addEventListener('change',()=>{if(reduced.matches)finish()});
- return {begin,frame,finish,get active(){return active}};
+const phase=(t,a,b)=>ease((t-a)/(b-a));
+export const GENESIS_END=5400;
+export function genesisState(elapsed){
+ const t=clamp(elapsed,0,GENESIS_END);
+ return {coverage:.012+1.058*phase(t,450,3050),fine:phase(t,2900,3850),micro:phase(t,3650,4450),exact:phase(t,4300,4850),
+ title:1-phase(t,800,1880),subtitle:1-phase(t,350,900),dock:phase(t,4450,5200),top:phase(t,4750,5350),hint:phase(t,5050,5400),
+ phase:t<850?'seed':t<3050?'construct':t<4850?'resolve':t<GENESIS_END?'interface':'done',done:t>=GENESIS_END};
 }
-export function revealMaterial(material,uniforms){
- material.onBeforeCompile=shader=>{
-  shader.uniforms.besudenRevealOn=uniforms.enabled;shader.uniforms.besudenRevealOrigin=uniforms.center;shader.uniforms.besudenRevealRadius=uniforms.radius;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float besudenRevealOn;\nuniform vec2 besudenRevealOrigin;\nuniform float besudenRevealRadius;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(besudenRevealOn>0.5){vec2 d=gl_FragCoord.xy-besudenRevealOrigin;float a=atan(d.y,d.x);float r=besudenRevealRadius*(1.0+0.025*sin(3.0*a+0.7)+0.018*cos(5.0*a));if(length(d)>r)discard;}');
- };
- material.customProgramCacheKey=()=> 'besuden-title-front-v34';
- return material;
+export function galleryIntro({stage,request,reduced,onFinish=()=>{}}){
+ const root=document.getElementById('gallery-intro'),title=document.getElementById('intro-title'),subtitle=document.getElementById('genesis-caption'),body=document.documentElement;
+ let seen=false;try{seen=sessionStorage.getItem('besuden-v3.9-genesis')==='1'}catch{}
+ let active=!seen&&!reduced.matches,start=null,state=genesisState(0);
+ const events=['pointerdown','keydown','wheel','touchstart'];
+ function finish(){if(!active)return;active=false;root.hidden=true;body.classList.remove('gallery-intro-running');for(const key of ['dock','top','hint'])body.style.removeProperty('--intro-'+key);
+ body.dataset.intro='done';body.dataset.introProgress='1.0000';try{sessionStorage.setItem('besuden-v3.9-genesis','1')}catch{}for(const event of events)window.removeEventListener(event,finish,true);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motionChange);onFinish();request()}
+ function visibility(){if(document.hidden)finish()}
+ function motionChange(){if(reduced.matches)finish()}
+ function begin(now){if(!active){body.dataset.intro='done';return}if(start!==null)return;start=now;root.hidden=false;body.classList.add('gallery-intro-running');for(const event of events)window.addEventListener(event,finish,{capture:true,passive:true});document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motionChange)}
+ function frame(now){if(!active||start===null)return false;state=genesisState(now-start);if(state.done){finish();return false}
+ title.style.opacity=String(state.title);subtitle.style.opacity=String(state.subtitle);for(const key of ['dock','top','hint'])body.style.setProperty('--intro-'+key,String(state[key]));body.dataset.intro=state.phase;body.dataset.introProgress=(Math.min(1,state.coverage/1.07)).toFixed(4);return true}
+ return{begin,frame,finish,get active(){return active},get state(){return state}};
+}
+// Material reveal is no longer needed. Keep the identity wrapper for the
+// artwork crossfade/material construction API; no persistent shader overhead.
+export function revealMaterial(material){return material}
+
+// Temporary screen-space GPU pass. Copy the already color-managed default
+// framebuffer; do not apply a second tone mapping or sRGB conversion.
+// The snapshot is recaptured only when the real scene changes or resizes.
+export function createGenesisPass({T,renderer}){
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1),geometry=new T.PlaneGeometry(2,2),size=new T.Vector2();
+ let texture=null,disposed=false,captures=0;
+ const u={snapshot:{value:null},resolution:{value:new T.Vector2()},density:{value:1},coverage:{value:.012},fine:{value:0},micro:{value:0},exact:{value:0}};
+ const material=new T.ShaderMaterial({uniforms:u,toneMapped:false,depthTest:false,depthWrite:false,vertexShader:`
+ void main(){gl_Position=vec4(position.xy,0.0,1.0);}
+ `,fragmentShader:`
+ uniform sampler2D snapshot;
+ uniform vec2 resolution;
+ uniform float density,coverage,fine,micro,exact;
+ float rank(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+ vec2 centerOf(vec2 p,float cell){return clamp((floor(p/cell)+0.5)*cell,vec2(0.5),resolution-0.5);}
+ vec3 samplePixel(vec2 p,float cell){return texture2D(snapshot,centerOf(p,cell)/resolution).rgb;}
+ void main(){
+  vec2 p=gl_FragCoord.xy;float cell=max(8.0,26.0*density);vec2 index=floor(p/cell);float r=rank(index+vec2(17.0,39.0));
+  float open=smoothstep(r-0.014,r+0.085,coverage);
+  float visible=smoothstep(r-0.006,r+0.004,coverage);
+  vec2 delta=abs(mod(p,cell)-cell*0.5);
+  float radius=mix(max(0.75,density*0.7),cell*0.5+0.75,open);
+  float square=1.0-smoothstep(radius-0.5,radius+0.5,max(delta.x,delta.y));
+  vec3 coarse=samplePixel(p,cell)*visible*square;
+  vec3 result=mix(coarse,samplePixel(p,max(2.0,8.0*density)),fine);
+  result=mix(result,samplePixel(p,max(1.0,2.0*density)),micro);
+  result=mix(result,texture2D(snapshot,p/resolution).rgb,exact);
+  gl_FragColor=vec4(result,1.0);
+ }`});
+ const quad=new T.Mesh(geometry,material);quad.frustumCulled=false;scene.add(quad);
+ function draw(renderScene,state,refresh=false){
+  if(disposed)throw Error('Genesis pass disposed');
+  renderer.getDrawingBufferSize(size);const w=size.x,h=size.y;
+  if(w<1||h<1||w*h>12000000)throw Error('Genesis framebuffer outside temporary texture budget');
+  if(!texture||texture.image.width!==w||texture.image.height!==h){
+   texture?.dispose();texture=new T.FramebufferTexture(w,h);texture.colorSpace=T.NoColorSpace;texture.minFilter=T.NearestFilter;texture.magFilter=T.NearestFilter;texture.generateMipmaps=false;u.snapshot.value=texture;refresh=true;
+  }
+  if(refresh){renderScene();renderer.copyFramebufferToTexture(texture);captures++}
+  u.resolution.value.set(w,h);u.density.value=renderer.getPixelRatio();u.coverage.value=state.coverage;u.fine.value=state.fine;u.micro.value=state.micro;u.exact.value=state.exact;
+  renderer.render(scene,camera);
+ }
+ function dispose(){if(disposed)return;disposed=true;texture?.dispose();texture=null;u.snapshot.value=null;geometry.dispose();material.dispose()}
+ return{draw,dispose,get captures(){return captures}};
 }
