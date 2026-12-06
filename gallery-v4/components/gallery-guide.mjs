@@ -7,7 +7,7 @@ export const GUIDE_STEP_MS=Object.freeze({move:3600,zoom:4400,open:3500});
 export function guideWallLayout(works){
  const list=works.slice(0,12),W=1000,gap=12,tiles=[];let y=0;
  for(let i=0;i<list.length;i+=4){
-  const row=list.slice(i,i+4),ratios=row.map(w=>Math.max(.2,Math.min(5,Number(w.width)/Number(w.height)||1)));
+  const row=list.slice(i,i+4),ratios=row.map(w=>{const ratio=Number(w.width)/Number(w.height);return Number.isFinite(ratio)&&ratio>0?ratio:1;});
   const height=(W-gap*(row.length-1))/ratios.reduce((a,b)=>a+b,0);let x=0;
   row.forEach((work,j)=>{const width=height*ratios[j];tiles.push({work,x,y,width,height});x+=width+gap;});y+=height+gap;
  }
@@ -29,9 +29,9 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  const touch=matchMedia('(hover: none) and (pointer: coarse)');
  // Keep the once-only state across visual refinements: don't force another
  // modal onto people who have already dismissed the previous guide.
- const seenKey='besuden-gallery-guide-v2';let works=[],focusWork=null,timer=0,shown=false,closing=false,animation=null,disposed=false;
+ const seenKey='besuden-gallery-guide-v2';let works=[],focusWork=null,timer=0,shown=false,closing=false,animation=null,disposed=false,lastIntent=-Infinity;
  const labels={move:{de:['Ziehen oder scrollen.','Mit einem Finger wischen.'],en:['Drag or scroll.','Swipe with one finger.']},zoom:{de:['Oben links Zoom wählen. Mausrad drehen.','Zwei Finger zusammen- oder auseinanderziehen.'],en:['Select Zoom at the top left. Use the wheel.','Pinch or spread two fingers.']},open:{de:['Ein Gemälde anklicken.','Ein Gemälde antippen.'],en:['Click a painting.','Tap a painting.']}};
- function seen(){try{return localStorage.getItem(seenKey)==='1';}catch{return shown;}}
+ function seen(){if(shown)return true;try{return localStorage.getItem(seenKey)==='1';}catch{return false;}}
  function remember(){shown=true;try{localStorage.setItem(seenKey,'1');}catch{}}
  function syncCopy(){const lang=getLanguage()==='en'?'en':'de';instruction.textContent=labels[sequence.getStep()][lang][touch.matches?1:0];if(focusWork){detail.querySelector('strong').textContent=(lang==='en'&&focusWork.title_en)||focusWork.title_de||'';detail.querySelector('span').textContent=focusWork.year||'';}dialog.querySelector('.guide-demo').setAttribute('aria-label',lang==='en'?'Animated control example':'Animiertes Bedienungsbeispiel');dialog.querySelector('.guide-instructions').setAttribute('aria-label',lang==='en'?'Controls':'Bedienung');}
  function syncDevice(){dialog.dataset.device=touch.matches?'touch':'mouse';syncCopy();}
@@ -44,12 +44,12 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  function cancelSchedule(){clearTimeout(timer);timer=0;}
  function open({manual=false}={}){
   cancelSchedule();if(disposed||dialog.open||(!manual&&seen())||!canOpen())return false;
-  fillDemo();syncDevice();closing=false;onOpen?.();dialog.showModal();sequence.setVisible(!document.hidden);sequence.open(!reduced.matches);syncPlay();
+  fillDemo();syncDevice();delete dialog.dataset.staticPreview;closing=false;onOpen?.();dialog.showModal();sequence.setVisible(!document.hidden);sequence.open(!reduced.matches);syncPlay();
   if(!reduced.matches&&panel.animate)animation=panel.animate([{opacity:0,transform:'translate3d(0,12px,0)'},{opacity:1,transform:'none'}],{duration:950,easing:MOTION.ease});
   // Focus the heading for announcement, not a large primary action ring.
   dialog.querySelector('#guide-title')?.focus({preventScroll:true});return true;
  }
- function schedule(){if(disposed||timer||seen()||dialog.open)return;timer=setTimeout(()=>{timer=0;if(!document.hidden)open();},1680);}
+ function schedule(){if(disposed||timer||seen()||dialog.open||performance.now()-lastIntent<1800)return;timer=setTimeout(()=>{timer=0;if(!document.hidden)open();},1680);}
  function close(){if(!dialog.open||closing)return;closing=true;remember();sequence.close();syncPlay();const opacity=Number(getComputedStyle(panel).opacity);animation?.cancel();
   if(!reduced.matches&&panel.animate){animation=panel.animate([{opacity,transform:'none'},{opacity:0,transform:'translate3d(0,6px,0)'}],{duration:MOTION.panelExit,easing:MOTION.ease,fill:'forwards'});animation.finished.then(()=>{if(dialog.open)dialog.close();},()=>{if(dialog.open)dialog.close();});}else dialog.close();
  }
@@ -58,13 +58,13 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();},opts);
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();},opts);
  dialog.querySelector('#guide-dismiss').addEventListener('click',close,opts);dialog.querySelector('#guide-close').addEventListener('click',close,opts);
- play.addEventListener('click',()=>{sequence.setPlaying(!sequence.isPlaying());syncPlay();},opts);
- steps.forEach((button,index)=>button.addEventListener('click',()=>{if(button.dataset.guideStep!==sequence.getStep())sequence.select(index);},opts));
+ play.addEventListener('click',()=>{const resume=!sequence.isPlaying();if(resume&&dialog.dataset.staticPreview){delete dialog.dataset.staticPreview;sequence.select(GUIDE_STEPS.indexOf(sequence.getStep()));}sequence.setPlaying(resume);syncPlay();},opts);
+ steps.forEach((button,index)=>button.addEventListener('click',()=>{if(button.dataset.guideStep===sequence.getStep())return;if(!sequence.isPlaying())dialog.dataset.staticPreview='true';else delete dialog.dataset.staticPreview;sequence.select(index);},opts));
  document.addEventListener('visibilitychange',()=>sequence.setVisible(!document.hidden),opts);
  // A visitor who has already begun exploring is not interrupted by the
  // delayed tutorial. It remains reachable from the help control.
- for(const type of ['pointerdown','wheel','keydown'])window.addEventListener(type,e=>{if(timer&&!dialog.open&&!e.target.closest?.('#language'))cancelSchedule();},{capture:true,passive:true,signal:events.signal});
+ for(const type of ['pointerdown','wheel','keydown'])window.addEventListener(type,e=>{if(!dialog.open&&!e.target?.closest?.('#language')){lastIntent=performance.now();if(timer)cancelSchedule();}},{capture:true,passive:true,signal:events.signal});
  touch.addEventListener?.('change',syncDevice,opts);reduced.addEventListener?.('change',e=>{if(e.matches)sequence.setPlaying(false);syncPlay();},opts);
  syncDevice();syncPlay();
- return {open,close,schedule,setWorks(list){works=list;},setLanguage(){syncCopy();syncPlay();},dispose(){disposed=true;cancelSchedule();sequence.close();if(dialog.open)dialog.close();events.abort();animation?.cancel();}};
+ return {open,close,schedule,setWorks(list){works=list;},setLanguage(){syncCopy();syncPlay();},dispose(){if(disposed)return;disposed=true;cancelSchedule();sequence.close();const wasOpen=dialog.open;events.abort();animation?.cancel();if(wasOpen){dialog.close();onClose?.();}}};
 }

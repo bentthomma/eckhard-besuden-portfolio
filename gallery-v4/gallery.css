@@ -410,13 +410,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
  #gallery-guide .guide-heading{margin-bottom:8px}
  #gallery-guide h2{font-size:29px}
  #gallery-guide .guide-layout{grid-template-columns:minmax(0,1fr) minmax(190px,.9fr);gap:12px}
- #gallery-guide .guide-demo{width:100%;max-width:320px;aspect-ratio:1.6}
+ #gallery-guide .guide-demo{width:100%;max-width:min(280px,calc((100dvh - 215px)*1.6));aspect-ratio:1.6;justify-self:center}
  #gallery-guide .guide-instructions{grid-template-columns:1fr;gap:2px}
  #gallery-guide .guide-step{flex-direction:row;justify-content:flex-start;min-height:48px;padding:6px 8px;text-align:left}
  #gallery-guide .guide-step-copy>span{display:block;font-size:12px}
  #gallery-guide .guide-instruction{display:none}
- #gallery-guide .guide-footer{margin-top:8px;padding-top:4px}
+ #gallery-guide .guide-footer{margin-top:6px;padding-top:2px}
 }
+/* A manually selected paused scene shows its useful representative pose.
+   Ordinary pause/resume still retains the current animation frame. */
+#gallery-guide[data-static-preview=true] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-demo-detail,.guide-demo-ring,.guide-icon svg){animation:none!important}
+#gallery-guide[data-static-preview=true][data-step=zoom] .guide-demo-art{transform:translate(-50%,-50%) scale(1.3)}
+#gallery-guide[data-static-preview=true][data-step=open] .guide-demo-detail{opacity:1}
+#gallery-guide[data-static-preview=true][data-step=open] :is(.guide-demo-cursor,.guide-demo-touch){opacity:0}
 @media(prefers-reduced-motion:reduce){
  #gallery-guide[open] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-demo-detail,.guide-demo-ring,.guide-icon svg),#gallery-guide::backdrop{animation:none!important}
  #gallery-guide[data-step=zoom] .guide-demo-art{transform:translate(-50%,-50%) scale(1.3)}
