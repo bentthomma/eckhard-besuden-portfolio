@@ -1,5 +1,50 @@
 // Deterministic, local-only catalog projection. Do not expose as a production API.
 export const categories={abstrakt:"Abstrakt",blumen:"Blumen",frauen:"Frauen",seebilder:"Seebilder",sonstige:"Sonstige",tiere:"Tiere",schluesselwerke:"Schlüsselwerke"};
+
+// Stable category identities: display names and merge redirects are independent
+// of artwork IDs, source paths, room slots and published/draft versions.
+const own=(o,k)=>Object.hasOwn(o||{},k);
+const normalizedName=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
+const validCategoryId=id=>typeof id==='string'&&/^(?:[a-z][a-z0-9_-]{0,95})$/.test(id)&&!['constructor','prototype','__proto__'].includes(id);
+export function categoryRegistry(state={}){
+ const registry=Object.assign(Object.create(null),categories);
+ for(const [id,label] of Object.entries(state.categoryNames||{}))if(validCategoryId(id)&&typeof label==='string'&&label.trim())registry[id]=label;
+ for(const id of Object.keys(state.categoryRedirects||{}))delete registry[id];
+ return registry;
+}
+export function resolveCategory(state,id){
+ if(!validCategoryId(id))return '';
+ const seen=new Set(),redirects=state.categoryRedirects||{};
+ while(own(redirects,id)){if(seen.has(id))return '';seen.add(id);id=redirects[id];if(!validCategoryId(id))return ''}
+ return own(categoryRegistry(state),id)?id:'';
+}
+function categoryWork(state,w){
+ if(!w)return w;
+ const id=resolveCategory(state,w.category);
+ if(!id)return w;
+ const label=categoryRegistry(state)[id],changed=id!==w.category||own(state.categoryNames,id);
+ return {...w,category:id,category_de:label,...(changed?{category_en:''}:{})};
+}
+function categoryChange(state,action){
+ if(action.expectedCategoryRevision!==undefined&&action.expectedCategoryRevision!==(state.categoryRevision||0))throw Error('Die Kategorien wurden in einem anderen Fenster geändert. Bitte erneut prüfen.');
+ const registry=categoryRegistry(state),names={...state.categoryNames},redirects={...state.categoryRedirects};
+ const id=action.id;
+ if(action.type==='categoryAdd'||action.type==='categoryRename'){
+  const name=String(action.name??'').normalize('NFKC').trim().replace(/\s+/g,' ');
+  if(!name||name.length>64||/[\p{Cc}\p{Cf}]/u.test(name))throw Error('Bitte einen Namen mit 1–64 Zeichen eingeben.');
+  if(Object.entries(registry).some(([key,v])=>key!==id&&normalizedName(v)===normalizedName(name)))throw Error('Diese Kategorie existiert bereits.');
+  if(action.type==='categoryAdd'){
+   if(!validCategoryId(id)||!id.startsWith('cat-')||own(registry,id)||own(redirects,id)||own(names,id))throw Error('Ungültige neue Kategorie.');
+  }else if(!own(registry,id))throw Error('Kategorie nicht gefunden.');
+  names[id]=name;
+ }else if(action.type==='categoryMerge'){
+  const target=action.target;
+  if(id==='sonstige'||!own(registry,id)||!own(registry,target)||id===target)throw Error('Bitte eine andere Zielkategorie wählen. Die Standardkategorie bleibt erhalten.');
+  redirects[id]=target;
+ }else throw Error('Unbekannte Kategorieaktion.');
+ return {...state,categoryNames:names,categoryRedirects:redirects,categoryRevision:(state.categoryRevision||0)+1,revision:(state.revision||0)+1};
+}
+
 export const idOf=w=>w._studioId||w.path;
 export const emptyState=()=>({version:1,revision:0,items:{},placements:null,events:{},history:[]});
 export function unionCatalog(works,rooms){
@@ -8,8 +53,8 @@ export function unionCatalog(works,rooms){
  return [...map.values()];
 }
 export function entry(state,base,id){
- const r=state.items[id];if(r)return r;
- const w=base.find(w=>idOf(w)===id);return w?{published:w,draft:null,hidden:false,ig:null,updated:0}:null;
+ const r=state.items[id];if(r)return {...r,published:categoryWork(state,r.published),draft:categoryWork(state,r.draft)};
+ const w=base.find(w=>idOf(w)===id);return w?{published:categoryWork(state,w),draft:null,hidden:false,ig:null,updated:0}:null;
 }
 export function catalog(state,base){
  const ids=new Set([...base.map(idOf),...Object.keys(state.items)]);
@@ -35,9 +80,15 @@ export function setPlacement(state,rooms,id,slot){
  return placements;
 }
 export function change(state,base,rooms,action){
+ if(["categoryAdd","categoryRename","categoryMerge"].includes(action.type))return categoryChange(state,action);
  const next={...state,items:{...state.items},events:{...state.events},history:[...state.history],revision:state.revision+1};
  const now=action.now??Date.now(),id=action.id;
  function log(label,detail=""){next.history.unshift({id,label,detail,at:now});next.history=next.history.slice(0,200)}
+ if(action.type==="cancelEvent"||action.type==="restoreEvent"){
+  const e=eventsFor(state).find(e=>e.id===id);if(!e)throw Error("Ausstellung nicht gefunden.");
+  const cancelled=action.type==="cancelEvent";if(Boolean(e.cancelled)===cancelled)return state;
+  next.events[id]={...e,cancelled};log(cancelled?"Ausstellung abgesagt":"Absage zurückgenommen",e.title);return next;
+ }
  if(action.type==="saveEvent"){
   const e=action.event;
   if(!e||!e.title?.trim()||!e.venue?.trim()||!validDate(e.startDate)||!validDate(e.endDate)||e.endDate<e.startDate)throw Error("Bitte Titel, Ort und einen gültigen Zeitraum eingeben.");
@@ -51,12 +102,12 @@ export function change(state,base,rooms,action){
  if(action.type==="draft"){
   const d=action.data;
   if(!d||idOf(d)!==id)throw Error("Ungültiges Werk.");
-  next.items[id]={...old,published:old?.published||null,draft:{...d},hidden:old?.hidden??false,ig:old?.ig||null,updated:now};return next;
+  next.items[id]={...old,published:old?.published||null,draft:categoryWork(state,{...d}),hidden:old?.hidden??false,ig:old?.ig||null,updated:now};return next;
  }
  if(!old)throw Error("Werk nicht gefunden.");
  if(action.type==="publish"){
   const d=old.draft||old.published;
-  if(!d||!d.title_de?.trim()||!Object.hasOwn(categories,d.category)||!(d.width>0&&d.height>0)||(!d.path&&!d.imageBlob))throw Error("Bitte Bild, Titel und Kategorie prüfen.");
+  if(!d||!d.title_de?.trim()||!resolveCategory(state,d.category)||!(d.width>0&&d.height>0)||(!d.path&&!d.imageBlob))throw Error("Bitte Bild, Titel und Kategorie prüfen.");
   if(!action.website&&!action.instagram)throw Error("Bitte einen Veröffentlichungsort auswählen.");
   if(action.instagram&&old.ig?.state==="simulated"&&!action.repost)throw Error("Dieser Testbeitrag wurde bereits erstellt. Erneute Veröffentlichung separat bestätigen.");
   let current={...old,updated:now};
@@ -78,7 +129,7 @@ export function captionFor(w){return [w.title_de,w.year,w.technique_de,w.dimensi
 export function dateRange(e){const f=x=>x.split("-").reverse().join(".");return f(e.startDate)+(e.startDate===e.endDate?"":" – "+f(e.endDate))}
 
 // Quick capture only: deliberately neutral defaults, never generated facts.
-export function quickWorkDefaults(w){return {...w,title_de:w.title_de?.trim()||"Ohne Titel",category:Object.hasOwn(categories,w.category)?w.category:"sonstige",year:w.year??null}}
+export function quickWorkDefaults(w,state={}){return {...w,title_de:w.title_de?.trim()||"Ohne Titel",category:resolveCategory(state,w.category)||"sonstige",year:w.year??null}}
 export function quickChannelDefaults(record){return {web:true,ig:!record?.published&&!record?.ig}}
 export function quickPublicationLabel(web,ig){return web&&ig?"Website & Instagram testen":web?"Auf Website testen":ig?"Instagram-Test erstellen":"Kanäle auswählen"}
 
@@ -97,4 +148,11 @@ export function acceptSourceRows(state,base,rooms,keys,{historicalOnly=false,tod
   next=change(next,base,rooms,{type:'saveEvent',id:'source-'+r.sourceKey,event:{title:r.title,venue:r.venue,startDate:r.startDate,endDate:r.endDate,visible:true,cancelled:false,source:r.source,sourceKey:r.sourceKey,sourceDescription:r.description}});
  }
  return next;
+}
+
+export function calendarEvents(state){
+ return eventsFor(state).filter(e=>validDate(e.startDate)&&validDate(e.endDate)&&e.endDate>=e.startDate).map(e=>{
+  const end=new Date(e.endDate+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+1);
+  return {id:e.id,title:e.title==="Ausstellung"?e.venue:e.title+" · "+e.venue,start:e.startDate,end:end.toISOString().slice(0,10),allDay:true,classNames:[e.cancelled?"event-cancelled":e.visible?"event-confirmed":"event-private"],extendedProps:{cancelled:Boolean(e.cancelled),visible:Boolean(e.visible)}};
+ });
 }
