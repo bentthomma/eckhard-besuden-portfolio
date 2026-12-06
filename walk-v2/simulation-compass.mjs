@@ -1,4 +1,4 @@
-import {ENTRANCE,center,cameraYaw,wrapAngle,safeRoute,routeLength,dist,segmentClear,alongRoute} from './walk-core.mjs';
+import {ENTRANCE,center,cameraYaw,wrapAngle,safeRoute,routeLength,dist,segmentClear,alongRoute,lineOfSight,walkable,ATRIUM,EYE_HEIGHT} from './walk-core.mjs';
 import {wallOverview,exhibitSlot,SEARCH_ROOM,SEARCH_SLOT} from './wall-model.mjs';
 
 export const DESTINATIONS=Object.freeze([
@@ -16,6 +16,44 @@ export function destinationPoint(id,fov=55,aspect=1.6){
   if(id==='collection')return center(1);
   if(id==='search'){const s=exhibitSlot(SEARCH_ROOM,SEARCH_SLOT);return{x:s.x+s.nx*3,z:s.z+s.nz*3}}
   return ENTRANCE;
+}
+// The physical subject is independent of the viewing-point preset. The
+// integrator owns destinationPoint() and may retain its shared view adapter.
+export function destinationSubject(id){
+  if(id==='random')return exhibitSlot(0,3);
+  if(id==='new')return exhibitSlot(0,1);
+  if(id==='search')return exhibitSlot(SEARCH_ROOM,SEARCH_SLOT);
+  if(id==='water'){const p=ATRIUM.pool;return{x:p.x+p.w/2-.20,z:p.z,y:2.25}}
+  return null;
+}
+const finiteXZ=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
+export function subjectInView(position,yaw,fov,aspect,subject,pitch=0){
+  if(!finiteXZ(position)||!finiteXZ(subject)||!Number.isFinite(subject.y))return false;
+  if(!lineOfSight(position,subject))return false;
+  const dx=subject.x-position.x,dz=subject.z-position.z;
+  if(Number.isFinite(subject.nx)&&Number.isFinite(subject.nz)&&
+    -(dx*subject.nx+dz*subject.nz)<=.10)return false;
+  const dy=subject.y-(Number.isFinite(position.y)?position.y:EYE_HEIGHT);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const forward=dx*sy-dz*cy,depth=forward*cp+dy*sp;
+  const v=Math.tan(fov*Math.PI/360),h=v*aspect;
+  return depth>.10&&v>0&&h>0&&Math.abs(dx*cy+dz*sy)<=depth*h*.94&&
+    Math.abs(dy*cp-forward*sp)<=depth*v*.94;
+}
+// A route diamond always means the next walkable segment. A frame is the
+// physical exhibit, not the viewpoint. Neither changes the measured route.
+export function guidanceCue(position,yaw,fov,aspect,guide,subject,context={},wasExhibit=false){
+  if(!guide)return{mode:'unavailable',angle:null,routeBearing:null};
+  const arrived=guide.distance<.45;
+  const routeBearing=guide.distance>.02?bearing(position,yaw,guide.next):null;
+  const eye=finiteXZ(context.viewPosition)?context.viewPosition:position;
+  const visible=subjectInView(eye,yaw,fov,aspect,subject,Number.isFinite(context.pitch)?context.pitch:0);
+  const near=guide.distance<=(wasExhibit?3:2.5);
+  if(visible&&(arrived||(near&&Math.abs(routeBearing)>=(wasExhibit?45:60)))){
+    return{mode:'exhibit',angle:bearing(eye,yaw,subject),routeBearing};
+  }
+  if(arrived)return{mode:'arrival',angle:0,routeBearing};
+  return{mode:'route',angle:routeBearing,routeBearing};
 }
 export function bearing(position,yaw,point){return wrapAngle(cameraYaw(position,point)-yaw)*180/Math.PI}
 export function compassProjection(angle){return 50+Math.max(-95,Math.min(95,angle))*94/190}
@@ -87,7 +125,7 @@ export function mountCompass(root,{navigate,request=()=>{}}){
   const doc=root.ownerDocument,marks=root.querySelector('#compass-marks'),
     readout=root.querySelector('#compass-target'),heading=root.querySelector('#compass-heading'),
     buttons=new Map(),metrics=new Map();
-  let active='random',cache=new Map(),lastF=0,lastA=0,lastWidth=-1,metricsDirty=true,clearanceDirty=true,rearSide=0;
+  let active='random',cache=new Map(),lastF=0,lastA=0,lastWidth=-1,metricsDirty=true,clearanceDirty=true,rearSide=0,previousMode='route';
   const header=root.parentElement,brand=header?.querySelector('.brand'),help=header?.querySelector('#help');
   const view=doc.defaultView;
   const invalidate=()=>{clearanceDirty=true;metricsDirty=true;request()};
@@ -97,7 +135,7 @@ export function mountCompass(root,{navigate,request=()=>{}}){
   }
   view?.addEventListener('resize',invalidate);
 
-  function select(id){if(DESTINATIONS.some(d=>d.id===id)){if(id!==active)rearSide=0;active=id;request()}}
+  function select(id){if(DESTINATIONS.some(d=>d.id===id)){if(id!==active){rearSide=0;previousMode='route'}active=id;request()}}
   function cycle(offset){
     const index=DESTINATIONS.findIndex(d=>d.id===active);
     select(DESTINATIONS[(index+offset+DESTINATIONS.length)%DESTINATIONS.length].id);
@@ -134,13 +172,22 @@ export function mountCompass(root,{navigate,request=()=>{}}){
 
   function measure(width){
     if(width===lastWidth&&!metricsDirty)return;
-    const hidden=[];
-    for(const b of buttons.values()){if(b.hidden){hidden.push(b);b.hidden=false}}
+    const restore=[];
+    for(const b of buttons.values()){
+      restore.push([b,b.hidden,b.dataset.active]);
+      b.hidden=false;b.dataset.active='false';
+    }
     for(const [id,b] of buttons)metrics.set(id,b.getBoundingClientRect().width||44);
-    for(const b of hidden)b.hidden=true;
+    for(const [b,hidden,active] of restore){
+      b.hidden=hidden;
+      if(active===undefined)delete b.dataset.active;else b.dataset.active=active;
+    }
     lastWidth=width;metricsDirty=false;
   }
-  function update(position,yaw,fov,aspect,now){
+  // Optional sixth argument: {pitch, viewPosition:{x,y,z},
+  // target:{id,point:{x,z},subject:{x,y,z,nx?,nz?}}}. Use the consumer's
+  // resolved dynamic viewpoint (e.g. Search Wall) without changing navigate().
+  function update(position,yaw,fov,aspect,now,context={}){
     // Genesis disables keyboard as well as pointer navigation while it builds.
     const initializing=doc.documentElement.classList.contains('gallery-intro-running');
     if(root.inert!==initializing)root.inert=initializing;
@@ -157,18 +204,26 @@ export function mountCompass(root,{navigate,request=()=>{}}){
     root.style.setProperty('--heading-offset',offset+'px');
     const positions=DESTINATIONS.map(d=>{
       let c=cache.get(d.id);
-      if(!c||optics||routeStale(position,c)){
-        const point=destinationPoint(d.id,fov,aspect);
-        c={point,origin:{...position},route:safeRoute(position,point)};
+      const target=context.target?.id===d.id&&finiteXZ(context.target.point)&&walkable(context.target.point)?context.target:null;
+      // Resolve expensive shared camera presets only when optics/override change,
+      // not every 20 cm of walking. Replan the route independently.
+      const changed=!c||optics||!!target!==c.overridden||
+        (target&&dist(target.point,c.point)>.001);
+      if(changed){
+        const point=target?{...target.point}:destinationPoint(d.id,fov,aspect);
+        c={point,overridden:!!target,origin:{...position},route:safeRoute(position,point)};
         cache.set(d.id,c);
+      }else if(routeStale(position,c)){
+        c.origin={...position};c.route=safeRoute(position,c.point);
       }
-      const g=guideAlong(position,c.route);
-      const rawAngle=g?(g.distance<.45?0:bearing(position,yaw,g.next)):null;
-      const selected=d.id===active;
-      const rear=selected?rearBearing(rawAngle,rearSide):{angle:rawAngle};
-      if(selected)rearSide=rear.side;
-      const angle=rear.angle,b=buttons.get(d.id);
-      return{d,g,angle,rawAngle,id:d.id,width:metrics.get(d.id)||44,selected,
+      const g=guideAlong(position,c.route),selected=d.id===active;
+      const subject=target?.subject||destinationSubject(d.id);
+      const cue=guidanceCue(position,yaw,fov,aspect,g,selected?subject:null,context,selected&&previousMode==='exhibit');
+      const rear=selected&&cue.mode==='route'?rearBearing(cue.angle,rearSide):{angle:cue.angle,side:0};
+      if(selected){rearSide=rear.side;previousMode=cue.mode}
+      const b=buttons.get(d.id);
+      return{d,g,angle:rear.angle,rawAngle:cue.routeBearing,mode:cue.mode,id:d.id,
+        width:selected?44:metrics.get(d.id)||44,selected,
         focused:doc.activeElement===b,wasVisible:!b.hidden};
     });
     const packed=layoutMarks(positions,width);
@@ -181,19 +236,26 @@ export function mountCompass(root,{navigate,request=()=>{}}){
         b.animate?.([{opacity:0},{opacity:1}],{duration:130,easing:'ease-out'});
       }
       b.style.left=p.x+'px';b.style.setProperty('--pin-offset',p.pinOffset+'px');
-      b.dataset.edge=p.edge;b.dataset.active=String(m.selected);
+      b.dataset.edge=p.edge;b.dataset.active=String(m.selected);b.dataset.mode=m.mode;
       b.setAttribute('aria-pressed',String(m.selected));
-      b.title=m.d.label+(m.g?' · '+Math.ceil(m.g.distance)+' m':' · Kein Laufweg');
+      b.title=m.d.label+(m.mode==='exhibit'?' · Werkrichtung':'')+
+        (m.g?' · '+Math.ceil(m.g.distance)+' m zum Blickpunkt':' · Kein Laufweg');
     }
-    const {d,g,angle,rawAngle}=positions.find(m=>m.id===active);
+
+    const {d,g,angle,rawAngle,mode}=positions.find(m=>m.id===active);
     const distance=g?.distance;
-    const cue=angle===null?'':Math.abs(angle)>170?(angle<0?'↶ ':'↷ '):angle<=-95?'← ':angle>=95?'→ ':'';
-    const label=cue+
-      d.label+' · '+(distance===undefined?'Kein Laufweg':distance<.45?'Hier':Math.ceil(distance)+' m');
+    const cue=mode!=='route'||angle===null?'':Math.abs(angle)>170?(angle<0?'↶ ':'↷ '):angle<=-95?'← ':angle>=95?'→ ':'';
+    const status=distance===undefined?'Kein Laufweg':distance<.45?'Hier':
+      (mode==='exhibit'?'Blickpunkt ':'')+Math.ceil(distance)+' m';
+    const label=cue+d.label+' · '+status;
     if(readout.textContent!==label)readout.textContent=label;
-    readout.setAttribute('aria-label',label+' – Zu '+d.label+' gehen');
+    const explanation=mode==='exhibit'?' · Rahmen markiert die Werkrichtung. Entfernung zum vorgesehenen Blickpunkt.':'';
+    readout.setAttribute('aria-label',label+explanation+' – Zu '+d.label+' gehen');
+    readout.title=label+explanation;
     root.dataset.target=active;
     root.dataset.bearing=rawAngle===null?'':rawAngle.toFixed(2);
+    root.dataset.displayBearing=angle===null?'':angle.toFixed(2);
+    root.dataset.guideMode=mode;
     root.dataset.distance=distance===undefined?'':distance.toFixed(2);
   }
   return{update,select,get active(){return active}};

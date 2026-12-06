@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass,compassScale,rearBearing} from './simulation-compass.mjs';
-import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute} from './walk-core.mjs';
+import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass,compassScale,rearBearing,destinationSubject,subjectInView,guidanceCue} from './simulation-compass.mjs';
+import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute,cameraYaw} from './walk-core.mjs';
 
 test('all six targets retain safe, actual rounded walking distances at desktop and mobile optics',()=>{
   assert.deepEqual(DESTINATIONS.map(d=>d.id),['center','random','new','water','collection','search']);
@@ -165,8 +165,8 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         const {mountCompass}=await import('/simulation-compass.mjs');
         const root=document.querySelector('#simulation-compass');
         await document.fonts.ready;
-        const state={yaw:0,navigations:[]};
-        const update=()=>compass.update({x:0,z:8.55},state.yaw,55,innerWidth/innerHeight,performance.now());
+        const state={yaw:0,navigations:[],position:{x:0,z:8.55},context:{}};
+        const update=()=>compass.update(state.position,state.yaw,55,innerWidth/innerHeight,performance.now(),state.context);
         const compass=mountCompass(root,{navigate:id=>state.navigations.push(id),request:()=>update()});
         window.compassFixture={state,update};
         update();
@@ -242,6 +242,25 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       }
       await page.evaluate(()=>{document.activeElement?.blur();window.compassFixture.state.yaw=0;window.compassFixture.update()});
       console.log('VISUAL_COMPASS_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+      await page.evaluate(async()=>{
+        const {destinationSubject}=await import('/simulation-compass.mjs');
+        const {cameraYaw}=await import('/walk-core.mjs');
+        const fixture=window.compassFixture,subject=destinationSubject('random');
+        fixture.state.position={x:.4,z:6.2};
+        fixture.state.yaw=cameraYaw(fixture.state.position,subject);
+        fixture.state.context={pitch:0,target:{id:'random',point:{x:.4,z:7.1},subject}};
+        fixture.update();
+      });
+      assert.equal(await hud.getAttribute('data-guide-mode'),'exhibit');
+      assert(Math.abs(Number(await hud.getAttribute('data-bearing')))>150);
+      assert(Math.abs(Number(await hud.getAttribute('data-display-bearing')))<.01);
+      assert(Math.abs(Number(await hud.getAttribute('data-distance'))-.9)<.01);
+      assert.equal(await hud.locator('#compass-target').textContent(),'Random · Blickpunkt 1 m');
+      assert.equal(await hud.locator('[data-destination="random"] span').isVisible(),false);
+      console.log('VISUAL_COMPASS_EXHIBIT_'+width+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+      await page.evaluate(()=>{const f=window.compassFixture;f.state.yaw+=Math.PI;f.update()});
+      assert.equal(await hud.getAttribute('data-guide-mode'),'route');
+      await page.evaluate(()=>{const f=window.compassFixture;f.state.position={x:0,z:8.55};f.state.context={};f.state.yaw=0;f.update()});
       if(width===1100){
         // Resize the same mounted HUD instead of relying on clean page loads.
         await page.setViewportSize({width:360,height:620});
@@ -254,4 +273,25 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
     }finally{await page.close()}
   }
   assert.deepEqual(errors,[]);
+});
+
+test('near an exhibit, frame the actual subject instead of a viewpoint behind the visitor',()=>{
+  const p={x:.4,z:6.2},subject=destinationSubject('random'),yaw=cameraYaw(p,subject);
+  const goal={x:.4,z:7.1},g=guideRoute(p,goal);
+  assert(g&&g.distance>.45&&g.distance<2.5);
+  assert(subjectInView(p,yaw,67,.5,subject));
+  const cue=guidanceCue(p,yaw,67,.5,g,subject);
+  assert.equal(cue.mode,'exhibit');
+  assert(Math.abs(cue.angle)<1e-6);
+  assert(Math.abs(cue.routeBearing)>150);
+  assert.equal(g.distance,routeLength(p,g.route));
+  assert.equal(guidanceCue(p,yaw+Math.PI,67,.5,g,subject).mode,'route');
+  assert.equal(guidanceCue(p,yaw,67,.5,g,subject,{pitch:1.2}).mode,'route');
+  assert.equal(guidanceCue(p,yaw,67,.5,g,{...subject,nz:-1}).mode,'route');
+  const behindWall={x:0,z:-.6,y:1.8};
+  assert(!subjectInView(p,cameraYaw(p,behindWall),67,.5,behindWall));
+  const arrived=guideRoute(p,p);
+  assert.equal(guidanceCue(p,yaw,67,.5,arrived,subject).mode,'exhibit');
+  assert.equal(guidanceCue(p,yaw+Math.PI,67,.5,arrived,subject).mode,'arrival');
+  assert.equal(guidanceCue(p,yaw,67,.5,null,subject).mode,'unavailable');
 });
