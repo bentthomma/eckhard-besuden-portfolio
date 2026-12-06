@@ -47,7 +47,7 @@ function browserFixture(){
    'document.querySelector("#look-mode").addEventListener("click",e=>{const on=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.textContent="Trackpad-Modus: "+(on?"an":"aus")});'+
    'show(true);</script></body></html>';
 }
-test('Chromium: actual guide cascade is stable, reachable and reusable at twelve viewport sizes',{timeout:90000},async t=>{
+test('Chromium: actual guide cascade is stable, reachable and reusable at thirteen input/viewport combinations',{timeout:90000},async t=>{
  const {chromium}=await import('playwright').catch(()=>({}));
  if(!chromium||!existsSync(chromium.executablePath())){
    if(process.env.CI) assert.fail('CI must install Playwright Chromium before guide acceptance');
@@ -56,7 +56,7 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at twelve
  const fixture=browserFixture(),browser=await chromium.launch({headless:true});
  try{
    for(const [touch,sizes] of [
-     [false,[[1440,900],[1100,760],[800,600],[680,480],[320,480]]],
+     [false,[[1440,900],[1100,760],[800,600],[680,480],[320,480],[568,320]]],
      [true,[[320,568],[375,667],[390,844],[412,824],[430,932],[844,390],[568,320]]]
    ]){
      const context=await browser.newContext({viewport:{width:1100,height:760},isMobile:touch,hasTouch:touch,deviceScaleFactor:1,reducedMotion:'reduce'});
@@ -72,6 +72,7 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at twelve
            await page.locator('[data-guide-step="'+i+'"]').click();
            assert.equal(await page.locator('[data-guide-chapter]:not([hidden])').count(),1,label);
            assert.equal(await page.locator('[aria-current="step"]').count(),1,label);
+           assert.equal(await page.locator('[data-guide-step][tabindex="0"]').count(),1,label);
            const m=await page.evaluate(()=>{
              const root=document.querySelector('#guide'),chapter=root.querySelector('[data-guide-chapter]:not([hidden])');
              const g=root.getBoundingClientRect(),cta=root.querySelector('#start').getBoundingClientRect(),v=chapter.querySelector('.guide-diagram').getBoundingClientRect(),copy=chapter.querySelector('.guide-copy').getBoundingClientRect();
@@ -91,6 +92,11 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at twelve
          await page.locator('[data-guide-step="3"]').focus();await page.keyboard.press('Home');
          assert.equal(await page.locator('#guide').getAttribute('data-chapter'),'look');
          await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#guide').getAttribute('data-chapter'),'move');
+         await page.keyboard.press('End');
+         assert.equal(await page.locator('[data-guide-next]').textContent(),'Fertig');
+         await page.locator('[data-guide-next]').click();
+         assert(await page.locator('#guide').isHidden());
+         await page.locator('#help').click();
          await page.keyboard.press('Escape');assert(await page.locator('#guide').isHidden());
          assert.equal(await page.evaluate(()=>document.activeElement.id),'help');
          assert.equal(await page.locator('#guide').evaluate(e=>e.getAnimations({subtree:true}).length),0);
@@ -107,7 +113,15 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at twelve
    try{
      const page=await context.newPage();await page.setContent(fixture);
      await page.waitForFunction(()=>document.querySelector('#guide').dataset.open==='true');
-     await page.locator('#guide').evaluate(e=>{for(const a of e.getAnimations({subtree:true}))a.finish()});
+     for(const [ms,lock,cursor] of [[0,0,1],[1600,1,0],[3700,0,1]]){
+       const phase=await page.locator('#guide').evaluate((e,ms)=>{
+         for(const a of e.getAnimations({subtree:true})){a.pause();const duration=a.effect.getTiming().duration;a.currentTime=duration===4000?ms:duration}
+         return ['.guide-look-lock','.guide-look-cursor'].map(s=>Number(getComputedStyle(e.querySelector(s)).opacity));
+       },ms);
+       assert.deepEqual(phase,[lock,cursor],'hold/release demonstration phase '+ms);
+       const shot=await page.locator('#guide').screenshot({type:'jpeg',quality:82});
+       console.log('VISUAL_GUIDE_MOUSE_'+ms+':'+shot.toString('base64'));
+     }
      await page.locator('[data-guide-replay]').click();
      assert(await page.locator('#guide').evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.playState==='running')));
      await page.locator('#guide-dismiss').click();
@@ -116,4 +130,16 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at twelve
    const forced=await browser.newContext({viewport:{width:390,height:844},forcedColors:'active',reducedMotion:'reduce'});
    try{const page=await forced.newPage();await page.setContent(fixture);await page.waitForFunction(()=>document.querySelector('#guide').dataset.open==='true');assert(await page.locator('#start').isVisible());assert.equal(await page.locator('#guide').evaluate(e=>e.getAnimations({subtree:true}).length),0)}finally{await forced.close()}
  }finally{await browser.close()}
+});
+
+test('round four tutorial describes automatic look, release, alternatives and bounded fallback',()=>{
+ assert.match(html,/WASD halten:<\/strong> gehen und automatisch mit der Maus umsehen/);
+ assert.match(html,/Alle loslassen: Zeiger zurück/);
+ assert.match(html,/rechte Maustaste ziehen oder <kbd>M<\/kbd> für freie Maus/);
+ assert.match(html,/<kbd>Esc<\/kbd> stoppt/);
+ assert.match(html,/Ohne Mausfreigabe: nur verfügbarer Zeigerweg/);
+ assert.match(html,/Loslassen, dann Boden anklicken/);
+ assert.match(html,/Zweimal tippen: schneller gehen/);
+ for(const name of GUIDE_CHAPTERS)assert.match(html,new RegExp('aria-controls="guide-chapter-'+name+'"'));
+ assert.match(css,/guide-v44-auto-pan/);assert.match(css,/guide-v44-release/);
 });
