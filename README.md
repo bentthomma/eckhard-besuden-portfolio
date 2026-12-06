@@ -13,3 +13,5 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 - Weitere Rechentests: node --test gallery-v4/gallery-core.test.mjs gallery-v4/world.test.mjs
 
 - Neuer isolierter Motion-Entwurf: `/?motion=canvas` (im Komponenten-Lab). Die gewählte Wortmarken-Referenz ist eine vorläufige Grafik, nicht die finale Vektordatei. Regulärer V4-Einstieg bleibt unverändert.
+
+- Alle lokalen Syntax- und Rechentests: `node gallery-v4/verify.mjs`.

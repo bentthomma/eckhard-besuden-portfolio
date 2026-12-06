@@ -1,7 +1,8 @@
 import {INTRO,elapsedAt,entryOffset} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 const root=document.documentElement;
-let started=null,finished=false,finishWorld=null,endTimer=null;
+let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
+const wordmarkAnimations=new WeakMap();
 export const previewEnabled=()=>root.classList.contains('canvas-preview');
 export function previewWordmark(){
  const h=document.createElement('h1');h.className='preview-wordmark';
@@ -11,21 +12,28 @@ export function preparePreviewIdentity(el){
  if(!previewEnabled()||!el)return;
  const copy=el.querySelector('.module-copy');if(copy&&!copy.querySelector('.preview-wordmark'))copy.replaceChildren(previewWordmark());
  el.setAttribute('aria-label','Eckhard Besuden');
- syncPreviewElement(el);
+ syncPreviewElement(el);alignWordmark(el);
 }
 export function syncPreviewElement(el,col=0,row=0){
  if(!previewEnabled()||started===null||!el)return;
  el.style.setProperty('--motion-elapsed',elapsedAt(started,performance.now())+'ms');
  el.style.setProperty('--motion-offset',entryOffset(col,row)+'ms');
 }
+export function alignWordmark(el){
+ if(!previewEnabled()||finished||started===null)return;
+ const h=el?.querySelector('.preview-wordmark');if(!h?.animate||timelineStart===null)return;
+ const previous=wordmarkAnimations.get(h);if(previous)previous.cancel();
+ const a=h.animate([{opacity:0},{opacity:1}],{delay:INTRO.wordmark.start,duration:INTRO.wordmark.duration,easing:'ease-in-out',fill:'both'});
+ a.startTime=timelineStart;wordmarkAnimations.set(h,a);
+}
 function dimensions(){
- const g=geometry(window.innerWidth,window.innerHeight);
- root.style.setProperty('--preview-identity-w',Math.max(1,g.cw-g.gap*2-2)+'px');
- root.style.setProperty('--preview-identity-h',Math.max(1,g.ch-g.gap*2-2)+'px');
+ const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(4,Math.min(22,window.innerWidth*.013));
+ root.style.setProperty('--preview-identity-w',Math.max(1,g.cw-g.gap*2-pad*2)+'px');
+ root.style.setProperty('--preview-identity-h',Math.max(1,g.ch-g.gap*2-pad*2)+'px');
 }
 export function finishPreview(){
  if(!previewEnabled()||finished)return;
- finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');
+ finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');document.querySelectorAll('.preview-wordmark').forEach(h=>wordmarkAnimations.get(h)?.cancel());
  document.getElementById('canvas-veil')?.remove();
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
@@ -34,9 +42,9 @@ function interrupt(){finishPreview();}
 export function installMotionPreview({onFinish,reduced}){
  if(!previewEnabled())return;
  finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
- started=performance.now();root.style.setProperty('--motion-elapsed','0ms');
+ started=performance.now();timelineStart=document.timeline?.currentTime??null;root.style.setProperty('--motion-elapsed','0ms');
  preparePreviewIdentity(document.getElementById('initial-identity'));
- if(reduced.matches||!CSS.supports('clip-path','polygon(0% 0%,100% 0%,100% 100%,0% 100%)')){finishPreview();return;}
+ if(reduced.matches||timelineStart===null||!Element.prototype.animate||!CSS.supports('clip-path','polygon(0% 0%,100% 0%,100% 100%,0% 100%)')){finishPreview();return;}
  root.classList.add('canvas-running');
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true,once:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview();});

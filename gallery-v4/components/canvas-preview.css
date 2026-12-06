@@ -11,8 +11,8 @@
 .canvas-preview .world-intro .preview-wordmark{display:block;margin:0;width:min(100%,480px);font-size:inherit;line-height:0;letter-spacing:normal;transform:none}
 .canvas-preview .preview-wordmark img{width:100%;height:auto;max-height:min(calc(var(--preview-identity-h) * .75),220px);object-fit:contain;display:block;mix-blend-mode:multiply}
 .canvas-preview:not(.canvas-complete) .preview-wordmark{opacity:0}
-.canvas-running:not(.canvas-complete) .preview-wordmark{animation:canvas-wordmark 700ms ease-in-out calc(800ms - var(--motion-elapsed)) both}
-@keyframes canvas-wordmark{from{opacity:0}to{opacity:1}}
+/* WAAPI wordmark animation is anchored to document.timeline, not to DOM insertion. */
+.canvas-running:not(.canvas-complete) .preview-wordmark{animation:none}
 .canvas-preview .world-art.loaded{animation:none!important;transform:none}
 .canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:none}
 .canvas-running:not(.canvas-complete) .world-art.loaded img{animation:canvas-art 570ms cubic-bezier(.4,.02,.22,1) calc(1700ms + var(--motion-offset) - var(--motion-elapsed)) both}
@@ -27,3 +27,6 @@
 .canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}
 .canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}
 @media(prefers-reduced-motion:reduce){.canvas-preview #canvas-veil{display:none!important}.canvas-preview .preview-wordmark,.canvas-preview .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}.canvas-preview .world-art.loaded img{animation:none!important;clip-path:none}}
+
+/* Do not clip the fixed viewport while the artwork detail dialog is open. */
+.canvas-preview .world-module.world-intro .preview-wordmark{max-width:480px}
