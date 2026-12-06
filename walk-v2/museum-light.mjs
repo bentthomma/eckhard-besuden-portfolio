@@ -180,7 +180,16 @@ export function contactOcclusion(room,face,u,v){
  const {w,h}=faceDimensions(room,face),edgeU=Math.min(u,1-u)*w;
  const a=edgeShade(edgeU,.16,.075);
  const horizontal=face==='floor'||face==='ceiling';
- const b=horizontal?edgeShade(Math.min(v,1-v)*h,.18,.085):edgeShade(v*h,.20,.065)+edgeShade((1-v)*h,.13,.07);
+ let b=horizontal?edgeShade(Math.min(v,1-v)*h,.18,.085):edgeShade(v*h,.20,.065)+edgeShade((1-v)*h,.13,.07);
+ if(face==='floor'){
+  // A real opening is not a floor/wall contact. Fade toward each jamb.
+  const p=facePoint(room,face,u,v),mask=door=>{
+   if(!door)return 1;
+   const t=clamp((Math.abs(p.x-door.x)-HALF_DOOR+.18)/.36,0,1);
+   return t*t*(3-2*t);
+  };
+  b=edgeShade(v*h,.18,.085)*mask(DOORS[room-1])+edgeShade((1-v)*h,.18,.085)*mask(DOORS[room]);
+ }
  return Math.max(.60,(1-a)*(1-b));
 }
 function jambOcclusion(room,face,p){
@@ -212,6 +221,38 @@ export function featureFields(s){
   const values=[];for(const vv of vs)for(const uu of us){const row=rows.find(r=>r.p[u]===uu&&r.p[v]===vv);values.push(Math.round(row.e*10000)/10000)}
   return[key.slice(8),{u,v,us,vs,values}];
  }));
+}
+// Architecture-only linear display response, before sRGB conversion.
+// Hue-preserving rational shoulder; independent of artwork and global exposure.
+export const DISPLAY_KNEE=.65,DISPLAY_LIMIT=.98;
+export function architectureShoulder(peak){
+ if(!Number.isFinite(peak)||peak<=0)return 0;
+ if(peak<=DISPLAY_KNEE)return peak;
+ const d=peak-DISPLAY_KNEE;
+ return DISPLAY_KNEE+d/(1+d/(DISPLAY_LIMIT-DISPLAY_KNEE));
+}
+export const FEATURE_FACES=['front','back','left','right','top'];
+// Optional tiny feature atlas. RG encodes 16-bit linear energy, so hardware
+// bilinear interpolation is linear after decoding. Replicated border texels
+// prevent cross-field bleeding. Original shell atlas remains unchanged.
+export function packFeatureFields(fields,range=LIGHT_RANGE){
+ const rows=Object.entries(fields||{});if(!rows.length)return null;
+ if(!Number.isFinite(range)||range<=0)throw Error('Invalid feature light range');
+ for(const [key,f] of rows){
+  if(!f.us?.length||!f.vs?.length||f.values?.length!==f.us.length*f.vs.length||!f.values.every(e=>Number.isFinite(e)&&e>=0&&e<=range)||![f.us,f.vs].every(a=>a.every((v,i)=>Number.isFinite(v)&&(i===0||v>a[i-1]))))throw Error('Invalid feature field: '+key);
+ }
+ const width=Math.max(...rows.map(([,f])=>f.us.length+2)),height=rows.reduce((h,[,f])=>h+f.vs.length+2,0),pixels=new Uint8Array(width*height*4),regions={};
+ let y=0;
+ for(const [key,f] of rows){
+  const nx=f.us.length,ny=f.vs.length;
+  for(let j=-1;j<=ny;j++)for(let i=-1;i<=nx;i++){
+   const value=f.values[clamp(j,0,ny-1)*nx+clamp(i,0,nx-1)],q=Math.round(value/range*65535),k=((y+j+1)*width+i+1)*4;
+   pixels[k]=q>>8;pixels[k+1]=q&255;pixels[k+3]=255;
+  }
+  regions[key]={world:[f.us[0],f.vs[0],f.us[nx-1],f.vs[ny-1]],uv:[1.5/width,(y+1.5)/height,(nx+.5)/width,(y+ny+.5)/height],size:[nx,ny]};
+  y+=ny+2;
+ }
+ return{width,height,pixels,regions,range};
 }
 export function atlasLayout(){const blockW=2*(TILE+2*PAD),blockH=TILE+2*PAD+2*(WALL_TILE+2*PAD),tiles={};for(let room=0;room<ROOMS;room++){const bx=room*blockW;for(const [i,face] of FACES.entries()){const w=TILE,h=i<2?TILE:WALL_TILE,row=i<2?0:i<4?1:2,x=bx+(i%2)*(TILE+2*PAD),y=row===0?0:TILE+2*PAD+(row-1)*(WALL_TILE+2*PAD);tiles[room+':'+face]={x:x+PAD,y:y+PAD,w,h,pad:PAD}}}return{width:blockW*ROOMS,height:blockH,tiles}}
 export function atlasUV(layout,room,face,u,v){const t=layout.tiles[room+':'+face];return[(t.x+.5+clamp(u,0,1)*(t.w-1))/layout.width,1-(t.y+.5+(1-clamp(v,0,1))*(t.h-1))/layout.height]}
