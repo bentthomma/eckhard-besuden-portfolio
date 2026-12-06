@@ -83,7 +83,7 @@ export async function handle(req,res){
    if(!['session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
    if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
    const row=await session(sql,hash,info);
-   if(op==='session')return reply(res,200,{...publicSession(row),...(!row?await deviceState(req,sql):{}),...(!row?{enrolling:await enrollmentState(req,sql)}:{})});
+   if(op==='session')return reply(res,200,{...publicSession(row),...(!row?await deviceState(req,sql):{}),enrolling:await enrollmentState(req,sql)});
    if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
