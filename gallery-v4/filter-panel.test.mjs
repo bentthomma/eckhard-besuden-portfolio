@@ -15,8 +15,8 @@ test('search panel has category, search and centre controls in reading order, wi
  assert.match(html,/id="spatial-view"/);
  assert.match(html,/id="flat-view"/);
 });
-test('centre control reuses the home action and the search is the wider lower-row field',()=>{
- assert.ok(js.includes("$('#space-reset').addEventListener('click',()=>{dockHome.click();});"));
+test('centre control deliberately resets while active Works is a no-op',()=>{
+ assert.match(js,/#space-reset'\)\.addEventListener\('click',[^\n]*navigate\('works',\{force:true\}\)/);assert.match(js,/if\(currentDestination==='works'&&!pageJourney.pending\(\)\)return/);
  assert.match(css,/#dock-filter #category\{\s*grid-column:1\/-1;grid-row:1;/);
  assert.match(css,/#dock-filter #search\{\s*grid-column:1;grid-row:2;/);
  assert.match(css,/#dock-filter #space-reset\{\s*grid-column:2;grid-row:2;/);

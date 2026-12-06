@@ -127,6 +127,36 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
  </section>
 </main>
 <footer><span>© 2006–2026 Eckhard Besuden</span><div><a href="https://www.eckhard-besuden.de/deutsch/kontakt.php" data-de="Impressum" data-en="Legal notice">Impressum</a><a href="https://www.eckhard-besuden.de/deutsch/datenschutz.php" data-de="Datenschutz" data-en="Privacy">Datenschutz</a><a href="#top" data-de="Nach oben ↑" data-en="Back to top ↑">Nach oben ↑</a></div><span class="font-credit">Typography: <a href="https://www.collletttivo.it/typefaces/ortica" target="_blank" rel="noopener noreferrer">Ortica — Ben Bovani</a> · <a href="https://www.collletttivo.it/typefaces/apfel-grotezk" target="_blank" rel="noopener noreferrer">Apfel Grotezk — Luigi Gorlero</a> / <a href="https://www.collletttivo.it/" target="_blank" rel="noopener noreferrer">Collletttivo</a></span></footer>
+<div id="gallery-controls" class="gallery-controls" role="group" aria-label="Bilderwand bedienen" hidden>
+ <div class="wheel-mode" role="group" aria-label="Mausradfunktion">
+  <button type="button" id="wheel-scroll" aria-pressed="true" title="Scrollen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-4-14 4-4 4 4m-4 10 4 4 4-4"/></svg><span data-de="Scrollen" data-en="Scroll">Scrollen</span></button>
+  <button type="button" id="wheel-zoom" aria-pressed="false" title="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg><span>Zoom</span></button>
+ </div>
+ <div class="gallery-scale" role="group" aria-label="Vergrösserung">
+  <button type="button" id="gallery-minus" aria-label="Herauszoomen" title="Herauszoomen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+  <button type="button" id="gallery-scale-reset" aria-label="Originalgrösse" title="Originalgrösse">100%</button>
+  <button type="button" id="gallery-plus" aria-label="Hineinzoomen" title="Hineinzoomen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg></button>
+ </div>
+ <button id="guide-help" type="button" class="guide-help" aria-label="Anleitung zur Bilderwand" title="Anleitung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2.1c-1 .7-1.7 1.4-1.7 2.9m0 3h.01"/></svg></button>
+</div>
+<dialog id="gallery-guide" aria-labelledby="guide-title" data-device="mouse" data-playing="false">
+ <div class="guide-panel">
+  <button type="button" class="guide-close" id="guide-close" aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <h2 id="guide-title" data-de="Die Bilderwand entdecken" data-en="Explore the artworks">Die Bilderwand entdecken</h2>
+  <div class="guide-layout">
+   <div class="guide-instructions">
+    <div class="guide-step"><span class="guide-icon guide-move"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 6v24M6 18h24m-16-8 4-4 4 4m-8 16 4 4 4-4M10 14l-4 4 4 4m16-8 4 4-4 4"/></svg></span><div><strong data-de="Bewegen" data-en="Move">Bewegen</strong><p class="guide-mouse" data-de="Ziehen oder scrollen." data-en="Drag or scroll.">Ziehen oder scrollen.</p><p class="guide-touch" data-de="Mit einem Finger wischen." data-en="Swipe with one finger.">Mit einem Finger wischen.</p></div></div>
+    <div class="guide-step"><span class="guide-icon guide-pinch"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="3" opacity=".35"/><g class="guide-pinch-left"><circle cx="13" cy="23" r="3"/><path d="m12 24-6 6m0-5v5h5"/></g><g class="guide-pinch-right"><circle cx="23" cy="13" r="3"/><path d="m24 12 6-6m-5 0h5v5"/></g></svg></span><div><strong data-de="Näher betrachten" data-en="Look closer">Näher betrachten</strong><p class="guide-mouse" data-de="Oben links Zoom wählen, dann das Mausrad drehen." data-en="Choose Zoom at the top left, then use the mouse wheel.">Oben links Zoom wählen, dann das Mausrad drehen.</p><p class="guide-touch" data-de="Zwei Finger auseinander- oder zusammenziehen." data-en="Spread or pinch two fingers.">Zwei Finger auseinander- oder zusammenziehen.</p></div></div>
+    <div class="guide-step"><span class="guide-icon guide-select"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="2"/><path d="m11 24 6-7 4 4 3-3 3 4"/><circle class="guide-click-ring" cx="24" cy="22" r="6"/></svg></span><div><strong data-de="Ein Werk öffnen" data-en="Open a painting">Ein Werk öffnen</strong><p class="guide-mouse" data-de="Direkt auf das Gemälde klicken." data-en="Click the painting.">Direkt auf das Gemälde klicken.</p><p class="guide-touch" data-de="Das Gemälde antippen." data-en="Tap the painting.">Das Gemälde antippen.</p></div></div>
+   </div>
+   <div class="guide-demonstration">
+    <div class="guide-demo" aria-label="Animiertes Beispiel für Bewegen und Zoomen"><div class="guide-demo-art" aria-hidden="true"></div><svg class="guide-demo-cursor guide-mouse" viewBox="0 0 32 32" aria-hidden="true"><path d="m7 3 19 15-10 1-4 9Z" fill="#292724" stroke="white" stroke-width="1.5"/></svg><div class="guide-demo-touch guide-touch" aria-hidden="true"><i></i><i></i></div></div>
+    <div class="guide-demo-footer"><span data-de="Bewegen · hineinzoomen · herauszoomen" data-en="Move · zoom in · zoom out">Bewegen · hineinzoomen · herauszoomen</span><button id="guide-play" type="button" aria-pressed="false"><span>Pause</span></button></div>
+   </div>
+  </div>
+  <button id="guide-dismiss" type="button" data-de="Galerie entdecken" data-en="Start exploring">Galerie entdecken</button>
+ </div>
+</dialog>
 <div id="site-journey-veil" class="site-journey-veil" aria-hidden="true"></div>
 <div id="gallery-dock" class="gallery-dock" hidden>
  <div class="dock-surface" aria-hidden="true"></div>
