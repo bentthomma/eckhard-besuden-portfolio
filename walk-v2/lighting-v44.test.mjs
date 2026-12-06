@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES,floorSurfaceGrid,sampleBakedIrradiance,ceilingRevealBoxes,REVEAL_INSET,REVEAL_LIP,ceilingCells,LIGHT_Y,panelPowers} from './museum-light.mjs';
+import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,atlasUV,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES,floorSurfaceGrid,sampleBakedIrradiance,ceilingRevealBoxes,REVEAL_INSET,REVEAL_LIP,ceilingCells,LIGHT_Y,panelPowers,compactLightLayout,encodeLight12,decodeLight12,LIGHT_DETAIL_ENCODING} from './museum-light.mjs';
 import {DOORS,ROOM_HEIGHTS,ATRIUM} from './walk-core.mjs';
 
 const solutions=[0,1,2].map(r=>solveRoom(r));
@@ -133,6 +133,7 @@ test('WebGL feature material decodes oriented light fields and preserves source 
  if(!existsSync(chromium.executablePath())&&!process.env.CI){context.skip('Chromium not installed locally');return;}
  const {default:sharp}=await import('sharp');
  const png=await sharp({create:{width:2,height:2,channels:3,background:{r:128,g:128,b:128}}}).png().toBuffer();
+ const encoded=encodeLight12(128/255*LIGHT_RANGE),compactPng=await sharp(Buffer.from([...encoded,...encoded,...encoded,...encoded]),{raw:{width:2,height:2,channels:3}}).png().toBuffer();
  const field=(u,v,values)=>({u,v,us:[-.75,.75],vs:[-.75,.75],values});
  const fields={
   'fixture:front':field('x','y',[.25,.25,1.15,1.15]),
@@ -143,6 +144,9 @@ test('WebGL feature material decodes oriented light fields and preserves source 
  };
  const pack={albedo:'pixel.png',normal:'pixel.png',roughness:'pixel.png'};
  const manifest={version:2,range:LIGHT_RANGE,lightPath:'pixel.png',layout:atlasLayout(),materials:{stone:pack,plaster:pack},ranges:[{featureFields:fields}]};
+ const modernPack={...pack,detail:'pixel.png'};
+ const modernManifest={...manifest,lightDetail:{path:'compact.png',encoding:LIGHT_DETAIL_ENCODING,layout:compactLightLayout()},materialDetailEncoding:'normal-xy-roughness-b',materials:{stone:modernPack,plaster:modernPack}};
+ let manifestRequests=0;
  const modules={
   '/museum-materials.mjs':new URL('./museum-materials.mjs',import.meta.url),
   '/museum-light.mjs':new URL('./museum-light.mjs',import.meta.url),
@@ -159,7 +163,8 @@ test('WebGL feature material decodes oriented light fields and preserves source 
   await page.route('http://museum.test/**',async route=>{
    const path=new URL(route.request().url()).pathname;
    if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0;background:black}</style>'});
-   if(path==='/architecture.json')return route.fulfill({json:manifest});
+   if(path==='/architecture.json')return route.fulfill({json:manifestRequests++===0?manifest:modernManifest});
+   if(path==='/compact.png')return route.fulfill({contentType:'image/png',body:compactPng});
    if(path==='/pixel.png')return route.fulfill({contentType:'image/png',body:png});
    if(modules[path])return route.fulfill({contentType:'text/javascript',body:await readFile(modules[path])});
    return route.fulfill({status:404,body:'Not found'});
@@ -211,8 +216,16 @@ test('WebGL feature material decodes oriented light fields and preserves source 
    renderer.setSize(480,300,false);const apertureCamera=new T.PerspectiveCamera(67,480/300,.07,30);apertureCamera.position.set(-.2,1.75,-7.4);apertureCamera.lookAt(-2.82,H,-9);
    const apertureShot=modern=>{const sc=makeScene(modern);renderer.render(sc,apertureCamera);const png=renderer.domElement.toDataURL('image/png').split(',')[1];sc.traverse(o=>o.geometry?.dispose());return png};
    const revealOld=apertureShot(false),revealNew=apertureShot(true);
-   ceiling.dispose();emitter.dispose();oldReveal.dispose();museum.dispose();renderer.dispose();
-   return{front,back,side,reliefShot,revealOld,revealNew,sourceBumpIntact,sourceUntouched,originalToneMapping,missing:missing===null,textureBefore,textureAfterMissing,textureAfter};
+   ceiling.dispose();emitter.dispose();oldReveal.dispose();
+   // A real shell shader comparison exercises both old and new manifests,
+   // and confirms a separate original-style unlit color sample is unchanged.
+   const beforeModern=renderer.info.memory.textures,modern=await loadMuseumMaterials(renderer),newTextureCount=renderer.info.memory.textures-beforeModern;
+   renderer.setSize(128,128,false);const sampleCamera=new T.OrthographicCamera(-1.5,1.5,1,-1,.1,20);sampleCamera.position.set(0,1.5,2);sampleCamera.lookAt(0,1.5,-3.598);
+   const swatchGeometry=new T.PlaneGeometry(.55,.55),swatchMaterial=new T.MeshBasicMaterial({color:0x3477be,toneMapped:false});
+   const shellShot=owner=>{const sc=new T.Scene();owner.surface(sc,0,'back',{x:0,y:1.5,z:-3.598,w:3,h:2});const swatch=new T.Mesh(swatchGeometry,swatchMaterial);swatch.position.set(0,1.5,-3.55);sc.add(swatch);renderer.render(sc,sampleCamera);return{wall:pixel(30,64),art:pixel(64,64),png:renderer.domElement.toDataURL('image/png').split(',')[1]}};
+   const shellOld=shellShot(museum),shellNew=shellShot(modern);
+   swatchGeometry.dispose();swatchMaterial.dispose();modern.dispose();museum.dispose();renderer.dispose();
+   return{front,back,side,reliefShot,revealOld,revealNew,shellOld,shellNew,newTextureCount,sourceBumpIntact,sourceUntouched,originalToneMapping,missing:missing===null,textureBefore,textureAfterMissing,textureAfter};
   });
   assert.deepEqual(errors,[]);
   assert(result.missing&&result.sourceUntouched&&result.originalToneMapping&&result.sourceBumpIntact);
@@ -225,6 +238,11 @@ test('WebGL feature material decodes oriented light fields and preserves source 
   console.log('VISUAL_V44_REVEAL_NEW:'+result.revealNew);
   assert.equal(result.textureBefore,result.textureAfterMissing);
   assert.equal(result.textureAfter,result.textureBefore+1);
+  assert.equal(result.newTextureCount,5,'one compact atlas and two packed material pairs');
+  assert.deepEqual(result.shellOld.art,result.shellNew.art);
+  assert(result.shellOld.wall.slice(0,3).every((v,i)=>Math.abs(v-result.shellNew.wall[i])<=2));
+  assert(result.shellNew.wall[0]>0&&result.shellNew.wall[0]<255);
+  console.log('V44 compact shell RGB: '+JSON.stringify({old:result.shellOld.wall,new:result.shellNew.wall,art:result.shellNew.art,textures:result.newTextureCount}));
   assert(result.front.top[0]>result.front.bottom[0]+30,'front gradient must be visible');
   assert(Math.abs(result.back.top[0]-result.back.bottom[0])<=2,'rear field must be uniform');
   assert(result.side.center[0]>result.back.center[0]+5,'side field must be selected by world normal');
@@ -284,4 +302,42 @@ test('rear transverse fields favor the Search Wall while conserving integrated s
  assert(powers[0]>powers[1]*1.3);
  assert(Math.abs(a[0]*powers[0]+a[1]*powers[1]-(a[0]+a[1])*4.35)<1e-7);
  for(const room of [0,1]){const p=panelPowers(room);assert(p.every(v=>Math.abs(v-p[0])<1e-7))}
+});
+
+test('compact light layout preserves the legacy tile contract and halves decoded atlas memory',()=>{
+ const legacy=atlasLayout(),compact=compactLightLayout();
+ assert.equal(legacy.width,2352);assert.equal(legacy.height,856);
+ assert(compact.width*compact.height<legacy.width*legacy.height*.5);
+ for(const s of solutions)for(const f of FACES){
+  const t=compact.tiles[s.room+':'+f],d=faceDimensions(s.room,f);
+  assert(d.w/(t.w-1)<DIRECT_STEP/3&&d.h/(t.h-1)<DIRECT_STEP/3);
+  assert(t.x>=t.pad&&t.y>=t.pad&&t.x+t.w+t.pad<=compact.width&&t.y+t.h+t.pad<=compact.height);
+  for(const [u,v] of [[0,0],[1,1],[.23,.67]]){const p=atlasUV(compact,s.room,f,u,v);assert(p.every(n=>n>0&&n<1))}
+ }
+});
+test('12-bit shell light is neutral, bounded and linear across byte carries',()=>{
+ let previous=-1,maxError=0;
+ for(let i=0;i<=10000;i++){const e=LIGHT_RANGE*i/10000,[r,g,b]=encodeLight12(e),v=decodeLight12(r,g);
+  assert(r>=0&&r<=255&&g>=0&&g<=255&&b===0&&v>=previous);
+  previous=v;maxError=Math.max(maxError,Math.abs(v-e));
+ }
+ assert(maxError<=LIGHT_RANGE/4095/2+1e-10);
+ const a=encodeLight12(15*LIGHT_RANGE/4095),b=encodeLight12(16*LIGHT_RANGE/4095);
+ assert(Math.abs(decodeLight12((a[0]+b[0])/2,(a[1]+b[1])/2)-15.5*LIGHT_RANGE/4095)<1e-10);
+});
+test('compact 12-bit atlas maintains solved gradient accuracy on every room face',()=>{
+ const old=atlasLayout(),modern=compactLightLayout();
+ const interpolated=(layout,room,face,u,v,precise)=>{
+  const {w,h}=layout.tiles[room+':'+face],x=u*(w-1),y=v*(h-1),ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy;
+  const get=(x,y)=>{const e=sampleBakedIrradiance(solutions,room,face,Math.min(x,w-1)/(w-1),Math.min(y,h-1)/(h-1));return precise?decodeLight12(...encodeLight12(e).slice(0,2)):Math.round(e/LIGHT_RANGE*255)*LIGHT_RANGE/255};
+  return (get(ix,iy)*(1-a)+get(ix+1,iy)*a)*(1-b)+(get(ix,iy+1)*(1-a)+get(ix+1,iy+1)*a)*b;
+ };
+ let oldError=0,newError=0,max=0,count=0;
+ for(let room=0;room<3;room++)for(const face of FACES)for(let j=0;j<33;j++)for(let i=0;i<41;i++){
+  const u=(i+.37)/41,v=(j+.63)/33,e=sampleBakedIrradiance(solutions,room,face,u,v);
+  oldError+=Math.abs(interpolated(old,room,face,u,v,false)-e);
+  const d=Math.abs(interpolated(modern,room,face,u,v,true)-e);newError+=d;max=Math.max(max,d);count++;
+ }
+ console.log('V44 compact atlas gradient error: '+JSON.stringify({samples:count,legacyMAE:oldError/count,compactMAE:newError/count,maxCompactError:max}));
+ assert(newError<oldError&&newError/count<.005&&max<.10);
 });

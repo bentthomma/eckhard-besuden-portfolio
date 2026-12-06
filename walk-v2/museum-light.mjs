@@ -294,7 +294,20 @@ export function sampleBakedIrradiance(solutions,room,face,u,v){
  }
  return e;
 }
-export function atlasLayout(){const blockW=2*(TILE+2*PAD),blockH=TILE+2*PAD+2*(WALL_TILE+2*PAD),tiles={};for(let room=0;room<ROOMS;room++){const bx=room*blockW;for(const [i,face] of FACES.entries()){const w=TILE,h=i<2?TILE:WALL_TILE,row=i<2?0:i<4?1:2,x=bx+(i%2)*(TILE+2*PAD),y=row===0?0:TILE+2*PAD+(row-1)*(WALL_TILE+2*PAD);tiles[room+':'+face]={x:x+PAD,y:y+PAD,w,h,pad:PAD}}}return{width:blockW*ROOMS,height:blockH,tiles}}
+export function atlasLayout({tile=TILE,wallTile=WALL_TILE,pad=PAD}={}){
+ const blockW=2*(tile+2*pad),blockH=tile+2*pad+2*(wallTile+2*pad),tiles={};
+ for(let room=0;room<ROOMS;room++){const bx=room*blockW;
+  for(const [i,face] of FACES.entries()){const w=tile,h=i<2?tile:wallTile,row=i<2?0:i<4?1:2,x=bx+(i%2)*(tile+2*pad),y=row===0?0:tile+2*pad+(row-1)*(wallTile+2*pad);tiles[room+':'+face]={x:x+pad,y:y+pad,w,h,pad}}
+ }return{width:blockW*ROOMS,height:blockH,tiles};
+}
+// The solved direct grid is .24m, the indirect grid .60m. A 256x160
+// receiver tile still oversamples both. 12-bit linear packing preserves
+// sub-byte gradients while RGBA8 hardware filtering remains linear.
+export const LIGHT_DETAIL_ENCODING='rg12-linear';
+export function compactLightLayout(){return atlasLayout({tile:256,wallTile:160,pad:4})}
+export function encodeLight12(value,range=LIGHT_RANGE){const q=Math.round(clamp(value/range,0,1)*4095);return[q>>4,(q&15)*17,0]}
+export function decodeLight12(r,g,range=LIGHT_RANGE){return (16*r+g/17)*range/4095}
+
 export function atlasUV(layout,room,face,u,v){const t=layout.tiles[room+':'+face];return[(t.x+.5+clamp(u,0,1)*(t.w-1))/layout.width,1-(t.y+.5+(1-clamp(v,0,1))*(t.h-1))/layout.height]}
 export function periodicNoise(x,y,n,seed){const wrap=i=>((i%n)+n)%n,hash=(i,j)=>{let q=Math.imul(wrap(i)+1,374761393)^Math.imul(wrap(j)+1,668265263)^Math.imul(seed,1274126177);q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967295},a=x*n,b=y*n,i=Math.floor(a),j=Math.floor(b),tx=a-i,ty=b-j,s=t=>t*t*(3-2*t),mix=(v,w,t)=>v+(w-v)*t;return mix(mix(hash(i,j),hash(i+1,j),s(tx)),mix(hash(i,j+1),hash(i+1,j+1),s(tx)),s(ty))}
 export function materialSample(kind,u,v){const n=(f,seed)=>periodicNoise(u,v,f,seed)-.5,macro=n(3,13)*.50+n(7,21)*.27+n(17,9)*.17,micro=n(63,7)*.18+n(139,31)*.13+n(269,41)*.09;
