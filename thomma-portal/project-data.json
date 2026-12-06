@@ -2,9 +2,9 @@
   "schema": 3,
   "project": {
     "name": "Eckhard Besuden",
-    "subtitle": "Website und Werkverwaltung",
+    "subtitle": "Individuelle Website · digitale Ausstellung · zentrale Werkverwaltung",
     "date": "2026-12-06",
-    "summary": "Website und Werkverwaltung"
+    "summary": "Ein neuer digitaler Auftritt für Ihre Kunst."
   },
   "archive": {
     "count": 758,
@@ -49,13 +49,13 @@
       "label": "V1",
       "title": "Freie Bilderwand",
       "subtitle": "",
-      "description": "Kunst entdecken, Werke öffnen und frei durch die Galerie navigieren.",
+      "description": "Eine eigenständige, frei erkundbare Bilderwelt. Das Werk steht im Zentrum, nicht die Navigation.",
       "review": "Anordnung, Typografie und Bedienung gemeinsam abstimmen.",
       "preview": "https://eckhard-besuden-v1.vercel.app/",
-      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/portal-v1-embed/docs/V4-EXPERIENCE.md",
-      "branch": "portal-v1-embed",
-      "sha": "28f6c548d868e8bb04a59eefcbde37043e83973a",
-      "deployment": "dpl_3dTppgC3yDZ5FZsqXEMyuekX1MHe",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/v4-exhibition-space/docs/V4-EXPERIENCE.md",
+      "branch": "v4-exhibition-space",
+      "sha": "3fd6dc3ddcbb594368316a58de802a39a254c6dd",
+      "deployment": "dpl_7WVJ33b8rqdCkuyUVVzXDF5zDfgr",
       "build": "READY",
       "target": "preview",
       "date": "2026-12-06",
@@ -68,7 +68,7 @@
       "label": "V2",
       "title": "Begehbare Galerie",
       "subtitle": "",
-      "description": "Ein virtueller Ausstellungsraum, den man mit Maus oder Touch erkundet.",
+      "description": "Eine virtuelle Ausstellung in drei Räumen. Besucher entdecken die Kunst räumlich und intuitiv.",
       "review": "Raumwirkung und Navigation gemeinsam beurteilen.",
       "preview": "https://eckhard-besuden-v3.vercel.app/?utm_source=chatgpt.com",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/blob/website-v3/walk-v2/README.md",
@@ -225,7 +225,7 @@
       "status": "demo",
       "label": "Admin-Panel",
       "title": "Besuden Studio",
-      "description": "Werke, Ausstellungen und Veröffentlichungen verwalten.",
+      "description": "Werke, Ausstellungen und Veröffentlichungen an einem Ort. Bedienbare Designvorschau mit lokalem Testbestand.",
       "review": "Designvorschau mit lokalen Testdaten; produktive Anbindung folgt separat.",
       "preview": "https://eckhard-besuden-studio.vercel.app/",
       "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/tree/admin-design-preview/studio",
@@ -325,8 +325,8 @@
     }
   ],
   "notes": {
-    "source": "V1: letzter erfolgreich gebauter Stand der freien Bilderwand mit gezielter Frame-Freigabe. Der aktuelle V4-Entwicklungsstand hat eine fehlgeschlagene Layoutprüfung (390×844); diese bleibt unverändert aktiv. V2: technisch website-v3. Studio: eigenständige Designvorschau mit lokalem Speicher, ohne produktive Backend- oder Instagram-Anbindung. Buildstatus ist keine Browser- oder Kundenabnahme.",
-    "dedup": "Die frühere Atelier-V2 und weitere Studien bleiben in der internen Git-Historie. Sie sind keine Kundenversionen. Dokumentation auf Abruf; redaktionell abgeglichener Datenstand, keine automatische Synchronisation."
+    "source": "Abgleich 06.12.2026: V1, V2 und Studio verfügen über erfolgreiche Vorschau-Builds. V1: 59 automatisierte Logiktests, V2: 28, jeweils ohne Fehler laut Buildprotokoll. 758/758 Archivdatensätze wurden in den Builds validiert. Studio verwendet lokale Testdaten; keine produktive Backend-, Login- oder Instagram-Anbindung. Visuelle, gerätebezogene und Kundenabnahme stehen aus. Referenzstudie: qualitative Sichtung, kein Ranking.",
+    "dedup": "Archivierte Entwürfe bleiben ausserhalb der Kundenauswahl. Aktualisierungen beziehen sich auf die verifizierten Quellcommits der eingebundenen Varianten, nicht auf den letzten beliebigen Repository-Commit. Datenstand: redaktioneller Snapshot; kein automatischer Live-GitHub-Abruf."
   },
   "phases": [
     {
@@ -404,5 +404,131 @@
       "target": "work"
     }
   ],
-  "currentPhase": "decision"
+  "currentPhase": "decision",
+  "research": {
+    "date": "2026-12-06",
+    "scope": "Qualitative Sichtung öffentlicher Referenzseiten und einer dokumentierten 3D-Webstudie. Keine vollständigen Browser-, Barrierefreiheits-, SEO- oder Performance-Audits und keine repräsentative Marktstichprobe.",
+    "references": [
+      {
+        "name": "David Lee",
+        "url": "https://www.itsoffbrand.com/our-work/david-lee-artist",
+        "finding": "Interaktives 3D-Atelier als eigenständige Form der Kunstvermittlung.",
+        "theme": "Raum und Erlebnis"
+      },
+      {
+        "name": "Gerhard Richter",
+        "url": "https://www.gerhard-richter.com/en/art/paintings/abstracts/abstracts-19951999-58/fuji-16423",
+        "finding": "Werkdetails mit Katalognummer, Material, Ausstellungen und Literatur.",
+        "theme": "Werkarchiv"
+      },
+      {
+        "name": "David Hockney",
+        "url": "https://www.hockney.com/works",
+        "finding": "Werkübersicht nach künstlerischen Disziplinen und Unterkategorien.",
+        "theme": "Werkarchiv"
+      },
+      {
+        "name": "Alex Katz",
+        "url": "https://alexkatz.com/",
+        "finding": "Strukturierte Biografie, Ausstellungshistorie, Druckarchiv und Kontakt.",
+        "theme": "Information"
+      },
+      {
+        "name": "Otto Wyler",
+        "url": "https://www.otto-wyler.com/",
+        "finding": "Digitales Werkverzeichnis mit Archiv- und Ausstellungskontext.",
+        "theme": "Werkarchiv"
+      },
+      {
+        "name": "Lennart Borkenstein",
+        "url": "https://www.lennartborkenstein.de/",
+        "finding": "Kuratiertes Portfolio, Künstlerstatement und ausgewählte Anerkennungen.",
+        "theme": "Identität"
+      },
+      {
+        "name": "Juliane Hundertmark",
+        "url": "https://www.julianehundertmark.de/portfolio",
+        "finding": "Werkpräsentation mit Technik, Jahr, Abmessungen und Verfügbarkeit.",
+        "theme": "Werkdetails"
+      },
+      {
+        "name": "Ruth Truttmann",
+        "url": "https://truth-art.ch/",
+        "finding": "Ausgewählte Werke, künstlerische Position und kommende Veranstaltungen.",
+        "theme": "Identität"
+      },
+      {
+        "name": "Olivia Kelly",
+        "url": "https://www.oliviakellysuter.ch/en",
+        "finding": "Werkserien, Künstlerstatement sowie Ansprache von Sammlern und Galerien.",
+        "theme": "Information"
+      },
+      {
+        "name": "Birgitta Sundström Jansdotter",
+        "url": "https://birgittasundstromjansdotter.com/",
+        "finding": "Thematische Kollektionen und strukturierte Werkangaben.",
+        "theme": "Werkarchiv"
+      },
+      {
+        "name": "Pascal Wild",
+        "url": "https://pascalwild.com/",
+        "finding": "Ausgewählte Werke nach Entstehungsjahr und aktuelle Ausstellungsinformationen.",
+        "theme": "Werkarchiv"
+      },
+      {
+        "name": "Beat Canonica",
+        "url": "https://beatcanonica.com/",
+        "finding": "Werkverzeichnis und persönliche künstlerische Identität mit Medienbezug.",
+        "theme": "Identität"
+      }
+    ],
+    "conclusions": [
+      {
+        "title": "Kunst, die man erleben kann.",
+        "text": "Klassische Portfolios setzen auf Werkübersicht und Information. Die beiden Besuden-Entwürfe ergänzen diese Grundlagen durch frei erkundbare Bilderwelten und einen räumlichen Rundgang."
+      },
+      {
+        "title": "Ein Werkarchiv mit Substanz.",
+        "text": "758 vorhandene Werkdatensätze bilden die Grundlage. Die Website soll diesen Bestand übersichtlich und zugänglich machen, ohne unbekannte Angaben zu erfinden."
+      },
+      {
+        "title": "Unabhängig im eigenen Atelier.",
+        "text": "Das Studio ist als Bedienkonzept bereits testbar. Ziel ist, Werke und Termine selbst zu pflegen und Veröffentlichungen künftig zentral zu steuern."
+      }
+    ]
+  },
+  "updates": [
+    {
+      "id": "v1",
+      "label": "V1",
+      "title": "Ruhigerer Einstieg",
+      "summary": "Der Leinwand-Übergang wurde auf 2,8 Sekunden abgestimmt. Das Layout und der Werkbestand wurden im Build geprüft.",
+      "time": "2026-12-06T18:22:29Z",
+      "sha": "3fd6dc3ddcbb594368316a58de802a39a254c6dd",
+      "tests": 59,
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/3fd6dc3ddcbb594368316a58de802a39a254c6dd",
+      "state": "Vorschau verfügbar"
+    },
+    {
+      "id": "admin-demo",
+      "label": "Studio",
+      "title": "Studio eingebunden",
+      "summary": "Die Werkverwaltung ist direkt im Kundenportal zugänglich. Der Build prüfte das Archiv und die lokal gemeinsam nutzbaren Vorschaudaten.",
+      "time": "2026-12-06T18:17:02Z",
+      "sha": "049d509b67b390d71605536eb94cab4297008d4f",
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/049d509b67b390d71605536eb94cab4297008d4f",
+      "state": "Designvorschau"
+    },
+    {
+      "id": "v2",
+      "label": "V2",
+      "title": "Navigation verfeinert",
+      "summary": "Bedienelemente bleiben erreichbar; optionale Diagnoseanzeigen stören die räumliche Navigation nicht.",
+      "time": "2026-12-06T18:12:32Z",
+      "sha": "5b141a4c03f2cafc358694500191694e5d998c8b",
+      "tests": 28,
+      "source": "https://github.com/bentthomma/eckhard-besuden-portfolio/commit/5b141a4c03f2cafc358694500191694e5d998c8b",
+      "state": "Vorschau verfügbar"
+    }
+  ]
 }
