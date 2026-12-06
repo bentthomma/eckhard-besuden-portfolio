@@ -17,7 +17,8 @@ function fail(e,id="editor-error"){text(id,e?.message||"Das hat nicht funktionie
 function closeDialog(id){const d=by(id);if(d.open)d.close()}
 function openDialog(id){const d=by(id);if(!d.open)d.showModal()}
 function setScreen(next,{scroll=true}={}){
- screen=next;document.body.dataset.view=next;screens.forEach(s=>{by(s).hidden=s!==next});by("nav").hidden=next==="editor";
+ screen=next;document.body.dataset.view=next;screens.forEach(s=>{by(s).hidden=s!==next});by("nav").hidden=next==="editor";by("nav").dispatchEvent(new CustomEvent("studio:pill-visibility",{detail:{visible:next!=="editor"}}));
+ const navAction={works:"werke",history:"verlauf",exhibitions:"termine",previews:"website"}[next];if(navAction)by("nav").dispatchEvent(new CustomEvent("studio:pill-screen",{detail:{action:navAction}}));
  if(next==="works")queueLayout();
  document.querySelectorAll("[data-screen]").forEach(b=>{if(b.dataset.screen===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(next==="works"){renderWorks();if(scroll)requestAnimationFrame(()=>window.scrollTo(0,listScroll))}
@@ -258,7 +259,14 @@ async function saveEvent(e){
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
-by("menu").onclick=()=>openDialog("menu-dialog");by("profile").onclick=()=>{closeDialog("menu-dialog");openDialog("profile-dialog")};by("add").onclick=()=>openEditor();by("back-editor").onclick=()=>route("works");
+by("profile").onclick=()=>{closeDialog("menu-dialog");openDialog("profile-dialog")};by("back-editor").onclick=()=>route("works");
+by("nav").addEventListener("studio:pill-action",e=>{
+ if(!booted||busy||changingPhoto)return;
+ const action=e.detail.action;
+ if(action==="neu"){if(screen==="exhibitions")openEvent();else openEditor();return}
+ if(action==="optionen"){openDialog("profile-dialog");return}
+ const target={werke:"works",termine:"exhibitions",website:"previews",verlauf:"history"}[action];if(target)route(target)
+});
 function togglePanel(panel,toggle,focus){const open=by(panel).hidden;by(panel).hidden=!open;by(toggle).setAttribute("aria-expanded",String(open));if(open&&focus)by(focus).focus({preventScroll:true})}
 by("search-toggle").onclick=()=>togglePanel("search-panel","search-toggle","search");by("filter-toggle").onclick=()=>togglePanel("filter-panel","filter-toggle","category");
 by("clear-search").onclick=()=>{by("search").value="";shown=48;renderWorks();by("search").focus()};

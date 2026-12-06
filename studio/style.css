@@ -16,3 +16,30 @@ dialog{max-width:min(100% - 24px,510px);width:100%;max-height:calc(100dvh - 36px
 @media(max-width:600px){.bar{min-height:57px;padding:6px 14px;gap:8px}.brand{font-size:22px;gap:6px}.brand span{font-size:11px}.test-tag{font-size:11px}.screen{padding:17px 14px 100px}.works-heading{margin-bottom:12px}.heading-line{gap:7px}.count{font-size:12px}.tool{padding:6px;gap:4px;font-size:12px}.tool svg{width:19px;height:19px}.tools{gap:0}.filters{grid-template-columns:1fr 1fr;gap:8px}.filters .text-button{grid-column:1/-1;min-height:42px}.works-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 9px}.tile strong{font-size:13px}.tile .tile-meta,.tile .exception{font-size:11px}.pill button{font-size:12px;padding:8px 10px}.pill .pill-add{padding:9px 13px}.pill svg{width:18px;height:18px}.editor{padding-top:0}.subhead{min-height:54px;margin-bottom:10px}.subhead .back{font-size:13px}.editor-mode{font-size:13px}.subhead [role=status]{font-size:11px}.image-actions{gap:6px}.image-actions .quiet{font-size:12px}.title-edit input{font-size:33px!important}.meta-row{gap:14px}.sheet{margin:auto 0 0;border-radius:14px 14px 0 0;max-width:100%;width:100%;max-height:calc(100dvh - 12px);padding:17px 15px max(16px,env(safe-area-inset-bottom))}.review-sheet{padding-bottom:0}.review-sheet .dialog-head h2{font-size:21px}.review-stage{display:block}.review-stage[data-only=both][data-preview=web] #preview-ig,.review-stage[data-only=both][data-preview=ig] #preview-web{display:none}.preview-switch{display:flex;gap:12px;border-bottom:1px solid var(--line);margin:-9px 0 14px}.preview-switch button{flex:1;border:0;border-bottom:2px solid transparent;background:none;min-height:48px;font-size:13px;color:var(--muted)}.preview-switch button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}.review-image{max-height:36vh}.preview-heading{margin-bottom:7px}.channels{margin-bottom:14px;gap:8px}.channel{font-size:14px}.line-row{gap:8px}.line-row button{padding:8px 12px;font-size:13px}.date-pair{grid-template-columns:1fr}.intro h1{font-size:27px}.intro .quiet{font-size:13px}}
 @media(max-width:350px){.brand span{display:none}.tool span{font-size:11px}.tool svg{width:17px;height:17px}.tool{min-width:48px;padding:4px}.heading-line{gap:5px}.heading-line h1{font-size:23px}.pill button{padding:8px;gap:4px}.pill .pill-add{padding:9px 11px}.pill svg{width:17px;height:17px}.meta-row{grid-template-columns:1fr 1fr}.review-sheet .dialog-head h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}.success-mark path{stroke-dashoffset:0}}
+
+/* D'Amico V9 actual geometry; scoped to avoid Studio's .primary/.secondary form styles. */
+.pill-shade{position:fixed;inset:0;z-index:9;background:#171713b5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms cubic-bezier(.25,.55,.3,1),visibility 0s 200ms}
+.pill-shade[data-open=true]{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+.studio-pill{position:fixed;z-index:10;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));transform:translateX(-50%);width:min(340px,calc(100vw - 20px));height:200px;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.studio-pill canvas{position:absolute;inset:0;display:block;width:100%;height:200px;pointer-events:none}
+.pill-controls{position:absolute;inset:0;pointer-events:none}
+.pill-primary{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,48px);gap:8px;align-items:center}
+.pill-secondary{position:absolute;inset:0;pointer-events:none}
+.pill-action{font:500 13px/1.2 system-ui,sans-serif;border:0;background:transparent;color:transparent;border-radius:15px;min-width:0;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;appearance:none;transition:none}
+.pill-action:active:not(:disabled){transform:none}
+.pill-action svg,.pill-action span{visibility:hidden;pointer-events:none}
+.pill-action:focus-visible{outline:2px solid #a3ba96;outline-offset:-2px}
+.pill-center{width:48px;height:48px;border-radius:50%}
+.pill-secondary .pill-action{position:absolute;width:60px;height:72px;min-height:48px;transform:translate(-50%,-25px);pointer-events:none}
+.pill-secondary .pill-action:active:not(:disabled){transform:translate(-50%,-25px)}
+.pill-primary .pill-center,.pill-primary .pill-action[data-ready=true],.studio-pill[data-interactive=true] .pill-secondary .pill-action[data-ready=true]{pointer-events:auto}
+.pill-primary .pill-action:not(.pill-center):not([data-ready=true]){pointer-events:none}
+.studio-pill[data-pressed=true] .pill-center{cursor:grabbing}
+.studio-pill.static-fallback .pill-action{pointer-events:auto;color:#faf9f6}
+.studio-pill.static-fallback .pill-action svg,.studio-pill.static-fallback .pill-action span{visibility:visible;font-size:10px}
+.studio-pill.static-fallback .pill-primary{background:#252520;border-radius:999px;padding:8px 10px;bottom:0}
+.studio-pill.static-fallback .pill-secondary{display:none;grid-template-columns:repeat(2,1fr);gap:2px;bottom:78px;top:auto;background:#252520;border-radius:16px;padding:8px}
+.studio-pill.static-fallback[data-open=true] .pill-secondary{display:grid}
+.studio-pill.static-fallback .pill-secondary .pill-action{position:static;transform:none;width:auto;height:48px}
+@media(max-width:240px){.pill-primary{gap:2px}}
+@media(prefers-reduced-motion:reduce){.pill-shade{transition:none}}
