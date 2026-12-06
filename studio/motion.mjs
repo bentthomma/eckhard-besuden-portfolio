@@ -95,6 +95,32 @@ export function unwatchArt(img,{cancel=true}={}){
  if(item){artObserver?.unobserve(img);img.removeEventListener('load',item.loaded);img.removeEventListener('error',item.failed);observedArt.delete(img)}
  if(cancel)cancelEffect(img);
 }
+// Reflow keeps surviving tiles spatially connected. Translation is separate
+// from the hover transform, and the measurement is batched at the boundaries.
+export function captureGrid(grid){
+ const positions=new Map();
+ if(!grid||reduced.matches||document.hidden)return positions;
+ for(const tile of grid.children){
+  const r=tile.getBoundingClientRect();
+  if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight)positions.set(tile,r);
+ }
+ return positions;
+}
+export function moveGrid(grid,positions){
+ if(!positions?.size||reduced.matches||document.hidden)return;
+ const moves=[];
+ for(const [node,before] of positions){
+  if(node.parentNode!==grid||!node.animate)continue;
+  cancelEffect(node);
+  const after=node.getBoundingClientRect(),x=before.left-after.left,y=before.top-after.top;
+  if(after.bottom<=0||after.top>=innerHeight||Math.hypot(x,y)<1||Math.abs(y)>innerHeight*.8)continue;
+  moves.push({node,x,y});
+ }
+ for(const {node,x,y} of moves.slice(0,20)){
+  const a=node.animate([{translate:x+'px '+y+'px'},{translate:'0px 0px'}],{duration:280,easing:timing.ease});
+  effects.set(node,a);a.onfinish=()=>{if(effects.get(node)===a)effects.delete(node)};
+ }
+}
 function finishPanel(node,record){
  if(panels.get(node)!==record)return;
  panels.delete(node);record.anim?.cancel();
@@ -107,7 +133,7 @@ export function settlePanels(){for(const [node,r] of [...panels])finishPanel(nod
 export function panelOpen(node,open,{motion=true,done}={}){
  if(!node)return;
  const prior=panels.get(node),wasOpen=node.dataset.panelOpen==='true'||node.dataset.panelOpen===undefined&&!node.hidden;
- if(wasOpen===open&&!prior){node.inert=!open;node.hidden=!open;done?.();return}
+ if(wasOpen===open&&!prior){node.dataset.panelOpen=String(open);node.inert=!open;node.hidden=!open;done?.();return}
  const startH=node.hidden?0:node.getBoundingClientRect().height,startOpacity=node.hidden?0:Number(getComputedStyle(node).opacity);
  const original=prior?{height:prior.height,overflow:prior.overflow,opacity:prior.opacity}:{height:node.style.height,overflow:node.style.overflow,opacity:node.style.opacity};
  if(prior){panels.delete(node);prior.anim?.cancel()}
@@ -126,7 +152,11 @@ export function bindDisclosure(details){
  function synchronize(){const open=details.open;body.hidden=!open;body.inert=!open;body.dataset.panelOpen=String(open);summary.setAttribute('aria-expanded',String(open))}
  synchronize();
  details.addEventListener('toggle',()=>{
-  if(panels.has(body))return;
+  const running=panels.get(body);
+  if(running){
+   if(!details.open&&running.open){panels.delete(body);running.anim?.cancel();body.style.height=running.height;body.style.overflow=running.overflow;body.style.opacity=running.opacity;synchronize()}
+   return
+  }
   synchronize()
  });
  summary.addEventListener('click',e=>{

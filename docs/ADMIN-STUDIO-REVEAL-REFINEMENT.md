@@ -6,3 +6,5 @@ Reference: 32-page UI-Design-Handbuch, blob f37bfaf900e3d62c2415d22671278f012a57
 - Capture reveal 300ms / contextual form 260ms; notification entrance 200ms only when newly shown. No extra idle animation. Effects settle on hidden page, preference change or navigation.
 - Unchanged: centred masthead, light paper palette, fixed Pille V9 with no closing circle, hover feedback, existing modal safety and local publication semantics. 
 - Source PDF identifier and documented design contracts checked; full page-by-page visual PDF and real browser/device review not performed in this turn. No changes to public galleries, Instagram, calendar or backend.
+- Visible surviving gallery tiles now animate reflow using independent translate (280ms), measured only before/after the layout and capped to 20 elements. Old effects are cancelled on replacement; no movement for stationary or off-screen items.
+- Added seven deterministic runtime tests for the real motion helpers with a simulated DOM/WAAPI contract. These are not visual browser tests.

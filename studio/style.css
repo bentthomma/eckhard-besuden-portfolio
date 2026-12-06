@@ -178,5 +178,5 @@ dialog:modal::backdrop{background:linear-gradient(to bottom,#17171373 0%,#171713
 .editor details summary[aria-expanded=true]:after{transform:rotate(45deg)}
 .works-grid .tile{scroll-margin-top:12px}
 .works-heading{margin-bottom:14px}
-@media(min-width:881px){.works-grid{gap:18px 12px}}
+@media(min-width:881px){.works-grid{gap:20px 14px}}
 @media(prefers-reduced-motion:reduce){.editor details summary:after{transition:none}}

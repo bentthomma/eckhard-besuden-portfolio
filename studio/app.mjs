@@ -1,6 +1,6 @@
 import {categories,idOf,entry,catalog,placementIds,change,captionFor,dateRange,eventsFor,eventStatus,localToday,quickWorkDefaults,quickChannelDefaults,quickPublicationLabel,pendingSourceRows,importableHistory,acceptSourceRows} from './catalog-core.mjs';
 import {baseData,readState,mutate,reset,imageUrl,onChange} from './data.mjs';
-import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels} from './motion.mjs';
+import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
 const controls=["title","edit-category","year","description","technique","dimensions","slot"];
 const screens=["works","editor","history","exhibitions","previews"];
@@ -57,13 +57,13 @@ function renderWorks(){
  const total=filtered.length;
  text("count",String(total));
  const filterCount=Number(Boolean(cat))+Number(f!=="all");text("filter-name",filterCount?"Filter · "+filterCount:"Filter");
- const grid=by('grid'),existing=new Map([...grid.children].map(n=>[n.dataset.workId,n])),next=[],newArt=[];
+ const grid=by('grid'),positions=captureGrid(grid),existing=new Map([...grid.children].map(n=>[n.dataset.workId,n])),next=[],newArt=[];
  for(const r of filtered.slice(0,shown)){
   const w=r.draft||r.published,assetKey=r.id+'|'+(w.imageKey||w.path||''),label=r.hidden?'Ausgeblendet':r.published?r.draft?'Änderungen offen':'':'Entwurf';
   const fingerprint=JSON.stringify([assetKey,titleOf(w),w.year||'',w.width||0,w.height||0,label]);
   const previous=existing.get(r.id);existing.delete(r.id);
   if(previous&&previous.dataset.fingerprint===fingerprint){next.push(previous);continue}
-  if(previous){unwatchArt(previous.querySelector('img'));previous.remove()}
+  if(previous){cancelEffect(previous);unwatchArt(previous.querySelector('img'));previous.remove()}
   const b=el('button','tile'),frame=el('span','thumb'),img=new Image();b.dataset.fingerprint=fingerprint;
   b.type="button";b.dataset.workId=r.id;b.setAttribute("aria-label",titleOf(w)+" bearbeiten");img.alt=titleOf(w);img.loading="lazy";img.decoding="async";
   if(w.width>0&&w.height>0){img.width=w.width;img.height=w.height;frame.style.setProperty("--art-ratio",String(Math.max(.22,Math.min(5,w.width/w.height))))}
@@ -74,10 +74,10 @@ function renderWorks(){
   if(label)b.append(el("span","exception"+(r.hidden?" hidden-work":""),label));
   b.addEventListener("click",()=>openEditor(r.id,{art:captureArt(img)}));next.push(b);if(img.parentNode===frame)newArt.push({img,key:assetKey,delay:Math.min(72,(next.length-1)%5*18)})
  }
- for(const node of existing.values()){unwatchArt(node.querySelector("img"));node.remove()}
+ for(const node of existing.values()){cancelEffect(node);unwatchArt(node.querySelector("img"));node.remove()}
  // Move only out-of-order nodes. Unchanged images and focus stay mounted.
  next.forEach((node,index)=>{if(grid.children[index]!==node)grid.insertBefore(node,grid.children[index]||null)});
- by("empty").hidden=total>0;by("more").hidden=shown>=total;layoutWorks();
+ by("empty").hidden=total>0;by("more").hidden=shown>=total;layoutWorks();moveGrid(grid,positions);
  for(const item of newArt)watchArt(item.img,item.key,item.delay);
 }
 function queueLayout(){if(layoutRAF||screen!=="works")return;layoutRAF=requestAnimationFrame(()=>{layoutRAF=0;layoutWorks()})}
