@@ -208,8 +208,8 @@ function selectWork(i,src=null){
  const hi=detailSource(w);if(hi!==picture.getAttribute('src')){const img=new Image();img.src=hi;img.decode().then(()=>{if(stamp===imageVersion&&phase!=='closed'&&phase!=='closing')picture.src=hi;}).catch(()=>{});}
  prefetchNeighbors(i);
 }
-function clearWorkSwap(){for(const a of swapAnimations)a.cancel();swapAnimations=[];swapCompletion=Promise.resolve();caption.style.opacity='1';picture.style.opacity='1';}
-function invalidateWorkSwap(){++swapRequest;pendingIndex=active;dialog.removeAttribute('aria-busy');text($('#detail-status'),'');clearWorkSwap();}
+function clearWorkSwap({preserveVisual=false}={}){const elements=[picture,caption],opacities=elements.map(el=>preserveVisual?getComputedStyle(el).opacity:'1');for(const a of swapAnimations)a.cancel();swapAnimations=[];swapCompletion=Promise.resolve();elements.forEach((el,i)=>el.style.opacity=opacities[i]);}
+function invalidateWorkSwap(options={}){++swapRequest;pendingIndex=active;dialog.removeAttribute('aria-busy');text($('#detail-status'),'');clearWorkSwap(options);}
 function fadeWorkPair(to,duration){
  const elements=[picture,caption],from=elements.map(el=>Number(getComputedStyle(el).opacity));
  for(const a of swapAnimations)a.cancel();
@@ -258,7 +258,7 @@ function finishClose(token,restore){
  if(token!==generation)return;invalidateWorkSwap();stopFlight();panelAnim?.cancel();scrimAnim?.cancel();imageAnim?.cancel();picture.style.visibility='';picture.style.opacity='1';dialog.close();document.body.append($('#language'));clearSource();spatial.resume();document.documentElement.style.overflow='';phase='closed';active=-1;pendingIndex=-1;imageVersion++;resetZoom();resetCopy();if(restore&&page==='works'){window.scrollTo(0,savedScroll);if(opener?.isConnected)opener.focus({preventScroll:true});else focusDockButton(dockHome);}opener=null;
 }
 function closeDetail(immediate=false){
- if(!dialog.open)return;if(phase==='closing'&&!immediate)return;const token=++generation;invalidateWorkSwap();stopZoomAnimation();const prior=stopFlight(),wasZoomed=zoomView.s>1.001;const from=wasZoomed?null:prior||rect(picture);phase='closing';imageVersion++;imageAnim?.cancel();const w=view[active],key=w&&workKey(w),tile=w&&(activeSource?.isConnected&&activeSource.dataset.key===key?activeSource:(mode==='space'?spatial.findTile(key):tileMap.get(key)));const target=tile&&rect(tile.querySelector('img'));
+ if(!dialog.open)return;if(phase==='closing'&&!immediate)return;const token=++generation;invalidateWorkSwap({preserveVisual:true});stopZoomAnimation();const prior=stopFlight(),wasZoomed=zoomView.s>1.001,partlyFaded=Number(getComputedStyle(picture).opacity)<.98;const from=wasZoomed||partlyFaded?null:prior||rect(picture);phase='closing';imageVersion++;imageAnim?.cancel();const w=view[active],key=w&&workKey(w),tile=w&&(activeSource?.isConnected&&activeSource.dataset.key===key?activeSource:(mode==='space'?spatial.findTile(key):tileMap.get(key)));const target=tile&&rect(tile.querySelector('img'));
  if(immediate||reduced.matches){finishClose(token,!immediate);return;}
  panelAnim=animateOpacity(panel,panelAnim,0,MOTION.exit);scrimAnim=animateOpacity(scrim,scrimAnim,0,MOTION.exit);
  const done=()=>finishClose(token,true);
