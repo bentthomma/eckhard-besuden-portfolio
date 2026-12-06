@@ -18,3 +18,5 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 
 - [Motion-Lab Prüfprotokoll](docs/MOTION-QA.md). Isolierte Browser-Reproduktion: `python tests/browser/motion-fixture.py`.
 - Reale Startgeometrie im Build: `/lab/opening-geometry.json`.
+
+**Feste V1-Vorschau:** https://eckhard-besuden-v1.vercel.app — Branch `v4-exhibition-space`, automatische Aktualisierung nach erfolgreichem Build. Keine commitabhängigen Vorschau-URLs für V1 weitergeben.
