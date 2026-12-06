@@ -2,13 +2,44 @@
 Stand 06.12.2026. Vollständiger Rückfallstand: archive/v3.3. Die folgenden Werte sind Entwurfs- und Testhypothesen, keine gemessenen Optima.
 
 ## Gestaltung
-- Zentraler Einstieg: typografische Wortmarke Eckhard Besuden, Malerei, kurze Herkunft/Beschreibung; kein CTA. Originalgemälde an den Rändern, responsive Geometrie für jede tatsächliche Bildschirmgrösse.
+- Zentraler Einstieg: individuell gestaltete Wortmarke „Eckhard Besuden“ in zwei Zeilen (ausgewählte dritte Variante der letzten Schriftzug-Runde); kein CTA. Zusätzliche Herkunft/Beschreibung und typografische Hierarchie der übrigen Front bleiben offen. Originalgemälde rund um die Identität, responsive Geometrie für jede tatsächliche Bildschirmgrösse.
 - Informationsinseln (Philosophie, Ausstellung, Partner/Instagram, Kontakt) gehören in dieselbe virtuelle Welt. Regelmässig zwischen Werken, nicht als fixe Overlays. Keine erfundenen Termine oder Partner.
 - Navigationspille unten mittig, deckende warmweisse UI-Fläche, einheitliche Outline-Icons. Einmalige Entfaltung von unten. Kein Blur auf der UI.
 - Werkansicht: maximales Bild, keine grosse Karte, kompakte Info daneben bzw. darunter. Kategorie, Titel, Jahr, Info nur bei tatsächlichen Werkdaten; Pfeile, Zoom, Schliessen. Anfrage und sichtbarer Teilen-Button entfallen; Werklinks bleiben.
 - Alte FLIP-Idee (archive/v3.3/js/detail.js): Bild wächst aus der tatsächlichen Quellposition, jetzt 480/360 ms statt bis zu 900 ms, transformbasierter Transport. Zoom 1–4×, bei Schliessen aus gezoomtem Zustand Fade statt verzerrtem Flug.
-- Intro Identität 420 ms, Randbilder ca. 620 ms, kurzer radialer Stagger, Pille 420 ms; sofort unterbrechbar. Rand: stationäre Maske, nur beim Bewegen optional sehr lokaler Blur auf leistungsfähigen Geräten.
+- Intro: organischer Leinwand-Reveal aus Schwarz, ruhiger Opacity-Reveal der Wortmarke, anschliessend organische Bildmasken und zuletzt die Navigationspille. Neue verbindliche Gestaltungsrichtung und vorläufige Timing-Werte siehe unten; die bisher implementierte 420-ms-Identitätsanimation mit Translate und der einfache 620-ms-Bildeinstieg sind noch Altstand. Rand: stationäre Maske, nur beim Bewegen optional sehr lokaler Blur auf leistungsfähigen Geräten.
 - Lazy Loading: nur sichtbare Elemente und kleiner priorisierter Vorladebereich; limitierte Parallelität, Knoten ausserhalb entfernen; Browsercache, Original-Fallback bis Derivate freigegeben. Kein dauerhaft aktiver Renderloop.
+
+## Beschlossene Motion-Richtung — Leinwand und Identität (06.12.2026)
+
+**Gestaltungsprinzip:** Leinwand und Kunstwerke verhalten sich organisch; Typografie und UI präzise und ruhig. Kein separater Loader, kein Ladebalken, kein zweiter Splashscreen, keine künstliche Wartepflicht. Die erste Leinwand bleibt derselbe Hintergrund bis in die interaktive Galerie. Diese Entscheidung betrifft das Intro und die Wortmarke; die übrige Frontend-Gestaltung ist noch nicht freigegeben.
+
+### Ausgewählter Schriftzug
+
+![Ausgewählte Wortmarke – verkleinerter Schwarzweiss-Referenzausschnitt](references/wordmark-selected.png)
+
+Die dritte sichtbar gezeigte Variante der letzten Alternationsrunde wurde ausgewählt: exakt „Eckhard Besuden“, gemischte Gross-/Kleinschreibung, zweizeilige asymmetrische Editorial-Wortmarke, stark kontrastierende Strichstärken, markante Initialen E und B und individuell geformte Buchstaben. Kein generisches Ersetzen durch Georgia, Ortica oder eine beliebige Standardschrift. Die Abbildung ist ein verkleinerter, binarisierter Ausschnitt aus dem ausgewählten generierten Entwurf (Originaldatei `eckhard_besuden_auf_leinen.png`, 1086 × 1448, SHA-256 `425987c03dd42b1d7b00afe3e6d71494f7f2429c45b9236db6b7c2efff3e95d1`). Sie dokumentiert die Auswahl, nicht die endgültige Linienqualität oder Leinwandtextur; keine finale Logo-Datei. Später die Form sorgfältig als SVG ausarbeiten, optisch prüfen und freigeben lassen; semantischer zugänglicher Name im HTML bleibt erhalten.
+
+### Zeitlicher Ablauf (Gestaltungsrichtwerte, nicht gemessene Optima)
+
+| Phase | Zeitfenster | Bewegung |
+|---|---|---|
+| Ausgangspunkt | 0 ms | Vollständig dunkelschwarze Fläche. |
+| Leinwand | 0–950 ms | Ein kleiner matter weisser Tropfen entsteht zentral und breitet sich organisch zu einer bildschirmfüllenden, fein strukturierten warmweissen Leinwand aus. |
+| Name | 800–1500 ms | Sobald die gesamte Wortmarkenfläche von der Leinwand bedeckt ist, erscheint die Wortmarke an ihrer endgültigen Position durch Opacity 0 → 1 (Zieldauer 700 ms, weiches Ease-in-out). |
+| Ruhe | 1500–1700 ms | Vollständiger ruhender Name, ohne zusätzliche Bewegung. |
+| Gemälde | 1700–2450 ms | Originalbilder entfalten sich rundherum über organische Tropfenmasken, leicht zeitversetzt, ohne Verformung der Werke. |
+| Navigationspille | 2200–2600 ms | Ruhige einmalige Einblendung/Entfaltung von unten, mit eigenem deckendem Hintergrund. |
+
+Zeiten sind ein zusammenhängendes Richtprofil für bereits verfügbare Assets, keine erzwungene Blockade. Name darf nie vor seiner Leinwandfläche sichtbar sein. Kein Translate, Scale, Blur, Split-Text, Trackingwechsel, Schreibmaschinen- oder Morphing-Effekt am Schriftzug. Textur liegt in finaler Grösse hinter der Maske: keine mitwachsende grobe Textur, kein Glanz oder Flüssigkeitssimulation. Gemälde behalten Originalproportion und endgültige Position; individuelle Masken statt Zoom oder Verziehen. Keine zusätzliche Fullscreen-Überblendung beim Übergang in die Bilderwand.
+
+### Umsetzung erst nach Frontend-Abstimmung
+
+- Bestehendes initiales Identitäts-HTML und dieselbe virtuelle Welt verwenden; identische Wortmarkengeometrie vor und nach Übergabe, keine doppelte Identität, kein Flash/Re-Reveal bei Tabwechsel, Detailansicht, Filter oder Navigation. Eingabe während des Intros führt in einen sofort bedienbaren stabilen Endzustand.
+- Statische Textur, kurze skalierende/organische Maske (SVG/CSS nach gemessenem Fit), Opacity und begrenzter Stagger. Keine zusätzliche Animationsengine, kein Dauerrenderloop, keine aufwendige Flüssigkeitssimulation. Finale konkrete Maskenform, Textur und Abmessungen anhand visueller Tests entscheiden.
+- Initialen Inhalt früh verfügbar machen. Nur erste sichtbare Werke priorisieren; langsame/fehlende Bilder dürfen den Schriftzug oder die Navigation nicht blockieren. Nachgeladene Werke ohne erneutes Intro; bei Fehlern eindeutige zugängliche Fallbacks. Reduced Motion: direkt stabiler heller Endzustand ohne organischen Reveal; No-JS zugänglicher Inhalt.
+- UI-Schriftfamilie, Überschriften/Fliesstext/Metadaten, genaue Front-Komposition, Dock-Details und responsive Varianten werden separat besprochen. Bestehende Collletttivo-Schriften sind Implementierungsstand, keine erneute gestalterische Freigabe.
+- Spätere Prüfung: ausgewählter Schriftzug exakt und lesbar, Schwarz→Leinwand→Name→Werke kontinuierlich, Unterbrechung und langsames Netz, kein Layoutsprung oder Re-Reveal, Reduced Motion, mobile/desktop, Ladebudget und Framezeiten. Keine tatsächliche Laufzeitabnahme oder Implementierung in diesem Dokumentationscommit.
 
 ## Handbuchregeln
 UI-Design-Handbuch V2.0 (03.12.2026, Nachtrag 04.12.2026), S. 2–4: direkte Aktionen, native Transform/Opacity, reduzierte Bewegung, kein Idle-Rendering; S. 5–7: Stagger ohne Wartepflicht, unterbrechbare Bewegung, reproduzierbare Abnahme; Nachtrag S. 27: konsistente Outline-Icons. Keine automatische Übernahme des Canvas-Renderers der Pille auf die Galerie; DOM/WAAPI eignet sich hier für semantische Bilder, Text und Fokus. Privates PDF wird nicht in dieses öffentliche Repo kopiert.
@@ -17,4 +48,4 @@ UI-Design-Handbuch V2.0 (03.12.2026, Nachtrag 04.12.2026), S. 2–4: direkte Akt
 Originalproportionen, Startkomposition 320/390/768/1440/2560 und Querformat, Tap/Drag-Trennung, Zurück/Zoom/Rotation, Sprachwechsel, sichtbare Knoten und Ladebudget, Reduced Motion, p95 Framezeit und 10 s Idle. Mathematische Tests sind keine physische Geräteabnahme. V4 erst auf Preview, bisherige Production bleibt erhalten, bis der Build geprüft ist.
 
 ## Implementierungsstand
-V4-Preview auf eigenem Entwicklungszweig. Erster erfolgreicher integrierter Build: 31/31 Rechentests; 758/758 Originalwerke, 0 ungültige Dateien. Die zentrale Wortmarke ist im initialen HTML vorhanden und wird beim Aufbau der virtuellen Welt übernommen. Randunschärfe ist optional; schwächere Geräte verwenden nur die Maske. Sichtbare Werke werden vor dem Vorladebereich priorisiert. Weltkoordinaten werden periodisch verschoben, ohne die sichtbaren Bildknoten neu zu erzeugen. [Bildpipeline](IMAGE-PIPELINE.md) ist vorbereitet; keine AI-Kandidaten oder freigegebenen Derivate vorhanden. Browser- und Hardwareabnahme ausstehend.
+V4-Preview auf eigenem Entwicklungszweig. Erster erfolgreicher integrierter Build: 31/31 Rechentests; 758/758 Originalwerke, 0 ungültige Dateien. Die zentrale Wortmarke ist im initialen HTML vorhanden und wird beim Aufbau der virtuellen Welt übernommen. Randunschärfe ist optional; schwächere Geräte verwenden nur die Maske. Sichtbare Werke werden vor dem Vorladebereich priorisiert. Weltkoordinaten werden periodisch verschoben, ohne die sichtbaren Bildknoten neu zu erzeugen. [Bildpipeline](IMAGE-PIPELINE.md) ist vorbereitet; keine AI-Kandidaten oder freigegebenen Derivate vorhanden. Browser- und Hardwareabnahme ausstehend. Der oben beschlossene neue Leinwand-/Wortmarken-Reveal ist noch nicht implementiert; die bisherigen Intro-CSS-/JS-Regeln bleiben bis zur gemeinsamen Frontend-Freigabe unverändert.
