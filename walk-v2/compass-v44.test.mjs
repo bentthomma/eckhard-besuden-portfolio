@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks} from './simulation-compass.mjs';
+import {DESTINATIONS,destinationPoint,bearing,compassProjection,guideRoute,layoutMarks,mountCompass} from './simulation-compass.mjs';
 import {ENTRANCE,center,dist,walkable,safeRoute,segmentClear,routeLength,alongRoute} from './walk-core.mjs';
 
 test('all six targets retain safe, actual rounded walking distances at desktop and mobile optics',()=>{
@@ -58,4 +58,40 @@ test('edge arrows distinguish left and right; unreachable routes never invent a 
   assert(!left.get('b').visible);assert(!left.get('c').visible);assert(!left.get('d').visible);
   const right=layoutMarks(items.map(x=>({...x,selected:x.id==='d'})),300);
   assert(right.get('d').visible);assert.equal(right.get('d').edge,'right');
+});
+
+test('mounted HUD cycles through all six destinations, honors Genesis and navigates exactly once',()=>{
+  // Deliberately small DOM contract double: this exercises the actual mount,
+  // selection and request wiring without depending on a browser test runner.
+  class Element {
+    constructor(){this.children=[];this.dataset={};this.hidden=false;this.style={setProperty(){}};this.events={};this.textContent=''}
+    addEventListener(name,fn){this.events[name]=fn}
+    setAttribute(name,value){this[name]=value}
+    append(child){this.children.push(child)}
+    click(){this.events.click?.()}
+    querySelector(name){if(name==='span')return this.span??={textContent:''};return this.nodes[name]}
+    getBoundingClientRect(){return{width:Math.max(44,(this.span?.textContent.length||0)*7+14)}}
+    focus(){doc.activeElement=this}
+  }
+  let genesis=true,requests=0;const navigations=[];
+  const doc={documentElement:{classList:{contains:name=>name==='gallery-intro-running'&&genesis}},createElement:()=>new Element()};
+  const root=new Element();root.ownerDocument=doc;
+  root.nodes=Object.fromEntries(['compass-marks','compass-target','compass-heading','compass-prev','compass-next'].map(id=>['#'+id,new Element()]));
+  const marks=root.nodes['#compass-marks'];marks.clientWidth=296;
+  const compass=mountCompass(root,{request:()=>requests++,navigate:id=>navigations.push(id)});
+  let time=0;const update=()=>compass.update(ENTRANCE,0,55,.48,time++);
+  update();assert(root.inert);genesis=false;update();assert(!root.inert);
+  const seen=new Set();
+  for(let i=0;i<6;i++){
+    update();const id=root.dataset.target;seen.add(id);
+    const selected=marks.children.find(b=>b.dataset.destination===id);
+    assert(!selected.hidden);assert.equal(selected['aria-pressed'],'true');
+    assert(Number.isFinite(Number(root.dataset.distance)));
+    root.nodes['#compass-next'].click();
+  }
+  assert.equal(seen.size,6);assert.equal(compass.active,'random');assert.equal(requests,6);
+  update();root.nodes['#compass-target'].click();assert.deepEqual(navigations,['random']);
+  root.nodes['#compass-prev'].click();update();assert.equal(compass.active,'center');
+  marks.children.find(b=>b.dataset.destination==='center').click();
+  assert.deepEqual(navigations,['random','center']);
 });
