@@ -26,6 +26,9 @@ export function packWorld(works,g,{identity=true}={}){
  }
  if(pending.length){if(rows.length&&sum<periodX*.56)rows.at(-1).push(...pending);else rows.push(pending);}
  const bands=rows.map((cells,row)=>{
+  // Keep a work, not an information island, at the horizontal centre of
+  // ordinary rows. Rotating a periodic row does not change its seams.
+  if(row!==0||!identity){const first=cells.findIndex(c=>c.kind==='work');if(first>0)cells=cells.slice(first).concat(cells.slice(0,first));}
   const reserved=cells.some(c=>c.id==='intro')?introWidth:0;
   const ratioSum=cells.reduce((s,c)=>s+(c.id==='intro'?0:c.ratio),0);
   const height=ratioSum>0?Math.max(1,(periodX-reserved-cells.length*gap)/ratioSum):naturalH;
@@ -86,4 +89,10 @@ export function rebasePacked(world,camera,target){
 export function visibleArtArea(items,g,camera={x:0,y:0}){
  let area=0;for(const i of items){if(i.cell.kind!=='work')continue;const b=screenBox(i.box,camera,g),w=Math.max(0,Math.min(g.w,b.x+b.width)-Math.max(0,b.x)),h=Math.max(0,Math.min(g.h,b.y+b.height)-Math.max(0,b.y));area+=w*h;}
  return area/(g.w*g.h);
+}
+
+export function openingEdgeDistances(items,g,camera={x:0,y:0}){
+ const boxes=items.filter(i=>i.cell.kind==='work'&&i.visible).map(i=>screenBox(i.box,camera,g));
+ if(!boxes.length)return {left:Infinity,right:Infinity,top:Infinity,bottom:Infinity};
+ return {left:Math.max(0,Math.min(...boxes.map(b=>b.x))),right:Math.max(0,g.w-Math.max(...boxes.map(b=>b.x+b.width))),top:Math.max(0,Math.min(...boxes.map(b=>b.y))),bottom:Math.max(0,g.h-Math.max(...boxes.map(b=>b.y+b.height)))};
 }

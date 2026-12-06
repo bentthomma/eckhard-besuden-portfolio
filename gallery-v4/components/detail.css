@@ -40,3 +40,11 @@
  #detail .detail-panel .close{width:44px;height:44px;min-width:44px;min-height:44px}
 }
 @media(max-width:360px) and (orientation:portrait){#detail .detail-nav .icon-button,#detail .detail-nav .quiet-button{width:40px;min-width:40px;height:44px}#detail .detail-info h2{font-size:22px}}
+
+/* Same quiet control geometry and press feedback as the gallery capsule. */
+#detail .detail-nav .icon-button,#detail .detail-nav .quiet-button,#detail .detail-panel .close{transition:transform 150ms cubic-bezier(.22,.78,.25,1),background-color 150ms ease}
+#detail .detail-nav .icon-button:active,#detail .detail-nav .quiet-button:active,#detail .detail-panel .close:active{transform:scale(.97)}
+#detail .detail-nav .quiet-button[aria-pressed=true]{background:#eae5dc}
+#detail .detail-nav .icon-button:focus-visible,#detail .detail-nav .quiet-button:focus-visible,#detail .detail-panel .close:focus-visible{outline:2px solid #504a43;outline-offset:3px}
+@media(hover:hover){#detail .detail-nav .icon-button:not(:disabled):hover,#detail .detail-nav .quiet-button:hover,#detail .detail-panel .close:hover{background:#eae5dc}}
+@media(prefers-reduced-motion:reduce){#detail .detail-nav .icon-button,#detail .detail-nav .quiet-button,#detail .detail-panel .close{transition:none!important}#detail .detail-nav .icon-button:active,#detail .detail-nav .quiet-button:active,#detail .detail-panel .close:active{transform:none}}

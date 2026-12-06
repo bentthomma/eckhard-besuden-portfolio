@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {geometry,screenBox,LIMITS} from './components/world-layout.mjs';
-import {packWorld,packedWindow,packedAnchor,rebasePacked,visibleArtArea} from './components/packed-world.mjs';
+import {packWorld,packedWindow,packedAnchor,rebasePacked,visibleArtArea,openingEdgeDistances} from './components/packed-world.mjs';
 const works=Array.from({length:758},(_,i)=>({file:i+'.jpg',category:'abstract',width:160+(i%7)*75,height:140+(i%5)*90}));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
 test('all originals appear once in the finite periodic layout',()=>{const w=packWorld(works,geometry(1440,900));const ids=w.items.filter(i=>i.cell.kind==='work').map(i=>i.cell.index);assert.equal(ids.length,758);assert.equal(new Set(ids).size,758);});
@@ -9,3 +9,6 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1440,900]
 test('no-identity comparison still contains every work',()=>{const g=geometry(390,844),w=packWorld(works,g,{identity:false});assert.ok(!w.anchors.has('intro'));assert.equal(w.items.filter(i=>i.cell.kind==='work').length,758);assert.deepEqual(packedAnchor(w,'intro',{x:0,y:0}),{x:0,y:0});assert.ok(visibleArtArea(packedWindow(w,{x:0,y:0},280,48),g)>.75);});
 test('anchor selects nearest periodic module instance',()=>{const w=packWorld(works,geometry(900,700)),p=packedAnchor(w,'intro',{x:w.periodX+20,y:0});near(p.x,w.periodX);near(p.y,0);});
 test('periodic rebasing preserves offsets and visible work keys',()=>{const w=packWorld(works,geometry(900,700)),camera={x:w.periodX*4+100,y:-w.periodY*2+50},target={x:camera.x+140,y:camera.y-90},r=rebasePacked(w,camera,target);near(r.target.x-r.camera.x,140);near(r.target.y-r.camera.y,-90);const keys=c=>packedWindow(w,c,140,30).filter(i=>i.visible).map(i=>i.serial).sort((a,b)=>a-b);assert.deepEqual(keys(camera),keys(r.camera));});
+
+test('information modules never occupy the centre of ordinary packed rows',()=>{for(const g of [geometry(390,844),geometry(1440,900)]){const world=packWorld(works,g);for(const row of world.rows.slice(1)){assert.equal(row.items[0].cell.kind,'work');near(row.items[0].box.x+row.items[0].box.width/2,0);}}});
+test('opening edge checks account for a designed gutter without masking larger voids',()=>{const g={w:100,h:100},cell={kind:'work'},items=[{cell,visible:true,box:{x:-48,y:-47,width:96,height:94}}];assert.deepEqual(openingEdgeDistances(items,g),{left:2,right:2,top:3,bottom:3});});

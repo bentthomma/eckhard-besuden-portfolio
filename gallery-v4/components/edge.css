@@ -1,10 +1,10 @@
 /* Stationary peripheral mask; never filter every individual artwork. */
-.space-fullscreen .spatial-stage{--edge:clamp(13px,3.6vmin,44px);background:transparent;
+.space-fullscreen .spatial-stage{--edge:clamp(9px,2.2vmin,24px);background:transparent;
  mask-image:linear-gradient(to right,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent),linear-gradient(to bottom,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent);mask-composite:intersect}
-.edge-strip{position:absolute;pointer-events:none;z-index:2;opacity:0;transition:opacity 180ms ease}
+.edge-strip{position:absolute;pointer-events:none;z-index:2;opacity:0;transition:opacity 200ms cubic-bezier(.22,.78,.25,1)}
 .edge-strip.left{top:0;bottom:0;left:0;width:var(--edge,24px);mask-image:linear-gradient(to right,#000,transparent)}
 .edge-strip.right{top:0;bottom:0;right:0;width:var(--edge,24px);mask-image:linear-gradient(to left,#000,transparent)}
 .edge-strip.top{top:0;left:0;right:0;height:var(--edge,24px);mask-image:linear-gradient(to bottom,#000,transparent)}
 .edge-strip.bottom{bottom:0;left:0;right:0;height:var(--edge,24px);mask-image:linear-gradient(to top,#000,transparent)}
-@supports(backdrop-filter:blur(2px)){.spatial-stage.moving:not(.lite-effects) .edge-strip{opacity:1;backdrop-filter:blur(1.8px)}}
+@supports(backdrop-filter:blur(2px)){.spatial-stage.moving:not(.lite-effects) .edge-strip{opacity:1;backdrop-filter:blur(1px)}}
 @media(prefers-reduced-motion:reduce){.edge-strip{display:none}.space-fullscreen .spatial-stage{mask-image:none}}

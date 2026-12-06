@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir,cp,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
-import {packWorld,packedWindow,visibleArtArea} from './components/packed-world.mjs';
+import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances} from './components/packed-world.mjs';
 const root=process.cwd(), out=path.join(root,'dist');
 const source=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(source)||!source.length)throw new Error('No artwork metadata');
@@ -38,10 +38,11 @@ for(const [w,h] of viewports){
  const central=packedItems.find(i=>i.cell.id==='intro'&&i.visible);
  if(!central||Math.abs(central.box.x+central.box.width/2)>1e-7||Math.abs(central.box.y+central.box.height/2)>1e-7)throw Error('Packed identity not centred '+w+'x'+h);
  const boxes=packedItems.filter(i=>i.visible&&i.cell.kind==='work').map(i=>screenBox(i.box,camera,g));
- if(!boxes.length||!boxes.some(b=>b.x<0)||!boxes.some(b=>b.x+b.width>w)||!boxes.some(b=>b.y<0)||!boxes.some(b=>b.y+b.height>h))throw Error('Packed art does not reach all four edges '+w+'x'+h);
- checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});
+ const edgeDistances=openingEdgeDistances(packedItems,g,camera);
+ if(!boxes.length||Object.values(edgeDistances).some(d=>d>packed.gap+1e-6))throw Error('Packed opening leaves more than one designed gutter at '+w+'x'+h+': '+JSON.stringify(edgeDistances));
+ checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{edgeDistances,visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});
 }
-console.log('Real opening geometry: '+checks.length+'/'+viewports.length+' viewports; packed art at four edges.');
+console.log('Real opening geometry: '+checks.length+'/'+viewports.length+' viewports; packed art within one designed gutter of all four edges.');
 console.log('Packed coverage: '+JSON.stringify(checks.map(x=>({viewport:x.viewport,...x.packed}))));
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));

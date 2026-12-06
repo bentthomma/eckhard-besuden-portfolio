@@ -90,7 +90,7 @@
 <div id="gallery-dock" class="gallery-dock" hidden>
  <div id="dock-menu" class="dock-expand dock-menu" hidden inert></div>
  <div id="dock-filter" class="dock-expand dock-filter" hidden inert></div>
- <div class="dock-pill" role="group" aria-label="Galerie-Navigation">
+ <div class="dock-pill" role="group" aria-label="Galerie-Navigation"><span class="dock-selector" aria-hidden="true"></span>
   <button id="dock-home" class="dock-button" type="button" aria-label="Werke" aria-current="page" title="Werke"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m4 16 5-5 4 4 3-3 4.5 4.5"/><circle cx="15.5" cy="8.5" r="1.3"/></svg><span data-de="Werke" data-en="Works">Werke</span></button>
   <button id="dock-search" class="dock-button" type="button" aria-label="Galerie suchen und filtern" aria-controls="dock-filter" aria-expanded="false" title="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 4.7 4.7"/></svg><span data-de="Entdecken" data-en="Explore">Entdecken</span></button>
   <button id="dock-more" class="dock-button" type="button" aria-label="Menü öffnen" aria-controls="dock-menu" aria-expanded="false" title="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg><span data-de="Menü" data-en="Menu">Menü</span></button>
@@ -99,7 +99,7 @@
 <dialog id="detail" aria-labelledby="detail-title">
  <div class="detail-scrim" aria-hidden="true"></div>
  <div class="detail-panel">
-  <button id="close" class="close icon-button" type="button" aria-label="Schließen">×</button>
+  <button id="close" class="close icon-button" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <div class="detail-art"><button id="zoom" class="zoom-frame" type="button" aria-label="Gemälde, Doppeltippen zum Zoomen"><img id="detail-image" alt="" draggable="false"></button></div>
   <div class="detail-info"><p class="eyebrow" id="detail-category"></p><h2 id="detail-title"></h2><p class="year" id="detail-year"></p><details id="detail-extra" hidden><summary>Info</summary><dl id="detail-meta"></dl></details><div class="detail-nav"><button id="prev" class="icon-button" type="button" aria-label="Vorheriges Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="position"></span><button id="next" class="icon-button" type="button" aria-label="Nächstes Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><button id="zoom-toggle" type="button" class="quiet-button" aria-pressed="false" aria-label="Bild vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6" id="zoom-plus"/></svg><span id="zoom-label">Zoom</span></button></div></div>
  </div>
