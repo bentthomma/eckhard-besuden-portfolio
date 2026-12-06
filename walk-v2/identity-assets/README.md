@@ -1,1 +1,18 @@
-Reserved for verified, approved Besuden identity assets. No font provenance is established by this directory.
+# V4.4 identity — worker handoff
+
+Foundation: 08f414f44a5efe13b06e341f06bdda08e8b873dc. Only identity-owned files changed.
+
+## Provenance
+The earlier Besuden Text 03 study (reported 130 glyphs, 59 kerning pairs, 48 drawn/composite glyphs) was documented in the earlier project chat, but its original working font was not recovered. The frozen tree and accessible project references were searched. The verified existing fallback is Ortica Linear Light (Ben Bovani / Collletttivo), with Apfel for UI. Do not describe this patch as Besuden Type 03 or as an approved font family.
+
+A previous project reference, image(20261206-191516).webp, shows the selected "Eine eigene typografische Identität" wordmark direction. wordmark.svg is a newly hand-drawn approximation of that wordmark, not a traced or recovered font file: 14 independently positioned contours with large E, sloped B, long k leg and individually shaped e crossbars. It is provisional until reviewed by the integrator/artist. The 03.12.2026 UI-Design-Handbuch informed optical balance, restrained contrast treatment and 48px target size. No third-party font files added.
+
+## Integration
+identity-v44.css embeds a URI-encoded copy of the SVG so the primary wordmark has no font/image network dependency. Edit wordmark.svg first, then replace the value of --identity-wordmark with url("data:image/svg+xml," + encodeURIComponent(svg.trim())) as one quoted CSS URL. Source SVG SHA-256: eb32ba394cef99f272b3a0a84013afb6d73613ad7589476c4b3654d4f5a799bf. The original text spans/accessible names remain; unsupported CSS masks and forced-colors use live text. No markup, shared styles, runtime timing or animation changes.
+
+The gallery header has no background, border, backdrop blur or backing shadow. Default ink is dark with a narrow local opposite-color edge; for genuinely dark gallery views set data-identity-tone="light" on .top .brand and remove the attribute for light surfaces. The attribute is opt-in only: no automatic scene luminance sampling is implemented. Integrator should coordinate this with camera/lighting and compass owner, using actual camera positions and stable hysteresis, not a rapid flicker or extra reveal. Recheck mobile compass clearance if compass geometry changes. The current frozen compass yields 3.6px box clearance in narrow viewports and at least 14px in the checked intermediate desktop viewports.
+
+## Local QA (Chromium fixture, DPR 1)
+The identity stylesheet and relevant unchanged foundation DOM/CSS were rendered in a local browser fixture using flat light/dark/black test surfaces, not the live WebGL gallery. 14 tested viewports: 320x568, 375x667, 390x844, 430x932, 680x480, 681x600, 800x600, 1024x600, 1100x760, 1440x900, 844x390, 1920x1080, 568x320, 667x375. Checks passed: loading/Genesis box equality within 1px, horizontal centering, vertical centering (25px raised at <=380px height to clear progress UI), caption/status spacing, minimum 48px header target, no compass/help overlap, transparent header, mask, accessible name, focus outline and forced-colors fallback. Visual checks on desktop, mobile and short landscape. Minimum measured caption clearance was 10.7px; minimum compass clearance was 3.6px. The local fixture lacked the original caption font and WebGL scene; no claim of full integrated browser acceptance. Full node suite/build/Chromium acceptance belong to the existing GitHub Actions workflow and central integration.
+
+Remaining: original Text 03 font, real WebGL/background contrast with dynamic tone, actual Safari/Android hardware, final combined compass layout, and artist approval. No production changes or Vercel deployment initiated.
