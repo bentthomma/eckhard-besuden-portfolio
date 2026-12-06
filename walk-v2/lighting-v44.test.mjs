@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout} from './museum-light.mjs';
+import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion} from './museum-light.mjs';
 import {DOORS,ROOM_HEIGHTS,ATRIUM} from './walk-core.mjs';
 
 const solutions=[0,1,2].map(r=>solveRoom(r));
@@ -58,4 +58,34 @@ test('all atlas texels remain finite and below encoding limit; visible shell sta
 test('New Creations and Random have positive neutral direct and indirect probe energy',()=>{
  const p=exhibitProbes(solutions[0]);assert.equal(p.newCreations.length,3);
  for(const a of [...p.newCreations,p.random]){assert(a.direct>0);assert(a.indirect>0);assert(a.energy>.25&&a.energy<LIGHT_RANGE)}
+});
+
+test('fine direct receiver grid covers each face and retains exact nodal values',()=>{
+ for(const s of solutions)for(const f of FACES){
+  const g=s.directGrids[f],{w,h}=faceDimensions(s.room,f);
+  assert(w/(g.nx-1)<=DIRECT_STEP+1e-9&&h/(g.ny-1)<=DIRECT_STEP+1e-9);
+  assert(g.values.every(x=>Number.isFinite(x)&&x>=0));
+  for(const [i,j] of [[0,0],[g.nx-1,g.ny-1],[Math.floor(g.nx/2),Math.floor(g.ny/2)]]){
+   assert(Math.abs(sampleDirect(s,f,i/(g.nx-1),j/(g.ny-1))-g.values[j*g.nx+i])<1e-5);
+  }
+ }
+});
+test('fine direct grid resolves floor shadows underneath both benches',()=>{
+ for(const b of ATRIUM.benches){const s=solutions[b.room],under=faceUV(b.room,'floor',{x:b.x,y:0,z:b.z}),beside=faceUV(b.room,'floor',{x:b.x+1.65,y:0,z:b.z});
+  assert(sampleDirect(s,'floor',...under)<sampleDirect(s,'floor',...beside)*.45);
+  assert(sampleIrradiance(s,'floor',...under)>0);
+ }
+});
+test('two-scale contact attenuation is strongest near floor and corners',()=>{
+ for(let room=0;room<3;room++){assert(contactOcclusion(room,'left',.5,.02)<contactOcclusion(room,'left',.5,.5));assert(contactOcclusion(room,'floor',.02,.02)<contactOcclusion(room,'floor',.5,.5));}
+});
+test('neutral feature fields preserve rectangular orientation and complete finite patch values',()=>{
+ const fields=featureFields(solutions[0]);
+ for(const name of ['central-wall','waterfall-back'])for(const face of ['front','back','left','right','top']){
+  const f=fields[name+':'+face];assert(f);assert.equal(f.values.length,f.us.length*f.vs.length);
+  assert(f.values.every(e=>Number.isFinite(e)&&e>=0));
+  assert(f.us.every((v,i)=>i===0||v>f.us[i-1]));assert(f.vs.every((v,i)=>i===0||v>f.vs[i-1]));
+ }
+ assert.equal(fields['central-wall:front'].u,'x');assert.equal(fields['central-wall:front'].v,'y');
+ assert.equal(fields['central-wall:top'].v,'z');assert.equal(Object.keys(featureFields(solutions[1])).length,0);
 });
