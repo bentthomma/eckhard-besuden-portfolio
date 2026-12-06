@@ -1,8 +1,10 @@
 import {WIDTH,LENGTH,ROOM_HEIGHTS,bounds,DOORS,HALF_DOOR,ROOMS,clamp} from './walk-core.mjs';
 export const FACES=['floor','ceiling','left','right','front','back'];
-export const WALL_INSET=.14, LIGHT_Y=.11, LIGHT_RANGE=3.2, TILE=320, WALL_TILE=160, PAD=3;
+export const WALL_INSET=.14, LIGHT_Y=.039, LIGHT_RANGE=3.2, TILE=320, WALL_TILE=160, PAD=3;
 export const reflectance={floor:.50,ceiling:.85,left:.80,right:.80,front:.80,back:.80};
-export function lightPanels(room){const {front,back}=bounds(room),mid=(front+back)/2;return room===0?[[0,mid,3.5,5.8]]:room===1?[[-2.3,mid,2.25,6.9],[2.3,mid,2.25,6.9]]:[[0,mid-1.85,5.8,2.65],[0,mid+1.85,5.8,2.65]]}
+// 01 longitudinal light court; 02 twin wall-washing slots; 03 a broad transverse field towards Random.
+export function lightPanels(room){const {front,back}=bounds(room),mid=(front+back)/2;return room===0?[[.25,mid+.10,2.8,6.6]]:room===1?[[-2.85,mid,1.7,7.5],[2.85,mid,1.7,7.5]]:[[0,mid-2.05,6.2,2.45],[0,mid+1.70,4.8,2.1]]}
+const LIGHT_POWER=[3.45,3.68,3.66];
 export function faceDimensions(room,face){return face==='floor'||face==='ceiling'?{w:WIDTH-2*WALL_INSET,h:LENGTH-2*WALL_INSET}:{w:face==='left'||face==='right'?LENGTH-2*WALL_INSET:WIDTH-2*WALL_INSET,h:ROOM_HEIGHTS[room]}}
 export function facePoint(room,face,u,v){const {front,back}=bounds(room),f=front-WALL_INSET,b=back+WALL_INSET,half=WIDTH/2-WALL_INSET,w=2*half,l=f-b,h=ROOM_HEIGHTS[room];
  switch(face){case'floor':return{x:-half+w*u,y:0,z:f-l*v,n:[0,1,0]};case'ceiling':return{x:-half+w*u,y:h,z:b+l*v,n:[0,-1,0]};case'left':return{x:-half,y:h*v,z:f-l*u,n:[1,0,0]};case'right':return{x:half,y:h*v,z:b+l*u,n:[-1,0,0]};case'front':return{x:half-w*u,y:h*v,z:f,n:[0,0,-1]};case'back':return{x:-half+w*u,y:h*v,z:b,n:[0,0,1]};default:throw Error('Unknown surface')}}
@@ -10,7 +12,7 @@ export function faceUV(room,face,p){const {front,back}=bounds(room),f=front-WALL
  switch(face){case'floor':return[(p.x+half)/w,(f-p.z)/l];case'ceiling':return[(p.x+half)/w,(p.z-b)/l];case'left':return[(f-p.z)/l,p.y/h];case'right':return[(p.z-b)/l,p.y/h];case'front':return[(half-p.x)/w,p.y/h];case'back':return[(p.x+half)/w,p.y/h];default:throw Error('Unknown surface')}}
 export function isOpening(room,face,p){const door=face==='front'?DOORS[room-1]:face==='back'?DOORS[room]:null;return !!door&&Math.abs(p.x-door.x)<HALF_DOOR&&p.y<2.95}
 const dot=(n,x,y,z)=>n[0]*x+n[1]*y+n[2]*z;
-export function emitters(room){const out=[],y=ROOM_HEIGHTS[room]-LIGHT_Y;for(const [cx,cz,w,h] of lightPanels(room)){const nx=5,nz=7,area=w*h/(nx*nz);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)out.push({x:cx+w*((i+.5)/nx-.5),y,z:cz+h*((j+.5)/nz-.5),area,power:3.15})}return out}
+export function emitters(room){const out=[],y=ROOM_HEIGHTS[room]-LIGHT_Y;for(const [cx,cz,w,h] of lightPanels(room)){const nx=5,nz=7,area=w*h/(nx*nz);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)out.push({x:cx+w*((i+.5)/nx-.5),y,z:cz+h*((j+.5)/nz-.5),area,power:LIGHT_POWER[room]})}return out}
 export function directIrradiance(p,lights){let sum=0;for(const q of lights){const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,r2=x*x+y*y+z*z;if(r2<.0025||y<=0)continue;const a=dot(p.n,x,y,z);if(a<=0)continue;sum+=q.power*q.area*a*y/(Math.PI*r2*r2)}return sum}
 // The existing rooms are convex shells. Openings are omitted from receiving
 // patches. Cosine form factors exchange diffuse light inside each room.
@@ -31,7 +33,7 @@ function interpolate(solution,face,u,v){const g=solution.grids[face],x=clamp(u*g
 export function contactOcclusion(room,face,u,v){const {w,h}=faceDimensions(room,face),edgeU=Math.min(u,1-u)*w,edgeV=Math.min(v,1-v)*h;
  // Contact attenuation is a deliberately subtle analytic approximation;
  // the diffuse bounce solution supplies the large-scale light.
- const a=.12*Math.exp(-edgeU/.28),b=(face==='floor'?.16:face==='ceiling'?.10:.13)*Math.exp(-edgeV/.24);return Math.max(.65,1-a-b)
+ const a=.17*Math.exp(-edgeU/.22),b=(face==='floor'?.20:face==='ceiling'?.13:.15)*Math.exp(-edgeV/.19);return Math.max(.63,1-a-b)
 }
 export function sampleIrradiance(s,face,u,v){const p=facePoint(s.room,face,u,v),energy=interpolate(s,face,u,v);let e=(energy*.68+.15)*contactOcclusion(s.room,face,u,v);
  // A softer falloff beneath a doorway and a slightly warm diffuse fill.
@@ -42,5 +44,5 @@ export function periodicNoise(x,y,n,seed){const wrap=i=>((i%n)+n)%n,hash=(i,j)=>
 export function materialSample(kind,u,v){const n=(f,seed)=>periodicNoise(u,v,f,seed)-.5,macro=n(3,13)*.50+n(7,21)*.27+n(17,9)*.17,micro=n(63,7)*.18+n(139,31)*.13+n(269,41)*.09;
  if(kind==='plaster'){const t=macro*.025+micro*.075;return{rgb:[.946+t,.941+t,.931+t],height:macro*.0015+micro*.0035,roughness:.89+micro*.12}}
  const dx=Math.min(((u*2)%1+1)%1,1-((u*2)%1+1)%1),dy=Math.min(((v*2)%1+1)%1,1-((v*2)%1+1)%1),d=Math.min(dx,dy),seam=Math.exp(-Math.pow(d/.0035,2)),slab=periodicNoise((Math.floor(((u%1+1)%1)*2)+.5)/2,(Math.floor(((v%1+1)%1)*2)+.5)/2,2,29)-.5;
- const m=macro*.075+micro*.06+slab*.018-seam*.055;return{rgb:[.780+m,.777+m,.764+m],height:macro*.011+micro*.006-seam*.006,roughness:.64+macro*.12+seam*.20}
+ const m=macro*.075+micro*.06+slab*.018-seam*.055;return{rgb:[.724+m,.720+m,.709+m],height:macro*.011+micro*.006-seam*.006,roughness:.64+macro*.12+seam*.20}
 }
