@@ -38,7 +38,7 @@ function setDockSearch(open,{motion=true,focus=false}={}){
 }
 function updateDockContext(){
  const inWorks=screen==="works",button=by("search-toggle");
- by("dock-left-search").hidden=!inWorks;by("dock-left-gallery").hidden=inWorks;
+ by("dock-left-search").toggleAttribute("hidden",!inWorks);by("dock-left-gallery").toggleAttribute("hidden",inWorks);
  text("dock-left-label",inWorks?"Suche":"Werke");
  button.setAttribute("aria-label",inWorks?"Suche und Filter":"Zur Werkübersicht");
  button.removeAttribute("aria-current");
@@ -481,8 +481,8 @@ function openEvent(e=null,source=null,date=null){
 }
 async function saveEvent(e){
  e.preventDefault();if(busy)return;busy=true;
- const event={...(editingSource?{source:editingSource.source,sourceKey:editingSource.sourceKey,sourceDescription:editingSource.description||editingSource.sourceDescription}:{}),title:by("event-title").value.trim(),venue:by("event-venue").value.trim(),startDate:by("event-start").value,endDate:by("event-end").value,visible:eventOriginal?.visible??true,cancelled:eventOriginal?.cancelled??false};
- try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"saveEvent",id:editingEvent,event}));closeDialog("event-dialog");renderEvents();notify("Ausstellung in der Testansicht gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
+ const event={...(editingSource?{source:editingSource.source,sourceKey:editingSource.sourceKey,sourceDescription:editingSource.description||editingSource.sourceDescription}:eventOriginal?.source?{source:eventOriginal.source}:{}),title:by("event-title").value.trim(),venue:by("event-venue").value.trim(),startDate:by("event-start").value,endDate:by("event-end").value,visible:eventOriginal?.visible??true,cancelled:eventOriginal?.cancelled??false};
+ try{state=await mutate(s=>change(s,base.works,base.rooms,{type:"saveEvent",id:editingEvent,event,expectedEvent:eventOriginal||undefined,preserveStatus:Boolean(eventOriginal)}));closeDialog("event-dialog");renderEvents();notify("Ausstellung in der Testansicht gespeichert.")}catch(e){fail(e,"event-error")}finally{busy=false}
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));

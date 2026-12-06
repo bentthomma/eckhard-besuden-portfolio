@@ -27,6 +27,6 @@ export async function renderCalendar(host,events,opts){
    eventSource=instance.addEventSource(latest.events);instance.render();
   }else apply();
   opts.error.hidden=true;if(!resizeBound){resizeBound=true;small.addEventListener('change',apply)}
- }catch(e){opts.error.hidden=false;opts.error.textContent='Kalender nicht verfügbar. Termine können weiterhin erfasst werden.'}
+ }catch(e){if(!opts.active())return;opts.error.hidden=false;opts.error.textContent='Kalender nicht verfügbar. Die gespeicherten Termine bleiben erreichbar.';host.replaceChildren();for(const item of events){const b=document.createElement('button');b.type='button';b.className='calendar-fallback-event';b.textContent=item.start+' · '+item.title+(item.extendedProps.cancelled?' · Abgesagt':'');b.onclick=()=>opts.onEvent(item.id);host.append(b)}}
 }
 export function calendarCommand(command,value){if(!instance)return;if(command==='year'){const y=Number(value),d=instance.getDate();if(Number.isInteger(y)&&y>=1900&&y<=2199)instance.gotoDate(new Date(y,d.getMonth(),1))}else if(['prev','next','today'].includes(command))instance[command]()}

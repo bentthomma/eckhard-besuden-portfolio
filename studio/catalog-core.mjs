@@ -92,7 +92,9 @@ export function change(state,base,rooms,action){
  if(action.type==="saveEvent"){
   const e=action.event;
   if(!e||!e.title?.trim()||!e.venue?.trim()||!validDate(e.startDate)||!validDate(e.endDate)||e.endDate<e.startDate)throw Error("Bitte Titel, Ort und einen gültigen Zeitraum eingeben.");
-  next.events[id]={...e,id};log("Ausstellung gespeichert",e.title);return next;
+  const existing=eventsFor(state).find(x=>x.id===id);
+  if(action.expectedEvent){if(!existing)throw Error("Ausstellung nicht mehr vorhanden.");for(const key of ["title","venue","startDate","endDate"])if(existing[key]!==action.expectedEvent[key])throw Error("Der Termin wurde in einem anderen Fenster bearbeitet. Bitte erneut öffnen.");}
+  next.events[id]={...existing,...e,id,...(action.preserveStatus&&existing?{visible:existing.visible,cancelled:existing.cancelled}:{})};log("Ausstellung gespeichert",e.title);return next;
  }
  if(action.type==="hideEvent"){
   if(!next.events[id])throw Error("Ausstellung nicht gefunden.");
