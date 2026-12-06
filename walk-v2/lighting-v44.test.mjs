@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion} from './museum-light.mjs';
+import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES} from './museum-light.mjs';
 import {DOORS,ROOM_HEIGHTS,ATRIUM} from './walk-core.mjs';
 
 const solutions=[0,1,2].map(r=>solveRoom(r));
@@ -88,4 +88,111 @@ test('neutral feature fields preserve rectangular orientation and complete finit
  }
  assert.equal(fields['central-wall:front'].u,'x');assert.equal(fields['central-wall:front'].v,'y');
  assert.equal(fields['central-wall:top'].v,'z');assert.equal(Object.keys(featureFields(solutions[1])).length,0);
+});
+
+test('floor contact remains open at both sides of each real doorway',()=>{
+ for(let r=0;r<2;r++){const d=DOORS[r];
+  for(const [room,v] of [[r,1],[r+1,0]]){
+   const [u]=faceUV(room,'floor',{x:d.x,y:0,z:d.z});
+   const [solid]=faceUV(room,'floor',{x:d.x>0?-2.9:2.9,y:0,z:d.z});
+   assert(contactOcclusion(room,'floor',u,v)>contactOcclusion(room,'floor',solid,v)+.19);
+   assert(contactOcclusion(room,'floor',u,v)>.95);
+  }
+ }
+});
+test('architecture shoulder preserves midtones and bounds highlights monotonically',()=>{
+ assert.equal(architectureShoulder(0),0);assert.equal(architectureShoulder(.25),.25);
+ assert.equal(architectureShoulder(DISPLAY_KNEE),DISPLAY_KNEE);
+ let prev=0;for(let i=0;i<=1000;i++){
+  const e=architectureShoulder(i/100);
+  assert(e>=prev&&e<DISPLAY_LIMIT);prev=e;
+ }
+ assert(architectureShoulder(1.2)<.9);
+});
+test('optional feature atlas is small, padded and linearly decodable at every field sample',()=>{
+ const fields=featureFields(solutions[0]),a=packFeatureFields(fields);
+ assert(a&&a.width*a.height*4<8192);
+ assert.equal(packFeatureFields({}),null);
+ const decode=(x,y)=>{const k=(y*a.width+x)*4;return (a.pixels[k]*256+a.pixels[k+1])*a.range/65535};
+ for(const [key,f] of Object.entries(fields)){
+  const r=a.regions[key],x=Math.round(r.uv[0]*a.width-.5),y=Math.round(r.uv[1]*a.height-.5),nx=f.us.length,ny=f.vs.length;
+  assert.equal(r.size[0],nx);assert.equal(r.size[1],ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)assert(Math.abs(decode(x+i,y+j)-f.values[j*nx+i])<=a.range/65535);
+  for(let i=0;i<nx;i++){assert.equal(decode(x+i,y-1),decode(x+i,y));assert.equal(decode(x+i,y+ny),decode(x+i,y+ny-1))}
+  for(let j=0;j<ny;j++){assert.equal(decode(x-1,y+j),decode(x,y+j));assert.equal(decode(x+nx,y+j),decode(x+nx-1,y+j))}
+ }
+ for(const id of ['central-wall','waterfall-back'])assert(FEATURE_FACES.every(f=>a.regions[id+':'+f]));
+});
+
+ // This is a separate real WebGL fixture, not a gallery screenshot or a
+ // synthetic claim about photorealism. CI installs Chromium before tests.
+test('WebGL feature material decodes oriented light fields and preserves source materials',{timeout:60000},async context=>{
+ const {existsSync}=await import('node:fs');
+ const {readFile}=await import('node:fs/promises');
+ let chromium;try{({chromium}=await import('playwright'))}catch(e){if(process.env.CI)throw e;context.skip('Playwright not installed locally');return;}
+ if(!existsSync(chromium.executablePath())&&!process.env.CI){context.skip('Chromium not installed locally');return;}
+ const {default:sharp}=await import('sharp');
+ const png=await sharp({create:{width:2,height:2,channels:3,background:{r:128,g:128,b:128}}}).png().toBuffer();
+ const field=(u,v,values)=>({u,v,us:[-.75,.75],vs:[-.75,.75],values});
+ const fields={
+  'fixture:front':field('x','y',[.25,.25,1.15,1.15]),
+  'fixture:back':field('x','y',[.5,.5,.5,.5]),
+  'fixture:left':field('z','y',[.65,.65,.65,.65]),
+  'fixture:right':field('z','y',[.65,.65,.65,.65]),
+  'fixture:top':field('x','z',[.9,.9,.9,.9])
+ };
+ const pack={albedo:'pixel.png',normal:'pixel.png',roughness:'pixel.png'};
+ const manifest={version:2,range:LIGHT_RANGE,lightPath:'pixel.png',layout:atlasLayout(),materials:{stone:pack,plaster:pack},ranges:[{featureFields:fields}]};
+ const modules={
+  '/museum-materials.mjs':new URL('./museum-materials.mjs',import.meta.url),
+  '/museum-light.mjs':new URL('./museum-light.mjs',import.meta.url),
+  '/walk-core.mjs':new URL('./walk-core.mjs',import.meta.url),
+  '/vendor/three.module.min.js':new URL('../node_modules/three/build/three.module.min.js',import.meta.url),
+  '/vendor/three.core.min.js':new URL('../node_modules/three/build/three.core.min.js',import.meta.url)
+ };
+ let browser;const errors=[];
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const page=await browser.newPage({viewport:{width:128,height:128},deviceScaleFactor:1});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+  await page.route('http://museum.test/**',async route=>{
+   const path=new URL(route.request().url()).pathname;
+   if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0;background:black}</style>'});
+   if(path==='/architecture.json')return route.fulfill({json:manifest});
+   if(path==='/pixel.png')return route.fulfill({contentType:'image/png',body:png});
+   if(modules[path])return route.fulfill({contentType:'text/javascript',body:await readFile(modules[path])});
+   return route.fulfill({status:404,body:'Not found'});
+  });
+  await page.goto('http://museum.test/');
+  const result=await page.evaluate(async()=>{
+   const T=await import('/vendor/three.module.min.js'),{loadMuseumMaterials}=await import('/museum-materials.mjs');
+   const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(128,128,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+   document.body.append(renderer.domElement);
+   const museum=await loadMuseumMaterials(renderer),source=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,emissive:0x0f0f0f});
+   const textureBefore=renderer.info.memory.textures,missing=museum.featureMaterial('absent',source),textureAfterMissing=renderer.info.memory.textures;
+   const material=museum.featureMaterial('fixture',source);
+   if(!material)throw Error('Feature material missing');
+   const textureAfter=renderer.info.memory.textures,scene=new T.Scene(),camera=new T.OrthographicCamera(-1.25,1.25,1.25,-1.25,.1,20),mesh=new T.Mesh(new T.BoxGeometry(2,2,.3),material);
+   scene.add(mesh);
+   const gl=renderer.getContext(),pixel=(x,y)=>{const a=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a]};
+   const shot=(x,y,z)=>{camera.position.set(x,y,z);camera.lookAt(0,0,0);renderer.render(scene,camera);return{bottom:pixel(64,32),top:pixel(64,96),center:pixel(64,64),png:renderer.domElement.toDataURL('image/png').split(',')[1]}};
+   const front=shot(0,0,5),back=shot(0,0,-5),side=shot(5,0,0);
+   const sourceUntouched=source.isMeshStandardMaterial&&source.color.getHex()===0xffffff&&source.roughness===.8&&source.emissive.getHex()===0x0f0f0f;
+   const originalToneMapping=renderer.toneMapping===T.ACESFilmicToneMapping&&renderer.toneMappingExposure===1.06;
+   material.dispose();museum.dispose();mesh.geometry.dispose();source.dispose();renderer.dispose();
+   return{front,back,side,sourceUntouched,originalToneMapping,missing:missing===null,textureBefore,textureAfterMissing,textureAfter};
+  });
+  assert.deepEqual(errors,[]);
+  assert(result.missing&&result.sourceUntouched&&result.originalToneMapping);
+  assert.equal(result.textureBefore,result.textureAfterMissing);
+  assert.equal(result.textureAfter,result.textureBefore+1);
+  assert(result.front.top[0]>result.front.bottom[0]+30,'front gradient must be visible');
+  assert(Math.abs(result.back.top[0]-result.back.bottom[0])<=2,'rear field must be uniform');
+  assert(result.side.center[0]>result.back.center[0]+5,'side field must be selected by world normal');
+  for(const p of [result.front.top,result.front.bottom,result.back.center,result.side.center])assert(Math.max(...p.slice(0,3))-Math.min(...p.slice(0,3))<=2&&p[0]>0&&p[0]<255);
+  console.log('VISUAL_V44_FEATURE_FRONT:'+result.front.png);
+  console.log('VISUAL_V44_FEATURE_BACK:'+result.back.png);
+  console.log('V44 feature WebGL RGB: '+JSON.stringify({frontTop:result.front.top,frontBottom:result.front.bottom,back:result.back.center,side:result.side.center,extraTextures:result.textureAfter-result.textureBefore}));
+ }finally{await browser?.close()}
 });
