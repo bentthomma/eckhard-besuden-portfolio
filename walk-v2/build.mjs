@@ -1,5 +1,6 @@
 import {cp,rm,readFile,writeFile,access,mkdir,stat} from 'node:fs/promises';
 import sharp from 'sharp';
+import {createHash} from 'node:crypto';
 if(process.env.VERCEL_GIT_COMMIT_REF&&process.env.VERCEL_GIT_COMMIT_REF!=='website-v3')throw Error('Wrong branch for the V3 gallery build');
 await import('../gallery-v2/build.mjs');
 const works=JSON.parse(await readFile('dist/works.json','utf8'));
@@ -13,18 +14,18 @@ const abstract=works.filter(w=>w.category==='abstrakt'),figurative=works.filter(
 const first=[...keyworks,...pick(works,8)],second=pick(abstract,10),third=pick(figurative,10);
 const rooms=[first,second,third];if(rooms.flat().length!==30||new Set(rooms.flat().map(w=>w.path)).size!==30)throw Error('Exhibition count/uniqueness failed');
 await mkdir('dist/textures',{recursive:true});
-let variantCount=0,sourceBytes=0,initialBytes=0;
+let variantCount=0,sourceBytes=0,initialBytes=0,smallCount=0;const quality=[];
 for(const [i,room] of rooms.entries())for(const [j,w] of room.entries()){
  const m=await sharp(w.path).metadata();const swapped=m.orientation>=5&&m.orientation<=8;
  w.width=swapped?m.height:m.width;w.height=swapped?m.width:m.height;
  if(!w.width||!w.height)throw Error('Missing image dimensions '+w.path);
- const longest=Math.max(w.width,w.height);w.variants=[];
+ const longest=Math.max(w.width,w.height);w.variants=[];if(longest<768)smallCount++;const hash=createHash('sha256').update(await readFile(w.path)).digest('hex').slice(0,18);quality.push({title:w.title_de,path:w.path,width:w.width,height:w.height,sourceLongest:longest});
  const levels=[...new Set([384,768,1536,2048].map(v=>Math.min(v,longest)))].sort((a,b)=>a-b);
  sourceBytes+=(await stat(w.path)).size;
- for(const edge of levels){const path='textures/r'+i+'-w'+j+'-'+edge+'.webp';const info=await sharp(w.path).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').webp({quality:90,effort:4}).toFile('dist/'+path);const actual=Math.max(info.width,info.height);if(actual>longest||actual>edge)throw Error('Unexpected image enlargement');w.variants.push({edge:actual,path,bytes:info.size});variantCount++;if(edge===levels[0])initialBytes+=info.size;}
+ for(const edge of levels){if(edge===longest&&m.space==='srgb'&&(!m.orientation||m.orientation===1)&&!m.icc){const bytes=(await stat(w.path)).size;w.variants.push({edge,path:w.path,bytes});variantCount++;if(edge===levels[0])initialBytes+=bytes;continue}const path='textures/'+hash+'-v33-'+edge+'.webp';const info=await sharp(w.path).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').webp({quality:edge===longest?96:88,effort:4,lossless:edge===longest}).toFile('dist/'+path);const actual=Math.max(info.width,info.height);if(actual>longest||actual>edge)throw Error('Unexpected image enlargement');w.variants.push({edge:actual,path,bytes:info.size});variantCount++;if(edge===levels[0])initialBytes+=info.size;}
 }
 console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialBytes+' bytes versus '+sourceBytes+' source bytes for all 30 exhibition works (not a page load).');
-await writeFile('dist/rooms.json',JSON.stringify(rooms));
+await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality},null,2));console.log('Artwork quality: '+smallCount+' of 30 sources have longest edge below 768 px. No upscaling.');
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
 for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs'])await cp('walk-v2/'+f,'dist/'+f);
