@@ -155,7 +155,24 @@ export function roomView(room,fov,aspect){
 // Consumers may supply actual work dimensions; absent these, use the maximum
 // slot envelope so rotating works have a stable, conservative recommendation.
 export const SEATED_FOV_MAX=96;
-export function seatedComposition(bench,fov,aspect,size){
+const DEFAULT_SEAT_FRAME=Object.freeze({x:.90,top:.70,bottom:.57});
+const seatFrame=frame=>({
+ x:Number.isFinite(frame?.x)?clamp(frame.x,.20,1):DEFAULT_SEAT_FRAME.x,
+ top:Number.isFinite(frame?.top)?clamp(frame.top,.15,1):DEFAULT_SEAT_FRAME.top,
+ bottom:Number.isFinite(frame?.bottom)?clamp(frame.bottom,.15,1):DEFAULT_SEAT_FRAME.bottom
+});
+// Pure lens blend: interpolate the logarithm of focal length, not the angle.
+// A monotone optical transition follows the existing seatBlend; the caller
+// owns frame scheduling and manual gaze. It never changes a camera pose.
+export function seatedLensFov(standingFov,targetFov,blend){
+ const base=Number.isFinite(standingFov)?clamp(standingFov,35,SEATED_FOV_MAX):55;
+ const target=Number.isFinite(targetFov)?clamp(targetFov,base,SEATED_FOV_MAX):base;
+ const t=Number.isFinite(blend)?clamp(blend,0,1):0;
+ if(t===0||base===target)return base;
+ if(t===1)return target;
+ return 2*Math.atan(Math.exp(lerp(Math.log(halfV(base)),Math.log(halfV(target)),t)))/rad;
+}
+export function seatedComposition(bench,fov,aspect,size,options={}){
  const eye={x:bench.x,z:bench.z},height=EYE_HEIGHT-.50;
  const subject=bench.room===RANDOM_ROOM?hero():exhibitSlot(bench.room,8);
  const w=Number.isFinite(size?.w)&&size.w>0?Math.min(size.w,subject.maxW):subject.maxW;
@@ -167,7 +184,8 @@ export function seatedComposition(bench,fov,aspect,size){
  const midpoint=(Math.min(...angles)+Math.max(...angles))/2;
  // Positive NDC y is above the centre. Keep stand-up and navigation clear
  // where feasible, and avoid an unnaturally steep head tilt.
- const safe={x:.90,top:.70,bottom:.57};
+ const safe=seatFrame(options?.frame);
+ const ceiling=Number.isFinite(options?.maxFov)?clamp(options.maxFov,base,SEATED_FOV_MAX):SEATED_FOV_MAX;
  let best=null;
  for(let i=0;i<=24;i++){
   const pitch=midpoint-.085+i*.005;
@@ -175,11 +193,12 @@ export function seatedComposition(bench,fov,aspect,size){
   const unit=projectComposition(eye,target,vertices,90,a,height);
   if(!unit)continue;
   const required=2*Math.atan(Math.max(Math.abs(unit.minX)/safe.x,Math.abs(unit.maxX)/safe.x,unit.maxY/safe.top,-unit.minY/safe.bottom))/rad;
-  const actual=clamp(Math.max(base,required),base,SEATED_FOV_MAX);
+  const actual=clamp(Math.max(base,required),base,ceiling);
   const box=projectComposition(eye,target,vertices,actual,a,height);
   const miss=Math.max(0,-safe.x-box.minX,box.maxX-safe.x)+Math.max(0,box.maxY-safe.top,-safe.bottom-box.minY);
   const centerY=(box.minY+box.maxY)/2;
-  const score=miss*80+Math.max(0,required-base)*.055+Math.abs(centerY-.065)*2;
+  const centerTarget=(safe.top-safe.bottom)/2;
+  const score=miss*80+Math.max(0,required-base)*.055+Math.abs(centerY-centerTarget)*2;
   if(!best||score<best.score)best={yaw,pitch,fov:actual,requiredFov:required,bounds:box,fits:miss<1e-7,score};
  }
  if(!best)throw Error('Invalid seated composition');
@@ -187,7 +206,7 @@ export function seatedComposition(bench,fov,aspect,size){
  const target={x:eye.x+sy*d,z:eye.z-cy*d,y:height+Math.tan(result.pitch)*d};
  const baseBounds=projectComposition(eye,target,vertices,base,a,height);
  const {bounds}=result;
- return {...result,baseBounds,fullyVisible:Math.max(-bounds.minX,bounds.maxX,-bounds.minY,bounds.maxY)<=1,
+ return {...result,baseBounds,frame:safe,fullyVisible:Math.max(-bounds.minX,bounds.maxX,-bounds.minY,bounds.maxY)<=1,
   subject:{...subject},eye:{...eye,y:height}};
 }
 
@@ -195,8 +214,10 @@ export function seatedComposition(bench,fov,aspect,size){
 // Return a virtual target from the standing approach whose yaw/pitch exactly
 // matches the desired final seated direction. This is not a new walk anchor.
 // FOV widening remains opt-in for the integrator via seatedComposition().
-export function seatView(bench,fov,aspect,size){
- const point=benchApproach(bench),v=seatedComposition(bench,fov,aspect,size);
+// The three-argument consumer has only the standing FOV, so optimize its
+// actual visible frame. An explicit maxFov enables the matching planned gaze.
+export function seatView(bench,fov,aspect,size,options={}){
+ const point=benchApproach(bench),v=seatedComposition(bench,fov,aspect,size,{...options,maxFov:options?.maxFov??fov});
  return {point,slot:aim(point,v.yaw,v.pitch,dist(v.eye,v.subject))};
 }
 
