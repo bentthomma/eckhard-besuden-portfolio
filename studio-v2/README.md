@@ -14,3 +14,11 @@ Known limitations: room is an original procedural interpretation, not the origin
 - Open clicked paintings with a projected-screen-origin animation when source dimensions are known; keep previous/next, zoom and keyboard controls; return focus to the actual canvas/card. Keep the archive and bilingual interface intact.
 - Neutral Inter is a temporary typeface until the Besuden family is finalized; no invented artist wordmark. No changes to V1, V3 or the admin branch. No claim that this is the artist's actual physical studio.
 - Added eight unit tests for camera and gesture geometry. Real browser WebGL and mobile visual acceptance still required.
+
+## V2.3 — direct interaction and reduction
+Reviewed UI handbook 2.0 (library text, pages 1–8) and current sibling branch contracts (THOMMA portal DESIGN.md, admin CMS V2 UX, V4 experience). Exact newer private handbook blob f37bfaf900e3d62c2415d22671278f012a572189 located but its binary text not independently extracted in this pass. No private source copied into this public repo.
+- One persistent, opaque bottom navigation; four stable labelled targets. Removed technical labels, clock, reset, separate explore mode, decorative floating controls, entrance reveals and unsolicited pointer parallax.
+- Three direct actions at the artwork: change view (when WebGL is ready), view painting, next painting. Tap artwork or use controls; no required gesture. Touch vertical scroll remains native; horizontal drag changes view; keyboard remains available. Zoom stays in work detail; no intercepted page wheel.
+- 48 CSS-pixel minimum target for controls, readable text, native inputs with persistent labels, clear empty/error states, retry without page reload, search accent-insensitive. Language switch retains visible archive count; detail language switch does not reset zoom.
+- Artwork modal: close text, arrows, zoom labels, missing metadata omitted, image error state, history back closes detail; actual opener restored; no inquiry button. Pause 3D when detail open or page hidden. No continuous decorative animation.
+- Native CSS and DOM; no new runtime dependency. V2 remains orbiting atelier; V3 walkable concept and all sibling branches untouched. Browser/device acceptance remains distinct from math/build tests.
