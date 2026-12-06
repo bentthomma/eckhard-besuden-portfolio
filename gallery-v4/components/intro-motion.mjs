@@ -53,8 +53,7 @@ function dimensions(){
  const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(6,Math.min(18,window.innerWidth*.012));
  // Match the central width of the justified exhibition layout.
  const {width:introWidth,height:introHeight}=identitySize(g);
- const veil=document.getElementById('canvas-veil'),cut=document.getElementById('canvas-cutout');
- if(veil&&cut){const w=g.w,h=g.h,cx=w/2,cy=h/2,r=Math.hypot(cx,cy)*1.18;veil.setAttribute('viewBox',`0 0 ${w} ${h}`);for(const n of veil.querySelectorAll('rect,mask,foreignObject')){n.setAttribute('width',w);n.setAttribute('height',h);}cut.setAttribute('d',`M ${cx} ${cy-r} a ${r} ${r} 0 1 1 0 ${2*r} a ${r} ${r} 0 1 1 0 ${-2*r} Z`);}
+ const wave=document.getElementById('canvas-cutout');if(wave)wave.style.setProperty('--wave-diameter',Math.ceil(Math.hypot(g.w,g.h)*1.18)+'px');
  root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');
  root.style.setProperty('--preview-identity-h',Math.max(1,introHeight-pad*2)+'px');
 }
@@ -82,7 +81,7 @@ export function finishPreview({settle=false}={}){
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
 }
-function interrupt(){finishPreview({settle:true});}
+function interrupt(e){if(e?.type==='keydown'&&['Shift','Alt','Control','Meta','CapsLock'].includes(e.key))return;finishPreview({settle:true});}
 export function installMotionPreview({onFinish,reduced}){
  if(!previewEnabled())return;
  finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
