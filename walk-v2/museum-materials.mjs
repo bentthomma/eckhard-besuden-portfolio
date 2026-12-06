@@ -37,20 +37,20 @@ vec3 energy=texture2D(museumIrradiance,vMuseumUV).rgb*museumRange;
 vec3 grain=texture2D(museumNormal,vMapUv).rgb*2.0-1.0;
 float rough=texture2D(museumRough,vMapUv).g;
 float micro=1.0+grain.y*${floor?'.10':'.12'}+grain.x*.035;
-diffuseColor.rgb*=energy*${floor?'1.68':'1.82'}*micro;
+diffuseColor.rgb*=energy*${floor?'1.60':'1.74'}*micro;
 ${floor?`vec3 viewDir=normalize(cameraPosition-vMuseumWorld);
 vec3 surfaceNormal=normalize(vec3(grain.x*.095,1.0,grain.y*.095));
 vec3 reflection=reflect(-viewDir,surfaceNormal);
 if(reflection.y>.04){
  float travel=(museumCeiling-vMuseumWorld.y)/reflection.y;
  vec2 at=vMuseumWorld.xz+reflection.xz*travel;
- float feather=.55+rough*1.6;
+ float feather=.38+rough*1.3;
  float reflected=max(panelReflect(at,museumPanelA,feather),panelReflect(at,museumPanelB,feather));
- float fresnel=.035+.10*pow(1.0-max(dot(viewDir,surfaceNormal),0.0),3.0);
+ float fresnel=.025+.075*pow(1.0-max(dot(viewDir,surfaceNormal),0.0),3.0);
  diffuseColor.rgb+=vec3(1.0,.99,.97)*reflected*fresnel*(1.0-rough*.68);
 }`:'diffuseColor.rgb*=1.0+(rough-.85)*.055;'}`);
   };
-  m.customProgramCacheKey=()=>floor?'museum-v39-floor':'museum-v39-plaster';
+  m.customProgramCacheKey=()=>floor?'museum-v310-floor':'museum-v310-plaster';
   materials.set(key,m);return m
  }
  // The visible surface uses actual full-world UVs; partition slabs sample their
