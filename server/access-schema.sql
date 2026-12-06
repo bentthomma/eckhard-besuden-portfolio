@@ -22,3 +22,7 @@ CREATE TABLE IF NOT EXISTS studio_access.enrollment_challenges(token_hash text P
 ALTER TABLE studio_access.sessions ADD COLUMN IF NOT EXISTS device_id uuid REFERENCES studio_access.connected_devices(id);
 CREATE INDEX IF NOT EXISTS session_device_idx ON studio_access.sessions(device_id) WHERE revoked_at IS NULL;
 GRANT SELECT,INSERT,UPDATE ON studio_access.person_invites,studio_access.connected_devices,studio_access.enrollment_challenges TO besuden_access_runtime;
+
+-- Reproducible invitation keys; private HMAC secret lives only in server configuration.
+ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS link_seed text CHECK(link_seed IS NULL OR length(link_seed)=64);
+ALTER TABLE studio_access.enrollment_challenges ADD COLUMN IF NOT EXISTS invite_key_hash text CHECK(invite_key_hash IS NULL OR length(invite_key_hash)=64);

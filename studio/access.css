@@ -56,3 +56,5 @@
 #owner-error:not(:empty),#owner-status:not(:empty){padding:10px 0}
 #issued-link-fallback{margin-top:8px}
 @media(max-width:480px){#issued-invite{padding:12px}.issued-pin-row{gap:8px}}
+
+#invite-form-title{font:400 21px/1.2 AccessOrtica,Georgia,serif;margin:0 0 12px}.owner-row-actions{justify-content:flex-end}.owner-row-actions .access-small:first-child{color:#4c5841}.owner-row-actions .access-small{min-height:44px}#invite-form-note{margin:4px 0 8px}#existing-link-box{border:1px solid var(--access-line);background:none}@media(max-width:520px){.owner-row{align-items:flex-start;flex-direction:column;gap:6px}.owner-row-actions{justify-content:flex-start}}

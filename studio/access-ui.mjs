@@ -11,7 +11,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(!roles.includes(role))throw Error('Invalid access role');
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
- let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false;
+ let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null;
  let key=KEY.test(linkKey)?linkKey:'';
  const controls=[...root.querySelectorAll('[data-pin-control]')];
  const fields=controls.map(n=>n.querySelector('input'));
@@ -63,7 +63,15 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  async function loadOwner(){
   owner=await accessRequest('manage');if(stage!=='owner-panel')show('owner-panel',{focus:false});
   const invites=$('invite-list'),devices=$('device-list');invites.replaceChildren();devices.replaceChildren();
-  for(const i of owner.invitations||[]){const blocked=i.attempts>=5;invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',[[i.enabled?'Abschalten':'Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:!i.enabled})],...(blocked?[['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]]:[])]))}
+  for(const i of owner.invitations||[]){
+   const blocked=i.attempts>=5,actions=[];
+   if(i.link_available&&i.enabled)actions.push(['Link kopieren',()=>copyInvitation(i)]);
+   if(!i.link_available)actions.push(['Link erstellen',()=>openInviteForm(i)]);
+   else actions.push(['Neuer Link',()=>openInviteForm(i)]);
+   actions.push([i.enabled?'Abschalten':'Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:!i.enabled})]);
+   if(blocked)actions.push(['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]);
+   invites.append(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',actions))
+  }
   if(!invites.children.length)invites.append(row('Noch keine Einladungen','Mit „Neue Person“ beginnen.',[]));
   const all=owner.connected_devices||[],legacy=owner.devices||[];text('device-count',String(all.filter(d=>d.active).length+legacy.filter(d=>d.active).length)+' verbunden');
   for(const d of all){devices.append(row(d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[]))}
@@ -77,7 +85,8 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('issued-link-fallback').hidden=true;
   $('issued-invite').hidden=false;$('invite-form').hidden=true;
   $('invite-name').value='';$('invite-pin').value='';
-  text('issued-status','');
+  text('issued-status',result.enabled===false?'Einladung ist noch abgeschaltet.':'');
+  reissueId=null;$('invite-name').readOnly=false;
   const node=$('issued-invite');if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
  }
  async function ownerRun(op,body){await run('owner-error',async()=>{
@@ -93,13 +102,37 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   try{await navigator.clipboard.writeText(field.value);text('issued-status',id==='issued-link'?'Link kopiert.':'PIN kopiert.')}
   catch{if(id==='issued-link')$('issued-link-fallback').hidden=false;field.focus();field.select();text('issued-status','Bitte den markierten Text kopieren.')}
  }
+ async function copyInvitation(invitation){
+  await run('owner-error',async()=>{
+   const result=await accessRequest('invite-link',{id:invitation.id});
+   const link=V1+'/#einladung='+result.linkKey;
+   try{await navigator.clipboard.writeText(link);status('Link kopiert.')}
+   catch{
+    $('existing-link').value=link;$('existing-link-box').hidden=false;
+    $('existing-link').focus();$('existing-link').select();status('Bitte den markierten Link kopieren.')
+   }
+  })
+ }
+ function openInviteForm(invitation=null){
+  if(!$('issued-invite').hidden){text('issued-status','Bitte schliesse zuerst die aktuelle Einladung.');return}
+  reissueId=invitation?.id||null;
+  $('invite-name').value=invitation?.name||'';$('invite-name').readOnly=Boolean(reissueId);
+  $('invite-pin').value='';
+  text('invite-form-title',reissueId?'Link neu erstellen':'Neue Person');
+  text('invite-form-note',reissueId?'PIN erneut festlegen. Der alte Link wird ungültig; verbundene Geräte bleiben erhalten.':'Vier Ziffern für die Einladung vergeben.');
+  text('invite-form-submit',reissueId?'Link erstellen':'Einladung erstellen');
+  $('invite-form').hidden=false;$('existing-link-box').hidden=true;
+  error('owner-error',null);status();
+  $(reissueId?'invite-pin':'invite-name').focus()
+ }
  if(role==='owner'){
-  $('show-invite-form').onclick=()=>{if(!$('issued-invite').hidden){text('issued-status','Bitte sichere zuerst diese Einladung und schliesse sie.');return}$('invite-form').hidden=false;$('invite-name').focus();error('owner-error',null);status()};
-  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true};
-  $('invite-form').onsubmit=e=>{e.preventDefault();ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value})};
+  $('show-invite-form').onclick=()=>openInviteForm();
+  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true;reissueId=null;$('invite-name').readOnly=false};
+  $('invite-form').onsubmit=e=>{e.preventDefault();if(reissueId)ownerRun('invite-reissue',{id:reissueId,pin:$('invite-pin').value});else ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value})};
+  $('existing-link-close').onclick=()=>{$('existing-link').value='';$('existing-link-box').hidden=true};
   $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
   $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-link-fallback').hidden=true;$('issued-invite').hidden=true;text('issued-status','');$('show-invite-form').focus({preventScroll:true})};
-  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
+  $('owner-logout').onclick=()=>run('owner-error',async()=>{await accessRequest('logout',{});$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;$('existing-link').value='';$('existing-link-box').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode()});
  }
  async function boot(){
   try{state=await accessRequest('session');if(disposed)return;
