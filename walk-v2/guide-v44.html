@@ -1,50 +1,50 @@
 <section class="guide panel" id="guide" hidden role="dialog" aria-modal="false" aria-labelledby="guide-title">
   <div class="guide-shell">
     <header class="guide-head"><div><p class="guide-kicker">Living Gallery · Bedienung</p><h2 id="guide-title" tabindex="-1">Ein Raum für Kunst.</h2></div><button class="guide-icon" id="guide-dismiss" type="button" aria-label="Einführung schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
-    <div class="guide-chapter" data-guide-chapter="look">
+    <div class="guide-chapter" data-guide-chapter="look" tabindex="0" aria-labelledby="guide-look-title">
       <div class="guide-visual" aria-hidden="true"><svg viewBox="0 0 320 168" class="guide-diagram">
         <defs><clipPath id="guide-view-clip"><rect x="12" y="12" width="296" height="114" rx="2"/></clipPath></defs>
         <g clip-path="url(#guide-view-clip)"><g class="guide-look-scene"><path class="guide-wall" d="M-72 20 86 39H233L392 20V127H-72Z"/><path class="guide-line" d="M-72 127 86 100V39M86 100H233V39M233 100l159 27"/><path class="guide-art" d="M116 50h42v43h-42zM178 50h37v43h-37z"/><path class="guide-line" d="M123 83l10-17 9 9 9-16M185 83l11-16 12 8"/><path class="guide-faint" d="M-12 53h37v56h-37zM275 53h37v56h-37z"/></g></g>
         <rect class="guide-line" x="12" y="12" width="296" height="114" rx="2"/><path class="guide-line" d="M79 143h48m-42-5-6 5 6 5M193 143h48m-6-5 6 5-6 5"/>
-        <g class="guide-desktop guide-look-gesture"><rect class="guide-device" x="148" y="129" width="24" height="32" rx="12"/><path class="guide-accent-fill" d="M160 130q11 0 11 12v3h-11z"/><path class="guide-line" d="M160 130v15m-11 0h22"/></g>
+        <g class="guide-desktop guide-look-gesture"><rect class="guide-device" x="148" y="129" width="24" height="32" rx="12"/><path class="guide-accent-fill" d="M160 130q11 0 11 12v3h-11z"/><path class="guide-line" d="M160 130v15m-11 0h22"/></g><g class="guide-desktop"><rect class="guide-key guide-m-active" x="272" y="132" width="24" height="23" rx="3"/><text x="284" y="147">M</text></g>
         <g class="guide-touch guide-look-gesture"><circle class="guide-touch-ring" cx="160" cy="143" r="11"/><path class="guide-device" d="M156 160v-16q0-5 4-5t4 5v8q9-3 10 4v5"/></g>
       </svg></div>
-      <div class="guide-copy"><p class="guide-index">01 — Orientierung</p><h3>Umschauen</h3><div class="guide-desktop"><p>Rechte Maustaste halten und ziehen.</p><p><kbd>M</kbd> Freie Maussteuerung ein / aus.</p></div><div class="guide-touch"><p>Mit einem Finger ziehen, um dich umzusehen.</p></div></div>
+      <div class="guide-copy"><p class="guide-index">01 — Orientierung</p><h3 id="guide-look-title">Umschauen</h3><div class="guide-desktop"><p>Rechte Maustaste halten und ziehen.</p><p><kbd>M</kbd> Freie Maussteuerung · <kbd>Esc</kbd> beenden.</p><p class="guide-option">Trackpad-Modus: links ziehen.</p></div><div class="guide-touch"><p>Mit einem Finger ziehen, um dich umzusehen.</p></div></div>
     </div>
-    <div class="guide-chapter" data-guide-chapter="move" hidden>
+    <div class="guide-chapter" data-guide-chapter="move" hidden tabindex="0" aria-labelledby="guide-move-title">
       <div class="guide-visual" aria-hidden="true"><svg viewBox="0 0 320 168" class="guide-diagram">
         <path class="guide-wall" d="M12 20h296v128H12z"/><path class="guide-line" d="M12 20h296v128H12zM12 48h296M94 20v28M226 20v28"/><path class="guide-faint" d="M105 28h43m24 0h43M25 68v39m270-39v39"/>
         <path class="guide-route" d="M85 128 85 96Q85 74 109 74H236"/><circle class="guide-faint" cx="236" cy="74" r="13"/><circle class="guide-pulse" cx="236" cy="74" r="8"/><circle class="guide-pulse guide-pulse-late" cx="236" cy="74" r="8"/>
-        <g class="guide-moving"><circle class="guide-accent-fill" cx="85" cy="128" r="7"/><path d="m81 128 4-5 4 5" stroke="#fff" fill="none" stroke-width="1.5"/></g>
-        <g class="guide-desktop"><rect class="guide-key guide-key-active" x="25" y="4" width="22" height="22" rx="3"/><text x="36" y="19">W</text><rect class="guide-key" x="25" y="28" width="22" height="22" rx="3"/><rect class="guide-key" x="1" y="28" width="22" height="22" rx="3"/><rect class="guide-key" x="49" y="28" width="22" height="22" rx="3"/><text x="36" y="43">S</text><text x="12" y="43">A</text><text x="60" y="43">D</text><path class="guide-device guide-pointer" d="M236 74v22l5-6 5 9 4-2-5-9h8z"/></g>
+        <g class="guide-moving"><circle class="guide-accent-fill" cx="85" cy="128" r="7"/><path class="guide-heading" d="m81 128 4-5 4 5" stroke="#fff" fill="none" stroke-width="1.5"/></g>
+        <g class="guide-desktop"><rect class="guide-key guide-key-active" x="25" y="4" width="22" height="22" rx="3"/><text x="36" y="19">W</text><rect class="guide-key" x="25" y="28" width="22" height="22" rx="3"/><rect class="guide-key" x="1" y="28" width="22" height="22" rx="3"/><rect class="guide-key" x="49" y="28" width="22" height="22" rx="3"/><text x="36" y="43">S</text><text x="12" y="43">A</text><text x="60" y="43">D</text><rect class="guide-key guide-shift-active" x="1" y="54" width="70" height="20" rx="3"/><text x="36" y="68">Shift</text><path class="guide-device guide-pointer" d="M236 74v22l5-6 5 9 4-2-5-9h8z"/></g>
         <g class="guide-touch"><circle class="guide-touch-ring guide-pointer" cx="236" cy="74" r="9"/></g>
       </svg></div>
-      <div class="guide-copy"><p class="guide-index">02 — Bewegung</p><h3>Gehen</h3><div class="guide-desktop"><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> bewegen · <kbd>Shift</kbd> schneller.</p><p>Boden anklicken. Doppelklick: schneller gehen.</p></div><div class="guide-touch"><p>Auf den Boden tippen, um dorthin zu gehen.</p><p>Zweimal tippen: schneller gehen.</p></div></div>
+      <div class="guide-copy"><p class="guide-index">02 — Bewegung</p><h3 id="guide-move-title">Gehen</h3><div class="guide-desktop"><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> bewegen · <kbd>Shift</kbd> schneller.</p><p>Boden anklicken. Doppelklick: schneller gehen.</p></div><div class="guide-touch"><p>Auf den Boden tippen, um dorthin zu gehen.</p><p>Zweimal tippen: schneller gehen.</p></div></div>
     </div>
-    <div class="guide-chapter" data-guide-chapter="find" hidden>
+    <div class="guide-chapter" data-guide-chapter="find" hidden tabindex="0" aria-labelledby="guide-find-title">
       <div class="guide-visual" aria-hidden="true"><svg viewBox="0 0 320 168" class="guide-diagram">
         <path class="guide-line" d="M18 24h284M32 24v8m24-8v5m24-5v8m24-8v5m24-5v8m32-8v10m32-10v8m24-8v5m24-5v8m24-8v5m24-5v8"/><path class="guide-accent-fill" d="m154 15 12 0-6 8z"/><g class="guide-destination"><circle class="guide-accent-fill" cx="160" cy="41" r="3"/><text x="160" y="55">Suchwand</text></g>
         <rect class="guide-wall" x="115" y="68" width="90" height="69"/><path class="guide-line" d="M115 68h90v69h-90z"/><g class="guide-search-art"><rect class="guide-art" x="142" y="82" width="36" height="40"/><path class="guide-line" d="m147 113 10-20 14 12"/></g>
-        <g class="guide-search-pill"><rect class="guide-device" x="20" y="94" width="74" height="28" rx="14"/><circle class="guide-line" cx="35" cy="107" r="5"/><path class="guide-line" d="m39 111 5 5M51 103h29m-29 7h18"/></g><path class="guide-route" d="M96 108h35m-5-5 5 5-5 5"/><circle class="guide-pulse guide-search-pulse" cx="35" cy="107" r="7"/><text x="160" y="154">Deine Suchwand</text>
+        <g class="guide-search-pill"><rect class="guide-device" x="20" y="94" width="74" height="28" rx="14"/><circle class="guide-line" cx="35" cy="107" r="5"/><path class="guide-line" d="m39 111 5 5M51 103h29m-29 7h18"/></g><path class="guide-route" d="M96 108h35m-5-5 5 5-5 5"/><circle class="guide-pulse guide-search-pulse" cx="35" cy="107" r="7"/><rect class="guide-search-result guide-art" x="93" y="102" width="12" height="12" rx="1"/><text x="160" y="154">Deine Suchwand</text>
       </svg></div>
-      <div class="guide-copy"><p class="guide-index">03 — Entdecken</p><h3>Dein Weg zur Kunst</h3><p>Kompass: Ziel wählen, direkt dorthin gehen.</p><p>Lupe: Werk suchen und an deiner Suchwand betrachten.</p></div>
+      <div class="guide-copy"><p class="guide-index">03 — Entdecken</p><h3 id="guide-find-title">Dein Weg zur Kunst</h3><p>Kompass: Ziel wählen, direkt dorthin gehen.</p><p>Lupe: Werk suchen und an deiner Suchwand betrachten.</p></div>
     </div>
-    <div class="guide-chapter" data-guide-chapter="rest" hidden>
+    <div class="guide-chapter" data-guide-chapter="rest" hidden tabindex="0" aria-labelledby="guide-rest-title">
       <div class="guide-visual" aria-hidden="true"><svg viewBox="0 0 320 168" class="guide-diagram">
         <path class="guide-wall" d="M12 12h296v115H12z"/><path class="guide-line" d="M12 127h296M90 127l-31 34m170-34 31 34"/>
         <g class="guide-rest-art"><rect class="guide-art" x="33" y="27" width="74" height="78"/><path class="guide-line" d="m42 92 22-40 15 20 17-15"/><rect class="guide-device" x="116" y="83" width="28" height="17" rx="1"/><path class="guide-line" d="M120 88h20m-20 5h14"/></g>
         <g class="guide-bench"><path class="guide-wood" d="M192 112h90l-9 13h-90z"/><path class="guide-line" d="M187 125v21m8-21v21m74-21v21m8-21v21M187 137h90"/></g>
-        <circle class="guide-pulse" cx="130" cy="91" r="7"/><circle class="guide-pulse guide-pulse-late" cx="236" cy="118" r="8"/><path class="guide-route" d="M236 83v24m-5-5 5 5 5-5"/><text x="69" y="150">Werk</text><text x="236" y="159">Bank</text>
+        <circle class="guide-pulse" cx="130" cy="91" r="7"/><circle class="guide-pulse guide-pulse-late" cx="236" cy="118" r="8"/><path class="guide-route" d="M236 76v28m-5-5 5 5 5-5"/><g class="guide-eye"><circle class="guide-device" cx="236" cy="75" r="6"/><circle class="guide-accent-fill" cx="236" cy="75" r="2"/></g><text x="69" y="150">Werk</text><text x="236" y="159">Aufstehen ↑</text>
       </svg></div>
-      <div class="guide-copy"><p class="guide-index">04 — Verweilen</p><h3>Näher an die Kunst</h3><p>Werk wählen. Auf die Beschriftung klicken oder tippen, um Details zu öffnen.</p><p>Bank wählen, Platz nehmen. Mit «Aufstehen» weitergehen.</p></div>
+      <div class="guide-copy"><p class="guide-index">04 — Verweilen</p><h3 id="guide-rest-title">Näher an die Kunst</h3><p>Werk wählen. Beschriftung öffnet Details.</p><p>Bank wählen und hinsetzen. «Aufstehen» zum Weitergehen.</p></div>
     </div>
     <nav class="guide-progress" aria-label="Kapitel der Einführung" data-guide-nav>
       <button class="guide-icon" type="button" data-guide-prev aria-label="Vorheriges Kapitel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
       <div class="guide-steps"><button type="button" data-guide-step="0" aria-label="Kapitel 1: Umschauen" aria-current="step"><span>01</span></button><button type="button" data-guide-step="1" aria-label="Kapitel 2: Gehen"><span>02</span></button><button type="button" data-guide-step="2" aria-label="Kapitel 3: Entdecken"><span>03</span></button><button type="button" data-guide-step="3" aria-label="Kapitel 4: Verweilen"><span>04</span></button></div>
-      <button class="guide-icon" type="button" data-guide-next aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <button class="guide-next" type="button" data-guide-next aria-label="Nächstes Kapitel"><span>Weiter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     </nav>
     <p class="guide-sr" data-guide-status aria-live="polite" aria-atomic="true"></p>
-    <div class="guide-actions"><button id="look-mode" class="guide-desktop" type="button" aria-pressed="false">Trackpad-Modus: aus</button><button class="primary" id="start" type="button">Galerie betreten <span aria-hidden="true">↗</span></button></div>
+    <div class="guide-actions"><button class="guide-replay" type="button" data-guide-replay aria-label="Demonstration wiederholen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Demo</span></button><button id="look-mode" class="guide-desktop" type="button" aria-pressed="false">Trackpad-Modus: aus</button><button class="primary" id="start" type="button">Galerie betreten <span aria-hidden="true">↗</span></button></div>
     <p class="guide-note">Hilfe (?) öffnet die Einführung erneut. Ton im Menü.</p>
   </div>
 </section>
