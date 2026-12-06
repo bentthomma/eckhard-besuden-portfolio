@@ -21,6 +21,6 @@ const html=await readFile('gallery-v2/index.html','utf8');
 if(!html.includes('<!-- INITIAL_GALLERY -->'))throw new Error('Missing initial gallery marker');
 await writeFile(path.join(out,'index.html'),html.replace('<!-- INITIAL_GALLERY -->','<div class="wall">'+first+'</div>'));
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
-await cp('gallery-v2/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v2/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v2/gallery-core.mjs',path.join(out,'gallery-core.mjs'));
+await cp('gallery-v2/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v2/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v2/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v2/spatial-gallery.mjs',path.join(out,'spatial-gallery.mjs'));
 await cp('assets/bilder',path.join(out,'assets/bilder'),{recursive:true});await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
 console.log('Gallery built: '+ordered.length+' / '+source.length+' artwork records; '+errors.length+' missing or invalid images.');

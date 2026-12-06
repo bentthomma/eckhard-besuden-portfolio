@@ -34,3 +34,24 @@ export function routeHash(hash){
 export const workKey=w=>w.category+'/'+w.file;
 export function workHash(w){return '#werk='+encodeURIComponent(workKey(w));}
 export function visibleRect(r,w,h){return Boolean(r&&r.width>0&&r.height>0&&r.left<w&&r.top<h&&r.left+r.width>0&&r.top+r.height>0);}
+
+/* Repeating catalogue coordinates and time-based easing for a virtual surface. */
+export const mod=(n,d)=>((n%d)+d)%d;
+export function spatialIndex(col,row,cols,rows,count){
+ const i=mod(row,rows)*cols+mod(col,cols);
+ return i<count?i:-1;
+}
+export function spatialRange(x,y,width,height,cw,ch,buffer=1){
+ return {left:Math.floor(-x/cw)-buffer,right:Math.ceil((width-x)/cw)+buffer-1,top:Math.floor(-y/ch)-buffer,bottom:Math.ceil((height-y)/ch)+buffer-1};
+}
+export function spatialBox(work,col,row,cellW,cellH,gap){
+ const r=Number(work.width)/Number(work.height)||1;
+ const box=contain(cellW-gap,cellH-gap,r);
+ return {x:col*cellW+(cellW-box.width)/2,y:row*cellH+(cellH-box.height)/2,width:box.width,height:box.height};
+}
+export function easeToward(current,target,dt,tau=90){return target+(current-target)*Math.exp(-Math.max(0,dt)/tau);}
+export function wrapPosition(current,target,period){
+ if(!(period>0))return {current,target,shift:0};
+ const shift=Math.round(current/period)*period;
+ return {current:current-shift,target:target-shift,shift};
+}

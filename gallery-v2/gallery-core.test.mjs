@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {masonry,columnCount,contain,clampView,zoomAt,routeHash,workHash,visibleRect} from './gallery-core.mjs';
+import {masonry,columnCount,contain,clampView,zoomAt,routeHash,workHash,visibleRect,spatialIndex,spatialRange,spatialBox,easeToward,wrapPosition} from './gallery-core.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);
 test('responsive column counts',()=>{assert.deepEqual([320,650,651,900,901,1250,1251].map(columnCount),[2,2,3,3,4,4,5]);});
 test('masonry preserves original proportions',()=>{const r=[.4,2,1,1.8,.7,1.3],o=masonry(1000,4,10,r);o.items.forEach((p,i)=>near(p.width/p.height,r[i]));});
@@ -15,3 +15,9 @@ test('route all four pages and fallback',()=>{for(const page of ['works','exhibi
 test('artwork link encodes special characters',()=>{const w={category:'abstrakt',file:'ä & #.jpg'};assert.deepEqual(routeHash(workHash(w)),{page:'works',key:'abstrakt/ä & #.jpg'});});
 test('malformed links never throw',()=>assert.deepEqual(routeHash('#werk=%bad'),{page:'works',key:null}));
 test('offscreen works do not initiate a flight',()=>{assert.equal(visibleRect({left:0,top:900,width:100,height:100},400,800),false);assert.equal(visibleRect({left:0,top:-40,width:100,height:100},400,800),true);});
+
+test('spatial catalogue repeats deterministically in both directions',()=>{assert.equal(spatialIndex(-1,-1,3,4,12),11);assert.equal(spatialIndex(3,4,3,4,12),0);assert.equal(spatialIndex(2,3,3,4,11),-1);});
+test('virtual bounds cover entire viewport with one-cell buffer',()=>{const r=spatialRange(-123,56,1200,700,300,280);assert.deepEqual(r,{left:-1,right:5,top:-2,bottom:3});});
+test('spatial image proportions unchanged, no clipping',()=>{for(const [w,h] of [[600,200],[200,600],[500,500]]){const p=spatialBox({width:w,height:h},-2,4,320,290,20);near(p.width/p.height,w/h);assert.ok(p.width<=300&&p.height<=270);}});
+test('time-based easing independent of frame rate',()=>{let a=0,b=0;for(let i=0;i<60;i++)a=easeToward(a,500,1000/60);for(let i=0;i<120;i++)b=easeToward(b,500,1000/120);near(a,b);});
+test('periodic origin shifts current and target together',()=>{const a=wrapPosition(3220,3500,1000);assert.deepEqual(a,{current:220,target:500,shift:3000});near(a.target-a.current,280);});

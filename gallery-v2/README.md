@@ -13,3 +13,5 @@ Ortica Linear Light and Regular by Ben Bovani, and Apfel Grotezk Regular by Luig
 ### Natural Interaction (V3)
 
 See [interaction design and validation](NATURAL-INTERACTION.md). Run `node --test gallery-v2/gallery-core.test.mjs` before building. The production build now rejects missing artwork assets.
+
+The default spatial gallery supports free two-axis panning and bounded inertia, with a regular masonry wall as an alternative. Reduced-motion users start in the wall view. The spatial surface is virtualised and uses no third-party animation framework.

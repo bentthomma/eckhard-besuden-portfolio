@@ -38,9 +38,23 @@
     <select id="category" aria-label="Kategorie"><option value="all">Alle Werke</option></select>
    </div>
   </div>
-  <div id="gallery" aria-label="Bildergalerie"><!-- INITIAL_GALLERY --></div>
-  <div id="sentinel" class="sentinel"></div>
-  <div class="gallery-end"><p id="count" aria-live="polite"></p><button id="more" type="button" data-de="Weitere Werke" data-en="More works">Weitere Werke</button></div>
+  <div id="view-tools" class="view-tools" hidden>
+   <div class="view-switch" role="group" aria-label="Galerieansicht"><button id="space-mode" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span data-de="Raum" data-en="Space">Raum</span></button><button id="wall-mode" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="7" height="10"/><rect x="14" y="4" width="6" height="6"/><rect x="14" y="13" width="6" height="7"/><rect x="4" y="17" width="7" height="3"/></svg><span data-de="Wand" data-en="Wall">Wand</span></button></div>
+   <p id="space-hint" data-de="Ziehen oder scrollen · Werk antippen" data-en="Drag or scroll · Tap a painting">Ziehen oder scrollen · Werk antippen</p>
+   <button id="space-reset" type="button" class="quiet-button" aria-label="Galerieposition zurücksetzen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><circle cx="12" cy="12" r="2"/></svg><span data-de="Mitte" data-en="Reset">Mitte</span></button>
+  </div>
+  <div id="spatial-view" hidden>
+   <div id="spatial-stage" class="spatial-stage" tabindex="0" aria-label="Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen." aria-describedby="space-hint">
+    <div id="spatial-plane" class="spatial-plane"></div>
+    <p id="space-empty" class="space-empty" hidden data-de="Keine Werke gefunden." data-en="No works found.">Keine Werke gefunden.</p>
+   </div>
+   <div id="spatial-banner"></div>
+  </div>
+  <div id="flat-view">
+   <div id="gallery" aria-label="Bildergalerie"><!-- INITIAL_GALLERY --></div>
+   <div id="sentinel" class="sentinel"></div>
+   <div class="gallery-end"><p id="count" aria-live="polite"></p><button id="more" type="button" data-de="Weitere Werke" data-en="More works">Weitere Werke</button></div>
+  </div>
   <noscript><p>Für die vollständige Galerie und die Werkansicht bitte JavaScript aktivieren.</p></noscript>
  </section>
  <template id="partner-template">

@@ -113,3 +113,29 @@ html{scrollbar-gutter:stable;scroll-behavior:auto}
 }
 @media(max-width:360px){.header nav a{font-size:12px}.header nav{gap:4px}.tools input{width:73px}.tools select{max-width:88px}.gallery-top{padding-left:0;padding-right:0}}
 @media(prefers-reduced-motion:reduce){.js-ready .nav-marker,.share,.quiet-button,.icon-button{transition:none!important}#share-check path{animation:none!important}}
+
+/* Spatial gallery: the surface moves, not the artwork geometry. */
+.view-tools{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:0 clamp(4px,2vw,34px) 8px;font:12px var(--sans);color:var(--muted)}
+.view-switch{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px}
+.view-switch button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:999px;min-height:40px;padding:0 12px;font:12px var(--sans);color:var(--muted);touch-action:manipulation}
+.view-switch button[aria-pressed=true]{background:#e9e4dc;color:var(--ink)}
+.view-switch button:active{transform:scale(.97)}
+#space-hint{margin:0;text-align:center;line-height:1.4}
+#space-reset{flex:none}
+.spatial-stage{position:relative;width:100%;height:clamp(340px,calc(100dvh - 235px),850px);overflow:hidden;isolation:isolate;touch-action:none;overscroll-behavior:contain;cursor:grab;background:#f0ede7;outline-offset:3px;user-select:none;-webkit-user-select:none}
+.spatial-stage.is-dragging,.spatial-stage.is-dragging .art{cursor:grabbing}
+.spatial-plane{position:absolute;inset:0;pointer-events:none;transform-origin:0 0}
+.spatial-plane .art{pointer-events:auto;position:absolute;display:block;margin:0;border:0;background:transparent;overflow:hidden;width:auto;isolation:isolate;cursor:grab;touch-action:none}
+.spatial-plane .art img{height:100%;width:100%;display:block;object-fit:contain;pointer-events:none;transition:none;-webkit-user-drag:none;user-select:none}
+.spatial-plane .art-label{pointer-events:none}
+.spatial-plane .art:focus-visible{z-index:1}
+.spatial-stage.is-dragging .art-label{opacity:0}
+.spatial-plane .art.failed{background:#e9e5df;display:block}
+.spatial-plane .art:active img{filter:none}
+.space-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:15px var(--sans);pointer-events:none}
+.art.art-in-flight img,.art.art-in-flight .art-label{visibility:hidden}
+#spatial-banner .partner{margin-top:12px;margin-bottom:16px}
+#spatial-banner .partner{padding:clamp(18px,2.3vw,32px)}
+#spatial-banner .partner h2{font-size:clamp(28px,3vw,42px)}
+@media(max-width:650px){.view-tools{padding:0 0 6px;gap:6px}.view-switch button{padding:0 9px;font-size:12px;min-height:40px}.view-switch button svg{width:14px;height:14px}#space-hint{font-size:10px;max-width:115px}#space-reset{padding:0 5px}#space-reset span{display:none}.spatial-stage{height:clamp(320px,calc(100dvh - 245px),620px)}#spatial-banner .partner{gap:12px}}
+@media(prefers-reduced-motion:reduce){.view-switch button:active{transform:none}}
