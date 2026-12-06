@@ -14,3 +14,11 @@ REVOKE ALL ON ALL TABLES IN SCHEMA studio_access FROM PUBLIC;
 ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_link_hash text CHECK(owner_link_hash IS NULL OR length(owner_link_hash)=64);
 ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_hash text CHECK(owner_pin_hash IS NULL OR length(owner_pin_hash)=64);
 ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS artist_pin_hash text CHECK(artist_pin_hash IS NULL OR length(artist_pin_hash)=64);
+
+-- Device enrollment, additive migration.
+CREATE TABLE IF NOT EXISTS studio_access.person_invites(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text NOT NULL CHECK(length(name) BETWEEN 1 AND 100),key_hash text NOT NULL UNIQUE CHECK(length(key_hash)=64),pin_hash text NOT NULL CHECK(length(pin_hash)=64),enabled boolean NOT NULL DEFAULT true,attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5),created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS studio_access.connected_devices(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),invite_id uuid NOT NULL REFERENCES studio_access.person_invites(id),key_hash text NOT NULL UNIQUE CHECK(length(key_hash)=64),pin_hash text NOT NULL CHECK(length(pin_hash)=64),device text NOT NULL CHECK(length(device)<=100),browser text NOT NULL CHECK(length(browser)<=100),network_prefix text,network_seen_at timestamptz,created_at timestamptz NOT NULL DEFAULT now(),last_seen timestamptz NOT NULL DEFAULT now(),expires_at timestamptz NOT NULL,revoked_at timestamptz,attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5));
+CREATE TABLE IF NOT EXISTS studio_access.enrollment_challenges(token_hash text PRIMARY KEY CHECK(length(token_hash)=64),invite_id uuid NOT NULL REFERENCES studio_access.person_invites(id),expires_at timestamptz NOT NULL,used_at timestamptz);
+ALTER TABLE studio_access.sessions ADD COLUMN IF NOT EXISTS device_id uuid REFERENCES studio_access.connected_devices(id);
+CREATE INDEX IF NOT EXISTS session_device_idx ON studio_access.sessions(device_id) WHERE revoked_at IS NULL;
+GRANT SELECT,INSERT,UPDATE ON studio_access.person_invites,studio_access.connected_devices,studio_access.enrollment_challenges TO besuden_access_runtime;
