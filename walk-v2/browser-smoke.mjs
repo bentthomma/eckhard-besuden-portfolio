@@ -67,5 +67,13 @@ try{
  releaseDetails();await slow.waitForFunction(()=>Number(document.querySelector('#stage').dataset.detailUpgrades)>0,null,{timeout:20000});await slow.waitForTimeout(350);
  diag=await diagnostics();assert.equal(diag.maxBlank,'0');assert(Number(diag.artPeak)<=Number(diag.artBudget));assert(Number(diag.predictedRequests)>0,'No predictive detail request before visibility');
  console.log('PASS predictive detail requests '+diag.predictedRequests+', upgrades '+diag.detailUpgrades+', estimated peak art bytes '+diag.artPeak+' / '+diag.artBudget);
- await slowContext.close();assert.deepEqual(errors,[]);console.log('PASS no uncaught browser or WebGL shader errors');
+ await slowContext.close();
+ // Same-camera comparison. Log small actual browser captures for visual review.
+ const visual=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1,reducedMotion:'reduce'});const capture=await visual.newPage();capture.on('pageerror',e=>errors.push(e.message));capture.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+ async function sceneShot(legacy){await capture.goto(origin+'/?stats=1'+(legacy?'&graphics=legacy':''));await capture.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.graphics,null,{timeout:30000});await capture.waitForTimeout(700);const before=await state(capture);const actual=await capture.locator('#stage').evaluate(e=>({graphics:e.dataset.graphics,patches:Number(e.dataset.lightPatches),baseCount:Number(e.dataset.baseCount)}));assert.equal(actual.graphics,legacy?'legacy':'baked');assert.equal(actual.baseCount,25);if(!legacy)assert(actual.patches>300);const image=await capture.screenshot();const jpeg=await sharp(image).resize(700).jpeg({quality:72}).toBuffer();return{image,jpeg,pose:before,actual}}
+ const previous=await sceneShot(true),modern=await sceneShot(false);assert.deepEqual(previous.pose,modern.pose);assert(!previous.jpeg.equals(modern.jpeg));
+ await sharp(previous.image).toFile('v36-before.png');await sharp(modern.image).toFile('v36-after.png');
+ console.log('VISUAL_LEGACY:'+previous.jpeg.toString('base64'));console.log('VISUAL_BAKED:'+modern.jpeg.toString('base64'));
+ console.log('PASS identical viewpoint graphics comparison; '+modern.actual.patches+' diffuse-light patches');
+ await visual.close();assert.deepEqual(errors,[]);console.log('PASS no uncaught browser or WebGL shader errors');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

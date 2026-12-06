@@ -7,6 +7,7 @@ on:
       - qa/v3-3-gallery
       - qa/v3-4-identity
       - qa/v3-5-streaming
+      - qa/v3-6-graphics
   workflow_dispatch:
 permissions:
   contents: read
