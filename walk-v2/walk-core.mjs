@@ -7,7 +7,7 @@ export const names=['Haupthalle','Living Collection','Living Collection · Suche
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const roomOf=z=>z>=-4?0:z>=-14?1:2;
 export const bounds=i=>i===0?{front:10,back:-4}:{front:6-i*LENGTH,back:6-(i+1)*LENGTH};
-export const center=i=>i===0?{x:-2.8,z:5.8}:{x:0,z:(bounds(i).front+bounds(i).back)/2};
+export const center=i=>i===0?{x:-2.8,z:5.8}:{x:i===1?-2.4:0,z:(bounds(i).front+bounds(i).back)/2};
 export const ENTRANCE=Object.freeze({x:.0,z:8.55});
 export const ATRIUM=Object.freeze({wall:{x:0,z:1.15,w:3.8,d:.42,h:3.65},pool:{x:3.88,z:5.3,w:1.88,d:4.25,h:.19},benches:[{id:'central',room:0,x:0,z:4.70,w:2.25,d:.56},{id:'collection',room:1,x:0,z:-8.9,w:2.0,d:.52}],plants:[{x:-4.11,z:-.93,r:.34},{x:4.08,z:-2.7,r:.34}]});
 const rect=(id,x,z,w,d,opaque=false)=>({id,minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,opaque});
