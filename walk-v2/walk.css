@@ -25,3 +25,6 @@
 #museum:has(.besuden-pill[data-open="true"]) .focus{max-height:calc(100dvh - 320px);overflow:auto}
 #museum .walk-stop{min-height:44px}
 @media(max-width:680px){#museum:has(.besuden-pill[data-open="true"]) .focus{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 202px)}}
+
+/* Loading is a real readiness state, not a placeholder animation. */
+.loading #fallback-reload,.loading #fallback-archive{margin-top:8px}.loading #fallback-reload[hidden],.loading #fallback-archive[hidden]{display:none}

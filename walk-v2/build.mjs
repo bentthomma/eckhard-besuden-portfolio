@@ -2,6 +2,7 @@ import {cp,rm,readFile,writeFile,access,mkdir,stat} from 'node:fs/promises';
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
 import {islandAt,hanging} from './islands.mjs';
+import {BASE_EDGE,gpuBytes} from './streaming.mjs';
 if(process.env.VERCEL_GIT_COMMIT_REF&&process.env.VERCEL_GIT_COMMIT_REF!=='website-v3')throw Error('Wrong branch for the V3 gallery build');
 await import('../gallery-v2/build.mjs');
 const works=JSON.parse(await readFile('dist/works.json','utf8'));
@@ -15,22 +16,31 @@ const abstract=works.filter(w=>w.category==='abstrakt'),figurative=works.filter(
 const first=[...keyworks,...pick(works,8)],second=pick(abstract,10),third=pick(figurative,10);
 const rooms=[first,second,third];if(rooms.flat().length!==30||new Set(rooms.flat().map(w=>w.path)).size!==30)throw Error('Exhibition count/uniqueness failed');
 await mkdir('dist/textures',{recursive:true});
-let variantCount=0,sourceBytes=0,initialBytes=0,smallCount=0;const quality=[];
+let variantCount=0,sourceBytes=0,initialBytes=0,smallCount=0;const quality=[],baseTiles=[];let baseGpu=0;
 for(const [i,room] of rooms.entries())for(const [j,w] of room.entries()){
  if(islandAt(i,j))continue;
  const m=await sharp(w.path).metadata();const swapped=m.orientation>=5&&m.orientation<=8;
  w.width=swapped?m.height:m.width;w.height=swapped?m.width:m.height;
  if(!w.width||!w.height)throw Error('Missing image dimensions '+w.path);
  const longest=Math.max(w.width,w.height);w.variants=[];if(longest<768)smallCount++;const hash=createHash('sha256').update(await readFile(w.path)).digest('hex').slice(0,18);quality.push({title:w.title_de,path:w.path,width:w.width,height:w.height,sourceLongest:longest});
- const levels=[...new Set([384,768,1536,2048].map(v=>Math.min(v,longest)))].sort((a,b)=>a-b);
+ const {data:tile,info:tileInfo}=await sharp(w.path).autoOrient().resize({width:BASE_EDGE,height:BASE_EDGE,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').removeAlpha().png().toBuffer({resolveWithObject:true});
+ const n=baseTiles.length,left=(n%5)*BASE_EDGE+Math.floor((BASE_EDGE-tileInfo.width)/2),top=Math.floor(n/5)*BASE_EDGE+Math.floor((BASE_EDGE-tileInfo.height)/2);
+ w.base={x:left,y:top,width:tileInfo.width,height:tileInfo.height,edge:Math.max(tileInfo.width,tileInfo.height)};baseGpu+=gpuBytes(tileInfo.width,tileInfo.height);baseTiles.push({input:tile,left,top});
+ const levels=[...new Set([384,768,1536,2048].map(v=>Math.min(v,longest)))].filter(v=>v>w.base.edge).sort((a,b)=>a-b);
  sourceBytes+=(await stat(w.path)).size;
- for(const edge of levels){if(edge===longest&&m.space==='srgb'&&(!m.orientation||m.orientation===1)&&!m.icc){const bytes=(await stat(w.path)).size;w.variants.push({edge,path:w.path,bytes});variantCount++;if(edge===levels[0])initialBytes+=bytes;continue}const path='textures/'+hash+'-v33-'+edge+'.webp';const info=await sharp(w.path).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').webp({quality:edge===longest?96:88,effort:4,lossless:edge===longest}).toFile('dist/'+path);const actual=Math.max(info.width,info.height);if(actual>longest||actual>edge)throw Error('Unexpected image enlargement');w.variants.push({edge:actual,path,bytes:info.size});variantCount++;if(edge===levels[0])initialBytes+=info.size;}
+ for(const edge of levels){if(edge===longest&&m.space==='srgb'&&(!m.orientation||m.orientation===1)&&!m.icc){const bytes=(await stat(w.path)).size;w.variants.push({edge,path:w.path,bytes,width:w.width,height:w.height});variantCount++;if(edge===levels[0])initialBytes+=bytes;continue}const path='textures/'+hash+'-v33-'+edge+'.webp';const info=await sharp(w.path).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').webp({quality:edge===longest?96:88,effort:4,lossless:edge===longest}).toFile('dist/'+path);const actual=Math.max(info.width,info.height);if(actual>longest||actual>edge)throw Error('Unexpected image enlargement');w.variants.push({edge:actual,path,bytes:info.size,width:info.width,height:info.height});variantCount++;if(edge===levels[0])initialBytes+=info.size;}
 }
+const atlasWidth=5*BASE_EDGE,atlasHeight=Math.ceil(baseTiles.length/5)*BASE_EDGE;
+if(baseTiles.length!==hanging(rooms).length)throw Error('Base atlas coverage mismatch');
+const atlas=await sharp({create:{width:atlasWidth,height:atlasHeight,channels:3,background:'#eeeae2'}}).composite(baseTiles).webp({quality:90,effort:5}).toBuffer();
+const atlasPath='textures/base-'+createHash('sha256').update(atlas).digest('hex').slice(0,20)+'.webp';await writeFile('dist/'+atlasPath,atlas);
+for(const w of hanging(rooms))w.base.atlas=atlasPath;
+console.log('V3.5 base atlas: '+baseTiles.length+' works; '+atlas.length+' bytes transferred; '+baseGpu+' estimated GPU bytes including mipmaps. '+atlasWidth+'x'+atlasHeight+' source atlas.');
 console.log('V3 textures: '+variantCount+' variants; first-tier total '+initialBytes+' bytes versus '+sourceBytes+' source bytes for all '+hanging(rooms).length+' exhibited works (not a page load).');
-await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
+await writeFile('dist/rooms.json',JSON.stringify(rooms));await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality,baseAtlas:{path:atlasPath,bytes:atlas.length,estimatedGpuBytes:baseGpu,count:baseTiles.length,width:atlasWidth,height:atlasHeight}},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
-for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs'])await cp('walk-v2/'+f,'dist/'+f);
+for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs','streaming.mjs','gallery-textures.mjs'])await cp('walk-v2/'+f,'dist/'+f);
 await cp('walk-v2/intro-linen.svg','dist/assets/intro-linen.svg');
 await access('dist/assets/fonts/collletttivo/OrticaLinear-Light.woff2');
 await mkdir('dist/vendor',{recursive:true});
