@@ -1,0 +1,39 @@
+name: Archive public V2016 website (one-time)
+on:
+  push:
+    branches: ['archive/v2016']
+    paths: ['v2016/tools/capture.py', '.github/workflows/archive-v2016.yml']
+permissions:
+  contents: write
+concurrency:
+  group: archive-v2016
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/archive/v2016'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+      - name: Capture public response files (GET only)
+        run: python3 v2016/tools/capture.py
+      - name: Verify manifest and commit snapshot to archive branch
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('v2016/snapshot')
+          d=json.loads((p/'manifest.json').read_text())
+          assert d['pages']>=1 and (p/'site/index.html').is_file()
+          for e in d['entries']:
+              b=(p/'original'/e['original']).read_bytes()
+              assert len(b)==e['bytes'] and hashlib.sha256(b).hexdigest()==e['sha256']
+              assert (p/'site'/e['view']).is_file()
+          print('Verified',d['pages'],'HTML pages;',d['files'],'public responses;',d['original_bytes'],'bytes;',len(d['failed_or_excluded']),'failed/excluded requests;',d['pending_urls'],'pending')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- v2016/snapshot
+          git commit -m "Archive publicly served V2016 website files [skip ci]"
+          git push origin HEAD:refs/heads/archive/v2016
