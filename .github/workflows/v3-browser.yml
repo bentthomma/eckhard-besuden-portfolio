@@ -21,6 +21,8 @@ on:
       - qa/v44-compass
       - qa/v44-architecture
       - qa/v44-lighting
+      - qa/v44-camera
+      - qa/v44-onboarding
   workflow_dispatch:
 permissions:
   contents: read
