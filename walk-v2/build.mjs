@@ -44,6 +44,11 @@ await writeFile('dist/rooms.json',JSON.stringify(rooms));
 await writeFile('dist/exhibitions.json',JSON.stringify({latest:{basis:latest.basis,room:NEW_ROOM,slots:NEW_SLOTS,paths:latest.works.map(w=>w.path)},random:{room:RANDOM_ROOM,slot:RANDOM_SLOT,eligible:works.filter(eligible).length}}));
 console.log('Exhibition walls: New Creations '+latest.basis+' '+latest.works.map(w=>w.title_de+' ('+w.year+')').join(' / ')+'; random archive pool '+works.filter(eligible).length);await writeFile('dist/artwork-quality.json',JSON.stringify({below768:smallCount,works:quality,baseAtlas:{path:atlasPath,bytes:atlas.length,estimatedGpuBytes:baseGpu,count:baseTiles.length,width:atlasWidth,height:atlasHeight}},null,2));console.log('Artwork quality: '+smallCount+' of '+hanging(rooms).length+' exhibited sources have longest edge below 768 px. No upscaling.');
 await bakeMuseum();
+// Decode the checked-in reproducible voice assets; no TTS dependency at deploy time.
+const voice=JSON.parse(await readFile('walk-v2/audio/voice-assets.json','utf8'));
+await mkdir('dist/audio',{recursive:true});
+for(const name of ['initializing','construct','ready']){const clip=voice.clips?.[name];if(!clip||typeof clip.base64!=='string')throw Error('Voice clip missing: '+name);const bytes=Buffer.from(clip.base64,'base64');if(bytes.length!==clip.bytes||createHash('sha256').update(bytes).digest('hex')!==clip.sha256)throw Error('Voice clip integrity failure: '+name);await writeFile('dist/audio/'+name+'.mp3',bytes)}
+console.log('Signal: three verified original voice clips.');
 await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
 for(const f of ['gallery.css','gallery.js','gallery-core.mjs','spatial-gallery.mjs'])await rm('dist/'+f,{force:true});
 for(const f of ['index.html','walk.css','walk.mjs','walk-core.mjs','gallery-nav.css','gallery-nav.mjs','islands.mjs','gallery-intro.mjs','intro-clock.mjs','streaming.mjs','gallery-textures.mjs','museum-light.mjs','museum-materials.mjs','wall-model.mjs','random-wall.mjs','atrium.mjs','collection-cycle.mjs','simulation-audio.mjs','manual-motion.mjs','simulation-compass.mjs'])await cp('walk-v2/'+f,'dist/'+f);
