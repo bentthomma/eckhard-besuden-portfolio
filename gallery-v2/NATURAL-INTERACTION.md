@@ -24,3 +24,7 @@ Die Raumansicht belegt die gesamte dynamische Viewportfläche ohne Seitenränder
 ## V3.2 – Transparent Gallery Dock
 
 Ein einziger zentraler Dock am unteren Viewport-Rand (204 × 66 CSS-px) ersetzt Header, verstreute Filter und dauerhaften Banner. Drei direkte Aktionen: Werke, Entdecken (Suche, Filter, Raum/Wand, Mitte), Menü (Künstlername, Navigation, Sprache, letzter Ausstellungshinweis mit Instagram). Die ursprünglichen DOM-Bedienelemente werden verschoben statt dupliziert, dadurch bleibt ihre Logik erhalten. Keine gefüllten UI-Hintergründe, kein Backdrop-Blur, keine schwebenden Karten, nur Kapselkontur und kontrastierende Text-/Icon-Halos; die Gemälde und der neutrale Galerieträger bleiben unverändert. Menüs sind im geschlossenen Zustand hidden/inert; direkte Aktionen, 200-ms-Entfaltung ohne dauerhaften Frame-Takt, Escape und Aussenklick, Reduced Motion. Transparente Bedienelemente können über einzelnen kontrastreichen Werken visuell anspruchsvoll sein; reale Geräteabnahme bleibt offen.
+
+## V3.3 – Lesbare UI-Oberflächen
+
+Auf Nutzerkorrektur erhalten ausschliesslich die zentrale Pille und ihre geöffneten Menüs einen deckenden warmweissen Hintergrund (#f9f8f5), eine feine neutrale Kontur und einen statischen, zurückhaltenden Schatten. Die Text-/Icon-Halos entfallen. Aktive Bedienelemente werden mit #eae5dc hinterlegt. Keine Änderung der Bildwand, der Gemälde, des Gestenverhaltens oder der Animationslogik; kein Backdrop-Blur. Visuelle Browserprüfung weiterhin offen.

@@ -247,3 +247,18 @@ html.space-fullscreen body{height:100dvh;overflow:hidden;overscroll-behavior:non
 @media(max-width:350px){.gallery-dock #navigation{font-size:12px;gap:6px}.gallery-dock #spatial-banner .partner-title h2{font-size:18px}.gallery-dock #spatial-banner .instagram{font-size:10px}.gallery-dock #space-reset span{display:none}}
 @media(max-height:430px){.gallery-dock .dock-expand{max-height:calc(100dvh - 100px);gap:4px}.gallery-dock .wordmark{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.gallery-dock .dock-button{transition:none}.gallery-dock .dock-button:active{transform:none}}
+
+/* V3.3 — opaque UI only; preserve the full-bleed gallery. */
+.dock-ready .gallery-dock{--dock-ink:#282522;--dock-surface:#f9f8f5;--dock-edge:#ded9d1;--dock-selection:#eae5dc;gap:10px}
+.gallery-dock .dock-pill{background:var(--dock-surface);border:1px solid var(--dock-edge);box-shadow:0 4px 20px #211e1926}
+.gallery-dock .dock-expand{background:var(--dock-surface);border:1px solid var(--dock-edge);border-radius:24px;padding:18px 16px;box-shadow:0 6px 28px #211e1926;text-shadow:none}
+.gallery-dock .dock-button,.gallery-dock .tools input,.gallery-dock .tools select,.gallery-dock .view-switch button,.gallery-dock #space-reset,.gallery-dock #spatial-banner .instagram{text-shadow:none}
+.gallery-dock .dock-button svg,.gallery-dock .view-switch svg,.gallery-dock .quiet-button svg{filter:none}
+.gallery-dock .dock-button[aria-current=page],.gallery-dock .dock-button[aria-expanded=true],.gallery-dock .view-switch button[aria-pressed=true]{background:var(--dock-selection)}
+.gallery-dock .dock-button[aria-current=page]::after,.gallery-dock .dock-button[aria-expanded=true]::after{box-shadow:none}
+.gallery-dock .tools input,.gallery-dock .tools select,.gallery-dock .language,.gallery-dock .view-switch,.gallery-dock #space-reset,.gallery-dock #spatial-banner .instagram{border-color:#c9c2b7;box-shadow:none}
+.gallery-dock #navigation .nav-marker{box-shadow:none}
+.gallery-dock :focus-visible{outline:2px solid var(--dock-ink);outline-offset:2px;box-shadow:none}
+@media(hover:hover){.gallery-dock .dock-button:hover,.gallery-dock #space-reset:hover,.gallery-dock .language:hover,.gallery-dock #spatial-banner .instagram:hover{background:var(--dock-selection)}}
+@media(max-width:650px){.gallery-dock .dock-expand{padding:14px 11px;gap:8px;border-radius:22px}}
+@media(max-height:430px){.gallery-dock .dock-expand{padding:10px 11px;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))}}
