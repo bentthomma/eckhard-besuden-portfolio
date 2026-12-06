@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES,floorSurfaceGrid,sampleBakedIrradiance,ceilingRevealBoxes,REVEAL_INSET,REVEAL_LIP,ceilingCells,LIGHT_Y,panelPowers,compactLightLayout,encodeLight12,decodeLight12,LIGHT_DETAIL_ENCODING} from './museum-light.mjs';
+import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,atlasUV,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES,floorSurfaceGrid,sampleBakedIrradiance,ceilingRevealBoxes,REVEAL_INSET,REVEAL_LIP,ceilingCells,LIGHT_Y,panelPowers,compactLightLayout,encodeLight12,decodeLight12,LIGHT_DETAIL_ENCODING} from './museum-light.mjs';
 import {DOORS,ROOM_HEIGHTS,ATRIUM} from './walk-core.mjs';
 
 const solutions=[0,1,2].map(r=>solveRoom(r));
