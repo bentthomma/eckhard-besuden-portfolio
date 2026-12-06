@@ -15,3 +15,42 @@
 .gallery-dock .dock-expand[inert]{pointer-events:none}
 @media(hover:hover){.gallery-dock .dock-pill .dock-button:hover{background:transparent}.gallery-dock .dock-button:hover svg{stroke-width:1.9}}
 @media(prefers-reduced-motion:reduce){.gallery-dock .dock-selector,.gallery-dock .dock-pill .dock-button{transition:none!important;transform:none}.gallery-dock .dock-selector{transform:translateX(calc(var(--dock-index)*100%))}}
+
+/* V1: search is the primary interaction. Category above, spacious search and
+   return-to-centre below. The view-mode switch is no longer part of the UI. */
+.gallery-dock #dock-filter{
+ width:min(430px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+ padding:14px;gap:10px;border-radius:25px;
+}
+.gallery-dock #dock-filter .tools{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:auto auto;column-gap:9px;row-gap:9px;
+ align-items:center;width:100%;min-width:0;
+}
+.gallery-dock #dock-filter #category{
+ grid-column:1/-1;grid-row:1;
+ width:100%;min-width:0;max-width:none;height:44px;
+ font-size:14px;padding:0 15px;
+ background:transparent;border-color:var(--dock-edge,#ded9d1);
+}
+.gallery-dock #dock-filter #search{
+ grid-column:1;grid-row:2;
+ width:100%;min-width:0;max-width:none;height:56px;
+ font-size:16px;padding:0 16px;line-height:normal;
+ background:#fff;border-color:#c9c2b7;
+}
+.gallery-dock #dock-filter #search::placeholder{color:var(--muted);opacity:1}
+.gallery-dock #dock-filter #space-reset{
+ grid-column:2;grid-row:2;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ width:auto;min-width:78px;height:56px;padding:0 12px;
+ font:14px/1 var(--sans);white-space:nowrap;
+ border-color:var(--dock-edge,#ded9d1);background:transparent;
+ transition:background-color 180ms ease,transform 150ms ease;
+}
+.gallery-dock #dock-filter #space-reset span{display:inline}
+.gallery-dock #dock-filter #space-reset svg{flex:none;width:17px;height:17px}
+.gallery-dock #dock-filter #space-reset:active{transform:scale(.97)}
+@media(hover:hover){.gallery-dock #dock-filter #space-reset:hover{background:var(--dock-selection,#eae5dc)}}
+@media(max-width:350px){.gallery-dock #dock-filter{padding:10px}.gallery-dock #dock-filter .tools{gap:7px}.gallery-dock #dock-filter #space-reset{min-width:70px;padding:0 9px}.gallery-dock #dock-filter #search{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.gallery-dock #dock-filter #space-reset{transition:none}.gallery-dock #dock-filter #space-reset:active{transform:none}}
