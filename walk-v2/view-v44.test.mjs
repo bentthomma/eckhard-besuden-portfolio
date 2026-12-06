@@ -4,7 +4,7 @@ import {ATRIUM,ENTRANCE,walkable,safeRoute,segmentClear,dist} from './walk-core.
 test('camera presets retain safe reachable destinations at representative display aspects',()=>{for(const [w,h] of [[320,568],[412,824],[1100,760],[1920,1080],[2560,1080]]){const fov=cameraFov(w,h),aspect=w/h;assert(Number.isFinite(fov)&&fov>=35&&fov<=100);const e=entranceView(fov,aspect);assert(Number.isFinite(e.yaw)&&Number.isFinite(e.pitch));const views=[e,...['new','random','water'].map(k=>exhibitionView(k,fov,aspect)),...[0,1,2].map(i=>roomView(i,fov,aspect)),...ATRIUM.benches.map(b=>seatView(b,fov,aspect))];for(const v of views){assert(walkable(v.point));if(v.slot)assert(Number.isFinite(v.slot.x+v.slot.y+v.slot.z));const route=safeRoute(ENTRANCE,v.point);assert(route.length);let p=ENTRANCE;for(const q of route){assert(segmentClear(p,q));p=q}assert(dist(p,v.point)<.01)}}});
 
 
-import {projectComposition,artworkCorners,artworkView} from './view-v44.mjs';
+import {projectComposition,artworkCorners,artworkView,seatedComposition,SEATED_FOV_MAX} from './view-v44.mjs';
 import {EYE_HEIGHT,center,slots,fit,benchApproach,lineOfSight,cameraYaw} from './walk-core.mjs';
 import {exhibitSlot} from './wall-model.mjs';
 const displays=[[320,568],[412,824],[360,800],[768,1024],[1100,760],[1920,1080],[2560,1080]];
@@ -60,7 +60,10 @@ test('rear rooms have deterministic sightlines and all seated anchors remain phy
    const v=seatView(bench,f,a),s=bench.room===0?{...exhibitSlot(0,3),y:1.86}:{...exhibitSlot(bench.room,8),y:1.60},eye={x:bench.x,z:bench.z};
    assert.deepEqual(v.point,benchApproach(bench));
    assert(near(cameraYaw(v.point,v.slot),cameraYaw(eye,s)));
-   assert(near(Math.atan2(v.slot.y-EYE_HEIGHT,dist(v.point,v.slot)),Math.atan2(s.y-(EYE_HEIGHT-.50),dist(eye,s))));
+   const optics=seatedComposition(bench,f,a);
+   assert(near(Math.atan2(v.slot.y-EYE_HEIGHT,dist(v.point,v.slot)),optics.pitch));
+   assert(near(optics.yaw,cameraYaw(eye,s)));
+   assert(Math.abs(optics.pitch-Math.atan2(s.y-(EYE_HEIGHT-.50),dist(eye,s)))<.13);
   }
  }
 });
@@ -85,5 +88,56 @@ test('extreme portrait and wide gallery formats retain a safe fully visible prim
     assert(Math.abs(frame.minX+frame.maxX)<.025,'oblique gallery sequence must be angularly balanced');
    }
   }
+ }
+});
+
+test('seated composition preserves physical eye and bounded lens, reporting impossible envelopes honestly',()=>{
+ for(const [w,h] of [[320,568],[320,800],[360,800],[390,844],[412,824],[430,932],[768,1024],[1100,760],[1920,1080],[2560,1080]]){
+  const a=w/h,base=cameraFov(w,h);
+  for(const bench of ATRIUM.benches){
+   const v=seatedComposition(bench,base,a);
+   assert.deepEqual(v.eye,{x:bench.x,z:bench.z,y:EYE_HEIGHT-.50});
+   assert(v.fov>=base&&v.fov<=SEATED_FOV_MAX);
+   assert(v.fits=== (Math.max(0,-.90-v.bounds.minX,v.bounds.maxX-.90)+Math.max(0,v.bounds.maxY-.70,-.57-v.bounds.minY)<1e-7));
+   if(a>=.75)assert(v.fits);
+   assert.deepEqual(seatView(bench,base,a).point,benchApproach(bench));
+  }
+  const current=seatedComposition(ATRIUM.benches[0],base,a,{w:2.45,h:2.82});
+  assert(current.fits,'representative portrait work fits with bounded seated lens');
+ }
+ const desktop=seatedComposition(ATRIUM.benches[0],55,1100/760);
+ assert(desktop.fov>64&&desktop.fov<68);
+ assert(desktop.bounds.maxY<=.700001&&desktop.bounds.minY>=-.570001);
+ const extreme=seatedComposition(ATRIUM.benches[0],77,.40);
+ assert.equal(extreme.fov,SEATED_FOV_MAX);
+ assert(!extreme.fits&&extreme.requiredFov>SEATED_FOV_MAX);
+ assert(extreme.bounds.maxX>1);
+});
+
+test('memoized static destinations remain exact, isolated and deterministic after eviction',()=>{
+ const base=55,aspect=1100/760;
+ const original=Object.fromEntries(['new','random','water','search'].map(k=>[k,exhibitionView(k,base,aspect)]));
+ for(const k of Object.keys(original)){
+  const copy=exhibitionView(k,base,aspect);
+  assert.deepEqual(copy,original[k]);
+  copy.point.x=999;copy.slot.y=-999;
+  assert.deepEqual(exhibitionView(k,base,aspect),original[k]);
+ }
+ // Exceed the bounded cache with distinct exact ratios, then recompute.
+ for(let i=0;i<64;i++)exhibitionView('water',55,.40+i*.023);
+ for(const k of Object.keys(original))assert.deepEqual(exhibitionView(k,base,aspect),original[k]);
+ const fov=76.6;
+ assert.notDeepEqual(exhibitionView('water',fov,.50),exhibitionView('water',fov,.45));
+});
+
+test('waterfall installation and maximum central artwork fit the intended desktop and 320–430 px phone views',()=>{
+ const p=ATRIUM.pool,face=p.x+p.w/2-.223,z0=p.z-p.d/2,z1=p.z+p.d/2;
+ const water=[face,p.x-p.w/2,p.x+p.w/2].flatMap(x=>[z0,z1].flatMap(z=>[0,x===face?4.70:.21].map(y=>({x,y,z}))));
+ for(const [w,h] of [[320,568],[360,800],[390,844],[412,824],[430,932],[1100,760],[1920,1080]]){
+  const a=w/h,f=cameraFov(w,h),view=exhibitionView('water',f,a);
+  assert(walkable(view.point));assert(inside(projectComposition(view.point,view.slot,water,f,a),.99,.95));
+  assert(water.every(q=>lineOfSight(view.point,q)));
+  const s=exhibitSlot(0,3),r=exhibitionView('random',f,a);
+  assert(inside(projectComposition(r.point,r.slot,artworkCorners(s,{w:s.maxW,h:s.maxH}),f,a),.99,.95));
  }
 });
