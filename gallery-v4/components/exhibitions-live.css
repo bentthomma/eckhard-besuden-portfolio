@@ -1,0 +1,12 @@
+/* Exhibition content retains the gallery's existing type and surfaces. */
+#public-exhibitions{max-width:720px;margin:22px 0}
+.public-event-row{padding:16px 0;border-top:1px solid var(--line,#ded9d1)}
+.public-event-row h3{margin:6px 0;font:28px/1.12 var(--serif)}
+.public-event-row p{margin:5px 0;font:15px/1.4 var(--sans)}
+.public-event-row .public-event-date{font-size:13px;color:var(--muted)}
+.public-event-group{margin:22px 0 10px;font:23px var(--serif)}
+.public-event-cancelled{color:#96372e}
+.public-event-archive{border-top:1px solid var(--line,#ded9d1);margin-top:12px}
+.public-event-archive summary{cursor:pointer;padding:12px 0;min-height:48px}
+.world-events .module-line{margin:5px 0}
+.world-events a{display:inline-block;margin-top:8px}

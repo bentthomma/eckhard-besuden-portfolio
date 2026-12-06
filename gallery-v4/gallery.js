@@ -1,5 +1,6 @@
 import {MOTION,motionProperties,columnCount,masonry,contain,clampView,zoomAt,routeHash,workKey,workHash,visibleRect} from './gallery-core.mjs';
 import {createSpatial} from './components/spatial-gallery.mjs';
+import {startPublicEvents} from './components/exhibitions-live.mjs';
 import {gallerySource,detailSource} from './components/image-loader.mjs';
 import {installMotionPreview,syncPreviewElement,finishPreview} from './components/intro-motion.mjs';
 import {mountDamicoPill} from './components/damico-pill.mjs';
@@ -282,7 +283,7 @@ async function stepTo(n,writeHistory=true){
  finally{if(token===swapRequest)dialog.removeAttribute('aria-busy');}
 }
 function route({initial=false}={}){
- setDockPanel(null);const r=routeHash(location.hash);
+ setDockPanel(null);if(location.hash==='#termine'){finishPreview({settle:true});pageJourney.cancel();if(dialog.open)closeDetail(true);currentDestination='exhibitions';switchPage('exhibitions');updateGalleryControls();return}const r=routeHash(location.hash);
  if(r.key){pageJourney.cancel();currentDestination='works';switchPage('works');if(!all.length)return;let i=view.findIndex(w=>workKey(w)===r.key);if(i<0&&byKey.has(r.key)){search.value='';category.value='all';filter();i=view.findIndex(w=>workKey(w)===r.key);}if(i>=0){if(dialog.open&&i===active&&phase!=='closing'){if(pendingIndex!==active)stepTo(i,false);return;}openDetail(i,(mode==='space'?spatial.findTile(r.key):tileMap.get(r.key))||null,false);}else{closeDetail();history.replaceState({galleryPage:'works'},'','#works');}}
  else{const wasOpen=dialog.open;if(wasOpen)closeDetail(r.page!=='works'||mode==='wall'&&r.page!==page);if((wasOpen||initial)&&r.page==='works'){currentDestination='works';switchPage('works');return;}if(!initial&&r.page===currentDestination&&!pageJourney.pending())return;navigate(r.page,{animate:!initial});}
 }
@@ -308,4 +309,5 @@ async function init(){
  route({initial:true});if(!document.documentElement.classList.contains('canvas-preview')||document.documentElement.classList.contains('canvas-complete'))maybeGuide();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact','simulation'].includes(lab))navigate(lab,{animate:false});if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');
  }catch(e){console.error(e);finishPreview();document.getElementById('initial-identity')?.remove();text(count,t('Galerie konnte nicht geladen werden.','Gallery could not be loaded.'));more.hidden=true;}
 }
+startPublicEvents();
 init();

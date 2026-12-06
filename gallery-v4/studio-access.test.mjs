@@ -18,3 +18,11 @@ test('V1 calls its own direct access service with local database and protected H
  assert.doesNotMatch(api,/fetch\(/);
  assert.equal(config.functions['api/studio-access.js'].includeFiles,'studio/index.html');
 });
+
+test('actual gallery and complete event calendar use the same published events',async()=>{
+ const {eventGroups}=await import('./components/exhibitions-live.mjs');
+ const events=[{id:'a',startDate:'2026-12-01',endDate:'2026-12-12'},{id:'b',startDate:'2027-01-01',endDate:'2027-01-01'},{id:'c',startDate:'2026-11-01',endDate:'2026-11-01'},{id:'d',startDate:'2027-01-01',endDate:'2027-01-01',cancelled:true}];
+ const g=eventGroups(events,'2026-12-07');assert.deepEqual([g.current[0].id,g.future[0].id,g.past[0].id,g.cancelled[0].id],['a','b','c','d']);
+ assert.match(html,/id="public-exhibitions"/);
+ assert.match(readFileSync('gallery-v4/components/world-modules.mjs','utf8'),/updateWorldCalendar\(calendar,lang\)/)
+});

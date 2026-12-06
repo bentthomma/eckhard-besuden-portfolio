@@ -44,6 +44,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 <script type="module" src="/gallery.js"></script>
 <link rel="stylesheet" href="/studio/access.css">
 <link rel="stylesheet" href="/components/studio-entry.css">
+<link rel="stylesheet" href="/components/exhibitions-live.css">
 </head>
 <body>
 <div id="canvas-veil" aria-hidden="true"><div id="canvas-cutout" class="white-wave"></div><div class="dark-intro world-module world-intro"><div class="module-copy"><h1 class="preview-wordmark temporary-wordmark dark-intro-wordmark" aria-label="Eckhard Besuden"><span>Eckhard</span><span>Besuden</span></h1><p class="module-eyebrow">Malerei</p><p class="module-line">Abstrakte und konkrete Malerei.</p><p class="module-line">Allensbach am Bodensee.</p></div></div></div>
@@ -99,8 +100,8 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
  <section id="exhibitions" class="editorial exhibitions">
   <p class="eyebrow" data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</p>
   <h2 data-de="Malerei begegnen." data-en="Encounter painting.">Malerei begegnen.</h2>
-  <p data-de="Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026." data-en="Solo exhibition at Bürgersaal Konstanz, 27–28 November 2026.">Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026.</p>
-  <p><a href="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch" target="_blank" rel="noopener noreferrer" data-de="Alle Ausstellungstermine ↗" data-en="All exhibition dates ↗">Alle Ausstellungstermine ↗</a></p>
+  <div id="public-exhibitions" aria-live="polite">Ausstellungstermine werden geladen …</div>
+  <p><a href="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch" target="_blank" rel="noopener noreferrer" data-de="Historische Quelle ↗" data-en="Historical source ↗">Historische Quelle ↗</a></p>
   <p><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></p>
  </section>
  <section id="about" class="editorial about">
