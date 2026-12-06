@@ -1,4 +1,4 @@
-import {ENTRANCE,center,cameraYaw,wrapAngle,safeRoute,routeLength,dist,segmentClear,alongRoute} from './walk-core.mjs';
+import {ENTRANCE,center,cameraYaw,wrapAngle,safeRoute,routeLength,dist,segmentClear,alongRoute,waterView} from './walk-core.mjs';
 import {wallOverview,exhibitSlot,SEARCH_ROOM,SEARCH_SLOT} from './wall-model.mjs';
 
 export const DESTINATIONS=Object.freeze([
@@ -12,7 +12,7 @@ export const DESTINATIONS=Object.freeze([
 export function destinationPoint(id,fov=55,aspect=1.6){
   if(id==='center')return center(0);
   if(id==='random'||id==='new')return wallOverview(id,fov,aspect).point;
-  if(id==='water')return{x:1.95,z:5.55};
+  if(id==='water')return waterView(fov,aspect).point;
   if(id==='collection')return center(1);
   if(id==='search'){const s=exhibitSlot(SEARCH_ROOM,SEARCH_SLOT);return{x:s.x+s.nx*3,z:s.z+s.nz*3}}
   return ENTRANCE;
