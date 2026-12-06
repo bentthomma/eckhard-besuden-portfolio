@@ -1,6 +1,6 @@
 import * as T from '/vendor/three.module.min.js';
 import {ROOM_HEIGHTS,bounds,WIDTH,LENGTH} from './walk-core.mjs';
-import {facePoint,faceUV,faceDimensions,atlasUV,lightPanels,LIGHT_RANGE,LIGHT_Y,DISPLAY_KNEE,DISPLAY_LIMIT,FEATURE_FACES,packFeatureFields} from './museum-light.mjs';
+import {facePoint,faceUV,faceDimensions,atlasUV,lightPanels,LIGHT_RANGE,LIGHT_Y,DISPLAY_KNEE,DISPLAY_LIMIT,FEATURE_FACES,packFeatureFields,floorSurfaceGrid} from './museum-light.mjs';
 const url=p=>'/'+p.split('/').map(encodeURIComponent).join('/');
 const shoulderGLSL=`
 vec3 museumShoulder(vec3 c){
@@ -14,6 +14,9 @@ vec3 museumShoulder(vec3 c){
 function featureMaterialFor(T,atlas,texture,id,source){
  const regions=FEATURE_FACES.map(face=>atlas.regions[id+':'+face]);
  if(regions.some(r=>!r))return null;
+ const bump=source.bumpMap&&Number.isFinite(source.bumpScale)&&source.bumpScale!==0?source.bumpMap:null;
+ if(bump&&bump.matrixAutoUpdate)bump.updateMatrix();
+ const panels=lightPanels(0),panel=new T.Vector3(panels[0][0],ROOM_HEIGHTS[0]-LIGHT_Y,panels[0][1]);
  const m=new T.MeshBasicMaterial({color:source.color??0xffffff,map:source.map??null,alphaMap:source.alphaMap??null,
   opacity:source.opacity??1,transparent:source.transparent??false,alphaTest:source.alphaTest??0,
   depthWrite:source.depthWrite??true,depthTest:source.depthTest??true,side:source.side??T.FrontSide,
@@ -24,8 +27,9 @@ function featureMaterialFor(T,atlas,texture,id,source){
   shader.uniforms.featureRange={value:atlas.range};
   shader.uniforms.featureWorld={value:regions.map(r=>new T.Vector4(...r.world))};
   shader.uniforms.featureUV={value:regions.map(r=>new T.Vector4(...r.uv))};
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFeatureWorld;\nvarying vec3 vFeatureNormal;')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\nvFeatureWorld=(modelMatrix*vec4(position,1.0)).xyz;\nvFeatureNormal=normalize(transpose(mat3(viewMatrix))*normalMatrix*normal);');
+  if(bump){shader.uniforms.featureBump={value:bump};shader.uniforms.featureBumpTransform={value:bump.matrix};shader.uniforms.featureBumpScale={value:Math.max(-.006,Math.min(.006,source.bumpScale))};shader.uniforms.featureEmitter={value:panel};}
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFeatureWorld;\nvarying vec3 vFeatureNormal;'+(bump?'\nuniform mat3 featureBumpTransform;\nvarying vec2 vFeatureBumpUV;':''))
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvFeatureWorld=(modelMatrix*vec4(position,1.0)).xyz;\nvFeatureNormal=normalize(transpose(mat3(viewMatrix))*normalMatrix*normal);'+(bump?'\nvFeatureBumpUV=(featureBumpTransform*vec3(uv,1.0)).xy;':''));
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D featureAtlas;
 uniform float featureRange;
@@ -33,6 +37,19 @@ uniform vec4 featureWorld[5];
 uniform vec4 featureUV[5];
 varying vec3 vFeatureWorld;
 varying vec3 vFeatureNormal;
+${bump?`uniform sampler2D featureBump;
+uniform float featureBumpScale;
+uniform vec3 featureEmitter;
+varying vec2 vFeatureBumpUV;
+// World-space height gradient, bounded relative to the geometric normal.
+vec3 featureReliefNormal(vec3 n){
+ float h=texture2D(featureBump,vFeatureBumpUV).r*featureBumpScale;
+ vec3 dx=dFdx(vFeatureWorld),dy=dFdy(vFeatureWorld);
+ vec3 r1=cross(dy,n),r2=cross(n,dx);
+ float det=dot(dx,r1);
+ vec3 grad=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);
+ return normalize(n-grad/max(abs(det),.00000001));
+}`:''}
 ${shoulderGLSL}
 float featureSample(vec2 p,vec4 world,vec4 tex){
  vec2 t=clamp((p-world.xy)/max(world.zw-world.xy,vec2(.00001)),0.0,1.0);
@@ -47,9 +64,13 @@ float ez=featureN.z<0.0?featureSample(featureP.xy,featureWorld[1],featureUV[1]):
 float ey=featureN.y>0.0?featureSample(featureP.xz,featureWorld[4],featureUV[4]):.12;
 float e=dot(featureWeight,vec3(ex,ey,ez));
 // Neutral baked diffuse; no duplicate global or colored point lights.
-diffuseColor.rgb=museumShoulder(diffuseColor.rgb*(.82*e+.075));`);
+float relief=1.0;
+${bump?`vec3 reliefN=featureReliefNormal(featureN);
+vec3 l=normalize(featureEmitter-featureP);
+relief+=clamp((dot(reliefN,l)-dot(featureN,l))*.60,-.105,.105);`:''}
+diffuseColor.rgb=museumShoulder(diffuseColor.rgb*(.82*e+.075)*relief);`);
  };
- m.customProgramCacheKey=()=>'museum-v44c-feature';
+ m.customProgramCacheKey=()=>bump?'museum-v44d-feature-relief':'museum-v44d-feature-flat';
  return m;
 }
 export async function loadMuseumMaterials(renderer){const response=await fetch('/architecture.json');if(!response.ok)throw Error('Architecture manifest unavailable');const data=await response.json(),loader=new T.TextureLoader();
@@ -127,9 +148,32 @@ diffuseColor.rgb=museumShoulder(diffuseColor.rgb);`);
   m.customProgramCacheKey=()=>floor?'museum-v44c-floor':face==='ceiling'?'museum-v44c-ceiling':'museum-v44c-wall';
   materials.set(key,m);return m
  }
+ // Optional finish for the integrator's corrected ceilingRevealBoxes.
+ // World-height gradient stands in for diffuse light from the adjacent
+ // luminous panel. No extra light, texture, shadow map or render pass.
+ function revealMaterial(room){
+  const key=room+':reveal';if(materials.has(key))return materials.get(key);
+  const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
+  m.onBeforeCompile=shader=>{
+   shader.uniforms.revealBase={value:ROOM_HEIGHTS[room]};
+   shader.uniforms.revealDepth={value:-LIGHT_Y};
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying float vRevealY;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvRevealY=(modelMatrix*vec4(position,1.0)).y;');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float revealBase;\nuniform float revealDepth;\nvarying float vRevealY;')
+    .replace('#include <map_fragment>',`#include <map_fragment>
+float revealT=smoothstep(0.0,1.0,clamp((vRevealY-revealBase)/revealDepth,0.0,1.0));
+diffuseColor.rgb*=mix(vec3(.34,.337,.329),vec3(.70,.694,.676),revealT);`);
+  };
+  m.customProgramCacheKey=()=>'museum-v44-reveal';
+  materials.set(key,m);return m;
+ }
  // The visible surface uses actual full-world UVs; partition slabs sample their
  // corresponding section of the SAME baked wall rather than repeating it.
- function surface(parent,room,face,{x,y,z,w,h,rotationX=0,rotationY=0,rotationZ=0}){const g=new T.PlaneGeometry(w,h),m=new T.Mesh(g,material(room,face));m.position.set(x,y,z);m.rotation.set(rotationX,rotationY,rotationZ);m.updateMatrix();const uv=g.attributes.uv,positions=g.attributes.position,lightUV=new Float32Array(uv.count*2),v=new T.Vector3();const tile=face==='floor'?2.5:1.2;
+ function surface(parent,room,face,{x,y,z,w,h,rotationX=0,rotationY=0,rotationZ=0}){
+ const cuts=face==='floor'&&Math.abs(rotationX+Math.PI/2)<1e-7&&rotationY===0&&rotationZ===0?floorSurfaceGrid(room,{x,z,w,h}):null;
+ const g=new T.PlaneGeometry(w,h,cuts?cuts.x.length-1:1,cuts?cuts.z.length-1:1);
+ if(cuts){const pos=g.attributes.position,nx=cuts.x.length;for(let i=0;i<pos.count;i++)pos.setXYZ(i,cuts.x[i%nx]-x,z-cuts.z[Math.floor(i/nx)],0);pos.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();}
+ const m=new T.Mesh(g,material(room,face));m.position.set(x,y,z);m.rotation.set(rotationX,rotationY,rotationZ);m.updateMatrix();const uv=g.attributes.uv,positions=g.attributes.position,lightUV=new Float32Array(uv.count*2),v=new T.Vector3();const tile=face==='floor'?2.5:1.2;
  for(let i=0;i<uv.count;i++){v.fromBufferAttribute(positions,i).applyMatrix4(m.matrix);const [u,q]=faceUV(room,face,v),[lu,lv]=atlasUV(data.layout,room,face,u,q);lightUV[i*2]=lu;lightUV[i*2+1]=lv;const dim=faceDimensions(room,face);if(face==='floor')uv.setXY(i,(v.x+WIDTH/2)/tile,(bounds(0).front-v.z)/tile);else uv.setXY(i,u*dim.w/tile,q*dim.h/tile)}
  uv.needsUpdate=true;g.setAttribute('museumUV',new T.BufferAttribute(lightUV,2));geometries.push(g);parent.add(m);return m}
  // Lazy allocation; returns null for an older manifest/missing feature.
@@ -143,5 +187,5 @@ diffuseColor.rgb=museumShoulder(diffuseColor.rgb);`);
   return material;
  }
  function dispose(){featureTexture?.dispose();for(const m of featureMaterials)m.dispose();featureMaterials.clear();light.dispose();for(const p of Object.values(packs))for(const t of Object.values(p))t.dispose();for(const m of materials.values())m.dispose();for(const g of geometries)g.dispose();}
- return{surface,featureMaterial,dispose,manifest:data};
+ return{surface,featureMaterial,revealMaterial,dispose,manifest:data};
 }
