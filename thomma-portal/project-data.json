@@ -4,7 +4,7 @@
     "name": "Eckhard Besuden",
     "subtitle": "Individuelle Website · digitale Ausstellung · zentrale Werkverwaltung",
     "date": "2026-12-06",
-    "summary": "Website und Werkverwaltung"
+    "summary": "Ein Portfolio. Drei Ansichten."
   },
   "archive": {
     "count": 758,
@@ -326,7 +326,7 @@
   ],
   "notes": {
     "source": "Abgleich der zugewiesenen Vercel-Deployments am 06.12.2026: V1 67/67 Logiktests, sechs rechnerisch geprüfte Ansichtsgrössen und 757/757 Werkdatensätze. V2 36/36 Logiktests, 758/758 Archivwerke und 25 ausgestellte Werke in drei Räumen. Studio: erfolgreicher Build und 760 Datensätze im lokalen Testbestand; keine produktive Backend-, Login- oder Instagram-Anbindung. Buildprüfungen sind keine visuelle oder Kundenabnahme. Referenzstudie qualitativ. Wortmarke und Display 01 sind eingebunden; weitere Schriftstudien dokumentiert. Geräte-Eignung im Vergleich ist qualitativ und designbezogen; keine gemessenen Performance-Werte.",
-    "dedup": "V0 ist der letzte erhaltene GitHub-Stand vor dem Redesign vom 06.12.2026 (Commit 40d2490, 09.04.2026). Kein früherer Stand aus 2025 im verbundenen Repository belegt. Der externe Altauftritt und das irrtümlich erstellte V2016-Archiv werden nicht als Vorschau verwendet. Drei aktuelle Projektvorschauen bleiben von V0 getrennt. Datenstand ist ein redaktioneller Abgleich."
+    "dedup": "Ein Besuden-Projekt mit drei Funktionsbereichen. Die drei Vorschauen sind technisch separat; gemeinsame Navigation, Datenanbindung und produktive Freigabe fehlen. V0 bleibt im Archiv."
   },
   "phases": [
     {
@@ -350,8 +350,8 @@
       "id": "decision",
       "label": "Abstimmung",
       "status": "Aktuell",
-      "title": "Website-Richtung wählen",
-      "description": "V1 und V2 vergleichen, dann die Gestaltung abstimmen.",
+      "title": "Die drei Ansichten abstimmen",
+      "description": "Website, 3D-Galerie und Studio als gemeinsame Projektrichtung entwickeln.",
       "tasks": [
         "Website-Richtung auswählen",
         "Bedienung und Gestaltung abstimmen"
@@ -362,7 +362,7 @@
         "art-focus",
         "testing"
       ],
-      "action": "Entwürfe vergleichen",
+      "action": "Ansichten ansehen",
       "target": "previews"
     },
     {
@@ -679,10 +679,10 @@
     "choices": [
       {
         "id": "v1",
-        "title": "Die Bilderwand",
-        "tagline": "Für möglichst viele Geräte.",
-        "benefit": "Direkter Zugang zu den Werken",
-        "tradeoff": "Weniger räumliches Erlebnis",
+        "title": "Website",
+        "tagline": "Öffentlicher Einstieg",
+        "benefit": "Werke auf vielen Geräten entdecken",
+        "tradeoff": "3D-Galerie als ergänzende Ansicht",
         "devices": [
           [
             "desktop",
@@ -700,12 +700,12 @@
             "intended"
           ]
         ],
-        "note": "Bevorzugte Richtung von THOMMA. Breite Geräte-Eignung ist ein Designziel, noch keine vollständige Geräteabnahme."
+        "note": "Normale Website als öffentlicher Einstieg; Geräteabnahme offen."
       },
       {
         "id": "v2",
-        "title": "Die begehbare Galerie",
-        "tagline": "Für leistungsfähige Geräte.",
+        "title": "3D-Galerie",
+        "tagline": "Ergänzende virtuelle Ausstellung",
         "benefit": "Kunst räumlich entdecken",
         "tradeoff": "WebGL und mehr Grafikleistung nötig",
         "devices": [
@@ -728,7 +728,7 @@
         "note": "WebGL-basierter Rundgang; in einem öffentlichen Testbrowser war nur der Fallback verfügbar. Eignung von Tablet und Mobilgeräten separat prüfen."
       }
     ],
-    "next": "Website-Richtung gemeinsam festlegen.",
+    "next": "Ansichten gemeinsam abstimmen und verbinden.",
     "stage": 1,
     "stages": [
       "Entwurf",
@@ -739,44 +739,35 @@
   },
   "space": {
     "order": [
-      "v0",
+      "admin-demo",
       "v1",
-      "v2",
-      "admin-demo"
+      "v2"
     ],
     "initial": "v1",
     "stations": [
       {
-        "id": "v0",
-        "label": "V0",
-        "title": "Früherer Entwurf",
-        "short": "Archiv",
-        "description": "Der Ausgangspunkt unserer Entwicklung.",
+        "id": "admin-demo",
+        "label": "Studio",
+        "title": "Werkverwaltung",
+        "short": "Verwaltung",
+        "description": "Werke und Ausstellungen pflegen. Designvorschau.",
         "image": "media/archive.jpg"
       },
       {
         "id": "v1",
-        "label": "V1",
-        "title": "Freie Bilderwand",
-        "short": "Bilderwand",
-        "description": "Kunst direkt entdecken. Für möglichst viele Geräte.",
+        "label": "Website",
+        "title": "Normale Ansicht",
+        "short": "Öffentlicher Auftritt",
+        "description": "Der öffentliche Einstieg in Besudens Kunst.",
         "image": "media/gallery.jpg"
       },
       {
         "id": "v2",
-        "label": "V2",
-        "title": "Begehbare Galerie",
-        "short": "3D-Galerie",
-        "description": "Ein räumliches Ausstellungserlebnis. WebGL erforderlich.",
+        "label": "3D-Galerie",
+        "title": "Begehbare Ausstellung",
+        "short": "Virtuelle Ausstellung",
+        "description": "Ergänzende räumliche Ausstellung. WebGL erforderlich.",
         "image": "media/atelier.jpg"
-      },
-      {
-        "id": "admin-demo",
-        "label": "Studio",
-        "title": "Werkverwaltung",
-        "short": "Werkverwaltung",
-        "description": "Werke und Ausstellungen pflegen. Designvorschau.",
-        "image": "media/archive.jpg"
       }
     ]
   }
