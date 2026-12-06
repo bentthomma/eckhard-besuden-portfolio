@@ -1,3 +1,4 @@
+@import url('/studio/design-tokens.css');
 @font-face{font-family:StudioInter;src:url('/assets/fonts/inter-400.woff2') format('woff2');font-display:swap}
 @font-face{font-family:StudioOrtica;src:url('/assets/fonts/collletttivo/OrticaLinear-Regular.woff2') format('woff2');font-display:swap}
 :root{--paper:#faf9f6;--ink:#252520;--muted:#68665e;--line:#dedcd4;--accent:#4c5841;--accent-text:#fff;--error:#96372e;--ease:cubic-bezier(.22,.78,.25,1);font-family:StudioInter,system-ui,sans-serif;color:var(--ink);background:var(--paper);color-scheme:light;font-synthesis:none}
@@ -301,3 +302,6 @@ dialog[data-handoff=out]::backdrop,dialog[data-handoff=in]::backdrop{transition:
 
 @font-face{font-family:StudioV1Search;src:url('/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 .dock-search-panel .tools input#search,.dock-search-panel .tools select{font:14px StudioV1Search,Arial,sans-serif}
+
+/* Shared palette: the public artwork remains the source of colour. */
+:root{--paper:var(--bes-paper);--ink:var(--bes-ink);--muted:var(--bes-muted);--line:var(--bes-line);--accent:var(--bes-olive);--error:var(--bes-danger);--ease:var(--bes-ease)}

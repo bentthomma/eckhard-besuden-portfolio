@@ -1,3 +1,4 @@
+import {timing} from './design-motion.mjs';
 const PIN=/^[0-9]{4}$/,KEY=/^[a-f0-9]{64}$/;
 const V1='https://eckhard-besuden.vercel.app';
 const roles=['artist','owner'];
@@ -20,7 +21,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
  let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null,editingInvite=null;
- let key=KEY.test(linkKey)?linkKey:'',ownerRemembered=false;
+ let key=KEY.test(linkKey)?linkKey:'',ownerRemembered=false,devicePhase='choose',pendingTimer=0;
  let ownerTimer=0,ownerEpoch=0,ownerSignature='',ownerPolling=false;
  const refreshInterval=5000;
  const controls=[...root.querySelectorAll('[data-pin-control]')];
@@ -28,16 +29,16 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
  function updateButtons(){
   if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='owner'&&!recovery&&!key&&!ownerRemembered)||(role==='artist'&&!key);
-  if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||!PIN.test($('device-confirm').value);
+  if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||(devicePhase==='repeat'&&!PIN.test($('device-confirm').value));
   if($('unlock-submit'))$('unlock-submit').disabled=busy||!PIN.test($('unlock-pin').value)
  }
  function clearFields(){for(const field of fields)field.value='';for(const n of controls)paint(n);updateButtons()}
  for(const n of controls){const field=n.querySelector('input');field.addEventListener('input',()=>{if(!(role==='owner'&&recovery&&field.id==='access-code'))field.value=field.value.replace(/\D/g,'').slice(0,4);paint(n);updateButtons()});paint(n)}
  const views=['access-loading','access-missing','access-login','device-setup','device-unlock','access-connected','owner-panel'];
  function show(id,{focus=true}={}){
-  if(disposed)return;animation?.cancel();stage=id;if(role==='owner'&&id!=='owner-panel'){stopOwnerRefresh();ownerSignature=''}for(const v of views)if($(v))$(v).hidden=v!==id;
-  clearFields();
-  const node=$(id);if(node?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animation=node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
+  if(disposed||stage===id)return;animation?.cancel();stage=id;if(role==='owner'&&id!=='owner-panel'){stopOwnerRefresh();ownerSignature=''}for(const v of views)if($(v))$(v).hidden=v!==id;
+  clearFields();if(id==='device-setup')setDevicePhase('choose',{motion:false});
+  const node=$(id);if(node?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animation=node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:timing.sheetContent,easing:timing.ease});
   if(focus&&matchMedia('(pointer:fine)').matches)node?.querySelector('input:not([readonly])')?.focus({preventScroll:true})
  }
  function error(id,e){if($(id))text(id,e==null?'':e.message||'Bitte erneut versuchen.')}
@@ -49,12 +50,23 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  async function run(id,fn){
   if(busy||disposed)return;
   busy=true;if(role==='owner'){ownerEpoch++;stopOwnerRefresh()}updateButtons();updateOwnerButtons();error(id,null);
+  const active=$(stage);active?.setAttribute('aria-busy','true');clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>active?.classList.add('access-pending'),timing.pending);
   if(id==='owner-error')status();
   try{await fn()}catch(e){if(!disposed)error(id,e)}
-  finally{busy=false;if(!disposed){updateButtons();updateOwnerButtons();scheduleOwnerRefresh()}}
+  finally{clearTimeout(pendingTimer);active?.classList.remove('access-pending');active?.removeAttribute('aria-busy');busy=false;if(!disposed){updateButtons();updateOwnerButtons();scheduleOwnerRefresh()}}
  }
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
  function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
+ function setDevicePhase(next,{motion=true}={}){
+  devicePhase=next;const repeat=next==='repeat';
+  $('device-choose').hidden=repeat;$('device-repeat').hidden=!repeat;
+  $('device-confirm').required=repeat;$('device-confirm').value='';
+  text('device-step-title',repeat?'PIN wiederholen':'Deine PIN wählen');text('device-step-copy',repeat?'Bestätige deine neue PIN.':'Vier Ziffern für dieses Gerät.');text('device-progress',repeat?'03 / 03':'02 / 03');$('device-progress').setAttribute('aria-label',repeat?'Schritt 3 von 3':'Schritt 2 von 3');
+  text('device-action-label',repeat?'Gerät verbinden':'Weiter');$('device-back').hidden=!repeat;error('device-error',null);
+  if(!repeat)$('device-pin').value='';for(const n of controls)paint(n);updateButtons();
+  const target=$(repeat?'device-repeat':'device-choose');if(motion&&target?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)target.animate([{opacity:0,transform:'translateX('+(repeat?6:-6)+'px)'},{opacity:1,transform:'none'}],{duration:timing.tab,easing:timing.ease});
+  if(motion)$(repeat?'device-confirm':'device-pin').focus({preventScroll:true})
+ }
  function recoveryMode(){
   const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Dein Zugang');text('owner-login-copy',recovery?'Der ursprüngliche 64-stellige Wiederherstellungscode.':'Deine vierstellige Verwaltungs-PIN.');text('recovery-toggle',recovery?'Zurück zur PIN':'Mit Wiederherstellungscode anmelden');$('access-link-hint').hidden=Boolean(key||recovery||ownerRemembered);clearFields()
  }
@@ -64,11 +76,12 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   else{await accessRequest('enrol-start',{linkKey:key,pin:code});if(disposed)return;clearLink();show('device-setup')}
  })});
  if(role==='artist'){
-  $('device-setup').addEventListener('submit',e=>{e.preventDefault();run('device-error',async()=>{const pin=$('device-pin').value;if(!PIN.test(pin)||pin!==$('device-confirm').value)throw Error('Die PINs müssen übereinstimmen.');await accessRequest('enrol-finish',{pin,confirmPin:$('device-confirm').value});connected()})});
+  $('device-setup').addEventListener('submit',e=>{e.preventDefault();if(busy)return;const pin=$('device-pin').value;if(devicePhase==='choose'){if(PIN.test(pin))setDevicePhase('repeat');return}run('device-error',async()=>{if(!PIN.test(pin)||pin!==$('device-confirm').value){$('device-confirm').value='';paint($('device-confirm').closest('[data-pin-control]'));$('device-confirm').focus({preventScroll:true});throw Error('Die PINs stimmen nicht überein.')}await accessRequest('enrol-finish',{pin,confirmPin:$('device-confirm').value});connected()})});
+  $('device-back').onclick=()=>{if(!busy)setDevicePhase('choose')};
   $('device-unlock').addEventListener('submit',e=>{e.preventDefault();run('unlock-error',async()=>{await accessRequest('device-unlock',{pin:$('unlock-pin').value});connected()})});
   $('change-device').onclick=()=>{if(key)show('access-login');else show('access-missing')};
  }else $('recovery-toggle').onclick=()=>{recovery=!recovery;recoveryMode();$('access-code').focus()};
- function row(name,description,actions,key){const r=document.createElement('div');r.className='owner-row';r.dataset.rowKey=key;r.dataset.rowSignature=JSON.stringify([name,description,actions.map(a=>a[0])]);const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
+ function row(name,description,actions,key){const r=document.createElement('div');r.className='owner-row';r.dataset.rowKey=key;if(key?.startsWith('device:'))r.classList.add('person-device-row');r.dataset.rowSignature=JSON.stringify([name,description,actions.map(a=>a[0])]);const c=document.createElement('div');c.className='owner-row-copy';const s=document.createElement('strong'),p=document.createElement('small');s.textContent=name;p.textContent=description;c.append(s,p);const a=document.createElement('div');a.className='owner-row-actions';for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='access-small';b.textContent=label;b.onclick=fn;a.append(b)}r.append(c,a);return r}
  function reconcileRows(parent,rows){
   const previous=new Map([...parent.children].map(n=>[n.dataset.rowKey,n]));
   let cursor=parent.firstElementChild;
@@ -123,7 +136,9 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   if(wasOpen&&signature===ownerSignature)return;
   ownerSignature=signature;
   const invites=$('invite-list'),devices=$('device-list');
-  const inviteRows=[],deviceRows=[];
+  const inviteRows=[],deviceRows=[],all=owner.connected_devices||[],legacy=owner.devices||[];
+  const linked=new Set((owner.invitations||[]).map(i=>i.id));
+  function deviceRow(d,grouped){return row(grouped?d.device:d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[],'device:'+d.id)}
   for(const i of owner.invitations||[]){
    const blocked=i.attempts>=5,actions=[];
    if(i.link_available&&i.enabled)actions.push(['Link kopieren',()=>copyInvitation(i)]);
@@ -131,13 +146,15 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
    actions.push(['Bearbeiten',()=>openInviteEditor(i)]);
    if(!i.enabled)actions.push(['Aktivieren',()=>ownerRun('invite-enable',{id:i.id,enabled:true})]);
    if(blocked)actions.push(['Entsperren',()=>ownerRun('invite-reset',{id:i.id})]);
-   inviteRows.push(row(i.name,blocked?'PIN gesperrt':i.enabled?'Studio-Zugang · Einladung aktiv':'Einladung aus',actions,'invite:'+i.id))
+   const children=all.filter(d=>d.invite_id===i.id),activeCount=children.filter(d=>d.active).length;
+   inviteRows.push(row(i.name,(blocked?'PIN gesperrt':i.enabled?'Einladung aktiv':'Einladung aus')+' · '+activeCount+(activeCount===1?' Gerät':' Geräte'),actions,'invite:'+i.id));
+   for(const d of children)inviteRows.push(deviceRow(d,true))
   }
   if(!inviteRows.length)inviteRows.push(row('Noch keine Einladungen','Mit „Neue Person“ beginnen.',[],'empty-invites'));
-  const all=owner.connected_devices||[],legacy=owner.devices||[];text('device-count',String(all.filter(d=>d.active).length+legacy.filter(d=>d.active).length)+' verbunden');
-  for(const d of all){deviceRows.push(row(d.person+' · '+d.device,d.browser+' · '+(!d.active?'Abgemeldet':d.attempts>=5?'PIN gesperrt':'Zuletzt '+stamp(d.last_seen))+(d.network_prefix?' · '+d.network_prefix:''),d.active?[[d.attempts>=5?'Entsperren':'Sperren',()=>{if(d.attempts>=5)ownerRun('device-reset',{id:d.id});else if(confirm(d.device+' abmelden?'))ownerRun('device-revoke',{id:d.id})}]]:[],'device:'+d.id))}
+  text('device-count',String(all.filter(d=>d.active).length+legacy.filter(d=>d.active).length)+' verbunden');
+  for(const d of all.filter(d=>!linked.has(d.invite_id)))deviceRows.push(deviceRow(d,false));
   for(const d of legacy)deviceRows.push(row(d.device,d.browser+' · '+(d.active?'Verbunden':'Abgemeldet'),d.active?[['Sperren',()=>{if(confirm(d.device+' abmelden?'))ownerRun('revoke',{id:d.id})}]]:[],'legacy:'+d.id));
-  if(!deviceRows.length)deviceRows.push(row('Keine Geräte verbunden','',[],'empty-devices'));
+  $('legacy-devices').hidden=!deviceRows.length;
   reconcileRows(invites,inviteRows);reconcileRows(devices,deviceRows)
  }
  function revealReceipt(result){
@@ -240,9 +257,9 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   }catch(e){if(role==='owner'){show('access-login');recoveryMode();error('access-error',e)}else{show(key?'access-login':'access-missing');if(key)error('access-error',e)}}
  }
  if(role==='owner'){document.addEventListener('visibilitychange',onOwnerVisibility);window.addEventListener('focus',onOwnerVisibility);window.addEventListener('pageshow',onOwnerVisibility)}
- const controller={dispose(){disposed=true;ownerEpoch++;stopOwnerRefresh();document.removeEventListener('visibilitychange',onOwnerVisibility);window.removeEventListener('focus',onOwnerVisibility);window.removeEventListener('pageshow',onOwnerVisibility);animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
+ const controller={dispose(){disposed=true;clearTimeout(pendingTimer);ownerEpoch++;stopOwnerRefresh();document.removeEventListener('visibilitychange',onOwnerVisibility);window.removeEventListener('focus',onOwnerVisibility);window.removeEventListener('pageshow',onOwnerVisibility);animation?.cancel();clearFields();delete root._besudenAccess},get stage(){return stage}};
  root._besudenAccess=controller;boot();return controller
 }
 if(typeof document!=='undefined'&&document.documentElement.dataset.accessRole){
- const role=document.documentElement.dataset.accessRole,root=document.querySelector('.access-shell');if(root)mountAccess(root,{role,onConnected:role==='artist'?()=>{if(!location.hostname.includes('-studio.'))location.assign('/#works')}:undefined})
+ const role=document.documentElement.dataset.accessRole,root=document.querySelector('.access-shell');if(root)mountAccess(root,{role,onConnected:role==='artist'?()=>{/* Success stays visible until the recipient chooses the next action. */}:undefined})
 }

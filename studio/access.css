@@ -1,3 +1,4 @@
+@import url('/studio/design-tokens.css');
 @font-face{font-family:AccessOrtica;src:url('/assets/fonts/collletttivo/OrticaLinear-Regular.woff2') format('woff2');font-display:swap}@font-face{font-family:AccessApfel;src:url('/assets/fonts/collletttivo/ApfelGrotezk-Regular.woff2') format('woff2');font-display:swap}
 .access-page{margin:0;min-height:100dvh;background:#f9f8f5;color:#282522}
 .access-page,.access-shell{font:15px/1.45 AccessApfel,Arial,sans-serif;--access-paper:#f9f8f5;--access-ink:#282522;--access-muted:#6b6258;--access-line:#ded9d1;--access-accent:#4c5841;--access-ease:cubic-bezier(.22,.78,.25,1)}
@@ -70,3 +71,39 @@
 @media(max-width:520px){.invite-edit{padding:12px}.invite-edit-actions{gap:3px}}
 
 #device-live-status{margin:4px 0 10px;font-size:12px;color:var(--access-muted)}
+
+/* Final museum dialog: one question, one PIN row, one stable action. */
+.access-page,.access-shell{--access-paper:var(--bes-paper);--access-ink:var(--bes-ink);--access-muted:var(--bes-muted);--access-line:var(--bes-line);--access-accent:var(--bes-olive);--access-ease:var(--bes-ease)}
+#access-enrol-dialog{width:min(408px,calc(100% - 28px));border-radius:var(--bes-radius-panel);background:var(--bes-paper);padding:30px 26px 24px;box-shadow:0 14px 46px #211e1921;overscroll-behavior:contain}
+#access-enrol-dialog::backdrop{background:#28252255}
+#access-enrol-dialog[open]{animation:bes-access-in var(--bes-enter) var(--bes-ease) both}
+@keyframes bes-access-in{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+#access-enrol-dialog .access-brand{display:none}
+#access-enrol-dialog .access-shell{min-height:306px;display:flex;flex-direction:column;justify-content:center}
+#access-enrol-dialog .access-step{gap:12px;align-items:flex-start;text-align:left;position:relative}
+#access-enrol-dialog .access-step>p{max-width:none}
+#access-enrol-dialog .access-symbol{background:none;border-radius:0;width:36px;height:36px;margin-bottom:2px;place-items:center}
+#access-enrol-dialog .access-symbol svg{width:28px;height:28px;stroke-width:1.6}
+#access-enrol-dialog h1{font-size:31px;letter-spacing:-.045em}
+.access-progress{position:absolute;top:12px;right:42px;color:var(--bes-muted);font-size:11px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.pin-phase{width:100%}
+.pin-control:not([data-recovery=true]){width:min(100%,288px);min-height:56px;margin:8px auto 5px}
+.pin-slots{gap:12px}
+.pin-slots span{height:56px;border:0;border-bottom:1px solid #a9a39a;border-radius:0;background:transparent;transition:border-color var(--bes-press),background-color var(--bes-press)}
+.pin-control:focus-within .pin-slots span[data-active=true]{border:0;border-bottom:2px solid var(--bes-blue);background:transparent}
+.pin-control input{min-height:56px}
+#access-enrol-dialog .access-primary{max-width:none;min-height:50px;border-radius:14px;padding:12px 18px;margin-top:2px}
+#access-enrol-dialog .access-quiet{align-self:center}
+#access-enrol-dialog #device-setup .access-note{font-size:11px;line-height:1.4}
+.access-step .access-error{min-height:0;width:100%;font-size:13px}
+.access-step.access-pending .access-primary:after{content:'';width:15px;height:15px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bes-spin .75s linear infinite}
+.access-step.access-pending .access-primary svg{display:none}
+@keyframes bes-spin{to{transform:rotate(360deg)}}
+#access-connected .access-success path{stroke-dasharray:1;stroke-dashoffset:0;animation:bes-check var(--bes-confirm) var(--bes-ease) both}
+@keyframes bes-check{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.owner-row.person-device-row{padding-left:24px;margin-left:10px;border-left:1px solid var(--bes-line);min-height:58px}
+.owner-row.person-device-row .owner-row-copy strong{font-size:14px}
+.owner-row[data-row-key^="invite:"]{padding-top:18px}
+#device-count{margin-top:4px}
+@media(max-width:480px){#access-enrol-dialog{padding:26px 20px 20px}#access-enrol-dialog h1{font-size:28px}#access-enrol-dialog .access-shell{min-height:304px}.owner-row.person-device-row{padding-left:15px;margin-left:6px}}
+@media(prefers-reduced-motion:reduce){#access-enrol-dialog[open],#access-connected .access-success path,.access-step.access-pending .access-primary:after{animation:none!important}}

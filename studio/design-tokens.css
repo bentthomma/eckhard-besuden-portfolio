@@ -1,0 +1,2 @@
+/* Besuden shared design contract. All values CSS pixels / milliseconds. */
+:root{--bes-paper:#f9f8f5;--bes-ink:#282522;--bes-muted:#69645e;--bes-line:#ded9d1;--bes-selected:#eae5dc;--bes-blue:#526f80;--bes-olive:#4c5841;--bes-ochre:#84633e;--bes-rose:#8c586d;--bes-violet:#6d687d;--bes-danger:#96372e;--bes-ease:cubic-bezier(.22,.78,.25,1);--bes-press:150ms;--bes-enter:250ms;--bes-exit:170ms;--bes-cross:200ms;--bes-sheet:240ms;--bes-reveal:320ms;--bes-confirm:220ms;--bes-radius-panel:24px;--bes-touch:48px}

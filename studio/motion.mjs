@@ -1,7 +1,8 @@
 // V9 host transitions and Action Sheet V1-inspired snapshot transitions.
 // Animations are visual only; navigation and native dialog state update synchronously.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-export const timing=Object.freeze({tab:200,dialogOpen:250,dialogClose:170,sheetOpen:250,sheetClose:170,sheetContent:240,sheetHeight:280,art:340,reveal:320,disclosure:250,ease:'cubic-bezier(.22,.78,.25,1)'});
+import {timing} from './design-motion.mjs';
+export {timing};
 let scene=null,flight=null;
 const panels=new Map(),effects=new Map(),observedArt=new Map(),seenArt=new Set();
 const sheetEffects=new WeakMap();

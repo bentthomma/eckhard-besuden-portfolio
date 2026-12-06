@@ -13,7 +13,7 @@ async function openEnrollment({key='',unlock=false}={}){
  opening=true;
  try{
   const {mountAccess}=await import('/studio/access-ui.mjs');modal.showModal();mount=mountAccess(modal.querySelector('.access-shell'),{role:'artist',linkKey:key,embedded:true,unlock,onConnected:async()=>{
-   await refreshAccess();if(modal.open)modal.close();if(unlock&&session?.authenticated)location.assign('/atelier/')
+   await refreshAccess();const done=modal.querySelector('#access-gallery');if(done){done.onclick=e=>{e.preventDefault();modal.close();if(unlock&&session?.authenticated)location.assign('/atelier/')}}
   }});
  }catch(e){console.warn('Studio login unavailable');location.assign('/einladung/'+(key?'#key='+encodeURIComponent(key):''))}finally{opening=false}
 }

@@ -2,6 +2,7 @@ import {categoryRegistry,resolveCategory,calendarEvents,idOf,entry,catalog,place
 import {baseData,readState,mutate,imageUrl,onChange} from './data.mjs';
 import {renderCalendar,calendarCommand} from './calendar-ui.mjs';
 import {eventRequest,eventMap} from './events-client.mjs';
+import {timing} from './design-motion.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect,revealDialogRows,cancelDialogRows} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
 const accessPilot=location.pathname==="/atelier/"||location.pathname==="/atelier",studioHome=accessPilot?"/atelier/":"/";
@@ -62,7 +63,7 @@ function setDockSearch(open,{motion=true,focus=false}={}){
  if(screen==="works")button.setAttribute("aria-expanded",String(open));
  dockSearchAnimation?.cancel();dockSearchAnimation=null;
  panel.hidden=!open;panel.inert=!open;
- if(open&&motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&panel.animate)dockSearchAnimation=panel.animate([{opacity:0,transform:"translateX(-50%) translateY(9px)"},{opacity:1,transform:"translateX(-50%)"}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"});
+ if(open&&motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&panel.animate)dockSearchAnimation=panel.animate([{opacity:0,transform:"translateX(-50%) translateY(9px)"},{opacity:1,transform:"translateX(-50%)"}],{duration:timing.tab,easing:timing.ease});
  if(open)by("clear-search").hidden=!by("search").value;
  if(focus){if(open){if(matchMedia("(pointer:fine)").matches)by("search").focus({preventScroll:true})}
  else button.focus({preventScroll:true})}
