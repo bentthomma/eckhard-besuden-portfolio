@@ -1,8 +1,10 @@
 import {INTRO,elapsedAt,entryOffset} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
+import {titleFrontFrames} from './title-front.mjs';
 const root=document.documentElement;
 let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
-const wordmarkAnimations=new WeakMap();
+const wordmarkAnimations=new WeakMap(),artAnimations=new WeakMap();
+let organicFront=false;
 export const previewEnabled=()=>root.classList.contains('canvas-preview');
 export function previewWordmark(){
  const h=document.createElement('h1');h.className='preview-wordmark';
@@ -28,6 +30,14 @@ export function alignWordmark(el){
  const a=h.animate([{opacity:0},{opacity:1}],{delay:INTRO.wordmark.start,duration:INTRO.wordmark.duration,easing:'ease-in-out',fill:'both'});
  a.startTime=timelineStart;wordmarkAnimations.set(h,a);
 }
+// Every visible tile receives the same title-centred world contour and shared clock.
+// No per-tile centre reveal, no per-tile time offset and no image movement.
+export function alignArtwork(el,box,g){
+ if(!previewEnabled()||finished||!root.classList.contains('title-front')||timelineStart===null||!el?.animate)return;
+ const previous=artAnimations.get(el);if(previous)previous.cancel();
+ const a=el.animate(titleFrontFrames(box,g,organicFront),{delay:INTRO.art.start,duration:INTRO.art.duration+INTRO.stagger,easing:'cubic-bezier(.42,0,.28,1)',fill:'both'});
+ a.startTime=timelineStart;artAnimations.set(el,a);
+}
 function dimensions(){
  const g=geometry(window.innerWidth,window.innerHeight),pad=Math.max(6,Math.min(18,window.innerWidth*.012));
  // Match the central width of the justified exhibition layout.
@@ -37,7 +47,7 @@ function dimensions(){
 }
 export function finishPreview(){
  if(!previewEnabled()||finished)return;
- finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');document.querySelectorAll('.preview-wordmark').forEach(h=>wordmarkAnimations.get(h)?.cancel());
+ finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');document.querySelectorAll('.preview-wordmark').forEach(h=>wordmarkAnimations.get(h)?.cancel());document.querySelectorAll('.world-art').forEach(el=>artAnimations.get(el)?.cancel());
  document.getElementById('canvas-veil')?.remove();
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
@@ -50,6 +60,8 @@ export function installMotionPreview({onFinish,reduced}){
  for(const [name,phase] of Object.entries(INTRO)){if(typeof phase==='object'){root.style.setProperty('--intro-'+name+'-start',phase.start+'ms');root.style.setProperty('--intro-'+name+'-duration',phase.duration+'ms');}}
  preparePreviewIdentity(document.getElementById('initial-identity'));
  if(reduced.matches||timelineStart===null||!Element.prototype.animate||!CSS.supports('clip-path','polygon(0% 0%,100% 0%,100% 100%,0% 100%)')){finishPreview();return;}
+ organicFront=CSS.supports('clip-path','path("M 0 0 L 10 0 L 10 10 Z")');
+ if(CSS.supports('clip-path','circle(1px at 0px 0px)'))root.classList.add('title-front');
  root.classList.add('canvas-running');
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true,once:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview();});
