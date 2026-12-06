@@ -1,16 +1,166 @@
-/* V4.4 identity: initial central design direction, dedicated ownership module.
- * The verified font is currently Ortica. Do not label it Besuden Type 03 unless
- * the original approved font asset has actually been located and checked.
+/* V4.4 identity / provisional, reference-derived custom lettering.
+ * Besuden Text 03 was not recovered. Ortica Linear Light (Ben Bovani,
+ * Collletttivo) is the existing verified live-text fallback, not Besuden Type 03.
+ * The vector below is an inline copy of identity-assets/wordmark.svg; no extra
+ * request or webfont readiness is required for the principal mark.
+ * No animation, timing, navigation or shared geometry is changed here.
  */
-:root{--identity-ink:#252722;--identity-halo:0 0 2px #fff,0 1px 5px #fff,0 0 10px #ffffffe0}
-.top .brand{background:none;backdrop-filter:none;border:none;border-radius:0;box-shadow:none;padding:0;align-self:flex-start;line-height:.9;color:var(--identity-ink);text-shadow:var(--identity-halo);font-family:var(--display-type);font-size:clamp(23px,2.45vw,36px);font-weight:400;letter-spacing:-.052em}
-.top .brand .identity-first,.top .brand .identity-last{display:block;font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;margin:0}
-.top .brand .identity-first{font-size:.82em;letter-spacing:-.045em}
-.top .brand .identity-last{font-size:1.04em}
-.top .brand .identity-caption{display:none}
-.loading h1,#intro-title{font-family:var(--display-type);font-size:clamp(54px,9.2vw,140px);font-weight:400;line-height:.88;letter-spacing:-.054em;text-align:center;margin:0}
-.loading .identity-first,#intro-title .identity-first{display:block;font-size:.80em;line-height:1.04;letter-spacing:-.045em}
-.loading .identity-last,#intro-title .identity-last{display:block;line-height:.88}
-.loading .simulation-label,.genesis-caption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d7dad3}
-@media(max-width:680px){.top .brand{font-size:24px;line-height:.91}.loading h1,#intro-title{font-size:clamp(50px,14vw,84px)}}
-@media(max-height:480px){.loading h1,#intro-title{font-size:clamp(40px,12vh,68px)}}
+:root {
+  --identity-ink: #242420;
+  --identity-paper: #f9f8f4;
+  --identity-display-width: min(58vw, 600px, 84vh);
+  /* Base compass reserves 130 px either side until its max width of 860 px. */
+  --identity-header-width: clamp(88px, calc(50vw - 466px), 156px);
+  --identity-wordmark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%2012%201264%20577%22%3E%0A%3Cstyle%3E%40media%20(max-width%3A180px)%7Bg%7Bstroke%3Ablack%3Bstroke-width%3A5%3Bstroke-linejoin%3Around%3Bstroke-linecap%3Around%7D%7D%3C%2Fstyle%3E%0A%3Cg%20fill%3D%22black%22%20fill-rule%3D%22evenodd%22%3E%0A%3C!--%20Eckhard%3A%20optical%20rather%20than%20mechanical%20spacing%3B%20intentionally%20long%20k%20leg.%20--%3E%0A%3Cpath%20d%3D%22M158%2027H362L372%2070Q355%2042%20323%2033H225V138H297Q326%20138%20335%20111V166Q326%20143%20297%20143H225V260H326Q369%20258%20376%20215L389%20266H158V262Q190%20260%20190%20237V56Q190%2033%20158%2031Z%22%2F%3E%0A%3Cpath%20d%3D%22M490%20164Q479%20135%20451%20136C420%20136%20401%20162%20401%20197C401%20232%20421%20256%20450%20256Q478%20256%20496%20231L499%20234Q479%20267%20449%20267C410%20267%20380%20237%20380%20199C380%20160%20411%20130%20451%20130Q473%20130%20490%20139Z%22%2F%3E%0A%3Cpath%20d%3D%22M503%2044L533%2027V181L579%20144Q592%20133%20595%20129Q608%20138%20629%20130L628%20135Q606%20143%20583%20163L550%20190L670%20299Q713%20316%20742%20316V320H676L533%20197V236Q531%20256%20543%20261V266H493V262Q511%20256%20511%20233V54Q510%2047%20503%2048Z%22%2F%3E%0A%3Cpath%20d%3D%22M632%2045L662%2028V150Q684%20130%20708%20130C739%20130%20754%20151%20754%20183V247Q754%20258%20766%20261V265H723V261Q734%20258%20734%20246V181Q734%20140%20703%20140Q678%20140%20662%20158V246Q662%20258%20676%20261V265H632V261Q644%20258%20644%20245V56Q644%2047%20632%2049Z%22%2F%3E%0A%3Cpath%20d%3D%22M769%20166Q784%20131%20817%20131Q852%20131%20852%20166V242Q852%20255%20866%20255Q876%20255%20882%20244L885%20247Q876%20265%20858%20265Q840%20265%20834%20252Q812%20267%20793%20267C767%20267%20757%20249%20760%20229C764%20203%20795%20194%20818%20184Q835%20177%20834%20162Q833%20137%20815%20137Q786%20137%20773%20168ZM834%20179Q823%20187%20807%20195Q780%20209%20780%20233Q780%20258%20800%20258Q815%20258%20834%20246Z%22%2F%3E%0A%3Cpath%20d%3D%22M878%20150L910%20132V154Q931%20128%20949%20132Q962%20134%20974%20148L959%20165Q946%20146%20933%20146Q923%20146%20910%20163V246Q910%20258%20924%20261V265H880V261Q890%20257%20890%20245V160Q890%20152%20878%20153Z%22%2F%3E%0A%3Cpath%20d%3D%22M1084%2031V246Q1084%20256%201103%20258V261L1065%20267V249Q1047%20267%201023%20267C986%20267%20962%20237%20962%20200C962%20161%20989%20131%201025%20131Q1047%20131%201065%20147V56Q1065%2048%201052%2051V47ZM1065%20154Q1047%20137%201028%20137C999%20137%20983%20162%20983%20199C983%20235%201002%20259%201028%20259Q1049%20259%201065%20241Z%22%2F%3E%0A%3C!--%20Besuden%3A%20sloped%20B%2C%20asymmetric%20e%20crossbars%2C%20generous%20counterforms.%20--%3E%0A%3Cpath%20d%3D%22M64%20273H185C253%20273%20305%20292%20305%20334C305%20369%20266%20389%20229%20395C296%20399%20347%20430%20347%20476C347%20540%20273%20574%20169%20574H30V570Q58%20565%2062%20536L94%20307Q97%20282%2064%20278ZM132%20278L100%20537Q96%20560%20116%20570H168C247%20570%20310%20535%20310%20477C310%20430%20267%20405%20209%20402Q180%20407%20140%20420L139%20416Q272%20374%20272%20332C272%20297%20230%20278%20185%20278Z%22%2F%3E%0A%3Cpath%20d%3D%22M508%20410L377%20430Q377%20480%20412%20501Q435%20513%20455%20510Q489%20505%20509%20466L512%20468Q493%20520%20447%20520C389%20520%20353%20483%20353%20438C353%20395%20389%20360%20432%20360C470%20360%20496%20382%20508%20410ZM378%20425L468%20410Q478%20408%20475%20393Q465%20366%20432%20366Q392%20366%20378%20425Z%22%2F%3E%0A%3Cpath%20d%3D%22M613%20398Q599%20367%20569%20367Q541%20367%20541%20392C541%20416%20621%20424%20621%20474Q621%20519%20574%20520Q537%20520%20514%20499L515%20462H519Q530%20514%20574%20514Q602%20514%20603%20488C603%20459%20522%20449%20522%20405Q522%20361%20566%20361Q589%20361%20608%20373Z%22%2F%3E%0A%3Cpath%20d%3D%22M624%20379L658%20362V470Q658%20509%20695%20509Q722%20509%20744%20488V387Q744%20375%20731%20375V371L766%20362V497Q766%20507%20778%20509V512L744%20520V498Q722%20520%20695%20520C657%20520%20636%20498%20636%20467V389Q636%20380%20624%20383Z%22%2F%3E%0A%3Cpath%20d%3D%22M928%20283V493Q928%20506%20943%20510V513L905%20519V499Q884%20520%20858%20520C813%20520%20778%20485%20778%20441C778%20396%20813%20361%20856%20361Q883%20361%20905%20380V310Q905%20302%20889%20306V302ZM905%20388Q883%20368%20858%20368C825%20368%20805%20401%20805%20441C805%20482%20827%20512%20858%20512Q885%20512%20905%20491Z%22%2F%3E%0A%3Cpath%20d%3D%22M1089%20409H962Q956%20468%201000%20500Q1021%20515%201048%20509Q1078%20501%201094%20461L1098%20463Q1081%20520%201028%20520C977%20520%20938%20485%20938%20438C938%20394%20975%20359%201019%20359Q1063%20359%201089%20409ZM963%20403H1049Q1059%20403%201055%20392Q1045%20365%201019%20365Q980%20365%20963%20403Z%22%2F%3E%0A%3Cpath%20d%3D%22M1095%20381L1129%20361V382Q1154%20358%201185%20358C1228%20358%201250%20386%201250%20421V496Q1250%20507%201262%20510V516H1214V510Q1228%20507%201228%20495V422Q1228%20368%201185%20368Q1155%20368%201129%20392V495Q1129%20507%201142%20510V516H1096V510Q1108%20507%201108%20495V394Q1108%20381%201095%20384Z%22%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+
+/* Live-text defaults: readable without mask support, including forced-colors fallback. */
+.top .brand {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  align-self: flex-start;
+  inline-size: var(--identity-header-width);
+  min-block-size: 48px;
+  flex: 0 0 auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  color: var(--identity-ink);
+  font-family: var(--display-type, Ortica, Georgia, serif);
+  font-size: calc(var(--identity-header-width) / 3.9);
+  font-weight: 400;
+  font-kerning: normal;
+  font-synthesis: none;
+  line-height: .96;
+  letter-spacing: -.032em;
+  text-shadow: none;
+  /* Thin, glyph-local contrast edge, not a white glow or backing plate. */
+  filter: drop-shadow(.55px 0 0 #f9f8f4) drop-shadow(-.55px 0 0 #f9f8f4)
+          drop-shadow(0 .55px 0 #f9f8f4) drop-shadow(0 -.55px 0 #f9f8f4);
+}
+.top .brand[data-identity-tone="light"] {
+  color: var(--identity-paper);
+  filter: drop-shadow(.55px 0 0 #121212) drop-shadow(-.55px 0 0 #121212)
+          drop-shadow(0 .55px 0 #121212) drop-shadow(0 -.55px 0 #121212);
+}
+.top .brand:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.top .brand .identity-first,
+.top .brand .identity-last {
+  display: block;
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+.top .brand .identity-first { font-size: .81em; }
+.top .brand .identity-caption { display: none; }
+
+/* Loading and Genesis have the same centered ink bounds and caption origin. */
+.loading h1,
+#intro-title {
+  position: relative;
+  inline-size: var(--identity-display-width);
+  max-inline-size: 100%;
+  margin: 0 auto;
+  color: var(--identity-paper);
+  font-family: var(--display-type, Ortica, Georgia, serif);
+  font-size: calc(var(--identity-display-width) / 4.7);
+  font-weight: 400;
+  font-kerning: normal;
+  font-synthesis: none;
+  line-height: .96;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+.loading h1 .identity-first,
+#intro-title .identity-first,
+.loading h1 .identity-last,
+#intro-title .identity-last {
+  display: block;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.loading h1 .identity-first,
+#intro-title .identity-first { font-size: .81em; }
+.loading .simulation-label,
+#intro-title .genesis-caption {
+  font-family: Apfel, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: #c5c5c1;
+}
+
+/* Visual vector, real name remains in DOM and accessible name is unchanged.
+ * SVG internally reinforces the thin strokes below 180 px raster width.
+ */
+@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+  .loading h1::before,
+  #intro-title::before,
+  .top .brand::before {
+    content: "";
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1264 / 577;
+    background-color: currentColor;
+    -webkit-mask: var(--identity-wordmark) center / contain no-repeat;
+    mask: var(--identity-wordmark) center / contain no-repeat;
+  }
+  .loading h1 :is(.identity-first,.identity-last),
+  #intro-title :is(.identity-first,.identity-last),
+  .top .brand :is(.identity-first,.identity-last) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --identity-header-width: 106px;
+    --identity-display-width: min(82vw, 440px, 84vh);
+  }
+  .top .brand {
+    margin-block-start: max(0px, calc(env(safe-area-inset-top) - 12px));
+  }
+}
+@media (max-height: 480px) {
+  :root { --identity-display-width: min(76vw, 410px, 52vh); }
+  .loading .simulation-status, #intro-title .genesis-caption { margin-top: 10px; }
+}
+@media (max-height: 380px) {
+  .loading .simulation-identity, #intro-title { translate: 0 -25px; }
+}
+@media (forced-colors: active) {
+  .loading h1::before, #intro-title::before, .top .brand::before { display: none; }
+  .loading h1 :is(.identity-first,.identity-last),
+  #intro-title :is(.identity-first,.identity-last),
+  .top .brand :is(.identity-first,.identity-last) {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .loading h1, #intro-title, .top .brand { color: CanvasText; filter: none; }
+  .top .brand[data-identity-tone="light"] { color: LinkText; filter: none; }
+  .top .brand:focus-visible { outline-color: Highlight; }
+}
