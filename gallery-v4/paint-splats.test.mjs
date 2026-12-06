@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {splatPlan,splatContour,splatGrowth,paperOpacity,surfaceSize} from './components/paint-splats.mjs';
+import {splatPlan,splatContour,splatGrowth,paperOpacity,surfaceSize,inkExtensions} from './components/paint-splats.mjs';
 import {perimeterGeometry,perimeterPath,perimeterSvg} from './components/edge-shape.mjs';
 test('independent ink spots appear across all screen formats without a directional sweep',()=>{
  for(const [w,h] of [[320,568],[390,844],[844,390],[1440,900],[2560,1080]]){
@@ -15,7 +15,7 @@ test('independent ink spots appear across all screen formats without a direction
  }
  assert.equal(paperOpacity(0),1);assert.equal(paperOpacity(.96),1);assert.equal(paperOpacity(1),0);
 });
-test('ink rims are distinct star-shaped contours, not blurred rectangles',()=>{
+test('pigment rims have asymmetric irregular contours rather than identical star points',()=>{
  const a=splatContour(1),b=splatContour(2),r=a.map(([x,y])=>Math.hypot(x,y));
  assert.equal(a.length,144);assert.notDeepEqual(a,b);assert.ok(Math.min(...r)>.45);assert.ok(Math.max(...r)-Math.min(...r)>.25);
 });
@@ -24,3 +24,5 @@ test('curvature uses the same physical pixel scale on all four sides, including 
   const g=perimeterGeometry(w,h);assert.deepEqual(perimeterGeometry(w,h).inset,perimeterGeometry(h,w).inset);assert.ok(g.bow<g.inset&&g.feather<g.bow&&g.inset+g.bow<Math.min(w,h)*.07);assert.match(perimeterSvg(w,h),/fill-rule="evenodd"/);assert.equal((perimeterPath(w,h).match(/ C/g)||[]).length,8);
  }
 });
+
+test('each main pigment body gains separately timed offset deposits instead of rigid silhouette scaling',()=>{for(const [w,h] of [[320,568],[1440,900],[2560,1080]]){const base=splatPlan(w,h),main=base.filter(d=>!d.satellite),extensions=inkExtensions(base);assert.equal(extensions.length,28);assert.deepEqual(extensions,inkExtensions(base));for(let i=0;i<main.length;i++){const p=main[i];for(const d of extensions.slice(i*2,i*2+2)){assert.ok(d.birth>p.birth&&d.birth+d.duration<=p.birth+p.duration+.001);assert.ok(d.x!==p.x||d.y!==p.y);assert.ok(d.rx<p.rx&&d.ry<p.ry);assert.ok(splatGrowth(d,0)===0);}}const durations=new Set(main.map(d=>Math.round((d.birth+d.duration)*100)));assert.ok(durations.size>=8);}});

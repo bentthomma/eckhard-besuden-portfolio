@@ -357,3 +357,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 @media(max-width:650px){.guide-layout{grid-template-columns:1fr;gap:20px}.guide-panel{padding:22px 20px;border-radius:24px}.guide-panel h2{font-size:32px;margin-bottom:22px}.guide-instructions{gap:13px}.guide-demo{aspect-ratio:1.9}.guide-step p{font-size:13px}.guide-icon{width:45px;height:45px}#gallery-guide{padding:64px 12px 20px;place-items:start center}#gallery-guide[open]{align-items:start}#guide-dismiss{width:100%;margin-top:22px}}
 @media(max-height:480px) and (orientation:landscape){#gallery-guide{padding:12px}.guide-panel{padding:18px 22px}.guide-panel h2{font-size:30px;margin-bottom:14px}.guide-instructions{gap:8px}.guide-demo{aspect-ratio:1.85}#guide-dismiss{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){#gallery-guide[open] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-touch i,.guide-move svg,.guide-pinch-left,.guide-pinch-right,.guide-click-ring),#gallery-guide::backdrop{animation:none!important}.gallery-controls,.gallery-controls button{transition:none!important}}
+
+/* A very narrow mouse viewport still keeps its two top-corner capsules clear. */
+@media(max-width:400px) and (hover:hover){.gallery-controls{top:max(76px,calc(env(safe-area-inset-top) + 62px))}}

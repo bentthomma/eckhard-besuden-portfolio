@@ -33,9 +33,10 @@ function fitCoverage(main,w,h){
 }
 export function splatPlan(w,h){
  const aspect=Math.sqrt(clamp(w/h,.62,1.65)),short=Math.min(w,h);
+ const settles=[.54,.73,.84,.93,.85,.94,.90,.97,.997,.94,.98,.985,.996,.96];
  const main=fitCoverage(ORIGINS.map(([x,y,birth],i)=>{
   const seed=i+1,r=n=>random(seed,n),delay=birth+(r(3)-.5)*.014;
-  return {seed,x:clamp(x+(r(1)-.5)*.032,.025,.975),y:clamp(y+(r(2)-.5)*.032,.025,.975),birth:delay,duration:.969+r(6)*.028-delay,stretch:aspect*(.80+r(4)*.40),satellite:false};
+  return {seed,x:clamp(x+(r(1)-.5)*.032,.025,.975),y:clamp(y+(r(2)-.5)*.032,.025,.975),birth:delay,duration:Math.max(.20,settles[i]-delay),stretch:aspect*(.80+r(4)*.40),satellite:false};
  }),w,h);
  const satellites=main.slice(0,12).map((d,i)=>{
   const seed=d.seed+91,r=n=>random(seed,n),a=r(7)*Math.PI*2,dist=short*(.048+r(8)*.057),radius=short*(.012+r(10)*.025);
@@ -43,28 +44,38 @@ export function splatPlan(w,h){
  });
  return [...main,...satellites];
 }
-// Uneven, solid-centred shapes with rounded lobes and a few sharp ink fingers.
+// Asymmetric pigment bodies: no evenly spaced star points. Fine edge grain
+// remains small relative to the opaque body, with broad irregular pools.
 export function splatContour(seed,count=144){
  const r=n=>random(seed,n),a0=r(2)*Math.PI*2;
- const spikes=Array.from({length:5},(_,i)=>({a:a0+i*2*Math.PI/5+(r(12+i)-.5)*.55,h:.13+.24*r(19+i),w:.075+.14*r(28+i)}));
+ const bumps=Array.from({length:7},(_,i)=>({a:a0+r(12+i)*Math.PI*2,h:(i<3?.10:.025)+(i<3?.20:.095)*r(29+i),w:i<3?.23+.32*r(46+i):.055+.12*r(46+i)}));
  return Array.from({length:count},(_,i)=>{const a=i/count*Math.PI*2;
-  let radius=.76+.075*Math.sin(a*3+r(4)*6.28)+.07*Math.sin(a*5+r(5)*6.28)+.035*Math.sin(a*9+r(6)*6.28)+.018*Math.sin(a*17+r(7)*6.28);
-  for(const s of spikes){const d=Math.atan2(Math.sin(a-s.a),Math.cos(a-s.a));radius+=s.h*Math.exp(-.5*(d/s.w)**2);}
-  return [Math.cos(a)*radius,Math.sin(a)*radius];
+  let radius=.73+.12*Math.sin(a*2+r(4)*6.28)+.074*Math.sin(a*3+r(5)*6.28)+.048*Math.sin(a*7+r(6)*6.28)+.018*Math.sin(a*23+r(7)*6.28)+.009*Math.sin(a*47+r(8)*6.28);
+  for(const s of bumps){const d=Math.atan2(Math.sin(a-s.a),Math.cos(a-s.a));radius+=s.h*Math.exp(-.5*(d/s.w)**2);}
+  radius=clamp(radius,.49,1.19);return [Math.cos(a)*radius,Math.sin(a)*radius];
+ });
+}
+// Offset deposits have their own birth and growth. Their union changes shape
+// over time; a paint body is no longer merely a scaled silhouette.
+export function inkExtensions(main){
+ return main.filter(d=>!d.satellite).flatMap(d=>{
+  const seed=d.seed+213,r=n=>random(seed,n),a=r(1)*Math.PI*2;
+  return [0,1].map(i=>{const angle=a+i*(1.65+r(6)*.65),distance=i?.98:.60+r(7)*.22,delay=d.duration*(i?.29:.15+r(8)*.09);
+   return {seed:seed+i*17,x:clamp(d.x+Math.cos(angle)*d.rx*distance,.004,.996),y:clamp(d.y+Math.sin(angle)*d.ry*distance,.004,.996),rx:d.rx*(i?.13+.11*r(9):.25+.12*r(10)),ry:d.ry*(i?.17+.15*r(11):.23+.16*r(12)),birth:d.birth+delay,duration:d.duration*(i?.61:.72),satellite:true};});
  });
 }
 export function splatGrowth(drop,t){return 1.48*motionProgress((t-drop.birth)/drop.duration);}
 export function paperOpacity(t){return 1-motionProgress((t-.975)/.025);}
 export function surfaceSize(w,h,dpr=1){const scale=Math.min(1.25,Math.max(1,dpr),Math.sqrt(1250000/(w*h)));return {width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale))};}
 function createStamp(seed){
- const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable');const pts=splatContour(seed);ctx.fillStyle='#000';
+ const c=document.createElement('canvas');c.width=c.height=384;const ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable');const pts=splatContour(seed);ctx.fillStyle='#000';
  // A narrow antialiased rim, not a diffuse blur. Solid cores reveal full colour.
- for(const [scale,alpha] of [[1,.28],[.982,.65],[.955,1]]){ctx.globalAlpha=alpha;ctx.beginPath();pts.forEach(([x,y],i)=>{const X=128+x*100*scale,Y=128+y*100*scale;if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});ctx.closePath();ctx.fill();}return c;
+ for(const [scale,alpha] of [[1,.20],[.987,.68],[.966,1]]){ctx.globalAlpha=alpha;ctx.beginPath();pts.forEach(([x,y],i)=>{const X=192+x*150*scale,Y=192+y*150*scale;if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});ctx.closePath();ctx.fill();}return c;
 }
 export function mountSplashReveal(el,g,{elapsed,start,duration}){
  const canvas=document.createElement('canvas');canvas.className='paint-splat-cover';canvas.setAttribute('aria-hidden','true');const size=surfaceSize(g.w,g.h,window.devicePixelRatio||1);canvas.width=size.width;canvas.height=size.height;
  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return null;
- const sprites=new Map();const drops=splatPlan(g.w,g.h).map(d=>{const seed=d.seed%12;if(!sprites.has(seed))sprites.set(seed,createStamp(seed));return {...d,stamp:sprites.get(seed)};});
+ const sprites=new Map(),base=splatPlan(g.w,g.h);const drops=[...base,...inkExtensions(base)].map(d=>{const seed=d.seed%12;if(!sprites.has(seed))sprites.set(seed,createStamp(seed));return {...d,stamp:sprites.get(seed)};});
  const w=canvas.width,h=canvas.height;let frame=0,timer=0,stopped=false,last=-Infinity;
  function draw(t){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.globalAlpha=paperOpacity(t);ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-out';
   for(const d of drops){const s=splatGrowth(d,t);if(s<=.001)continue;const a=d.rx*w*s*2.56,b=d.ry*h*s*2.56;ctx.drawImage(d.stamp,d.x*w-a/2,d.y*h-b/2,a,b);}
