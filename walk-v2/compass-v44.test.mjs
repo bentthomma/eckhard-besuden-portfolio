@@ -124,13 +124,14 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
     browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   }catch(error){
     if(process.env.CI)throw error;
-    t.skip('Chromium unavailable locally: '+error.message.split('\\n')[0]);return;
+    t.skip('Chromium unavailable locally: '+error.message.split('\n')[0]);return;
   }
   t.after(()=>browser.close());
   const root=new URL('./',import.meta.url);
   const index=await readFile(new URL('index.html',root),'utf8');
-  const header=index.match(/<header class="top">[\\s\\S]*?<\\/header>/)?.[0];
-  assert(header,'existing header contract');
+  const start=index.indexOf('<header class="top">'),end=index.indexOf('</header>',start);
+  assert(start>=0&&end>start,'existing header contract');
+  const header=index.slice(start,end+9);
   const cssFiles=['walk.css','gallery-nav.css','identity-v44.css','compass-v44.css'];
   const moduleFiles=['simulation-compass.mjs','walk-core.mjs','wall-model.mjs'];
   const fixtures=new Map();
@@ -193,12 +194,15 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
           assert(box.x>=geometry.b.x-.5&&box.right<=geometry.b.right+.5);
           if(j)assert(box.x>=hitAreas[j-1].right+5.5);
         }
-        await hud.locator('#compass-target').click();
-        await hud.locator('#compass-next').click();
+        const activate=width<800?'tap':'click';
+        await hud.locator('#compass-target')[activate]();
+        await hud.locator('#compass-next')[activate]();
       }
       assert.equal(seen.size,6);
       assert.deepEqual(await page.evaluate(()=>window.compassFixture.state.navigations),['random','new','water','collection','search','center']);
       assert.equal(await hud.getAttribute('data-target'),'random');
+      await hud.locator('[data-destination="random"]')[width<800?'tap':'click']();
+      assert.equal(await page.evaluate(()=>window.compassFixture.state.navigations.at(-1)),'random');
       await page.locator('#compass-prev').focus();
       await page.keyboard.press('Enter');
       assert.equal(await hud.getAttribute('data-target'),'center');
