@@ -1,5 +1,7 @@
 /* Pure geometry and routing: testable without a browser. */
-export const MOTION=Object.freeze({enter:480,exit:360,cross:240,ease:'cubic-bezier(.22,.78,.25,1)'});
+// One calm, reversible motion language; durations scale with the task, never frame rate.
+export const MOTION=Object.freeze({enter:720,exit:560,cross:460,panel:460,panelExit:360,zoom:440,selector:360,press:180,load:480,settle:360,ease:'cubic-bezier(.35,.12,.50,1)'});
+export function motionProperties(){const values=Object.entries(MOTION).map(([k,v])=>['--motion-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),typeof v==='number'?v+'ms':v]);return Object.fromEntries(values);}
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function columnCount(width){return width<=650?2:width<=900?3:width<=1250?4:5;}
 export function masonry(width,columns,gap,ratios,previous=null){

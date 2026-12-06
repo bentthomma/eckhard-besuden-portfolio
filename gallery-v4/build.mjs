@@ -6,11 +6,12 @@ import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances,editorialClea
 const root=process.cwd(), out=path.join(root,'dist');
 const rawSource=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(rawSource)||!rawSource.length)throw new Error('No artwork metadata');
-// Verified visually against the user's screenshot. Keep the source archive intact.
-const excludedNotices=new Set(['assets/bilder/frauen/2022-hadiissharifi.jpg']);
+// Exact public catalogue exclusions confirmed by the user. Keep source archive intact.
+const excludedNotices=new Set(['assets/bilder/frauen/2022-hadiissharifi.jpg','assets/bilder/tiere/2025-beppo-testbild.jpg']);
 const source=rawSource.filter(w=>!excludedNotices.has(w.path));
 console.log('Editorial placeholder exclusions: '+(rawSource.length-source.length));
 if(!source.length)throw new Error('No artwork after exclusions');
+if(source.some(w=>excludedNotices.has(w.path)))throw Error('Excluded preview image in public catalogue');
 function jpegSize(b){if(b[0]!==255||b[1]!==216)return null;let p=2;while(p+3<b.length){while(b[p]===255)p++;const mark=b[p++];if(mark===217||mark===218)break;if(mark===1||(mark>=208&&mark<=215))continue;const length=b.readUInt16BE(p);if(length<2||p+length>b.length)break;if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(mark)&&length>=7)return {height:b.readUInt16BE(p+3),width:b.readUInt16BE(p+5)};p+=length;}return null;}
 const records=[];const errors=[];const keys=new Set();
 for(const w of source){if(typeof w.path!=='string'||!w.path.startsWith('assets/bilder/')||w.path.split('/').includes('..'))throw new Error('Invalid artwork path');if(keys.has(w.category+'/'+w.file))throw new Error('Duplicate artwork '+w.file);keys.add(w.category+'/'+w.file);try{const size=jpegSize(await readFile(w.path));if(!size||!size.width||!size.height)throw new Error('Unknown image dimensions');records.push({...w,...size});}catch(e){errors.push(w.path+': '+e.message);}}

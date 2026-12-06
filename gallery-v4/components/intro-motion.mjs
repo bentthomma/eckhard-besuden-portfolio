@@ -1,3 +1,4 @@
+import {MOTION} from '../gallery-core.mjs';
 import {INTRO,elapsedAt,entryOffset,IDENTITY_EASE,identityRevealPhase,identityFrames,ART_REVEAL_EASE} from './intro-clock.mjs';
 import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
@@ -62,7 +63,7 @@ export function finishPreview({settle=false}={}){
  const snapshots=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?parts.map(({node})=>{const style=getComputedStyle(node);return {node,opacity:Number(style.opacity),transform:style.transform==='none'?'translate3d(0,0,0)':style.transform};}):[];
  finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();frontAnimation?.cancel();frontAnimation=null;
  // Interruptible text: finish from the current visual state, without an opacity snap.
- for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:260,easing:'cubic-bezier(.2,.65,.3,1)'});}
+ for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:MOTION.settle,easing:MOTION.ease});}
  document.getElementById('canvas-veil')?.remove();
  finishWorld?.();
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);

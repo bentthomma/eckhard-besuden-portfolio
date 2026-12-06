@@ -1,9 +1,10 @@
-import {MOTION,columnCount,masonry,contain,clampView,zoomAt,routeHash,workKey,workHash,visibleRect} from './gallery-core.mjs';
+import {MOTION,motionProperties,columnCount,masonry,contain,clampView,zoomAt,routeHash,workKey,workHash,visibleRect} from './gallery-core.mjs';
 import {createSpatial} from './components/spatial-gallery.mjs';
 import {gallerySource,detailSource} from './components/image-loader.mjs';
 import {installMotionPreview,syncPreviewElement,finishPreview} from './components/intro-motion.mjs';
 import {mountDamicoPill} from './components/damico-pill.mjs';
 'use strict';
+for(const [name,value] of Object.entries(motionProperties()))document.documentElement.style.setProperty(name,value);
 const $=s=>document.querySelector(s);
 const gallery=$('#gallery'),more=$('#more'),sentinel=$('#sentinel'),search=$('#search'),category=$('#category'),count=$('#count');
 const dialog=$('#detail'),panel=dialog.querySelector('.detail-panel'),scrim=dialog.querySelector('.detail-scrim'),picture=$('#detail-image'),zoom=$('#zoom');
@@ -56,7 +57,7 @@ function setDockPanel(next,{focus=false}={}){
   el.hidden=false;el.inert=!show;el.setAttribute('aria-hidden',String(!show));
   el.style.opacity=show?'1':'0';el.style.transform=show?'none':'translateY(10px)';
   if(reduced.matches||!el.animate){el.hidden=!show;continue;}
-  const a=el.animate([{opacity:fromOpacity,transform:fromTransform==='none'?'translateY(0px)':fromTransform},{opacity:show?1:0,transform:show?'translateY(0px)':'translateY(10px)'}],{duration:show?200:160,easing:show?MOTION.ease:'cubic-bezier(.4,0,.8,.4)'});
+  const a=el.animate([{opacity:fromOpacity,transform:fromTransform==='none'?'translateY(0px)':fromTransform},{opacity:show?1:0,transform:show?'translateY(0px)':'translateY(10px)'}],{duration:show?MOTION.panel:MOTION.panelExit,easing:MOTION.ease});
   dockAnimations.set(el,a);
   a.finished.then(()=>{if(dockAnimations.get(el)!==a)return;dockAnimations.delete(el);if(!show&&dockPanel!==id)el.hidden=true;}).catch(()=>{});
  }
@@ -124,7 +125,7 @@ function frameGeometry(){const f={width:zoom.clientWidth,height:zoom.clientHeigh
 function updateZoom(){const {frame,image}=frameGeometry();if(image.width>0&&image.height>0){picture.style.width=image.width+'px';picture.style.height=image.height+'px';}zoomView=clampView(zoomView,frame,image);const on=zoomView.s>1.001;zoom.classList.toggle('zoomed',on);picture.style.transform='translate3d('+zoomView.x+'px,'+zoomView.y+'px,0) scale('+zoomView.s+')';$('#zoom-toggle').setAttribute('aria-pressed',String(on));$('#zoom-toggle').setAttribute('aria-label',on?t('Gesamtansicht','Fit artwork'):t('Bild vergrößern','Zoom artwork'));text($('#zoom-label'),on?t('Original','Fit'):'Zoom');$('#zoom-plus').setAttribute('d',on?'m15 15 5 5M7 10h6':'m15 15 5 5M7 10h6M10 7v6');}
 function resetZoom(){points.clear();gesture=null;lastTap=null;zoomView={s:1,x:0,y:0};updateZoom();}
 function localAnchor(x,y){const r=rect(zoom);return {x:x-r.left-r.width/2,y:y-r.top-r.height/2};}
-function changeZoom(s,anchor={x:0,y:0},delta={x:0,y:0},smooth=false){const {frame,image}=frameGeometry();const old=picture.style.transform;zoomView=zoomAt(zoomView,s,anchor,frame,image,delta);updateZoom();if(smooth&&!reduced.matches&&picture.animate){picture.getAnimations().forEach(a=>a.cancel());picture.animate([{transform:old||'none'},{transform:picture.style.transform}],{duration:260,easing:MOTION.ease});}}
+function changeZoom(s,anchor={x:0,y:0},delta={x:0,y:0},smooth=false){const {frame,image}=frameGeometry();const old=picture.style.transform;zoomView=zoomAt(zoomView,s,anchor,frame,image,delta);updateZoom();if(smooth&&!reduced.matches&&picture.animate){picture.getAnimations().forEach(a=>a.cancel());picture.animate([{transform:old||'none'},{transform:picture.style.transform}],{duration:MOTION.zoom,easing:MOTION.ease});}}
 function toggleZoom(anchor){changeZoom(zoomView.s>1.01?1:2.2,anchor,undefined,true);}
 function pair(){const [a,b]=Array.from(points.values());return {distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 zoom.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;if(!points.size){moved=false;gesture=null;}picture.getAnimations().forEach(a=>a.cancel());points.set(e.pointerId,{x:e.clientX,y:e.clientY});try{zoom.setPointerCapture(e.pointerId);}catch{}if(points.size>=2){moved=true;gesture=pair();}});

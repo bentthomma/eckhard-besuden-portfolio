@@ -4,7 +4,7 @@
 #canvas-veil{display:none;position:fixed;inset:0;z-index:50;width:100%;height:100%;pointer-events:none}
 .canvas-preview:not(.canvas-complete) #canvas-veil{display:block}
 .canvas-preview #canvas-cutout{transform-box:view-box;transform-origin:50% 50%;transform:scale(0)}
-.canvas-running:not(.canvas-complete) #canvas-cutout{animation:canvas-open var(--intro-canvas-duration,2800ms) cubic-bezier(.42,0,.38,1) both}
+.canvas-running:not(.canvas-complete) #canvas-cutout{animation:canvas-open var(--intro-canvas-duration,2800ms) var(--motion-ease) both}
 @keyframes canvas-open{from{transform:scale(0)}to{transform:scale(1)}}
 .canvas-preview #initial-identity{background:transparent}
 
@@ -17,7 +17,7 @@
 .canvas-preview .world-art.loaded{animation:none!important;transform:none}
 .canvas-running:not(.canvas-complete) .world-art.loaded{opacity:1;transition:none}
 .canvas-preview:not(.canvas-complete) .gallery-dock .dock-pill{opacity:0}
-.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) cubic-bezier(.22,.78,.25,1) calc(var(--intro-dock-start,7200ms) - var(--motion-elapsed)) both}
+.canvas-running.dock-ready:not(.canvas-complete) .gallery-dock .dock-pill{animation:canvas-pill var(--intro-dock-duration,600ms) var(--motion-ease) calc(var(--intro-dock-start,7200ms) - var(--motion-elapsed)) both}
 @keyframes canvas-pill{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .canvas-complete .preview-wordmark,.canvas-complete .gallery-dock .dock-pill{animation:none!important;opacity:1;transform:none}
 .canvas-complete .world-art.loaded img{animation:none!important;clip-path:none}
@@ -49,7 +49,7 @@
 /* The art-space box is only an anchor. The paper is sized by the live text's
    intrinsic dimensions, plus an em-based margin. Neither width nor height of
    the white silhouette is independently assigned. */
-.world-intro{--identity-type-size:clamp(20px,min(11.8vw,10.9vh),78px)}
+.world-intro{--identity-type-size:clamp(20px,min(12.9vw,12.6vh),112px)}
 .spatial-stage .world-intro{z-index:3;isolation:isolate;overflow:visible;background:transparent;padding:0;pointer-events:none;opacity:1;visibility:visible}
 .world-intro .module-copy,
 .canvas-preview #initial-identity .module-copy,
@@ -71,8 +71,8 @@
 }
 .world-intro .temporary-wordmark span{display:block;white-space:nowrap}
 .world-intro .preview-wordmark:not(.temporary-wordmark){width:min(60vw,400px);line-height:0;margin:0}
-.world-intro .module-eyebrow{margin:clamp(5px,1vw,12px) 0 5px}
-.world-intro .module-line{margin:1px 0;white-space:nowrap}
+.world-intro .module-eyebrow{font-size:clamp(9px,1.15vw,14px);margin:clamp(5px,1vw,14px) 0 5px}
+.world-intro .module-line{font-size:clamp(11px,1.4vw,19px);margin:1px 0;white-space:nowrap}
 .world-intro .preview-wordmark img{max-height:220px}
 @media(max-width:360px){.world-intro .module-line{font-size:11px}}
 .space-fullscreen .spatial-stage .world-art{box-shadow:0 1px 2px #26211b12,0 3px 8px #26211b0b;outline-color:#26211b0b}

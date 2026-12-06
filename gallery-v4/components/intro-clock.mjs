@@ -1,3 +1,4 @@
+import {MOTION} from '../gallery-core.mjs';
 // One shared clock. Late assets join the elapsed timeline, never restart it.
 export const INTRO=Object.freeze({
  canvas:{start:0,duration:2800},
@@ -12,7 +13,7 @@ export function phaseProgress(phase,elapsed,offset=0){return Math.max(0,Math.min
 export function entryOffset(col,row){return Math.min(INTRO.stagger,Math.round(Math.hypot(col,row)*45));}
 
 // Overlapping text phases create a single quiet entrance, on one absolute clock.
-export const IDENTITY_EASE='cubic-bezier(.42,0,.25,1)';
+export const IDENTITY_EASE=MOTION.ease;
 export function identityRevealPhase(part,index=0){
  if(part==='name')return {start:INTRO.wordmark.start+Math.min(1,index)*100,duration:INTRO.wordmark.duration,travel:4};
  if(part==='medium')return {start:3060,duration:1180,travel:3};
@@ -22,4 +23,4 @@ export function identityRevealPhase(part,index=0){
 export function identityFrames(travel){return [{opacity:0,transform:`translate3d(0,${travel}px,0)`},{opacity:1,transform:'translate3d(0,0,0)'}];}
 
 // A slow, continuous outward front, without the previous steep acceleration.
-export const ART_REVEAL_EASE='cubic-bezier(.35,.12,.50,1)';
+export const ART_REVEAL_EASE=MOTION.ease;

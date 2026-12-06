@@ -2,7 +2,7 @@ import {clamp} from '../gallery-core.mjs';
 import {MODULES,screenBox,intersects} from './world-layout.mjs';
 // Opening protection is measured in full viewport heights from the title, including the repeating seam.
 export const editorialClearance=id=>id==='contact'?5:id==='partner'?4:2.5;
-export const identitySize=g=>({width:Math.min(g.w*.85,g.h*.79,590),height:Math.min(g.w*.77,g.h*.70,510)});
+export const identitySize=g=>({width:Math.min(g.w*.94,g.h*.96,800),height:Math.min(g.w*.85,g.h*.82,650)});
 // Justified artwork rows, laid out once per catalogue or viewport change.
 // Exact aspect ratios, no crops; one shared gutter in both axes.
 export function packWorld(works,g,{identity=true}={}){

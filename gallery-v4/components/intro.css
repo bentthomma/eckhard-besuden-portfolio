@@ -8,12 +8,12 @@
 .world-module a{pointer-events:auto;display:inline-flex;min-height:44px;align-items:center;justify-content:center;margin:4px 7px 0;text-decoration:underline;text-underline-offset:4px;font:400 clamp(11px,1.2vw,15px) var(--sans)}
 .world-intro h1{margin-bottom:10px}
 .world-intro .module-eyebrow{margin-bottom:13px}
-.spatial-stage:not(.intro-finished) .world-intro .module-copy{animation:identity-entry 420ms cubic-bezier(.22,.78,.25,1) both}
+.spatial-stage:not(.intro-finished) .world-intro .module-copy{animation:identity-entry var(--motion-panel) var(--motion-ease) both}
 @keyframes identity-entry{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .world-art{opacity:0}
-.world-art.loaded{opacity:1;transition:opacity 260ms ease}
-.spatial-stage:not(.intro-finished) .world-art.loaded{animation:art-entry 620ms cubic-bezier(.22,.78,.25,1) calc(120ms + var(--entry-delay,0ms)) both}
-@keyframes art-entry{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.world-art.loaded{opacity:1;transition:opacity var(--motion-load) var(--motion-ease)}
+.spatial-stage:not(.intro-finished) .world-art.loaded{animation:art-entry var(--motion-enter) var(--motion-ease) calc(120ms + var(--entry-delay,0ms)) both}
+@keyframes art-entry{from{opacity:0;transform:none}to{opacity:1;transform:none}}
 .spatial-stage.intro-finished .world-art{animation:none}
 .spatial-stage .world-art{background:none!important}
 .world-art.failed{opacity:1}
@@ -24,7 +24,7 @@
 
 /* Real initial identity, present before catalogue fetch, then adopted by the world. */
 #initial-identity{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);color:var(--ink);text-align:center;z-index:20;pointer-events:none;font-family:var(--sans)}
-#initial-identity .module-copy{width:min(53vw,610px);animation:identity-entry 420ms cubic-bezier(.22,.78,.25,1) both}
+#initial-identity .module-copy{width:min(53vw,610px);animation:identity-entry var(--motion-panel) var(--motion-ease) both}
 @media(max-width:650px){#initial-identity .module-copy{width:calc(66vw - 16px)}}
 @media(prefers-reduced-motion:reduce){#initial-identity .module-copy{animation:none!important}}
 
