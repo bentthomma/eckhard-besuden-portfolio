@@ -1,10 +1,10 @@
 /* V4.4 spatial HUD. No panel, blur, blend mode or background sampling.
-   An ivory foreground and a narrow graphite keyline survive both extremes. */
+   Graphite lettering on the light museum; a narrow ivory keyline for dark art. */
 #simulation-compass.simulation-hud {
-  --hud-ink: #fffdf6;
-  --hud-key: #20251f;
+  --hud-ink: #252923;
+  --hud-key: #fffdf6;
   --hud-shadow: -1px 0 var(--hud-key), 1px 0 var(--hud-key),
-    0 -1px var(--hud-key), 0 1px var(--hud-key), 0 2px 3px #0008;
+    0 -1px var(--hud-key), 0 1px var(--hud-key), 0 1px 4px #fff9;
   top: max(24px, calc(env(safe-area-inset-top) + 12px));
   left: 50%; right: auto; transform: translateX(-50%);
   width: min(1000px, calc(100vw - 360px)); max-width: none;
@@ -37,10 +37,14 @@
   height: 10px; background-size: var(--major-step, 72px) 100%;
 }
 #simulation-compass .compass-needle {
-  top: 0; z-index: 2; border: 0; width: 9px; height: 9px;
-  background: currentColor; color: var(--hud-ink);
+  top: 0; z-index: 2; border: 0; width: 12px; height: 11px;
+  background: var(--hud-key); color: var(--hud-ink);
   clip-path: polygon(0 0,100% 0,50% 100%);
   transform: translateX(-50%); filter: none;
+}
+#simulation-compass .compass-needle::after {
+  content: ""; position: absolute; inset: 1px 2px 3px;
+  background: currentColor; clip-path: polygon(0 0,100% 0,50% 100%);
 }
 #simulation-compass #compass-marks { inset: 15px 0 0; }
 #simulation-compass .compass-mark {
@@ -49,7 +53,7 @@
   width: max-content; min-width: 44px; min-height: 44px;
   padding: 17px 7px 3px; gap: 0; border: 0; background: none;
   color: inherit; opacity: 1; text-shadow: inherit;
-  font-size: 13px; font-weight: 500; line-height: 18px;
+  font-size: 14px; font-weight: 500; line-height: 18px;
   pointer-events: auto; touch-action: manipulation; white-space: nowrap;
 }
 #simulation-compass .compass-mark i {
@@ -70,12 +74,22 @@
 #simulation-compass .compass-mark[data-edge="left"] i,
 #simulation-compass .compass-mark[data-edge="right"] i {
   border: 0; width: 12px; height: 12px; top: 1px;
-  background: currentColor; transform: translateX(-50%);
+  background: var(--hud-key); transform: translateX(-50%);
 }
 #simulation-compass .compass-mark[data-edge="left"] i {
   clip-path: polygon(0 50%,100% 0,100% 100%);
 }
 #simulation-compass .compass-mark[data-edge="right"] i {
+  clip-path: polygon(100% 50%,0 0,0 100%);
+}
+#simulation-compass .compass-mark[data-edge="left"] i::after,
+#simulation-compass .compass-mark[data-edge="right"] i::after {
+  content: ""; position: absolute; inset: 2px; background: currentColor;
+}
+#simulation-compass .compass-mark[data-edge="left"] i::after {
+  clip-path: polygon(0 50%,100% 0,100% 100%);
+}
+#simulation-compass .compass-mark[data-edge="right"] i::after {
   clip-path: polygon(100% 50%,0 0,0 100%);
 }
 #simulation-compass .compass-selection {
@@ -90,7 +104,7 @@
   touch-action: manipulation;
 }
 #simulation-compass #compass-target {
-  font-size: 15px; font-weight: 500; line-height: 1.25;
+  font-size: 16px; font-weight: 500; line-height: 1.25;
   letter-spacing: .01em; white-space: normal; overflow: visible;
   text-overflow: clip; text-wrap: balance;
 }
@@ -130,8 +144,8 @@ html.gallery-intro-running #simulation-compass .compass-selection {
     top: max(72px,calc(env(safe-area-inset-top) + 68px));
     width: calc(100vw - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)));
   }
-  #simulation-compass .compass-belt { height: 56px; }
-  #simulation-compass .compass-mark { font-size: 12px; padding-inline: 5px; }
+  #simulation-compass .compass-belt { height: 60px; }
+  #simulation-compass .compass-mark { font-size: 13px; padding-inline: 5px; }
   #simulation-compass #compass-target { font-size: 14px; }
 }
 @media (max-height: 480px) and (max-width: 800px) {
