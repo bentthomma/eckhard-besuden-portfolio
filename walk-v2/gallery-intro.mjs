@@ -3,9 +3,9 @@ import {INTRO,phaseProgress} from './intro-clock.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 export function frontRadius(width,height,x,y){return Math.hypot(Math.max(x,width-x),Math.max(y,height-y))*1.12+12}
-export function revealState(elapsed){return{paper:ease(phaseProgress(INTRO.canvas,elapsed)),title:ease(phaseProgress(INTRO.wordmark,elapsed)),art:ease(clamp((elapsed-INTRO.art.start)/(INTRO.art.duration+INTRO.stagger),0,1)),curtain:1-ease(clamp((elapsed-INTRO.art.start)/230,0,1)),name:1-ease(clamp((elapsed-5200)/600,0,1)),dock:ease(phaseProgress(INTRO.dock,elapsed)),done:elapsed>=INTRO.end}}
+export function revealState(elapsed){return{paper:ease(phaseProgress(INTRO.canvas,elapsed)),title:1,art:ease(clamp((elapsed-INTRO.art.start)/(INTRO.art.duration+INTRO.stagger),0,1)),curtain:1-ease(clamp((elapsed-INTRO.art.start)/230,0,1)),name:1-ease(clamp((elapsed-5200)/600,0,1)),dock:ease(phaseProgress(INTRO.dock,elapsed)),done:elapsed>=INTRO.end}}
 export function galleryIntro({stage,uniforms,request,reduced}){
- const root=document.getElementById('gallery-intro'),paper=document.getElementById('intro-paper'),title=document.getElementById('intro-title'),veil=document.getElementById('intro-veil'),body=document.documentElement;
+ const root=document.getElementById('gallery-intro'),paper=document.getElementById('intro-paper'),title=document.getElementById('intro-title'),dark=document.getElementById('intro-title-dark'),veil=document.getElementById('intro-veil'),body=document.documentElement;
  let seen=false;try{seen=sessionStorage.getItem('besuden-v3.4-intro')==='1'}catch{}
  let active=!seen&&!reduced.matches,start=null;const events=['pointerdown','keydown','wheel','touchstart'];uniforms.enabled.value=active?1:0;
  function finish(){if(!active)return;active=false;uniforms.enabled.value=0;root.hidden=true;body.classList.remove('gallery-intro-running');body.style.removeProperty('--intro-dock');body.dataset.intro='done';try{sessionStorage.setItem('besuden-v3.4-intro','1')}catch{}for(const event of events)window.removeEventListener(event,finish,true);request()}
@@ -13,7 +13,7 @@ export function galleryIntro({stage,uniforms,request,reduced}){
  function frame(now){if(!active||start===null)return false;const elapsed=Math.max(0,now-start),v=revealState(elapsed);if(v.done){finish();return false}const bounds=stage.getBoundingClientRect(),name=title.getBoundingClientRect(),x=name.left+name.width/2-bounds.left,y=name.top+name.height/2-bounds.top;
  const width=stage.clientWidth,height=stage.clientHeight,dpr=uniforms.dpr.value;
  uniforms.center.value.set(x*dpr,(height-y)*dpr);uniforms.radius.value=v.art*frontRadius(width,height,x,y)*dpr;uniforms.enabled.value=1;
- paper.style.clipPath='circle('+v.paper*frontRadius(width,height,x,y)+'px at '+x+'px '+y+'px)';veil.style.opacity=String(v.curtain);title.style.opacity=String(v.title*v.name);body.style.setProperty('--intro-dock',String(v.dock));body.dataset.intro=elapsed<INTRO.art.start?'title':'art';body.dataset.introProgress=v.art.toFixed(4);return true}
+ paper.style.clipPath='circle('+v.paper*frontRadius(width,height,x,y)+'px at '+x+'px '+y+'px)';veil.style.opacity=String(v.curtain);dark.style.clipPath='circle('+v.paper*frontRadius(width,height,x,y)+'px at 50% 50%)';title.style.opacity=String(v.name);body.style.setProperty('--intro-dock',String(v.dock));body.dataset.intro=elapsed<INTRO.art.start?'title':'art';body.dataset.introProgress=v.art.toFixed(4);return true}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});reduced.addEventListener('change',()=>{if(reduced.matches)finish()});
  return {begin,frame,finish,get active(){return active}};
 }
