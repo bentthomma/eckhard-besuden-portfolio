@@ -10,7 +10,8 @@ export async function loadMuseumMaterials(renderer){const response=await fetch('
  function material(room,face){
   const key=room+':'+face;if(materials.has(key))return materials.get(key);
   const floor=face==='floor',pack=floor?packs.stone:packs.plaster;
-  const m=new T.MeshBasicMaterial({color:0xffffff,map:pack.map,toneMapped:true,side:T.FrontSide});
+  const tints=floor?[0xf9f8f5,0xf5f6f6,0xf8f7f4]:[0xffffff,0xf9fbff,0xfffdf9];
+  const m=new T.MeshBasicMaterial({color:tints[room],map:pack.map,toneMapped:true,side:T.FrontSide});
   const panels=lightPanels(room),ceiling=ROOM_HEIGHTS[room]-.10;
   const uniforms={irradiance:{value:light},normal:{value:pack.normalMap},rough:{value:pack.roughnessMap},range:{value:data.range},ceiling:{value:ceiling},panelA:{value:new T.Vector4(...panels[0])},panelB:{value:new T.Vector4(...(panels[1]||[0,0,0,0]))}};
   m.onBeforeCompile=shader=>{
@@ -35,8 +36,8 @@ float panelReflect(vec2 p,vec4 panel,float feather){
 vec3 energy=texture2D(museumIrradiance,vMuseumUV).rgb*museumRange;
 vec3 grain=texture2D(museumNormal,vMapUv).rgb*2.0-1.0;
 float rough=texture2D(museumRough,vMapUv).g;
-float micro=1.0+grain.y*${floor?'.13':'.18'}+grain.x*.045;
-diffuseColor.rgb*=energy*1.78*micro;
+float micro=1.0+grain.y*${floor?'.10':'.12'}+grain.x*.035;
+diffuseColor.rgb*=energy*${floor?'1.68':'1.82'}*micro;
 ${floor?`vec3 viewDir=normalize(cameraPosition-vMuseumWorld);
 vec3 surfaceNormal=normalize(vec3(grain.x*.095,1.0,grain.y*.095));
 vec3 reflection=reflect(-viewDir,surfaceNormal);
@@ -46,16 +47,16 @@ if(reflection.y>.04){
  float feather=.55+rough*1.6;
  float reflected=max(panelReflect(at,museumPanelA,feather),panelReflect(at,museumPanelB,feather));
  float fresnel=.035+.10*pow(1.0-max(dot(viewDir,surfaceNormal),0.0),3.0);
- diffuseColor.rgb+=vec3(1.0,.97,.90)*reflected*fresnel*(1.0-rough*.55);
+ diffuseColor.rgb+=vec3(1.0,.99,.97)*reflected*fresnel*(1.0-rough*.68);
 }`:'diffuseColor.rgb*=1.0+(rough-.85)*.055;'}`);
   };
-  m.customProgramCacheKey=()=>floor?'museum-v36-floor':'museum-v36-plaster';
+  m.customProgramCacheKey=()=>floor?'museum-v38-floor':'museum-v38-plaster';
   materials.set(key,m);return m
  }
  // The visible surface uses actual full-world UVs; partition slabs sample their
  // corresponding section of the SAME baked wall rather than repeating it.
- function surface(parent,room,face,{x,y,z,w,h,rotationX=0,rotationY=0,rotationZ=0}){const g=new T.PlaneGeometry(w,h),m=new T.Mesh(g,material(room,face));m.position.set(x,y,z);m.rotation.set(rotationX,rotationY,rotationZ);m.updateMatrix();const uv=g.attributes.uv,positions=g.attributes.position,lightUV=new Float32Array(uv.count*2),v=new T.Vector3();const tile=face==='floor'?2.4:1.2;
- for(let i=0;i<uv.count;i++){v.fromBufferAttribute(positions,i).applyMatrix4(m.matrix);const [u,q]=faceUV(room,face,v),[lu,lv]=atlasUV(data.layout,room,face,u,q);lightUV[i*2]=lu;lightUV[i*2+1]=lv;const dim=faceDimensions(room,face);uv.setXY(i,u*dim.w/tile,q*dim.h/tile)}
+ function surface(parent,room,face,{x,y,z,w,h,rotationX=0,rotationY=0,rotationZ=0}){const g=new T.PlaneGeometry(w,h),m=new T.Mesh(g,material(room,face));m.position.set(x,y,z);m.rotation.set(rotationX,rotationY,rotationZ);m.updateMatrix();const uv=g.attributes.uv,positions=g.attributes.position,lightUV=new Float32Array(uv.count*2),v=new T.Vector3();const tile=face==='floor'?2.5:1.2;
+ for(let i=0;i<uv.count;i++){v.fromBufferAttribute(positions,i).applyMatrix4(m.matrix);const [u,q]=faceUV(room,face,v),[lu,lv]=atlasUV(data.layout,room,face,u,q);lightUV[i*2]=lu;lightUV[i*2+1]=lv;const dim=faceDimensions(room,face);if(face==='floor')uv.setXY(i,(v.x+WIDTH/2)/tile,(bounds(0).front-v.z)/tile);else uv.setXY(i,u*dim.w/tile,q*dim.h/tile)}
  uv.needsUpdate=true;g.setAttribute('museumUV',new T.BufferAttribute(lightUV,2));geometries.push(g);parent.add(m);return m}
  function dispose(){light.dispose();for(const p of Object.values(packs))for(const t of Object.values(p))t.dispose();for(const m of materials.values())m.dispose();for(const g of geometries)g.dispose();}
  return{surface,dispose,manifest:data};
