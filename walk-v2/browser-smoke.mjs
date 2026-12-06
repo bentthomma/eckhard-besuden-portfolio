@@ -14,7 +14,7 @@ try{
  const desktop=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1});const page=await desktop.newPage();
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
  const state=async p=>p.locator('#stage').evaluate(el=>({x:Number(el.dataset.x),z:Number(el.dataset.z),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch),speed:Number(el.dataset.speed),motion:el.dataset.motion}));
- async function ready(p){await p.goto(origin+'/?stats=1');await p.waitForFunction(()=>document.querySelector('#stage canvas')&&document.querySelector('#stage').dataset.x!==undefined&&document.querySelector('#loading').hidden,{timeout:20000});if(await p.locator('#start').isVisible())await p.locator('#start').click();await p.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle')}
+ async function ready(p){await p.goto(origin+'/?stats=1');await p.waitForFunction(()=>document.querySelector('#stage canvas')&&document.querySelector('#stage').dataset.x!==undefined&&document.querySelector('#loading').hidden,{timeout:20000});await p.keyboard.press('Shift');await p.waitForFunction(()=>document.documentElement.dataset.intro==='done');if(await p.locator('#start').isVisible())await p.locator('#start').click();await p.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle')}
  async function rightDrag(p,dx,dy){await p.mouse.move(550,310);await p.mouse.down({button:'right'});await p.mouse.move(550+dx,310+dy,{steps:8});await p.mouse.up({button:'right'});}
  // Same-camera comparison. Log small actual browser captures for visual review.
  const visual=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1,reducedMotion:'reduce'});const capture=await visual.newPage();capture.on('pageerror',e=>errors.push(e.message));capture.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
@@ -23,6 +23,7 @@ try{
  await sharp(previous.image).toFile('v36-before.png');await sharp(modern.image).toFile('v36-after.png');
  console.log('VISUAL_LEGACY:'+previous.jpeg.toString('base64'));console.log('VISUAL_BAKED:'+modern.jpeg.toString('base64'));
  console.log('PASS identical viewpoint graphics comparison; '+modern.actual.patches+' diffuse-light patches');
+ for(const [key,room] of [['new',1],['random',2]]){await capture.locator('#home').click();await capture.locator('[data-wall="'+key+'"]').click();await capture.waitForFunction(r=>document.querySelector('#stage').dataset.motion==='idle'&&document.querySelector('#room-name').textContent.startsWith('0'+(r+1)),room);await capture.waitForTimeout(350);const shot=await capture.screenshot();await sharp(shot).toFile('v310-'+key+'.png');console.log('VISUAL_ARCHITECTURE_'+key.toUpperCase()+':'+(await sharp(shot).resize(700).jpeg({quality:72}).toBuffer()).toString('base64'))}
  await visual.close();
  // Genesis must be an actual sampled 3D scene, not a separate generated asset.
  const genesisContext=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1});
@@ -31,6 +32,7 @@ try{
  await genesisPage.goto(origin+'/?stats=1');
  await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.genesisActive==='true',{},{timeout:30000});
  await genesisPage.locator('#render-stats').evaluate(e=>e.style.visibility='hidden');
+ const gates=await genesisPage.evaluate(()=>['#gallery-pill','.top','#hint'].map(s=>getComputedStyle(document.querySelector(s)).visibility));assert.deepEqual(gates,['hidden','hidden','hidden']);
  const seedPose=await state(genesisPage),seed=await genesisPage.screenshot(),seedBlack=await blackFraction(seed);assert(seedBlack>.66,'Genesis seed should be almost entirely black, got '+seedBlack);
  await genesisPage.waitForFunction(()=>document.documentElement.dataset.intro==='resolve'||document.documentElement.dataset.intro==='interface'||document.documentElement.dataset.intro==='done',null,{timeout:12000});
  const resolving=await genesisPage.screenshot();
@@ -40,9 +42,8 @@ try{
  assert.deepEqual(await state(genesisPage),seedPose);assert(Number(await genesisPage.locator('#stage').getAttribute('data-genesis-captures'))>=1);
  for(const [label,image] of [['SEED',seed],['RESOLVE',resolving],['FINAL',final]]){await sharp(image).toFile('v39-genesis-'+label.toLowerCase()+'.png');console.log('VISUAL_GENESIS_'+label+':'+(await sharp(image).resize(700).jpeg({quality:68}).toBuffer()).toString('base64'))}
  console.log('PASS Genesis black origin '+seedBlack.toFixed(3)+' to real scene '+finalBlack.toFixed(3)+', same camera and temporary pass released');
- await genesisPage.reload();await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.documentElement.dataset.intro==='done');assert.notEqual(await genesisPage.locator('#stage').getAttribute('data-genesis-active'),'true');
- await genesisPage.evaluate(()=>sessionStorage.removeItem('besuden-v3.9-genesis'));await genesisPage.reload();await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.genesisActive==='true');await genesisPage.keyboard.press('Shift');await genesisPage.waitForFunction(()=>document.documentElement.dataset.intro==='done'&&document.querySelector('#stage').dataset.genesisActive==='false');
- console.log('PASS Genesis one-time session and immediate input interruption');await genesisContext.close();
+ await genesisPage.reload();await genesisPage.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#stage').dataset.genesisActive==='true');assert.notEqual(await genesisPage.locator('html').getAttribute('data-intro'),'done');await genesisPage.keyboard.press('Shift');await genesisPage.waitForFunction(()=>document.documentElement.dataset.intro==='done'&&document.querySelector('#stage').dataset.genesisActive==='false');
+ console.log('PASS Genesis replays on same-session reload, gates all chrome and supports immediate interruption');await genesisContext.close();
  await ready(page);const a=await state(page);await page.screenshot({path:'v3-entrance.png'});
  await rightDrag(page,115,-25);await page.waitForFunction(y=>Number(document.querySelector('#stage').dataset.yaw)>y+.20,a.yaw);
  const b=await state(page);assert(Math.hypot(b.x-a.x,b.z-a.z)<.01);assert(b.yaw>a.yaw);console.log('PASS right-drag changes camera without moving visitor');
