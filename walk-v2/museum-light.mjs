@@ -254,6 +254,29 @@ export function packFeatureFields(fields,range=LIGHT_RANGE){
  }
  return{width,height,pixels,regions,range};
 }
+// The runtime floor extends to the partition center while faceUV describes
+// the interior. Vertices at the interior boundaries prevent stretching.
+export function floorSurfaceGrid(room,{x,z,w,h}){
+ const r=ROOM_INTERIORS[room],cuts=(a,b,lo,hi)=>[a,...[lo,hi].filter(q=>q>a+1e-7&&q<b-1e-7),b];
+ return{x:cuts(x-w/2,x+w/2,-r.width/2,r.width/2),z:cuts(z-h/2,z+h/2,r.back,r.front)};
+}
+// Meet at the same neutral irradiance on both inner jamb planes; the
+// extension to the partition center then has matching boundary values.
+// Local transition of the solved fields, not extra light transport.
+export function sampleBakedIrradiance(solutions,room,face,u,v){
+ const s=solutions[room],e=sampleIrradiance(s,face,u,v);
+ if(face!=='floor')return e;
+ const p=facePoint(room,face,u,v),r=ROOM_INTERIORS[room];
+ for(const [adj,door,d,otherV] of [[room-1,DOORS[room-1],v*r.length,1],[room+1,DOORS[room],(1-v)*r.length,0]]){
+  if(!door||d>=.85)continue;
+  const smooth=t=>t*t*(3-2*t),across=1-smooth(clamp((Math.abs(p.x-door.x)-HALF_DOOR)/.22,0,1));
+  if(across<=0)continue;
+  const toward=1-smooth(clamp(d/.85,0,1));
+  const here=sampleIrradiance(s,'floor',u,otherV===1?0:1),there=sampleIrradiance(solutions[adj],'floor',u,otherV);
+  return e+(.5*(here+there)-e)*across*toward;
+ }
+ return e;
+}
 export function atlasLayout(){const blockW=2*(TILE+2*PAD),blockH=TILE+2*PAD+2*(WALL_TILE+2*PAD),tiles={};for(let room=0;room<ROOMS;room++){const bx=room*blockW;for(const [i,face] of FACES.entries()){const w=TILE,h=i<2?TILE:WALL_TILE,row=i<2?0:i<4?1:2,x=bx+(i%2)*(TILE+2*PAD),y=row===0?0:TILE+2*PAD+(row-1)*(WALL_TILE+2*PAD);tiles[room+':'+face]={x:x+PAD,y:y+PAD,w,h,pad:PAD}}}return{width:blockW*ROOMS,height:blockH,tiles}}
 export function atlasUV(layout,room,face,u,v){const t=layout.tiles[room+':'+face];return[(t.x+.5+clamp(u,0,1)*(t.w-1))/layout.width,1-(t.y+.5+(1-clamp(v,0,1))*(t.h-1))/layout.height]}
 export function periodicNoise(x,y,n,seed){const wrap=i=>((i%n)+n)%n,hash=(i,j)=>{let q=Math.imul(wrap(i)+1,374761393)^Math.imul(wrap(j)+1,668265263)^Math.imul(seed,1274126177);q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967295},a=x*n,b=y*n,i=Math.floor(a),j=Math.floor(b),tx=a-i,ty=b-j,s=t=>t*t*(3-2*t),mix=(v,w,t)=>v+(w-v)*t;return mix(mix(hash(i,j),hash(i+1,j),s(tx)),mix(hash(i,j+1),hash(i+1,j+1),s(tx)),s(ty))}

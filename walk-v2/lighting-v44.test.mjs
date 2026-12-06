@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES} from './museum-light.mjs';
+import {FACES,LIGHT_RANGE,roomOccluders,segmentBlocked,emitters,directIrradiance,portalIrradiance,solveRoom,sampleIrradiance,exhibitProbes,facePoint,lightPanels,atlasLayout,sampleDirect,DIRECT_STEP,featureFields,faceDimensions,faceUV,contactOcclusion,architectureShoulder,DISPLAY_KNEE,DISPLAY_LIMIT,packFeatureFields,FEATURE_FACES,floorSurfaceGrid,sampleBakedIrradiance} from './museum-light.mjs';
 import {DOORS,ROOM_HEIGHTS,ATRIUM} from './walk-core.mjs';
 
 const solutions=[0,1,2].map(r=>solveRoom(r));
@@ -178,13 +178,28 @@ test('WebGL feature material decodes oriented light fields and preserves source 
    const gl=renderer.getContext(),pixel=(x,y)=>{const a=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a]};
    const shot=(x,y,z)=>{camera.position.set(x,y,z);camera.lookAt(0,0,0);renderer.render(scene,camera);return{bottom:pixel(64,32),top:pixel(64,96),center:pixel(64,64),png:renderer.domElement.toDataURL('image/png').split(',')[1]}};
    const front=shot(0,0,5),back=shot(0,0,-5),side=shot(5,0,0);
+   // Use a deliberately visible test-only height signal; the actual limestone
+   // uses its own subtle source bump map and .003 world-scale relief.
+   const height=new Uint8Array(64*64*4);
+   for(let y=0;y<64;y++)for(let x=0;x<64;x++){const k=(y*64+x)*4,h=Math.round(127+118*Math.sin(y*Math.PI/8));height[k]=height[k+1]=height[k+2]=h;height[k+3]=255;}
+   const bump=new T.DataTexture(height,64,64,T.RGBAFormat);bump.minFilter=bump.magFilter=T.LinearFilter;bump.needsUpdate=true;
+   const stone=new T.MeshStandardMaterial({color:0xffffff,bumpMap:bump,bumpScale:.006});
+   const relief=museum.featureMaterial('fixture',stone);
+   if(!relief)throw Error('Relief feature material missing');
+   mesh.material=relief;const reliefShot=shot(0,0,5);
+   const sourceBumpIntact=stone.bumpMap===bump&&stone.bumpScale===.006;
+   mesh.material=material;relief.dispose();stone.dispose();bump.dispose();
    const sourceUntouched=source.isMeshStandardMaterial&&source.color.getHex()===0xffffff&&source.roughness===.8&&source.emissive.getHex()===0x0f0f0f;
    const originalToneMapping=renderer.toneMapping===T.ACESFilmicToneMapping&&renderer.toneMappingExposure===1.06;
    material.dispose();museum.dispose();mesh.geometry.dispose();source.dispose();renderer.dispose();
-   return{front,back,side,sourceUntouched,originalToneMapping,missing:missing===null,textureBefore,textureAfterMissing,textureAfter};
+   return{front,back,side,reliefShot,sourceBumpIntact,sourceUntouched,originalToneMapping,missing:missing===null,textureBefore,textureAfterMissing,textureAfter};
   });
   assert.deepEqual(errors,[]);
-  assert(result.missing&&result.sourceUntouched&&result.originalToneMapping);
+  assert(result.missing&&result.sourceUntouched&&result.originalToneMapping&&result.sourceBumpIntact);
+  const flat=await sharp(Buffer.from(result.front.png,'base64')).removeAlpha().raw().toBuffer(),relief=await sharp(Buffer.from(result.reliefShot.png,'base64')).removeAlpha().raw().toBuffer();
+  let changed=0,maxDelta=0;for(let i=0;i<flat.length;i++){const d=Math.abs(flat[i]-relief[i]);if(d>0)changed++;maxDelta=Math.max(maxDelta,d)}
+  assert(changed>80&&maxDelta<28,'height map must change pixels without harsh contrast: '+changed+'/'+maxDelta);
+  console.log('VISUAL_V44_FEATURE_RELIEF:'+result.reliefShot.png);
   assert.equal(result.textureBefore,result.textureAfterMissing);
   assert.equal(result.textureAfter,result.textureBefore+1);
   assert(result.front.top[0]>result.front.bottom[0]+30,'front gradient must be visible');
@@ -195,4 +210,27 @@ test('WebGL feature material decodes oriented light fields and preserves source 
   console.log('VISUAL_V44_FEATURE_BACK:'+result.back.png);
   console.log('V44 feature WebGL RGB: '+JSON.stringify({frontTop:result.front.top,frontBottom:result.front.bottom,back:result.back.center,side:result.side.center,extraTextures:result.textureAfter-result.textureBefore}));
  }finally{await browser?.close()}
+});
+
+test('continuous floor geometry has explicit light-UV breakpoints at room interior edges',()=>{
+ for(let room=0;room<3;room++){
+  const a=facePoint(room,'floor',0,0),b=facePoint(room,'floor',1,1),g=floorSurfaceGrid(room,{x:0,z:(a.z+b.z)/2,w:10,h:a.z-b.z+1});
+  const has=(arr,value)=>arr.some(v=>Math.abs(v-value)<1e-7);
+  assert(has(g.x,a.x)&&has(g.x,b.x)&&has(g.z,a.z)&&has(g.z,b.z));
+  assert.equal(g.x.length,4);assert.equal(g.z.length,4);
+  assert(g.x.every((v,i)=>i===0||v>g.x[i-1]));assert(g.z.every((v,i)=>i===0||v>g.z[i-1]));
+ }
+});
+test('matched baked floor light is continuous throughout real doorway widths, without altering solid walls',()=>{
+ for(let room=0;room<2;room++){
+  const d=DOORS[room];
+  for(const x of [d.x-1.3,d.x-.8,d.x,d.x+.8,d.x+1.3]){
+   const [u]=faceUV(room,'floor',{x,y:0,z:d.z});
+   const a=sampleBakedIrradiance(solutions,room,'floor',u,1),b=sampleBakedIrradiance(solutions,room+1,'floor',u,0);
+   assert(Math.abs(a-b)<1e-7);
+  }
+  const [u]=faceUV(room,'floor',{x:d.x>0?-3.5:3.5,y:0,z:d.z});
+  assert.equal(sampleBakedIrradiance(solutions,room,'floor',u,1),sampleIrradiance(solutions[room],'floor',u,1));
+  assert.equal(sampleBakedIrradiance(solutions,room,'floor',.5,.5),sampleIrradiance(solutions[room],'floor',.5,.5));
+ }
 });
