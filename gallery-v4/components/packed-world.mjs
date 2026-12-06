@@ -2,12 +2,17 @@ import {clamp} from '../gallery-core.mjs';
 import {MODULES,screenBox,intersects} from './world-layout.mjs';
 // Opening protection is measured in full viewport heights from the title, including the repeating seam.
 export const editorialClearance=id=>id==='contact'?5:id==='partner'?4:2.5;
-export const identitySize=g=>({width:Math.min(g.w*.94,g.h*.96,800),height:Math.min(g.w*.85,g.h*.82,650)});
+// The actual title cell reserves its own wall space. Size it from the
+// same type scale as the live wordmark, not a fixed picture-shaped mask.
+export function identitySize(g){
+ const type=Math.min(g.w*.116,g.h*.126,112);
+ return {width:Math.max(1,Math.min(g.w*.81,type*7.1+18,814)),height:Math.max(1,Math.min(g.h*.70,type*2.5+82))};
+}
 // Justified artwork rows, laid out once per catalogue or viewport change.
 // Exact aspect ratios, no crops; one shared gutter in both axes.
 export function packWorld(works,g,{identity=true}={}){
  const gap=clamp(Math.min(g.w,g.h)*.018,7,16),naturalH=clamp(Math.min(g.h*.37,g.w*.72),112,420);
- const periodX=Math.max(g.w*3.25,naturalH*10.5);
+ let periodX=Math.max(g.w*3.25,naturalH*10.5);
  const {width:introWidth,height:introHeight}=identitySize(g);
  const cells=[];
  // Keep the opening art-first. The contact island is deliberately rare.
@@ -22,8 +27,23 @@ export function packWorld(works,g,{identity=true}={}){
  }
  if(!cells.length)return {rows:[],periodX,periodY:1,items:[],anchors:new Map(),gap,g};
  // Pick row breaks by accumulated natural widths, not a fixed number of slots.
- const rows=[];let pending=[],sum=0;
- for(const cell of cells){
+ const rows=[];let pending=[],sum=0,remaining=cells;
+ // Reserve a full centred opening cell and justify its neighbours at the
+ // same height. Derive the common horizontal repeat from that first band.
+ // Every original remains a work cell and is rendered once per period.
+ if(identity){
+  const opening=[{kind:'module',id:'intro',ratio:introWidth/introHeight}];
+  let width=introWidth+gap,n=0;
+  while(n<cells.length){
+   const cell=cells[n];if(cell.kind!=='work')break;
+   const add=cell.ratio*introHeight+gap;
+   if(n>0&&width+add>periodX&&Math.abs(periodX-width)<=Math.abs(periodX-width-add))break;
+   opening.push(cell);width+=add;n++;
+   if(width>=periodX)break;
+  }
+  periodX=width;rows.push(opening);remaining=cells.slice(n);
+ }
+ for(const cell of remaining){
   const width=cell.id==='intro'?introWidth:cell.ratio*naturalH;
   if(pending.length>1&&sum+width+gap>periodX&&Math.abs(periodX-sum)<Math.abs(periodX-sum-width-gap)){
    rows.push(pending);pending=[];sum=0;
@@ -31,7 +51,7 @@ export function packWorld(works,g,{identity=true}={}){
   pending.push(cell);sum+=width+gap;
   if(sum>=periodX){rows.push(pending);pending=[];sum=0;}
  }
- if(pending.length){if(rows.length&&sum<periodX*.56)rows.at(-1).push(...pending);else rows.push(pending);}
+ if(pending.length){if(rows.length>(identity?1:0)&&sum<periodX*.56)rows.at(-1).push(...pending);else rows.push(pending);}
  const makeBands=source=>source.map((cells,row)=>{
   // Keep a work, not an information island, at the horizontal centre of
   // ordinary rows. Rotating a periodic row does not change its seams.
@@ -79,8 +99,7 @@ export function packWorld(works,g,{identity=true}={}){
   band.end=y+band.height;y+=band.height+gap;
  }
  const periodY=y-bands[0].y;
- const intro=identity?{serial:serial++,cell:{kind:'module',id:'intro',ratio:introWidth/introHeight},box:{x:-introWidth/2,y:-introHeight/2,width:introWidth,height:introHeight},row:0,col:0}:null;
- if(intro){items.push(intro);anchors.set('intro',[{x:0,y:0}]);}
+ const intro=identity?items.find(item=>item.cell.id==='intro')||null:null;
  return {rows:bands,periodX,periodY,items,anchors,gap,g,intro};
 }
 function firstBand(rows,y){let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].end<=y)lo=m+1;else hi=m;}return lo;}
@@ -103,14 +122,7 @@ export function packedWindow(world,camera,margin,maxNodes,velocity={x:0,y:0}){
    }
   }
  }
- // The identity overlays complete artworks; its corners no longer reserve an empty rectangle.
- if(world.intro){
-  for(let ry=Math.floor((top-world.intro.box.y)/py)-1;ry<=Math.ceil((bottom-world.intro.box.y)/py);ry++)
-   for(let rx=Math.floor((left-world.intro.box.x)/px)-1;rx<=Math.ceil((right-world.intro.box.x)/px);rx++){
-    const e=world.intro,box={...e.box,x:e.box.x+rx*px,y:e.box.y+ry*py},s=screenBox(box,camera,g);
-    if(intersects(s,g.w,g.h,margin))out.push({...e,box,rx,ry,id:packedId(e.serial,rx,ry),visible:intersects(s,g.w,g.h),score:-1,col:0,row:0});
-   }
- }
+
  return out.sort((a,b)=>Number(b.visible)-Number(a.visible)||a.score-b.score).slice(0,maxNodes);
 }
 export function packedAnchor(world,id,camera){

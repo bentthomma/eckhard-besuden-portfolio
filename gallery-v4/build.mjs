@@ -44,6 +44,9 @@ for(const [w,h] of viewports){
  const central=packedItems.find(i=>i.cell.id==='intro'&&i.visible);
  if(!central||Math.abs(central.box.x+central.box.width/2)>1e-7||Math.abs(central.box.y+central.box.height/2)>1e-7)throw Error('Packed identity not centred '+w+'x'+h);
  const boxes=packedItems.filter(i=>i.visible&&i.cell.kind==='work').map(i=>screenBox(i.box,camera,g));
+ const titleRect=screenBox(central.box,camera,g);
+ if(boxes.some(b=>Math.min(b.x+b.width,titleRect.x+titleRect.width)-Math.max(b.x,titleRect.x)>1e-7&&Math.min(b.y+b.height,titleRect.y+titleRect.height)-Math.max(b.y,titleRect.y)>1e-7))throw Error('Artwork underneath reserved wordmark '+w+'x'+h);
+ if(packed.items.filter(i=>i.cell.kind==='work').length!==ordered.length)throw Error('Reserved wordmark lost a catalogue work');
  const openingEditorial=packedItems.filter(i=>i.visible&&i.cell.kind==='module'&&i.cell.id!=='intro');
  if(openingEditorial.length)throw Error('Editorial island in initial artwork zone '+w+'x'+h);
  for(const id of ['about','exhibitions','partner','contact'])if(!packed.anchors.has(id))throw Error('Missing editorial anchor '+id+' '+w+'x'+h);
@@ -54,7 +57,7 @@ for(const [w,h] of viewports){
  for(const item of packed.items.filter(i=>i.cell.kind==='module'&&i.cell.id!=='intro')){const b=item.box;const clearance=Math.min(...[-packed.periodY,0,packed.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));if(clearance<h*editorialClearance(item.cell.id)-1e-6)throw Error('Editorial island too close: '+item.cell.id+' '+w+'x'+h);}
  const edgeDistances=openingEdgeDistances(packedItems,g,camera);
  if(!boxes.length||Object.values(edgeDistances).some(d=>d>packed.gap+1e-6))throw Error('Packed opening leaves more than one designed gutter at '+w+'x'+h+': '+JSON.stringify(edgeDistances));
- checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{edgeDistances,openingEditorial:openingEditorial.length,contactClearance,visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});
+ checks.push({viewport:[w,h],ring,normalNodes:near.length,liteNodes:lite.length,packed:{edgeDistances,identity: titleRect,identityArtworkOverlap:0,openingEditorial:openingEditorial.length,contactClearance,visibleWorks:boxes.length,normalNodes:packedItems.length,liteNodes:packedLite.length,coverage:Math.round(visibleArtArea(packedItems,g,camera)*1000)/10,previousCoverage:Math.round(visibleArtArea(near,g,camera)*1000)/10}});
 }
 console.log('Real opening geometry: '+checks.length+'/'+viewports.length+' viewports; packed art within one designed gutter of all four edges.');
 console.log('Packed coverage: '+JSON.stringify(checks.map(x=>({viewport:x.viewport,...x.packed}))));

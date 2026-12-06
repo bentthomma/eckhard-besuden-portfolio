@@ -1,6 +1,6 @@
 import {MOTION,clamp,easeToward,workKey} from '../gallery-core.mjs';
 import {geometry,catalogue,windowCells,nearestAnchor,boundedCamera,rebase,LIMITS,screenBox,intersects} from './world-layout.mjs';
-import {moduleNode} from './world-modules.mjs';
+import {moduleNode,updateIntroLanguage} from './world-modules.mjs';
 import {searchLayout,searchWindow,boundSearch,takeClosest,positionTransform} from './search-layout.mjs';
 import {packWorld,packedWindow,packedAnchor,rebasePacked,packedId} from './packed-world.mjs';
 import {imageQueue,gallerySource,zoomGallerySource} from './image-loader.mjs';
@@ -25,7 +25,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  function apply(){plane.style.transform='translate3d('+(g.w/2-camera.x*cameraZoom)+'px,'+(g.h/2-camera.y*cameraZoom)+'px,0) scale('+cameraZoom+')';const label=Math.round(cameraZoom*100);if(label!==lastScaleLabel){lastScaleLabel=label;onScale(cameraZoom);}}
  function make(item,enterDelay=null){
   const {cell,box,id}=item;let el,im=null;
-  if(cell.kind==='module'){const initial=cell.id==='intro'&&document.getElementById('initial-identity');if(initial){el=initial;el.removeAttribute('id');}else el=moduleNode(cell.id,getLanguage());}
+  if(cell.kind==='module'){const initial=cell.id==='intro'&&document.getElementById('initial-identity');if(initial){el=initial;el.removeAttribute('id');updateIntroLanguage(el,getLanguage());}else el=moduleNode(cell.id,getLanguage());}
   else{el=document.createElement('button');el.type='button';el.className='art world-art';el.dataset.index=String(cell.index);el.dataset.key=workKey(cell.work);el.setAttribute('aria-label',getTitle(cell.work));im=document.createElement('img');im.alt=getTitle(cell.work);im.width=cell.work.width;im.height=cell.work.height;im.decoding='async';im.draggable=false;im.loading='eager';im.addEventListener('load',()=>{syncPreviewElement(el,item.col,item.row);const reveal=()=>{if(!el.isConnected)return;el.classList.add('loaded');if(cameraZoom>1.05)queueMicrotask(improveResolution);if(el.classList.contains('search-enter')){el.classList.remove('search-enter');if(!reduced.matches&&el.animate)el.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:MOTION.load,delay:Number(el.dataset.enterDelay)||0,easing:MOTION.ease,fill:'backwards'});}};if(typeof im.decode==='function')im.decode().then(reveal,reveal);else reveal();},{once:true});im.addEventListener('error',()=>{el.classList.add('failed');el.disabled=true;},{once:true});el.append(im);}
   if(im&&enterDelay!==null){el.classList.add('search-enter');el.dataset.enterDelay=String(enterDelay);}
   Object.assign(el.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px'});el.style.setProperty('--entry-delay',Math.min(180,Math.round(Math.hypot(item.col,item.row)*36))+'ms');if(cell.kind==='module'&&cell.id==='intro')preparePreviewIdentity(el);syncPreviewElement(el,item.col,item.row);(cell.kind==='work'?artOrigin:plane).append(el);if(cell.kind==='module'&&cell.id==='intro')alignWordmark(el);return {el,im,cell,box,id,src:im?(cameraZoom>1.05?zoomGallerySource(cell.work,box.width*cameraZoom):gallerySource(cell.work,box.width)):null,request:'tile-'+(++requestSerial),col:item.col,row:item.row,serial:item.serial,rx:item.rx,ry:item.ry};
@@ -151,7 +151,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  function cancelDrag(){const ids=new Set(touches.keys());if(drag)ids.add(drag.id);drag=null;touches.clear();pinchActive=false;for(const id of ids)try{stage.releasePointerCapture(id);}catch{}stage.classList.remove('is-dragging');}
  function freeze(){paused=true;finishIntro();cancelDrag();stop();}
  function resume(){paused=false;if(active){resize();render();}}
- function setLanguage(){for(const n of nodes.values()){if(n.cell.kind==='module'){const fresh=moduleNode(n.cell.id,getLanguage());n.el.replaceChildren(...fresh.childNodes);n.el.setAttribute('aria-label',fresh.getAttribute('aria-label'));if(n.cell.id==='intro'){syncPreviewElement(n.el);alignWordmark(n.el);}}else{const t=getTitle(n.cell.work);n.el.setAttribute('aria-label',t);n.im.alt=t;}}}
+ function setLanguage(){for(const n of nodes.values()){if(n.cell.kind==='module'){if(n.cell.id==='intro'){updateIntroLanguage(n.el,getLanguage());continue;}const fresh=moduleNode(n.cell.id,getLanguage());n.el.replaceChildren(...fresh.childNodes);n.el.setAttribute('aria-label',fresh.getAttribute('aria-label'));}else{const t=getTitle(n.cell.work);n.el.setAttribute('aria-label',t);n.im.alt=t;}}}
  function findTile(key){let best=null,d=Infinity;for(const n of nodes.values()){if(n.cell.kind!=='work'||n.el.dataset.key!==key||n.el.disabled)continue;const vg=viewGeometry(),b=screenBox(n.box,camera,vg);if(!intersects(b,vg.w,vg.h))continue;const score=Math.hypot(b.x+b.width/2-vg.w/2,b.y+b.height/2-vg.h/2);if(score<d){d=score;best=n.el;}}return best;}
  const startDrag=(id,x,y,tile=null,moved=false)=>({id,x,y,sx:x,sy:y,time:performance.now(),moved,tile,vx:0,vy:0});
  stage.addEventListener('pointerdown',e=>{

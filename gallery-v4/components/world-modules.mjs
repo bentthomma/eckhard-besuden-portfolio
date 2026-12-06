@@ -16,3 +16,12 @@ export function moduleNode(id,lang='de'){
  for(const [label,url] of links){const a=document.createElement('a');a.textContent=label;a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}copy.append(a);}
  el.append(copy);return el;
 }
+
+// Update the existing text nodes; the wordmark and world geometry remain
+// untouched when the locale changes.
+export function updateIntroLanguage(el,lang='de'){
+ const [eyebrow,,lines]=DATA.intro[lang]||DATA.intro.de,copy=el?.querySelector('.module-copy');
+ if(!copy)return;
+ const label=copy.querySelector('.module-eyebrow');if(label)label.textContent=eyebrow;
+ copy.querySelectorAll('.module-line').forEach((node,i)=>{node.textContent=lines[i]||'';});
+}

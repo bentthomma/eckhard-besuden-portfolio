@@ -33,4 +33,15 @@ test('small catalogues remain full of artworks without invented module anchors',
  for(const n of [1,2,7,24,48]){const world=packWorld(works.slice(0,n),geometry(390,844));assert.equal(world.items.filter(i=>i.cell.kind==='work').length,n);assert.ok(packedWindow(world,{x:0,y:0},0,1000).every(i=>i.cell.kind==='work'||i.cell.id==='intro'));}
 });
 
-test('organic identity overlays a complete artwork layout, no reserved rectangular hole',()=>{for(const g of [geometry(390,844),geometry(1440,900)]){const a=packWorld(works,g),b=packWorld(works,g,{identity:false});assert.ok(a.intro.box.width>a.intro.box.height);assert.ok(a.intro.box.width<=g.w&&a.intro.box.height<=g.h);assert.deepEqual(a.items.filter(i=>i.cell.kind==='work').map(i=>i.box),b.items.filter(i=>i.cell.kind==='work').map(i=>i.box));assert.ok(a.rows.every(r=>r.items.every(i=>i.cell.id!=='intro')));}});
+test('identity is a genuine reserved cell, with all originals preserved and no artwork behind it',()=>{
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1440,900],[2560,1080]]){
+  const g=geometry(w,h),a=packWorld(works,g),b=packWorld(works,g,{identity:false}),id=a.intro;
+  assert.ok(id);assert.ok(id.box.width<=g.w&&id.box.height<=g.h);assert.equal(a.rows[0].items[0],id);assert.equal(a.items.filter(i=>i.cell.id==='intro').length,1);
+  assert.deepEqual(a.items.filter(i=>i.cell.kind==='work').map(i=>i.cell.index).sort((x,y)=>x-y),b.items.filter(i=>i.cell.kind==='work').map(i=>i.cell.index).sort((x,y)=>x-y));
+  for(const i of packedWindow(a,{x:0,y:0},0,1000)){
+   if(i.cell.kind!=='work')continue;const r=i.box,t=id.box;
+   assert.ok(Math.min(r.x+r.width,t.x+t.width)-Math.max(r.x,t.x)<=1e-7||Math.min(r.y+r.height,t.y+t.height)-Math.max(r.y,t.y)<=1e-7,'artwork overlaps the title');
+  }
+  assert.ok(Object.values(openingEdgeDistances(packedWindow(a,{x:0,y:0},0,1000),g)).every(d=>d<=a.gap+1e-6));
+ }
+});

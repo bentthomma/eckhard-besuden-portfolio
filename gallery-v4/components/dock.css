@@ -112,9 +112,17 @@
 .gallery-dock.continuous-dock .category-options[hidden]{display:none!important}
 .gallery-dock.continuous-dock .category-options [role=option]{border-radius:12px}
 
-/* Language is persistent page chrome, never part of the growing menu. */
-#language.language-switch{position:fixed;top:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-top));right:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-right));z-index:70;display:inline-flex;align-items:center;gap:3px;padding:3px;background:#f9f8f5;border:1px solid #dedbd4;border-radius:999px;box-shadow:0 2px 10px #29272414;isolation:isolate;pointer-events:auto}
-#language.language-switch button{min-width:44px;min-height:44px;padding:0 9px;font-size:13px;letter-spacing:.035em}
+/* An optical selector, not two independently painted toggle buttons.
+   Fixed anchors, genuine 48px targets and one moving dark field. */
+#language.language-switch{position:fixed;top:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-top));right:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-right));z-index:70;box-sizing:border-box;display:grid;grid-template-columns:50px 50px;align-items:center;gap:0;padding:3px;background:#f9f8f5;border:1px solid #dedbd4;border-radius:999px;box-shadow:0 2px 9px #2927240c;isolation:isolate;pointer-events:auto}
+#language .language-indicator{position:absolute;left:3px;top:3px;bottom:3px;width:50px;border-radius:999px;background:#292724;z-index:0;pointer-events:none;transform:translateX(0);transition:transform 520ms var(--motion-ease)}
+#language[data-active=en] .language-indicator{transform:translateX(50px)}
+#language.language-switch button{position:relative;z-index:1;box-sizing:border-box;display:grid;place-items:center;width:50px;height:48px;min-width:48px;min-height:48px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;font:500 13px/1 var(--sans);letter-spacing:.055em;color:#514d47;transition:color 300ms var(--motion-ease),transform 180ms var(--motion-ease)}
+#language.language-switch button[aria-pressed=true]{background:transparent;color:#fff}
+#language.language-switch button:active{transform:scale(.94)}
+#language.language-switch button:focus-visible{outline:2px solid #82796e;outline-offset:-2px}
+@media(hover:hover){#language.language-switch button:not([aria-pressed=true]):hover{color:#151412}}
+@media(prefers-reduced-motion:reduce){#language .language-indicator,#language.language-switch button{transition:none!important}}
 .gallery-dock #dock-menu #navigation{border-top:0;border-bottom:0}
 .gallery-dock #dock-menu #navigation a:last-of-type{border-bottom:0}
 

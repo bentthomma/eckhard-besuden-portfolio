@@ -48,14 +48,11 @@
 .canvas-complete .world-intro :is(.module-eyebrow,.module-line){opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.canvas-preview .art-front{opacity:1!important;mask-image:none!important;clip-path:none!important}.canvas-preview .world-intro :is(.module-eyebrow,.module-line){opacity:1!important;transform:none!important}}
 
-/* V1: a lightly irregular, horizontal paper silhouette. Static white SVG,
-   softly feathered at its boundary, no animated filter on the gallery. */
+/* V1: real reserved paper space in the artwork layout. No underlying
+   artwork or feathered SVG. The title is the wall's own blank cell. */
 .space-fullscreen{--paper:#fff}
-/* The art-space box is only an anchor. The paper is sized by the live text's
-   intrinsic dimensions, plus an em-based margin. Neither width nor height of
-   the white silhouette is independently assigned. */
-:root{--identity-type-size:clamp(20px,min(12.9vw,12.6vh),112px)}
-.spatial-stage .world-intro{z-index:3;isolation:isolate;overflow:visible;background:transparent;padding:0;pointer-events:none;opacity:1;visibility:visible}
+:root{--identity-type-size:min(11.6vw,12.6vh,112px)}
+.spatial-stage .world-intro{z-index:3;isolation:isolate;overflow:hidden;background:transparent;padding:0;pointer-events:none;opacity:1;visibility:visible}
 .world-intro .module-copy,
 .canvas-preview #initial-identity .module-copy,
 .canvas-preview .spatial-stage .world-intro .module-copy,
@@ -65,11 +62,9 @@
  font-size:var(--identity-type-size);margin:0;padding:0;text-align:center;
  animation:none!important;transform:none!important;
 }
+/* No painted/blurred masking surface is needed: geometry owns the gap. */
 .spatial-stage .world-intro .module-copy::before,
-#initial-identity .module-copy::before{
- content:"";position:absolute;inset:-.98em -1.12em;z-index:-1;pointer-events:none;
- background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='f' x='-15%25' y='-15%25' width='130%25' height='130%25'%3E%3CfeGaussianBlur stdDeviation='2.9'/%3E%3C/filter%3E%3C/defs%3E%3Cpath fill='white' filter='url(%23f)' d='M48 6 C76 4 94 18 94 47 C96 76 81 94 52 94 C23 96 5 81 6 51 C4 22 19 8 48 6 Z'/%3E%3C/svg%3E");
-}
+#initial-identity .module-copy::before{content:none}
 .world-intro .temporary-wordmark,.canvas-preview .world-intro .temporary-wordmark{
  display:block;width:max-content;max-width:none;font:300 var(--identity-type-size)/.99 var(--serif);
  letter-spacing:-.047em;text-transform:uppercase;text-align:center;margin:0 0 .19em;color:#000;
@@ -77,7 +72,7 @@
 .world-intro .temporary-wordmark span{display:block;white-space:nowrap}
 .world-intro .preview-wordmark:not(.temporary-wordmark){width:min(60vw,400px);line-height:0;margin:0}
 .world-intro .module-eyebrow{font-size:clamp(9px,1.15vw,14px);margin:clamp(5px,1vw,14px) 0 5px}
-.world-intro .module-line{font-size:clamp(11px,1.4vw,19px);margin:1px 0;white-space:nowrap}
+.world-intro .module-line{font-size:clamp(11px,1.25vw,18px);margin:1px 0;white-space:normal;text-wrap:balance;max-width:min(74vw,calc(var(--identity-type-size) * 6.8),700px)}
 .world-intro .preview-wordmark img{max-height:220px}
 @media(max-width:360px){.world-intro .module-line{font-size:11px}}
 .space-fullscreen .spatial-stage .world-art{box-shadow:0 1px 2px #26211b12,0 3px 8px #26211b0b;outline-color:#26211b0b}
