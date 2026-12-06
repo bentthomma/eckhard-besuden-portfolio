@@ -40,7 +40,7 @@ function renderWorks(){
   const w=r.draft||r.published,b=el("button","tile"),frame=el("span","thumb"),img=new Image();
   b.type="button";b.setAttribute("aria-label",titleOf(w)+" bearbeiten");img.alt=titleOf(w);img.loading="lazy";img.decoding="async";
   if(w.width>0&&w.height>0){img.width=w.width;img.height=w.height}
-  if(w.path||w.imageBlob){img.src=imageUrl(w);img.onerror=()=>{frame.replaceChildren(el("span","missing","Bild nicht verfügbar"))};frame.append(img)}
+  if(w.imageBlob||w.path&&w.width>0&&w.height>0){img.src=imageUrl(w);img.onerror=()=>{frame.replaceChildren(el("span","missing","Bild nicht verfügbar"))};frame.append(img)}
   else frame.append(el("span","missing","Noch kein Bild"));
   const meta=el("span","tile-meta"),label=r.hidden?"Ausgeblendet":r.published?r.draft?"Online · Änderungen offen":"Online":"Entwurf";
   meta.append(document.createTextNode([w.year,categories[w.category]||w.category_de].filter(Boolean).join(" · ")+" "),el("span","",label));
@@ -77,7 +77,7 @@ function renderEditor(){
  const r=current();text("editor-title",r?.published?"Werk bearbeiten":"Neues Werk");
  text("editor-status",r?.hidden?"Dieses Werk ist ausgeblendet.":r?.published?"Das öffentliche Werk ändert sich erst bei der Freigabe.":"Dein Entwurf wird auf diesem Gerät gesichert.");
  by("title").value=editing.title_de||"";by("edit-category").value=editing.category||"";by("year").value=editing.year??"";by("description").value=editing.description_de||"";by("technique").value=editing.technique_de||"";by("dimensions").value=editing.dimensions||"";
- setSlots(editing._desiredSlot!==undefined?editing._desiredSlot:slotFor(activeId));
+ setSlots(r?.draft&&editing._desiredSlot!==undefined?editing._desiredSlot:slotFor(activeId));
  const b=by("visibility");b.hidden=!r?.published;b.textContent=r?.hidden?"Werk wieder anzeigen":"Von der Website ausblenden";
  displayImage();text("editor-error","");text("image-error","");syncStatus(r?.draft?"Entwurf gespeichert":r?.published?"":"Neuer Entwurf");by("room-details").open=false;
 }
