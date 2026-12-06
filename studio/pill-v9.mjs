@@ -375,8 +375,8 @@ function end(e){
   }
   if(p.held){setTarget('home');setOpen(true);return}emit('home');
 }
-function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;stopReturn();reset();suppress=true;setTarget('home');setOpen(before);finishOutline(false)}
-function close(){stopReturn();hovered=null;reset();clearDirect();setTarget('home');setOpen(false);finishOutline(false)}
+function cancel(e){if(!press||(e.pointerId!==undefined&&e.pointerId!==press.id))return;const before=press.start;stopReturn();reset();suppress=true;setTarget('home');setOpen(before)}
+function close(){stopReturn();hovered=null;reset();clearDirect();setTarget('home');setOpen(false)}
 function suspend(){
   hidden=true;stopReturn();carry=null;stopTabAnimation();for(const [n,panel] of demoPanels)panel.hidden=n!==activeTab;resetRing();hovered=null;reset();clearDirect();opened=false;target='home';root.dataset.open='false';shade.dataset.open='false';root.dataset.target='home';home.setAttribute('aria-expanded','false');syncHitTargets(false);
   for(const item of satellites){item.p=0;item.to=0;item.duration=0;item.v=0}
@@ -402,7 +402,7 @@ function clearDirect(){
   lastDirect={b:p.b,time:performance.now()};updateDestinations();animate();
   try{if(p.b.hasPointerCapture(p.id))p.b.releasePointerCapture(p.id)}catch(_){}
 }
-function restoreAfterDirect(){hovered=null;setTarget('home');finishOutline(false)}
+function restoreAfterDirect(){hovered=null;setTarget('home')}
 for(const b of buttons){
   if(b===home)continue;const name=nameOf(b);
   listen(b,'pointerdown',e=>{
