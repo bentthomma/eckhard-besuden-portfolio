@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {geometry,screenBox,LIMITS} from './components/world-layout.mjs';
-import {packWorld,packedWindow,packedAnchor,rebasePacked,visibleArtArea,openingEdgeDistances,editorialClearance,identityDiameter} from './components/packed-world.mjs';
+import {packWorld,packedWindow,packedAnchor,rebasePacked,visibleArtArea,openingEdgeDistances,editorialClearance,identitySize} from './components/packed-world.mjs';
 const works=Array.from({length:758},(_,i)=>({file:i+'.jpg',category:'abstract',width:160+(i%7)*75,height:140+(i%5)*90}));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
 test('all originals appear once in the finite periodic layout',()=>{const w=packWorld(works,geometry(1440,900));const ids=w.items.filter(i=>i.cell.kind==='work').map(i=>i.cell.index);assert.equal(ids.length,758);assert.equal(new Set(ids).size,758);});
@@ -26,11 +26,11 @@ test('opening is exclusively artwork and the title, including the periodic seam'
   const clearance=Math.min(...[-world.periodY,0,world.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));
   assert.ok(clearance>=h*editorialClearance('contact')-1e-6,'contact too close '+clearance);
   for(const item of world.items.filter(i=>i.cell.kind==='module'&&i.cell.id!=='intro')){const b=item.box;const d=Math.min(...[-world.periodY,0,world.periodY].map(y=>Math.max(0,b.y+y,-(b.y+b.height+y))));assert.ok(d>=h*editorialClearance(item.cell.id)-1e-6,item.cell.id+' too close');}
-  near(world.intro.box.width,identityDiameter(g));assert.ok(world.gap>=7&&world.gap<=16);
+  near(world.intro.box.width,identitySize(g).width);near(world.intro.box.height,identitySize(g).height);assert.ok(world.gap>=7&&world.gap<=16);
  }
 });
 test('small catalogues remain full of artworks without invented module anchors',()=>{
  for(const n of [1,2,7,24,48]){const world=packWorld(works.slice(0,n),geometry(390,844));assert.equal(world.items.filter(i=>i.cell.kind==='work').length,n);assert.ok(packedWindow(world,{x:0,y:0},0,1000).every(i=>i.cell.kind==='work'||i.cell.id==='intro'));}
 });
 
-test('round identity overlays a complete artwork layout, no reserved rectangular hole',()=>{for(const g of [geometry(390,844),geometry(1440,900)]){const a=packWorld(works,g),b=packWorld(works,g,{identity:false});assert.equal(a.intro.box.width,a.intro.box.height);assert.deepEqual(a.items.filter(i=>i.cell.kind==='work').map(i=>i.box),b.items.filter(i=>i.cell.kind==='work').map(i=>i.box));assert.ok(a.rows.every(r=>r.items.every(i=>i.cell.id!=='intro')));}});
+test('organic identity overlays a complete artwork layout, no reserved rectangular hole',()=>{for(const g of [geometry(390,844),geometry(1440,900)]){const a=packWorld(works,g),b=packWorld(works,g,{identity:false});assert.ok(a.intro.box.width>a.intro.box.height);assert.ok(a.intro.box.width<=g.w&&a.intro.box.height<=g.h);assert.deepEqual(a.items.filter(i=>i.cell.kind==='work').map(i=>i.box),b.items.filter(i=>i.cell.kind==='work').map(i=>i.box));assert.ok(a.rows.every(r=>r.items.every(i=>i.cell.id!=='intro')));}});

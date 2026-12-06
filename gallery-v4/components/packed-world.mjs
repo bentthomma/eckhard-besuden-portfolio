@@ -2,13 +2,13 @@ import {clamp} from '../gallery-core.mjs';
 import {MODULES,screenBox,intersects} from './world-layout.mjs';
 // Opening protection is measured in full viewport heights from the title, including the repeating seam.
 export const editorialClearance=id=>id==='contact'?5:id==='partner'?4:2.5;
-export const identityDiameter=g=>Math.min(g.w*.66,g.h*.64,480);
+export const identitySize=g=>({width:Math.min(g.w*.85,g.h*.79,590),height:Math.min(g.w*.77,g.h*.70,510)});
 // Justified artwork rows, laid out once per catalogue or viewport change.
 // Exact aspect ratios, no crops; one shared gutter in both axes.
 export function packWorld(works,g,{identity=true}={}){
  const gap=clamp(Math.min(g.w,g.h)*.018,7,16),naturalH=clamp(Math.min(g.h*.37,g.w*.72),112,420);
  const periodX=Math.max(g.w*3.25,naturalH*10.5);
- const introWidth=identityDiameter(g);
+ const {width:introWidth,height:introHeight}=identitySize(g);
  const cells=[];
  // Keep the opening art-first. The contact island is deliberately rare.
  const editorial=MODULES.filter(id=>id!=='contact');
@@ -79,7 +79,7 @@ export function packWorld(works,g,{identity=true}={}){
   band.end=y+band.height;y+=band.height+gap;
  }
  const periodY=y-bands[0].y;
- const intro=identity?{serial:serial++,cell:{kind:'module',id:'intro',ratio:1},box:{x:-introWidth/2,y:-introWidth/2,width:introWidth,height:introWidth},row:0,col:0}:null;
+ const intro=identity?{serial:serial++,cell:{kind:'module',id:'intro',ratio:introWidth/introHeight},box:{x:-introWidth/2,y:-introHeight/2,width:introWidth,height:introHeight},row:0,col:0}:null;
  if(intro){items.push(intro);anchors.set('intro',[{x:0,y:0}]);}
  return {rows:bands,periodX,periodY,items,anchors,gap,g,intro};
 }

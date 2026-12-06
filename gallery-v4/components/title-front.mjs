@@ -9,3 +9,6 @@ export function titleFrontClip(box,radius,organic=true){
  return `path("M ${points(contour[0])} ${contour.slice(1).map(a=>'C '+points(a)).join(' ')} Z")`;
 }
 export function titleFrontFrames(box,g,organic=true){return [{clipPath:titleFrontClip(box,.001,organic)},{clipPath:titleFrontClip(box,titleFrontRadius(g),organic)}];}
+
+// Production reveal uses one viewport-sized surface, not one mask per artwork.
+export function sharedFrontFrames(g){return [{clipPath:'circle(0px at 50% 50%)'},{clipPath:`circle(${titleFrontRadius(g)}px at 50% 50%)`}];}
