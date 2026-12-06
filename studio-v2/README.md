@@ -22,3 +22,5 @@ Reviewed UI handbook 2.0 (library text, pages 1–8) and current sibling branch 
 - 48 CSS-pixel minimum target for controls, readable text, native inputs with persistent labels, clear empty/error states, retry without page reload, search accent-insensitive. Language switch retains visible archive count; detail language switch does not reset zoom.
 - Artwork modal: close text, arrows, zoom labels, missing metadata omitted, image error state, history back closes detail; actual opener restored; no inquiry button. Pause 3D when detail open or page hidden. No continuous decorative animation.
 - Native CSS and DOM; no new runtime dependency. V2 remains orbiting atelier; V3 walkable concept and all sibling branches untouched. Browser/device acceptance remains distinct from math/build tests.
+
+Added seven deterministic interaction contract tests covering normalized archive search, category conjunction, missing metadata, retained pagination, browser-back intent and vertical touch separation. These are not full browser E2E tests.

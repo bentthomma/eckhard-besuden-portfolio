@@ -9,3 +9,13 @@ test('pinch spread zooms in; pinch close zooms out',()=>{assert.equal(pinchRadiu
 test('pinch handles zero and clamps range',()=>{assert.equal(pinchRadius(8,100,0),8);assert.equal(pinchRadius(8,100,1000),3.5)});
 test('world projection maps screen bounds and clips offscreen',()=>assert.deepEqual(projectedBounds([{x:-2,y:.5},{x:.5,y:-.5}],{left:10,top:20,width:200,height:100}),{left:10,top:45,width:150,height:50}));
 test('world projection rejects invalid points',()=>assert.equal(projectedBounds([{x:NaN,y:1}],{left:0,top:0,width:1,height:1}),null));
+
+import {matchesArtwork,visibleBatch,shouldCloseDetail,roomDragAllowed} from './scene-core.mjs';
+const work={title_de:'Über dem See',year:2020,category:'seebilder',category_de:'Seebilder'};
+test('search ignores accent and case',()=>assert.equal(matchesArtwork(work,'UBER'),true));
+test('search accepts year and combines category filter',()=>{assert.equal(matchesArtwork(work,'2020','seebilder'),true);assert.equal(matchesArtwork(work,'2020','abstrakt'),false)});
+test('empty search shows all works in selected category',()=>assert.equal(matchesArtwork(work,'','seebilder'),true));
+test('missing metadata never crashes matching',()=>assert.equal(matchesArtwork({},'','all'),true));
+test('language refresh retains loaded count and clamps to total',()=>{assert.equal(visibleBatch(758,0,72),72);assert.equal(visibleBatch(49,48),49)});
+test('browser back closes open detail, not current detail state',()=>{assert.equal(shouldCloseDetail(true,null),true);assert.equal(shouldCloseDetail(true,{besudenDetail:true}),false);assert.equal(shouldCloseDetail(false,null),false)});
+test('vertical touch remains page scroll, horizontal touch navigates',()=>{assert.equal(roomDragAllowed('touch',5,40),false);assert.equal(roomDragAllowed('touch',40,5),true);assert.equal(roomDragAllowed('mouse',5,40),true)});
