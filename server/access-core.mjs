@@ -1,4 +1,4 @@
-import {createHash,randomBytes,randomInt} from 'node:crypto';
+import {createHash,createHmac,randomBytes,randomInt} from 'node:crypto';
 import {isIP} from 'node:net';
 export const COOKIE='__Host-besuden-session';
 export const CODE=/^[0-9a-f]{64}$/;
@@ -65,4 +65,9 @@ export function devicePinHash(key,pin){
 export function personName(name){
  const s=typeof name==='string'?name.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim():'';
  if(!s||s.length>100)throw Error('Bitte einen Namen eingeben.');return s;
+}
+
+export function deriveInvitationKey(seed,secret=process.env.STUDIO_INVITATION_SECRET){
+ if(typeof seed!=='string'||!CODE.test(seed)||typeof secret!=='string'||!CODE.test(secret))throw Error('Einladungsverwaltung nicht verfügbar.');
+ return createHmac('sha256',Buffer.from(secret,'hex')).update('besuden-invitation-v1:'+seed).digest('hex')
 }

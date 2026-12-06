@@ -61,7 +61,7 @@ async function ownerState(sql,hash,origin){
 }
 async function ownerChange(sql,hash,op,b,res){
  if(!hash)return error(res,401,'Bitte anmelden.');
- if(['invite-create','invite-enable','invite-reset','device-revoke','device-reset','devices-revoke-all'].includes(op))return await ownerDeviceAction(sql,hash,activeOwner,op,b,res);
+ if(['invite-create','invite-link','invite-reissue','invite-enable','invite-reset','device-revoke','device-reset','devices-revoke-all'].includes(op))return await ownerDeviceAction(sql,hash,activeOwner,op,b,res);
  if(op==='revoke'||op==='revoke_all'){
   if(op==='revoke'&&(typeof b.id!=='string'||!UUID.test(b.id)))return error(res,400,'Ungültiges Gerät.');
   const rows=await sql.query('WITH actor AS MATERIALIZED ('+activeOwner+"), changed AS (UPDATE studio_access.sessions SET revoked_at=now() WHERE role='artist' AND revoked_at IS NULL AND ($2::uuid IS NULL OR id=$2) AND EXISTS(SELECT 1 FROM actor) RETURNING id), audit AS (INSERT INTO studio_access.audit(event,actor_session,target_session) SELECT 'session_revoked',actor.id,changed.id FROM actor CROSS JOIN changed) SELECT count(*)::int AS count FROM changed",[hash,op==='revoke'?b.id:null]);
