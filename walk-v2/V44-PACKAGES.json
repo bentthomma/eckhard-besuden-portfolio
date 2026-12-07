@@ -859,7 +859,7 @@
     },
     {
       "id": "ERR-P01",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-compass",
       "kind": "product",
       "priority": "P1",
@@ -889,7 +889,15 @@
         "ES-18"
       ],
       "workHead": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
-      "candidate": null,
+      "candidate": {
+        "sha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+        "base": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "workSha": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
+        "branch": "qa/v44-candidate-err-p01-78e86ac4-fd9e46df",
+        "batchId": "BATCH-ERR-P01-78e86ac4",
+        "integratingPeer": "qa/v44-compass",
+        "run": null
+      },
       "evidence": {
         "phase": "accepted work",
         "run": 47722840758,
@@ -2450,7 +2458,25 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": null,
+      "activeBatch": {
+        "id": "BATCH-ERR-P01-78e86ac4",
+        "owner": "qa/v44-compass",
+        "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "sha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+        "branch": "qa/v44-candidate-err-p01-78e86ac4-fd9e46df",
+        "packages": [
+          "ERR-P01"
+        ],
+        "sources": {
+          "ERR-P01": "fd9e46df246e9266f9df7fb56ce6e0adef467258"
+        },
+        "changedPaths": [
+          "walk-v2/startup-recovery-v44.test.mjs"
+        ],
+        "run": null,
+        "ciStatus": "PENDING_BRANCH",
+        "review": "Exact source single added test; absent at current base. Work CI 140/140 full browser; real startup and archive recovery evidence inspected. No runtime change."
+      },
       "batchRules": [
         "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
         "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
