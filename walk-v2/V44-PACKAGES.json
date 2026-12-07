@@ -51,12 +51,12 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "095f62938f858d374d3385a2fa64a1e9ceca1705",
-        "deployment": "dpl_i19v5xSRnBisQtVZa2p9AgXc5qgD",
+        "sha": "07ff6c02fe23adbb68762937c1f21c102f02c6ca",
+        "deployment": "dpl_AJxTHW8dsTzUHPqAp8q3W184NtkK",
         "target": "production",
         "state": "READY",
         "kind": "USER_AUTHORIZED_INTERIM",
-        "sourceSha": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2"
+        "sourceSha": "2e63b7c452cd90a1536624f67581050edf4a5e03"
       },
       "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
@@ -2604,7 +2604,11 @@
         "walk-v2/guide-v44.html",
         "walk-v2/guide-v44.mjs",
         "walk-v2/browser-smoke.mjs",
-        "walk-v2/build.mjs"
+        "walk-v2/build.mjs",
+        "walk-v2/nav-focus-v44.test.mjs",
+        "walk-v2/compass-v44.test.mjs",
+        "walk-v2/search-wall-v44.test.mjs",
+        "walk-v2/V44-PARALLEL-PLAN.md"
       ],
       "scope": "Reconcile the user-authorized cumulative detached UX/live checkpoint with shared integration; preserve all existing peer deltas and active reservations. Do not recreate superseded UI or audio. No architecture/material/light/water changes in this UX package.",
       "problem": "Live intermediate checkpoints contain voice removal, existing peer improvements, artwork focus, calm mouse, minimal header/start, fullscreen welcome, frosted archive and coherent reveal not yet in shared integration.",
@@ -2621,10 +2625,17 @@
         "At stationary near visible work, automatic compact metadata; avoid artwork obstruction. Original artwork detail and continuous previous/next cycle. Archive modal with frosted background, preserved original images and filtering.",
         "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix.",
         "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation.",
-        "Current public release text V4.4; retain accurate artist details and provenance, no startup/header logo."
+        "Current public release text V4.4; retain accurate artist details and provenance, no startup/header logo.",
+        "Escape stops active movement/look before menu; one unobtrusive Escape trigger; calmer adaptive rendering without changing collision safety.",
+        "Single Esc menu replaces three-tab pill; archive/search/help/fullscreen accessible inside. Minimal welcome each full reload, no persistent control hints. Actual fullscreen result and honest browser fallback.",
+        "Smooth open/close of single Esc menu and popups; no interactive hidden elements.",
+        "Verify fullscreen API and fallback on desktop/mobile; actual device rendering and frame pacing.",
+        "One accessible Esc entry with focus restored; modal-specific Escape takes priority.",
+        "Investigate reported tearing on real device using frame-time and render-scale telemetry; throttle mouse-triggered texture work, adaptive DPR under sustained load, avoid redundant framebuffer allocation. Do not declare fixed without actual browser/device evidence."
       ],
       "requiredTests": [
-        "Full exact combined Node/build/Chromium/WebGL acceptance, repeat full reloads in same session, welcome dismissal, fullscreen fallback, modal/pill transitions, artwork browsing and actual viewport captures."
+        "Full exact combined Node/build/Chromium/WebGL acceptance, repeat full reloads in same session, welcome dismissal, fullscreen fallback, modal/pill transitions, artwork browsing and actual viewport captures.",
+        "Fullscreen real-browser verification, repeated Esc focus/menus, frame-time telemetry during controlled rotations on affected hardware."
       ],
       "definitionOfDone": "Exact combined green CI and independent visual review; integrate via existing non-forced CAS, no auto-deployment. Final release remains separate.",
       "endScopeIds": [
@@ -2638,27 +2649,30 @@
         "ES-13",
         "ES-15",
         "ES-16",
-        "ES-22"
+        "ES-22",
+        "ES-17"
       ],
       "dependencies": [],
-      "workHead": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
-      "observedWorkerHead": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
+      "workHead": "2e63b7c452cd90a1536624f67581050edf4a5e03",
+      "observedWorkerHead": "2e63b7c452cd90a1536624f67581050edf4a5e03",
       "candidate": null,
       "evidence": {
-        "liveSha": "095f62938f858d374d3385a2fa64a1e9ceca1705",
-        "deployment": "dpl_i19v5xSRnBisQtVZa2p9AgXc5qgD",
+        "liveSha": "07ff6c02fe23adbb68762937c1f21c102f02c6ca",
+        "deployment": "dpl_AJxTHW8dsTzUHPqAp8q3W184NtkK",
         "domain": "eckhard-besuden-v3.vercel.app",
         "state": "READY",
-        "focusedTests": "19/19",
+        "focusedTests": "23 passed, 1 Chromium test skipped",
         "archive": "758/758",
-        "limitations": "Targeted Node and static build only. Full browser, WebGL and visual acceptance not established. Source SHA is detached checkpoint; shared integration ref not updated.",
+        "limitations": "Targeted Node tests and static build; browser/GPU and real-device fullscreen/tearing unverified.",
         "priorSources": [
           "cee26579751c3bb199ba3feed0f8f2fcbbbecb97",
           "b8a0b416101cac8b9bb491a681890034d5e2b2b0",
           "2619073675ad32136d0d226e4c701d4a4588e808",
           "e3c94b94ff92e01aa4aade796e48d7d1bb273a2f",
           "44423f5de05630f380f1e98f4357744eef7526e1",
-          "571808cb5cc611a7905e743187f304704613c12a"
+          "571808cb5cc611a7905e743187f304704613c12a",
+          "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
+          "5f06535ef330b93f3ba20e884222de17608c53e8"
         ]
       }
     }
@@ -2816,7 +2830,8 @@
         "acceptance": [
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used.",
-          "Calmer mouse look, bounded input gain, reachable dock-independent stop while auto-walking, Escape to stop, no accidental movement on popup or menu."
+          "Calmer mouse look, bounded input gain, reachable dock-independent stop while auto-walking, Escape to stop, no accidental movement on popup or menu.",
+          "Escape stops active movement/look before menu; one unobtrusive Escape trigger; calmer adaptive rendering without changing collision safety."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2838,7 +2853,7 @@
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
       },
       {
         "id": "ES-07",
@@ -2907,7 +2922,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Welcome and fullscreen recommendation after EVERY successful full reload, independent of session/local storage. Optional fullscreen or normal entry, detailed help reachable; no accidental dismissal. Group menu items and show archive as a milky animated popup.",
-          "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
+          "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll.",
+          "Single Esc menu replaces three-tab pill; archive/search/help/fullscreen accessible inside. Minimal welcome each full reload, no persistent control hints. Actual fullscreen result and honest browser fallback."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -2935,7 +2951,7 @@
           "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
       },
       {
         "id": "ES-10",
@@ -2945,7 +2961,8 @@
         "acceptance": [
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay.",
-          "One coherent simulation reveal timeline: black origin, softly reconstruct actual framebuffer, reveal compass after reconstruction, dock after welcome choice. Dock fades/translates down behind all popups and returns smoothly. Respect reduced motion."
+          "One coherent simulation reveal timeline: black origin, softly reconstruct actual framebuffer, reveal compass after reconstruction, dock after welcome choice. Dock fades/translates down behind all popups and returns smoothly. Respect reduced motion.",
+          "Smooth open/close of single Esc menu and popups; no interactive hidden elements."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2966,7 +2983,7 @@
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
       },
       {
         "id": "ES-11",
@@ -3092,7 +3109,8 @@
         "acceptance": [
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence.",
-          "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix."
+          "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix.",
+          "Verify fullscreen API and fallback on desktop/mobile; actual device rendering and frame pacing."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3113,7 +3131,7 @@
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
       },
       {
         "id": "ES-16",
@@ -3123,7 +3141,8 @@
         "acceptance": [
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim.",
-          "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation."
+          "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation.",
+          "One accessible Esc entry with focus restored; modal-specific Escape takes priority."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3146,7 +3165,7 @@
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
       },
       {
         "id": "ES-17",
@@ -3155,7 +3174,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Preserve existing estimated artwork budget 41943040 bytes desktop / 25165824 bytes mobile, no blank base or visible art, predictive streaming and native/legacy feature disposal; compact atlas decoded dimensions/bytes kept distinct from transfer size.",
-          "Fixed entrance and moving scenario measure median/p95 browser rAF interval and renderer mode, no misleading physical FPS claim; assess actual device responsiveness when available and investigate material regressions, not arbitrary thresholds."
+          "Fixed entrance and moving scenario measure median/p95 browser rAF interval and renderer mode, no misleading physical FPS claim; assess actual device responsiveness when available and investigate material regressions, not arbitrary thresholds.",
+          "Investigate reported tearing on real device using frame-time and render-scale telemetry; throttle mouse-triggered texture work, adaptive DPR under sustained load, avoid redundant framebuffer allocation. Do not declare fixed without actual browser/device evidence."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3175,8 +3195,10 @@
           "STREAM-P02",
           "RES-P02",
           "NAV-ARRIVAL-P02",
-          "CI-ARR-P01"
-        ]
+          "CI-ARR-P01",
+          "UX-CHROME-P04"
+        ],
+        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
       },
       {
         "id": "ES-18",
@@ -3529,9 +3551,9 @@
       },
       "priorityHandoff": {
         "id": "UX-CHROME-P04",
-        "sourceSha": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
-        "liveSha": "095f62938f858d374d3385a2fa64a1e9ceca1705",
-        "rule": "Consolidate already completed user-authorized live changes before new optional work; coordinate existing path claims and retain all earlier work. Graphics expansion is next independent objective after UX consolidation. Final compass design follows full gallery expansion."
+        "sourceSha": "2e63b7c452cd90a1536624f67581050edf4a5e03",
+        "liveSha": "07ff6c02fe23adbb68762937c1f21c102f02c6ca",
+        "rule": "Consolidate cumulative user feedback and existing peer work. Verify fullscreen and reported tearing on real browser/device; defer visual graphics and final compass work until UX stabilization."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",

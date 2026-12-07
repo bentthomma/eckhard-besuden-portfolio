@@ -93,3 +93,10 @@ Verbindlich: Cinematische, ruhige Simulations-Reveal-Choreografie (Animus-artige
 
 
 **Shared handoff:** UX-CHROME-P04 source `ed690940abce7d46620e63ff2a5f6f9d9342ddc2`, current verified interim deployment `095f62938f858d374d3385a2fa64a1e9ceca1705` (19/19 targeted, 758/758 archive). Reconcile existing claims and full combined browser/visual acceptance; final release is not approved.
+
+### UX-CHROME-P05 — 07.12.2026, erneutes Live-Feedback
+
+Verbindliche Korrekturen: Die untere Drei-Tab-Pille entfällt vollständig. Ein einziges unauffälliges Esc-Zeichen öffnet/schliesst das Menü; echtes Escape hat eine eindeutige Priorität: aktiven Lauf/Mouselook beenden, sonst Menü öffnen/schliessen, native Dialoge behalten ihre eigene Escape-Behandlung. Suche, Archiv, Räume, Vollbild und Hilfe im Menü. Keine ständig sichtbare Bedienungshilfe oder zusätzliches Logo. Begrüssung bei jedem erfolgreichen Reload: kurze typografische Ansicht mit Vollbild-Empfehlung, freiwilligem API-Aufruf und normalem Eintritt. Browser-Blockierung ehrlich erklären, F11 bzw. Ctrl+Cmd+F als Desktop-Fallback. Rendering-Kandidat: entkoppelte Texturprüfung bei Mausbewegung, adaptives DPR nach nachhaltiger Frame-Last, keine redundante Framebuffer-Allokation, ein RAF-Loop. Tearing/Ruckeln erst nach echten Frame-Time-Messungen auf betroffener Hardware als behoben bewerten. Bestehende 3D-Grafik und Originalkunst unverändert. Separate UX-/Performance-Abnahme vor finaler grafischer Ausbauphase.
+
+
+Verified interim: `07ff6c02fe23adbb68762937c1f21c102f02c6ca`, source `2e63b7c452cd90a1536624f67581050edf4a5e03`, 23 targeted tests passed, 1 Chromium test skipped; actual GPU/browser/device evidence outstanding.
