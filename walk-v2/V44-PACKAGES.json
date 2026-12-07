@@ -948,7 +948,7 @@
     },
     {
       "id": "ERR-P02",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-quality",
       "kind": "product",
       "priority": "P1",
@@ -976,7 +976,20 @@
         "ES-18"
       ],
       "workHead": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
-      "candidate": null,
+      "candidate": {
+        "sha": "470c605c6710e67bb08cccd45bff977f6fff00bc",
+        "base": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+        "workSha": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
+        "branch": "qa/v44-candidate-err-p02-a99fbdee-ec872102",
+        "batchId": "BATCH-ERR-P02-a99fbdee",
+        "integratingPeer": "qa/v44-quality",
+        "run": 47725192511,
+        "ciStatus": "in_progress",
+        "reviewedPaths": [
+          "walk-v2/context-loss-v44.test.mjs"
+        ],
+        "baseBlobMatch": true
+      },
       "evidence": {
         "reviewState": "actual context-loss lifecycle, existing bounded release prerequisite; no production edits",
         "workRun": 47724332660,
