@@ -55,7 +55,7 @@ function browserFixture(){
    'document.querySelector("#look-mode").addEventListener("click",e=>{const on=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.textContent="Trackpad-Modus: "+(on?"an":"aus")});'+
    'show(true);</script></body></html>';
 }
-test('Chromium: actual guide cascade is stable, reachable and reusable at thirteen input/viewport combinations',{timeout:90000},async t=>{
+test('Chromium: actual guide cascade is stable, reachable and reusable at fourteen input/viewport combinations',{timeout:90000},async t=>{
  const {chromium}=await import('playwright').catch(()=>({}));
  if(!chromium||!existsSync(chromium.executablePath())){
    if(browserRequired) assert.fail('GitHub acceptance/explicit browser QA requires installed Chromium');
@@ -64,7 +64,7 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at thirte
  const fixture=browserFixture(),browser=await chromium.launch({headless:true});
  try{
    for(const [touch,sizes] of [
-     [false,[[1440,900],[1100,760],[800,600],[680,480],[320,480],[568,320]]],
+     [false,[[1440,900],[1100,760],[800,600],[680,480],[320,480],[568,320],[844,390]]],
      [true,[[320,568],[375,667],[390,844],[412,824],[430,932],[844,390],[568,320]]]
    ]){
      const context=await browser.newContext({viewport:{width:1100,height:760},isMobile:touch,hasTouch:touch,deviceScaleFactor:1,reducedMotion:'reduce'});
@@ -91,9 +91,15 @@ test('Chromium: actual guide cascade is stable, reachable and reusable at thirte
                outerScroll:root.scrollHeight-root.clientHeight};
            });
            assert(m.within&&m.exit&&!m.overlap&&m.horizontalOverflow<=1&&m.outerScroll<=1,label+' chapter '+i+' '+JSON.stringify(m));heights.push(m.height);
-           if((label==='1100x760'&&i===0)||(label==='390x844'&&i===3)||(label==='568x320'&&i===1)){
+           if((label==='1100x760'&&i===0)||(label==='390x844'&&i===3)||(label==='568x320'&&i===1)||(label==='320x568'&&i===0)||(label==='844x390'&&i===0)){
              const shot=await page.locator('#guide').screenshot({type:'jpeg',quality:82});
              console.log('VISUAL_GUIDE_FIXTURE_'+label+'_'+i+':'+shot.toString('base64'));
+             const frame=await page.locator('#guide').evaluate(e=>{
+               const chapter=e.querySelector('[data-guide-chapter]:not([hidden])'),rect=chapter.getBoundingClientRect();
+               const font=s=>{const x=e.querySelector(s);return x?getComputedStyle(x).fontSize:null};
+               return {chapterHeight:rect.height,chapterScroll:chapter.scrollHeight-chapter.clientHeight,note:font('.guide-note'),secondary:font('[data-guide-next]'),trackpad:font('#look-mode')};
+             });
+             console.log('GUIDE_LEGIBILITY_'+(touch?'TOUCH':'DESKTOP')+'_'+label+'_'+i+':'+JSON.stringify(frame));
            }
          }
          assert(Math.max(...heights)-Math.min(...heights)<=1,label+' popup shifts between chapters');
@@ -211,9 +217,16 @@ test('Chromium/WebGL: guide appears after Genesis, advances, closes and reopens 
        }
        const press=locator=>touch?locator.tap():locator.click();
        const capture=async(name)=>{
-         const shot=await page.screenshot({type:'png',path:join(repo,'v44-guide-'+name.toLowerCase()+'.png'),style:'#render-stats{visibility:hidden!important}'});
-         const jpeg=await sharp(shot).resize({width:800,withoutEnlargement:true}).jpeg({quality:76}).toBuffer();
-         console.log('VISUAL_GUIDE_WEBGL_'+name+':'+jpeg.toString('base64'));
+         // Finish only the entrance/chapter fade, preserving the demonstration phase.
+         await page.locator('#guide').evaluate(e=>{for(const a of e.getAnimations({subtree:true}))if(a.animationName==='guide-v44-enter'||a.animationName==='guide-v44-chapter')a.finish()});
+         const stats=page.locator('#render-stats');
+         const old=await stats.evaluate(e=>{const old=e.style.cssText;e.style.setProperty('visibility','hidden','important');return old});
+         try{
+           assert.equal(await stats.evaluate(e=>getComputedStyle(e).visibility),'hidden','diagnostic overlay must not contaminate visual evidence');
+           const shot=await page.screenshot({type:'png',path:join(repo,'v44-guide-'+name.toLowerCase()+'.png'),style:'#render-stats{visibility:hidden!important}'});
+           const jpeg=await sharp(shot).resize({width:800,withoutEnlargement:true}).jpeg({quality:76}).toBuffer();
+           console.log('VISUAL_GUIDE_WEBGL_'+name+':'+jpeg.toString('base64'));
+         }finally{await stats.evaluate((e,style)=>{e.style.cssText=style},old)}
        };
        if(!touch){
          // Capture the actual hold state without racing a four-second demo.
@@ -225,6 +238,11 @@ test('Chromium/WebGL: guide appears after Genesis, advances, closes and reopens 
          });
        }
        await capture(touch?'MOBILE_LOOK':'DESKTOP_HOLD');
+       if(touch){
+         await page.setViewportSize({width:320,height:568});
+         await capture('MOBILE_320_LOOK');
+         await page.setViewportSize({width:390,height:844});
+       }
        if(!touch)await press(page.locator('[data-guide-replay]'));
        for(let i=1;i<GUIDE_CHAPTERS.length;i++){
          await press(page.locator('[data-guide-next]'));
@@ -234,6 +252,8 @@ test('Chromium/WebGL: guide appears after Genesis, advances, closes and reopens 
          if(i===2&&touch)await capture('MOBILE_FIND');
        }
        if(touch){
+         await page.setViewportSize({width:844,height:390});
+         await capture('LANDSCAPE_844_REST');
          await page.setViewportSize({width:568,height:320});
          const g=await page.locator('#guide').boundingBox(),b=await page.locator('#start').boundingBox();
          assert(g&&b&&g.y>=-1&&g.y+g.height<=321&&b.y+b.height<=g.y+g.height+1,'landscape enter action clipped');
