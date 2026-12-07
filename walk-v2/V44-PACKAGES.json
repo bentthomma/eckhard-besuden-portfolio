@@ -2000,7 +2000,29 @@
           },
           "conclusion": "Painted surfaces clear persistent chrome in all checked arrivals; actual repeat goal unchanged, zero near-arrival compass distance, one added base texture and budget preserved. Wall's physical Search Wall title intersects the rail at 412px and subtitle competes with arrival caption at 320px; not painted artwork overlap. Record for existing SIGN-P01 after its dependency SW-P02; no scope expansion or extra package. No physical-device test."
         },
-        "acceptance": "Exact work SHA passed full unit/build/browser/WebGL and actual HUD rectangle checks. Combined candidate on latest integration still required; ERR-P02 candidate already in flight, do not start rival batch."
+        "acceptance": "Exact work SHA passed full unit/build/browser/WebGL and actual HUD rectangle checks. Combined candidate on latest integration still required; ERR-P02 candidate already in flight, do not start rival batch.",
+        "integrationPreflight": {
+          "checkedIntegration": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+          "originalBase": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+          "source": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
+          "verifiedCompatibleRefs": [
+            "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+            "470c605c6710e67bb08cccd45bff977f6fff00bc",
+            "caa72c04eb3a81f8ae315b38559ae3a0a7a45850"
+          ],
+          "method": "Reviewed entire single-commit patch and actual Git tree blob IDs across original base, integration and both existing combined candidates. All four reserved base blobs identical; source delta contains only four allowed files.",
+          "sourceBlobs": {
+            "walk-v2/search-wall-v44.test.mjs": "26165f95c68831e9c64d31ca9fc8d62bde385b3f",
+            "walk-v2/view-v44.mjs": "c4d9bc97caec20299dd65c5d8772c60bf6eefe52",
+            "walk-v2/view-v44.test.mjs": "05d815dbc9edc3b2efea053b1d379cc698af1cda",
+            "walk-v2/walk.mjs": "5c531cbaa7eb46776dd5b644707ac3160a2c1258"
+          },
+          "workRun": 47724806368,
+          "workJob": 146320475544,
+          "workArtifact": 16019318075,
+          "visualRecheck": "Actual logged JPEGs at 412x824 and 320x568 including repeat inspected again. Painting clear; persistent wall-title/compass overlap belongs to SIGN-P01. 147/147, zero failures/skips, repeated search goal unchanged. No physical device evidence.",
+          "decision": "ERR-P02 exact combined CI succeeded (148/148); AUDIO-P01 candidate already in flight on same base. Preserve current candidate owners and avoid launching another rival batch; re-resolve HEAD and recheck all four blobs before combined SW-P02 candidate."
+        }
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "taskBranch": "qa/v44-task-sw-p02-camera-78e86ac4",
