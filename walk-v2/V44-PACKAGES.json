@@ -948,14 +948,14 @@
     },
     {
       "id": "ERR-P02",
-      "status": "CANDIDATE",
+      "status": "CLAIMED",
       "owner": "qa/v44-quality",
       "kind": "product",
       "priority": "P1",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
+      "observedWorkerHead": "a6c37d746ac6e833ed52422332ecab049f71cf09",
       "allowedPaths": [
         "walk-v2/context-loss-v44.test.mjs"
       ],
@@ -975,21 +975,8 @@
       "endScopeIds": [
         "ES-18"
       ],
-      "workHead": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
-      "candidate": {
-        "sha": "470c605c6710e67bb08cccd45bff977f6fff00bc",
-        "base": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
-        "workSha": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
-        "branch": "qa/v44-candidate-err-p02-a99fbdee-ec872102",
-        "batchId": "BATCH-ERR-P02-a99fbdee",
-        "integratingPeer": "qa/v44-quality",
-        "run": 47725192511,
-        "ciStatus": "in_progress",
-        "reviewedPaths": [
-          "walk-v2/context-loss-v44.test.mjs"
-        ],
-        "baseBlobMatch": true
-      },
+      "workHead": "a6c37d746ac6e833ed52422332ecab049f71cf09",
+      "candidate": null,
       "evidence": {
         "reviewState": "actual context-loss lifecycle, existing bounded release prerequisite; no production edits",
         "workRun": 47724332660,
@@ -1046,10 +1033,43 @@
         "workCi": "success",
         "tests": "147/147 + full Chromium/WebGL; zero skipped/failures",
         "workArtifact": 16018582408,
-        "visual": "All three full-resolution 1100x760 native context-loss PNGs inspected from exact artifact: actionable black fallback, correctly decoded original Dreidimensionen (2024) detail 1/758 with controls, recovered real gallery after movement. No stats overlay. Camera tilted up during normal captured pointer movement; not a composition acceptance capture."
+        "visual": "All three full-resolution 1100x760 native context-loss PNGs inspected from exact artifact: actionable black fallback, correctly decoded original Dreidimensionen (2024) detail 1/758 with controls, recovered real gallery after movement. No stats overlay. Camera tilted up during normal captured pointer movement; not a composition acceptance capture.",
+        "exactCandidateCorrection": {
+          "previousSha": "470c605c6710e67bb08cccd45bff977f6fff00bc",
+          "run": 47725192511,
+          "job": 146321713571,
+          "artifact": 16019706557,
+          "tests": "148/148; 0 failed, 0 skipped; complete browser CI success",
+          "visualFinding": "Combined exact log JPEG archive-detail is mid-animation, no actual artwork visible. Native context loss and decoded image assertions passed. Recovered screenshot taken after movement aimed at ceiling; recovery functional but composition unhelpful.",
+          "correctionSha": "a6c37d746ac6e833ed52422332ecab049f71cf09",
+          "correctionRun": 47725873958,
+          "correction": "Wait for original decoded image, nonzero rect, finished dialog/image animations and both actual opacities >=0.99; no animation disabling or fixed sleep. Capture recovered entrance before new movement, retain all movement assertions.",
+          "status": "WORK_CI_PENDING; old candidate not promoted",
+          "limitations": "Actual full-resolution old combined PNG not independently inspected in this continuation; logged same-frame JPEG clearly shows transient state. No physical GPU test."
+        }
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
-      "workBranch": "qa/v44-task-err-p02-quality-78e86ac4"
+      "workBranch": "qa/v44-task-err-p02-quality-78e86ac4",
+      "candidateHistory": [
+        {
+          "sha": "470c605c6710e67bb08cccd45bff977f6fff00bc",
+          "base": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+          "workSha": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
+          "branch": "qa/v44-candidate-err-p02-a99fbdee-ec872102",
+          "batchId": "BATCH-ERR-P02-a99fbdee",
+          "integratingPeer": "qa/v44-quality",
+          "run": 47725192511,
+          "ciStatus": "success",
+          "reviewedPaths": [
+            "walk-v2/context-loss-v44.test.mjs"
+          ],
+          "baseBlobMatch": true,
+          "tests": "148/148; 0 failed, 0 skipped; full browser and artifacts passed",
+          "artifact": 16019706557,
+          "visualStatus": "NOT_ACCEPTED",
+          "visualFinding": "Actual combined log preview ARCHIVE_DETAIL captured during dialog/image entry: original invisible despite decoded natural dimensions; recovered capture shows ceiling due to native pointer-lock gaze. Preserve functional success, do not promote as stable visual evidence."
+        }
+      ]
     },
     {
       "id": "ART-P01",
