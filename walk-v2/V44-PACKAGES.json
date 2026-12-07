@@ -975,8 +975,53 @@
         "changedPaths": [
           "walk-v2/context-loss-v44.test.mjs"
         ],
-        "workStatus": "pending full CI",
-        "method": "Native WEBGL_lose_context while actual WASD moves; trusted loss event/default prevented; no canvas, pointer released and frozen diagnostics; actual original archive detail; reload through fallback and repeat movement; explicit extension-unavailable skip, no GPU memory overclaim."
+        "workStatus": "Validate and build passed; shared browser smoke and full-resolution artifact pending",
+        "method": "Native WEBGL_lose_context while actual WASD moves; trusted loss event/default prevented; no canvas, pointer released and frozen diagnostics; actual original archive detail; reload through fallback and repeat movement; explicit extension-unavailable skip, no GPU memory overclaim.",
+        "workJob": 146319054089,
+        "unitAndBrowserRegressionTests": "147/147, 0 failures, 0 skipped",
+        "actualLoss": {
+          "received": true,
+          "trusted": true,
+          "prevented": true,
+          "lost": true,
+          "viewport": "1100x760",
+          "before": {
+            "x": -3.75,
+            "z": 9.15,
+            "mode": "off",
+            "baseCount": 24
+          },
+          "moving": {
+            "x": -3.7145,
+            "z": 8.8227,
+            "mode": "locked",
+            "motion": "walking"
+          },
+          "stopped": {
+            "x": -3.791,
+            "z": 8.7227,
+            "mode": "off",
+            "motion": "idle"
+          },
+          "recovered": {
+            "x": -3.75,
+            "z": 9.15,
+            "mode": "off",
+            "motion": "idle",
+            "baseCount": 24
+          },
+          "postReloadMovement": {
+            "x": -3.6524,
+            "z": 8.8058,
+            "mode": "off",
+            "motion": "idle"
+          },
+          "archiveRecords": 758,
+          "archiveCountLabel": "24 / 758",
+          "actualDetailDecoded": true
+        },
+        "visualPreview": "Fallback and recovered scene log JPEGs inspected: actionable reload/archive controls, real scene restored, no diagnostic strip. Archive-detail log JPEG could not be decoded; test asserts loaded actual image. Full-resolution artifact pending.",
+        "limitations": "Chromium SwiftShader only; physical GPU drivers and total GPU allocation not established. Shared browser smoke pending; not READY or integrated."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "workBranch": "qa/v44-task-err-p02-quality-78e86ac4"
