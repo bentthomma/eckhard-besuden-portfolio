@@ -717,8 +717,8 @@
     },
     {
       "id": "ERR-P01",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-compass",
       "kind": "product",
       "priority": "P1",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -748,7 +748,9 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "baseSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+      "workBranch": "qa/v44-task-err-p01-compass-d86e2aea"
     },
     {
       "id": "ERR-P02",
