@@ -1415,8 +1415,8 @@
     },
     {
       "id": "ASSET-P01",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-compass",
       "kind": "review",
       "priority": "P1",
       "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -1448,7 +1448,10 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+      "workBranch": "qa/v44-task-asset-p01-compass-78e86ac4",
+      "implementationNote": "Independent review-only audit while ERR-P01 combined browser CI is running. No product or asset edits. Record source integrity, exact build evidence and duplicate-blob findings; keep full built-file hash check open until verified."
     },
     {
       "id": "STREAM-P02",
