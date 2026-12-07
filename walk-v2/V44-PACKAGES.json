@@ -1699,7 +1699,7 @@
       "workHead": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
       "candidate": null,
       "evidence": {
-        "phase": "Committed; exact CI pending",
+        "phase": "Focused Chromium regression and Validate/build passed; complete shared browser smoke in progress",
         "sourceSha": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
         "run": 47725810393,
         "ciStatus": "in_progress",
@@ -1707,7 +1707,55 @@
           "walk-v2/input-interruption-v44.test.mjs"
         ],
         "method": "Two controlled injected window blur/focus cycles in real built gallery with real normal-motion trusted Chromium keyboard events and actual pointer look. Verify zero residual motion, no pointer lock, stale auto-repeat ignored; deliberately new opposite-direction and recovery inputs work. No synthetic movement or runtime override.",
-        "limitations": "Not physical OS focus switching; no actual browser PASS until exact CI. No runtime changes. New test adds isolated build and Chromium context."
+        "limitations": "Controlled DOM blur/focus with real trusted Chromium keys and real pointer lock; not physical OS focus transition. Complete exact shared browser smoke and candidate still pending. No runtime modifications.",
+        "job": 146323709627,
+        "tests": "148/148",
+        "failed": 0,
+        "skipped": 0,
+        "focusedBrowser": "PASS",
+        "cycles": [
+          {
+            "key": "KeyW",
+            "preBlurSpeed": 1.16,
+            "preBlurPointerLocked": true,
+            "stopped": {
+              "x": -3.6678,
+              "z": 8.9023,
+              "speed": 0
+            },
+            "afterTrustedRepeat": {
+              "x": -3.6678,
+              "z": 8.9023,
+              "speed": 0
+            },
+            "driftM": 0,
+            "pointerLocked": false
+          },
+          {
+            "key": "KeyS",
+            "preBlurSpeed": 1.1979,
+            "preBlurPointerLocked": true,
+            "stopped": {
+              "x": -3.5011,
+              "z": 9.0624,
+              "speed": 0
+            },
+            "afterTrustedRepeat": {
+              "x": -3.5011,
+              "z": 9.0624,
+              "speed": 0
+            },
+            "driftM": 0,
+            "pointerLocked": false
+          }
+        ],
+        "recovery": {
+          "freshKey": "KeyW",
+          "movingSpeed": 1.4347,
+          "finalSpeed": 0,
+          "finalPointerLocked": false,
+          "baseCount": 24
+        }
       },
       "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
       "taskBranch": "qa/v44-task-input-p02-coordination-a99fbdee"
