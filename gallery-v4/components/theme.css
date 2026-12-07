@@ -13,18 +13,19 @@ html[data-theme=dark] #theme-settings .theme-picker::before{transform:translateX
 #theme-settings button:active{transform:scale(.96)}
 @media(hover:hover){#theme-settings button:hover{color:var(--ink)}}
 html[data-theme=dark]{color-scheme:dark;--paper:#080a0e;--wall-color:#080a0e;--ink:#f1f2f5;--muted:#aab3bf;--line:#242b35;--theme-chrome:#10151c;--theme-panel:#121820;--theme-selection:#263341;--theme-edge:#303b49;--theme-action:#e6edf6;--theme-action-text:#0b1017;--theme-focus:#9bc5ff;--theme-raised:#19222d;--theme-shadow:0 2px 5px #0006,0 18px 44px #0005;--canvas-ink:var(--ink)}
-html[data-theme=dark].intro-boot{background:#10100f}
+html[data-theme=dark].intro-boot{background:#fff}
+html[data-theme=dark].intro-boot #canvas-veil,html[data-theme=dark].canvas-preview #canvas-veil{background:#fff}
 html[data-theme=dark] body{background-color:var(--paper);background-image:none;color:var(--ink)}
 html[data-theme=dark] .spatial-stage{background-color:var(--wall-color)}
 html[data-theme=dark].dock-ready.space-fullscreen .spatial-stage{background-color:var(--wall-color)}
 html[data-theme=dark].canvas-complete .spatial-stage{background-image:radial-gradient(ellipse at 46% 23%,#111721 0%,#080a0e 65%)}
 html[data-theme=dark]:not(.canvas-preview) .spatial-stage{background-image:radial-gradient(ellipse at 46% 23%,#111721 0%,#080a0e 65%)}
 html[data-theme=dark].canvas-preview #canvas-cutout{background:var(--wall-color)}
-/* No high-luminance white flash in a previously selected dark room.
-   The initial name stays in the same place and in the same light ink. */
-html[data-theme=dark] .world-intro .temporary-wordmark{color:var(--ink)}
-html[data-theme=dark].canvas-preview .dark-intro{mix-blend-mode:normal}
-html[data-theme=dark].canvas-preview .dark-intro .temporary-wordmark{color:var(--ink)}
+/* A saved dark preference intentionally reverses the opening: white field,
+   black name; the dark wave turns the same glyphs white at its boundary. */
+html[data-theme=dark] .world-intro .temporary-wordmark{color:#f7f5f1}
+html[data-theme=dark].canvas-preview .dark-intro{mix-blend-mode:difference}
+html[data-theme=dark].canvas-preview .dark-intro .temporary-wordmark{color:#fff}
 html[data-theme=dark] .world-intro .preview-wordmark img{filter:invert(1);mix-blend-mode:normal}
 html[data-theme=dark] .site-journey-veil,html[data-theme=dark] .gallery-journey-veil{background:var(--wall-color)}
 /* Edge and contact depth, with a very low-contrast rim on dark works. */
@@ -38,7 +39,7 @@ html[data-theme=dark] #detail .detail-nav,html[data-theme=dark] #detail #close,h
 html[data-theme=dark] #detail .detail-nav button[aria-pressed=true]{background:var(--theme-selection)}
 html[data-theme=dark] #detail .detail-divider{background:var(--theme-edge)}
 html[data-theme=dark] #detail #position,html[data-theme=dark] #detail #detail-zoom-value{color:var(--ink)}
-html[data-theme=dark] .dock-ready .gallery-dock{--dock-ink:var(--ink);--dock-surface:var(--theme-chrome);--dock-edge:var(--theme-edge);--dock-selection:var(--theme-selection);--dock-halo:transparent;color:var(--ink)}
+html[data-theme=dark].dock-ready .gallery-dock{--dock-ink:var(--ink);--dock-surface:var(--theme-chrome);--dock-edge:var(--theme-edge);--dock-selection:var(--theme-selection);--dock-halo:transparent;color:var(--ink)}
 html[data-theme=dark] .gallery-dock.continuous-dock .dock-surface{box-shadow:inset 0 1px 0 #ffffff0b,var(--theme-shadow)}
 html[data-theme=dark] .gallery-dock #dock-filter :is(input,select,#category-trigger){background:var(--theme-panel);border-color:var(--theme-edge);color:var(--ink)}
 html[data-theme=dark] .gallery-dock .category-options{background:transparent;border-color:var(--theme-edge)}
@@ -85,6 +86,8 @@ html.theme-changing #detail #close,
 html.theme-changing #gallery-guide .guide-panel,
 html.theme-changing .editorial-board,
 html.theme-changing .world-intro .temporary-wordmark,
+html.theme-changing .dock-button,
+html.theme-changing #theme-settings .theme-picker,
 html.theme-changing .contact-fields :is(input,textarea),
 html.theme-changing .public-event-row{transition:background-color 1000ms var(--motion-ease),border-color 1000ms var(--motion-ease),color 850ms var(--motion-ease)}
 html.theme-changing #language.language-switch,html.theme-changing #gallery-controls{transition:background-color 1000ms var(--motion-ease),border-color 1000ms var(--motion-ease),color 850ms var(--motion-ease),opacity 740ms var(--motion-ease),translate 740ms var(--motion-ease)}
@@ -93,20 +96,27 @@ html.theme-changing .gallery-dock.continuous-dock .dock-surface{transition:width
 @media(prefers-reduced-motion:reduce){html.theme-changing :is(body,.spatial-stage,.detail-scrim,.detail-nav,#close,.guide-panel,.editorial-board,.temporary-wordmark,#language,#gallery-controls,.dock-surface,input,textarea,.public-event-row),#theme-settings .theme-picker::before{transition:none!important}}
 @media(forced-colors:active){#theme-settings .theme-picker::before{display:none}#theme-settings button[aria-pressed=true]{background:Highlight;color:HighlightText}html[data-theme=dark] #language.language-switch button{mix-blend-mode:normal;color:ButtonText}html[data-theme=dark] #language.language-switch button[aria-pressed=true]{background:Highlight;color:HighlightText}}
 
-/* The palette changes in the same document. The new root is revealed through
-   a feathered, expanding water front; old and new artwork pixels coincide. */
+/* The two directions share one dark front. Dark expands from the button;
+   light exposes the new light snapshot underneath a shrinking dark disc. */
 @property --theme-wave-r { syntax:"<length>"; inherits:false; initial-value:0px; }
-html.theme-wave::view-transition { pointer-events:none; }
+html.theme-wave::view-transition,
+html.theme-wave::view-transition-group(root),
+html.theme-wave::view-transition-image-pair(root),
+html.theme-wave::view-transition-old(root),
+html.theme-wave::view-transition-new(root){pointer-events:none;}
 html.theme-wave::view-transition-group(root) { animation:none; }
 html.theme-wave::view-transition-image-pair(root) { isolation:isolate; }
 html.theme-wave::view-transition-old(root),
-html.theme-wave::view-transition-new(root) { mix-blend-mode:normal; }
-html.theme-wave::view-transition-old(root) { animation:none; opacity:1; z-index:0; }
-html.theme-wave::view-transition-new(root) {
+html.theme-wave::view-transition-new(root) { mix-blend-mode:normal;animation:none;opacity:1; }
+html.theme-wave[data-theme-wave-direction=out]::view-transition-old(root),
+html.theme-wave[data-theme-wave-direction=in]::view-transition-new(root) { z-index:0; }
+html.theme-wave[data-theme-wave-direction=out]::view-transition-new(root),
+html.theme-wave[data-theme-wave-direction=in]::view-transition-old(root) {
  z-index:1;
- animation:besuden-theme-ripple 1480ms cubic-bezier(.22,.74,.25,1) both;
+ animation:besuden-theme-ripple 1480ms cubic-bezier(.42,0,.32,1) both;
  mask-image:radial-gradient(circle at var(--theme-wave-x,50vw) var(--theme-wave-y,50vh),#000 max(0px,calc(var(--theme-wave-r) - var(--theme-wave-feather,104px))),transparent var(--theme-wave-r));
 }
+html.theme-wave[data-theme-wave-direction=in]::view-transition-old(root){animation-direction:reverse;}
 @keyframes besuden-theme-ripple {
  0% { --theme-wave-r:0px; opacity:0; }
  7% { opacity:1; }
@@ -129,3 +139,7 @@ html.theme-changing [data-theme-wave-fallback]#language.language-switch {
 #zoom-theme-toggle[data-active-theme=dark] .theme-sun{display:block;}
 html[data-theme=dark] .gallery-controls #zoom-theme-toggle{color:var(--theme-focus);}
 @media(prefers-reduced-motion:reduce){html.theme-wave::view-transition-new(root){animation:none;mask-image:none;}html.theme-changing [data-theme-wave-fallback]{transition-delay:0ms!important;}}
+
+html[data-theme=dark].dock-ready .gallery-dock .dock-button{color:var(--dock-ink)}
+html[data-theme=dark].dock-ready .gallery-dock .dock-selector{background:var(--dock-selection)}
+html.theme-changing .gallery-dock .dock-selector{transition:transform var(--motion-selector) var(--motion-ease),background-color 1000ms var(--motion-ease);transition-delay:0ms,var(--theme-delay,0ms)}
