@@ -1,0 +1,18 @@
+/* One continuous surface: only the inner track changes its width. Quiet
+   viewing and the room theme retain control of the outer chrome. */
+.gallery-controls .zoom-pill-items{display:flex;align-items:center;gap:3px;width:max-content}
+.gallery-controls[data-zoom-state]{gap:0;box-sizing:border-box;min-height:56px}
+.gallery-controls[data-zoom-state] .zoom-pill-track{width:var(--zoom-track-width,auto);min-width:0;overflow:hidden;opacity:1;transition:width 720ms var(--motion-ease),opacity 420ms var(--motion-ease) 120ms}
+.gallery-controls[data-zoom-state] .zoom-pill-items{padding:1px 2px 1px 1px;box-sizing:border-box}
+.gallery-controls[data-zoom-state] button{min-height:48px}
+.gallery-controls #zoom-pill-open{flex:none;min-width:48px;width:48px;gap:0;padding:0;font-variant-numeric:tabular-nums;overflow:hidden;transition:width 720ms var(--motion-ease),background-color var(--motion-selector) var(--motion-ease)}
+.gallery-controls #zoom-pill-open svg{flex:none}
+.gallery-controls #zoom-pill-percent{white-space:nowrap;max-width:0;opacity:0;transition:max-width 720ms var(--motion-ease),opacity 280ms var(--motion-ease)}
+.gallery-controls[data-zoom-state=compact] .zoom-pill-track{width:0;opacity:0;transition:width 720ms var(--motion-ease),opacity 200ms var(--motion-ease)}
+.gallery-controls[data-zoom-state=compact] #zoom-pill-open{width:90px;gap:6px}
+.gallery-controls[data-zoom-state=compact] #zoom-pill-percent{max-width:56px;opacity:1}
+.gallery-controls[data-zoom-state] button:focus-visible{outline-offset:-2px}
+@media(max-width:520px) and (hover:hover){.gallery-controls[data-zoom-state]{top:max(76px,calc(env(safe-area-inset-top) + 62px))}}
+@media(max-width:400px) and (pointer:coarse){.gallery-controls[data-zoom-state]{top:max(76px,calc(env(safe-area-inset-top) + 62px))}}
+@media(max-width:390px) and (hover:hover){.gallery-controls[data-zoom-state] .zoom-pill-items{gap:0}.gallery-controls[data-zoom-state] button{min-width:34px;padding:0 4px}.gallery-controls[data-zoom-state] #zoom-pill-open{width:42px;padding:0}.gallery-controls[data-zoom-state=compact] #zoom-pill-open{width:90px}.gallery-controls[data-zoom-state] #gallery-scale-reset{min-width:42px}}
+@media(prefers-reduced-motion:reduce){.gallery-controls[data-zoom-state] :is(.zoom-pill-track,#zoom-pill-open,#zoom-pill-percent){transition:none!important}}
