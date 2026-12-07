@@ -948,7 +948,7 @@
     },
     {
       "id": "ERR-P02",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-quality",
       "kind": "product",
       "priority": "P1",
@@ -983,7 +983,7 @@
         "changedPaths": [
           "walk-v2/context-loss-v44.test.mjs"
         ],
-        "workStatus": "Validate and build passed; shared browser smoke and full-resolution artifact pending",
+        "workStatus": "SUCCESS",
         "method": "Native WEBGL_lose_context while actual WASD moves; trusted loss event/default prevented; no canvas, pointer released and frozen diagnostics; actual original archive detail; reload through fallback and repeat movement; explicit extension-unavailable skip, no GPU memory overclaim.",
         "workJob": 146319054089,
         "unitAndBrowserRegressionTests": "147/147, 0 failures, 0 skipped",
@@ -1029,7 +1029,11 @@
           "actualDetailDecoded": true
         },
         "visualPreview": "Fallback and recovered scene log JPEGs inspected: actionable reload/archive controls, real scene restored, no diagnostic strip. Archive-detail log JPEG could not be decoded; test asserts loaded actual image. Full-resolution artifact pending.",
-        "limitations": "Chromium SwiftShader only; physical GPU drivers and total GPU allocation not established. Shared browser smoke pending; not READY or integrated."
+        "limitations": "Chromium SwiftShader, not actual physical GPU/mobile device or total VRAM evidence. Exact combined candidate remains necessary.",
+        "workCi": "success",
+        "tests": "147/147 + full Chromium/WebGL; zero skipped/failures",
+        "workArtifact": 16018582408,
+        "visual": "All three full-resolution 1100x760 native context-loss PNGs inspected from exact artifact: actionable black fallback, correctly decoded original Dreidimensionen (2024) detail 1/758 with controls, recovered real gallery after movement. No stats overlay. Camera tilted up during normal captured pointer movement; not a composition acceptance capture."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "workBranch": "qa/v44-task-err-p02-quality-78e86ac4"
