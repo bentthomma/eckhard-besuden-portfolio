@@ -1182,12 +1182,16 @@
         "branch": "qa/v44-candidate-audio-p01-a99fbdee-059d1e58",
         "integratingPeer": "qa/v44-onboarding",
         "run": 47725626181,
-        "ciStatus": "in_progress",
+        "ciStatus": "success",
         "reviewedPaths": [
           "walk-v2/simulation-audio-v44.test.mjs",
           "walk-v2/simulation-audio.mjs"
         ],
-        "baseBlobMatch": true
+        "baseBlobMatch": true,
+        "batchId": "BATCH-AUDIO-P01-a99fbdee",
+        "tests": "157/157",
+        "artifact": 16019407761,
+        "independentReview": "Independent candidate review by qa/v44-coordination: exact one-commit diff contains only the two reserved audio paths; both candidate blob SHAs match accepted immutable source. All 10 audio cases, actual bundled voice decoding/activation, mute and full normal-motion philosophy arrival pass. 157/157, 0 failures/skips, no uncaught browser or shader errors. Actual Genesis seed/resolve/final JPEG previews inspected, no new visual regression attributable to audio. Full-resolution PNG artifact published; not independently opened here. Audible/physical-device evidence remains unverified."
       },
       "evidence": {
         "finding": {
@@ -3215,7 +3219,27 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": null,
+      "activeBatch": {
+        "id": "BATCH-AUDIO-P01-a99fbdee",
+        "owner": "qa/v44-coordination",
+        "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+        "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+        "branch": "qa/v44-candidate-audio-p01-a99fbdee-059d1e58",
+        "packages": [
+          "AUDIO-P01"
+        ],
+        "sources": {
+          "AUDIO-P01": "059d1e58dc5fb39ecfaf1519cd842721e0efd95d"
+        },
+        "changedPaths": [
+          "walk-v2/simulation-audio-v44.test.mjs",
+          "walk-v2/simulation-audio.mjs"
+        ],
+        "run": 47725626181,
+        "ciStatus": "success",
+        "review": "Independent candidate review by qa/v44-coordination: exact one-commit diff contains only the two reserved audio paths; both candidate blob SHAs match accepted immutable source. All 10 audio cases, actual bundled voice decoding/activation, mute and full normal-motion philosophy arrival pass. 157/157, 0 failures/skips, no uncaught browser or shader errors. Actual Genesis seed/resolve/final JPEG previews inspected, no new visual regression attributable to audio. Full-resolution PNG artifact published; not independently opened here. Audible/physical-device evidence remains unverified.",
+        "artifact": 16019407761
+      },
       "batchRules": [
         "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
         "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
