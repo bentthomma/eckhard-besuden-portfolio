@@ -1455,7 +1455,8 @@
         "RES-P02",
         "SIGN-P01",
         "SW-P02",
-        "ASSET-EV-P01"
+        "ASSET-EV-P01",
+        "NAV-ARRIVAL-P02"
       ],
       "acceptance": [
         "Each mandatory endscope criterion has explicit PASS/FAIL/NOT VERIFIED and exact SHA/run/artifact or authorized limitation decision; material outstanding defects block approval.",
@@ -1926,6 +1927,83 @@
         "scopeCheck": "GitHub compare: one commit, two reserved files only. Existing Validate and build command appended with read-only verifier; all existing browser/permissions unchanged. No extra build, runtime changes or dependency additions.",
         "limitations": "No actual dist audit PASS until exact CI completes; source manifest count only independently checked. Independent ASSET-P01 review and final QA still required."
       }
+    },
+    {
+      "id": "NAV-ARRIVAL-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/editorial-arrival-v44.test.mjs"
+      ],
+      "problem": "Three real browser acceptance failures at editorial Philosophy-wall arrival, on distinct PERF and AUDIO work commits, while the visitor still reports walking at 1.45 m/s and module not opened; same test passes other exact refs. Cause unresolved, not attributed to audio. Existing NAV-P01 covers compass destinations, not editorial menu-module arrival under slow rendering.",
+      "scope": "Isolate existing actual editorial menu -> Philosophy safe route -> inline Antideterminismus module arrival at normal and reproducibly constrained frame cadence. Test-only owned file; report a minimal separately reserved correction if actual runtime/harness defect demonstrated. No production redesign, no weakening existing 45s smoke condition.",
+      "goal": "Identify why existing mandatory editorial arrival is intermittently unverified; obtain bounded reproducible evidence of route progression, actual arrival and correct inline module under tested rendering conditions, or identify precise corrective prerequisite.",
+      "interfaces": "Use actual current gallery, gallery-pill data-mode, arrivalModule, arrived, motion and pose; preserve safeRoute, collision, 1.45 m/s pace, real-world viewpoint and inline navigation, no teleport or fake completion. Distinguish renderer frame timing from physical-device performance.",
+      "dependencies": [],
+      "acceptance": [
+        "Compare successful and failing real editorial navigation, measure monotonic wall-clock, actual rAF intervals, pose progression, remaining distance and arrival/gaze state; distinguish slow real progress from stalled route. Preserve existing original smoke assertions and timeout.",
+        "Normal route reaches actual Antideterminismus inline module and motion settles; reproduce constrained cadence on actual Chromium with finite bounded duration and record actual result. Do not claim success on skipped/faked tests.",
+        "If failure is reproducible, record exact SHA, pose, route and cadence and create separately reserved minimal correction; no collision/route regression. If confirmed environmental test issue, require documented evidence and separate shared harness reservation before any modification."
+      ],
+      "requiredTests": [
+        "Actual local built gallery Playwright/Chromium, scoped test, finite normal and controlled slow-render evidence; exact combined CI; preserve browser-smoke.mjs unchanged in this claim."
+      ],
+      "definitionOfDone": "Exact evidence explains and resolves repeated mandatory editorial arrival failure (or a separately owned correction is required and verified); no weakened test, no unverified release approval.",
+      "endScopeIds": [
+        "ES-06",
+        "ES-09",
+        "ES-17",
+        "ES-20"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": {
+        "finding": "EDITORIAL-ARRIVAL-TIMEOUT-01",
+        "failureRuns": [
+          {
+            "sha": "003bc28da6e99fea8d6440bd0d9fd63d4c8dc3da",
+            "run": 47720304157,
+            "job": 146306264015,
+            "pose": {
+              "x": 1.7616,
+              "z": 2.1063
+            },
+            "frameMeanMsDiagnostic": 109.9,
+            "renderScale": 0.68
+          },
+          {
+            "sha": "071b18b05ee3eba8c2d32a11b8b935b23123f87a",
+            "run": 47723437300,
+            "job": 146316231907,
+            "pose": {
+              "x": 2.1504,
+              "z": 1.8619
+            },
+            "frameMeanMsDiagnostic": 48.5,
+            "renderScale": 0.77
+          },
+          {
+            "sha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+            "run": 47724313126,
+            "job": 146318917118,
+            "pose": {
+              "x": 2.5966,
+              "z": 0.5332
+            },
+            "frameMeanMsDiagnostic": 80.2,
+            "renderScale": 0.66
+          }
+        ],
+        "common": "browser-smoke.mjs:103:185 timeout 45000ms; arrivalModule philosophy, arrived false, motion walking, speed=pace=1.45, gazeSettling=false. Diagnostics are last reported values, not live rAF sample. 154/154 unit/regression tests green on latest AUDIO failure, actual voice activation/mute passed. Successful exact integration candidate a99fbdee run 47724221339 and ERR-P02 source run 47724332660 pass same editorial arrival assertion.",
+        "sourceObservation": "walk.mjs frame(now) clamps motion delta to .10s and slows simulated travel at large frame gaps; runtime hypothesis only. Do not change cap without measured route/safety proof.",
+        "coordination": "Separate from NAV-P01 compass, PERF-P01 timing instrumentation, and SW-P02 reserved shared runtime. Test-only new path; future runtime or shared harness edits require fresh CAS reservation."
+      }
     }
   ],
   "endScope": {
@@ -2088,12 +2166,13 @@
           "artifact": 16016804068,
           "checks": "Existing unit and actual browser manual motion, compass selection, pointer-lock fallback, touch and collision pass. Independent QA notes not all six destinations physically exercised."
         },
-        "remaining": "Bounded actual route coverage for non-search destinations; existing SW-P01 covers selected Search Wall.",
+        "remaining": "Bounded actual route coverage for non-search destinations; existing SW-P01 covers selected Search Wall. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
         "packageIds": [
           "NAV-P01",
           "SW-P01",
           "QA-FINAL-P01",
-          "INPUT-P02"
+          "INPUT-P02",
+          "NAV-ARRIVAL-P02"
         ]
       },
       {
@@ -2165,13 +2244,14 @@
             "checks": "139/139, full Chromium; 56 chapter checks, legibility and required viewport no clipping. Independently reviewed and integrated."
           }
         },
-        "remaining": "A11Y-P01 and ART-P01 shared navigation/detail review; physical-device limitation and final independent QA. UX-P05 integrated.",
+        "remaining": "A11Y-P01 and ART-P01 shared navigation/detail review; physical-device limitation and final independent QA. UX-P05 integrated. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
         "packageIds": [
           "UX-P05",
           "A11Y-P01",
           "ART-P01",
           "QA-FINAL-P01",
-          "NAV-LAYOUT-P02"
+          "NAV-LAYOUT-P02",
+          "NAV-ARRIVAL-P02"
         ]
       },
       {
@@ -2364,7 +2444,7 @@
           "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
           "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
         },
-        "remaining": "PERF-P01 and AR resource tests; physical device limitations in COMPAT-P01.",
+        "remaining": "PERF-P01 and AR resource tests; physical device limitations in COMPAT-P01. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
         "packageIds": [
           "PERF-P01",
           "AR-P04",
@@ -2372,7 +2452,8 @@
           "COMPAT-P01",
           "QA-FINAL-P01",
           "STREAM-P02",
-          "RES-P02"
+          "RES-P02",
+          "NAV-ARRIVAL-P02"
         ]
       },
       {
@@ -2445,12 +2526,13 @@
           "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
           "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
         },
-        "remaining": "EV-P01 after PERF-P01, integrate eligible packages and final independent QA.",
+        "remaining": "EV-P01 after PERF-P01, integrate eligible packages and final independent QA. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
         "packageIds": [
           "EV-P01",
           "PERF-P01",
           "QA-FINAL-P01",
-          "ASSET-EV-P01"
+          "ASSET-EV-P01",
+          "NAV-ARRIVAL-P02"
         ]
       },
       {
