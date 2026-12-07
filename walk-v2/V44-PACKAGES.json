@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
-    "run": 47721594429,
+    "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
+    "run": 47722194390,
     "tests": "139/139",
-    "artifact": 16017657346
+    "artifact": 16017973071
   },
   "release": {
     "status": "BLOCKED",
@@ -389,7 +389,7 @@
     },
     {
       "id": "UX-P05",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-onboarding",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -415,7 +415,7 @@
         "branch": "qa/v44-candidate-ux-p05-d86e2aea-2ace4694",
         "sourceSha": "2ace46941d5dcbcb373984e7ff0a2cd1201dfdf8",
         "run": 47722194390,
-        "ciStatus": "in_progress",
+        "ciStatus": "success",
         "reviewedPaths": [
           "walk-v2/guide-v44.css",
           "walk-v2/guide-v44.test.mjs"
@@ -450,7 +450,18 @@
           "requiredViewportsChapterScroll": 0,
           "minTextContrast": "assert >=4.5:1"
         },
-        "limitations": "568x320 desktop internal chapter scroll 35px (outside four required non-scroll viewports); touch 568x320 2px. Entry and close controls reachable; no physical-device claim."
+        "limitations": "568x320 desktop internal chapter scroll 35px (outside four required non-scroll viewports); touch 568x320 2px. Entry and close controls reachable; no physical-device claim.",
+        "integratedBy": "qa/v44-compass",
+        "combinedRun": 47722194390,
+        "combinedJob": 146312168635,
+        "combinedTests": "139/139 + full Chromium/WebGL",
+        "combinedArtifact": 16017973071,
+        "combinedCi": "success",
+        "verifiedPaths": [
+          "walk-v2/guide-v44.css",
+          "walk-v2/guide-v44.test.mjs"
+        ],
+        "independentReview": "Exact candidate guide desktop, mobile and 568x320 landscape captures inspected. Readability and visible exit controls preserved; documented internal scroll at tiny landscape, no claim of physical devices. Original base and candidate/work blobs match."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "workBranch": "qa/v44-task-ux-p05-onboarding",
@@ -468,7 +479,8 @@
         "Actual before/after desktop/portrait/short-landscape captures at 320x568,390x844,1100x760,844x390.",
         "No clipped controls/overflow; keyboard and reduced motion tests. If no change necessary, focused test/evidence commit."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "integratedSha": "513d7e30b05b514a3df10a178252f83ed7466333"
     },
     {
       "id": "QA-P06",
