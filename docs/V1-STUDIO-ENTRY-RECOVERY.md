@@ -30,3 +30,5 @@ The old "switch to Studio" concept is superseded. Preserve one gallery shell, on
 - [ ] Unified motion/design acceptance on desktop and mobile; no re-reveal, navigation jump or loss of focus/state.
 - [ ] Server-authorized production persistence, full credentialed E2E and production rollout after integrated functionality is complete.
 Acceptance for this slice: preview-only enablement, local metadata edits retain source assets, geometry, ordering and drafts, menu no longer routes to Studio, logout removes editor controls; public build retains existing protected route until migration is complete.
+
+Login handoff: successful preview authentication closes the login sheet before loading the owner management panel; the separate Zugänge action is the only integrated owner-management entry. Empty German titles can be edited using their existing English title or filename as a form fallback.

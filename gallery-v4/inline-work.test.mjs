@@ -19,3 +19,9 @@ test('preview editing stays in the gallery and access modal, with production gua
  assert.match(nav,/setEditing\(true\);closeAccess\(\)/);assert.match(nav,/preview&&verified\(session\)/);assert.match(ui,/if\(studio\)studio.remove\(\)/);
  assert.match(html,/id="inline-edit-form" hidden/);assert.match(editor,/dataset.accessPreview==='true'/);assert.doesNotMatch(editor,/fetch\(|\/api\//);
 });
+
+test('integrated login can finish without rendering the owner management panel first',()=>{
+ const ui=readFileSync('studio/access-ui.mjs','utf8'),nav=readFileSync('gallery-v4/components/studio-entry.mjs','utf8');
+ assert.match(ui,/if\(!await onSessionChange\?\.\('login'\)\)await loadOwner\(\)/);
+ assert.match(nav,/setEditing\(true\);closeAccess\(\);return true/);
+});

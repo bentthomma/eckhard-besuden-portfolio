@@ -43,7 +43,7 @@ async function openOwner(){
   modal.showModal();document.dispatchEvent(new Event('besuden:access-opening'));
   const [{mountAccess},transport]=await Promise.all([import('/studio/access-ui.mjs'),preview?getDemo():null]);
   if(!modal.open||closing||!shell.isConnected)return;
-  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,invitationHref:key=>location.origin+'/preview/access/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:async reason=>{const ok=await afterChange();if(preview&&ok&&reason==='login'&&verified(session)){setEditing(true);closeAccess()}else if(preview&&reason==='logout'){setEditing(false);closeAccess()}}});
+  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,invitationHref:key=>location.origin+'/preview/access/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:async reason=>{const ok=await afterChange();if(preview&&ok&&reason==='login'&&verified(session)){setEditing(true);closeAccess();return true}else if(preview&&reason==='logout'){setEditing(false);closeAccess()}return false}});
  }catch{if(modal.open)modal.close();location.assign(preview?'/preview/access/':'/zugang/')}
  finally{opening=false}
 }

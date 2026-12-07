@@ -1,4 +1,4 @@
-import {inlineMetadata} from '/studio/inline-work-core.mjs';
+import {inlineMetadata,inlineFields} from '/studio/inline-work-core.mjs';
 import {baseData,readState,mutate} from '/studio/data.mjs';
 import {change,idOf,entry} from '/studio/catalog-core.mjs';
 export function mountInlineEditor({root,getLanguage,onSaved}){
@@ -13,7 +13,7 @@ export function mountInlineEditor({root,getLanguage,onSaved}){
   if(!allowed()||!work||busy)return;const token=++version,current=work;open.disabled=true;error.textContent='';status.textContent='';
   try{const [state,base]=await Promise.all([readState(),baseData()]);if(token!==version||!allowed()||current!==work)return;
    const record=entry(state,base.works,idOf(current));if(!record?.published)throw Error('Werk nicht verfügbar.');
-   editingWork={work:current,updated:record.updated};for(const [k,v] of Object.entries(inlineMetadata(record.published))){form.elements.namedItem(k).value=v??''}
+   editingWork={work:current,updated:record.updated};for(const k of inlineFields){const v=k==='title_de'?(record.published.title_de||record.published.title_en||record.published.file||''):record.published[k];form.elements.namedItem(k).value=v??''}
    form.hidden=false;open.hidden=true;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)form.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
    form.elements.namedItem('title_de').focus({preventScroll:true})
   }catch(e){if(token===version)status.textContent=e.message}finally{open.disabled=false}
