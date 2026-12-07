@@ -427,7 +427,7 @@
     },
     {
       "id": "SW-P01",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-quality",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -450,13 +450,15 @@
       "evidence": {
         "workRun": 47720567464,
         "workJob": 146307123618,
-        "workStatus": "in_progress",
-        "validateAndBuild": "success",
-        "browser": "in_progress",
+        "workStatus": "completed",
+        "ciConclusion": "success",
+        "tests": "140/140",
+        "artifact": 16017891401,
         "changedPaths": [
           "walk-v2/search-wall-v44.test.mjs"
         ],
-        "limitations": "Exact work CI still running; full smoke/log/PNG assessment not yet available. Integration is not authorized until READY and exact candidate succeeds."
+        "observations": "Four real browser images inspected. Wide desktop and tall mobile entire artwork visible; repeated compass goal identical, distance 0; isolated contexts, replacement 25 base textures and bounded art budget. Mobile tall-work compass caption/arrows touch upper painted edge: verify existing CO-P05 combined scope. Reduced-motion arrival is not continuous collision verification.",
+        "releaseStabilization": "Existing bounded regression package complete; no optional expansion."
       }
     }
   ]
