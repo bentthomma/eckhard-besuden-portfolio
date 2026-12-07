@@ -51,12 +51,12 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "efd184161389757bc3970e1bba212fea9654d0a3",
-        "deployment": "dpl_B1R2CVvVceL9SYUdVoJSmoAzMYx6",
+        "sha": "0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0",
+        "deployment": "dpl_HsQUbFApEgcwg7ek6qv66KXD7hL2",
         "target": "production",
         "state": "READY",
         "kind": "USER_AUTHORIZED_INTERIM",
-        "sourceSha": "586a431bf5ba33fd703a639be7adf775fef8a8ef"
+        "sourceSha": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5"
       },
       "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
@@ -2612,7 +2612,8 @@
         "walk-v2/mobile-controls-v44.mjs",
         "walk-v2/mobile-controls-v44.test.mjs",
         "walk-v2/manual-motion.mjs",
-        "walk-v2/guide-v44.test.mjs"
+        "walk-v2/guide-v44.test.mjs",
+        "walk-v2/simulation-compass.mjs"
       ],
       "scope": "Reconcile the user-authorized cumulative detached UX/live checkpoint with shared integration; preserve all existing peer deltas and active reservations. Do not recreate superseded UI or audio. No architecture/material/light/water changes in this UX package.",
       "problem": "Live intermediate checkpoints contain voice removal, existing peer improvements, artwork focus, calm mouse, minimal header/start, fullscreen welcome, frosted archive and coherent reveal not yet in shared integration.",
@@ -2640,12 +2641,19 @@
         "Mobile landscape entry requests actual fullscreen and orientation lock; portrait gate requests physical rotation; honest explicit browser fallback when native APIs fail.",
         "Verify mobile landscape and dual-thumb controls on actual iOS Safari and Android Chrome; emulated dual-touch and cancellation regression required.",
         "Respect safe areas, explicit fullscreen permission and release; preserve menu/archive accessibility and keyboard behavior.",
-        "Measure mobile dual-input frame pacing and GPU load; do not assert hardware performance from Node tests."
+        "Measure mobile dual-input frame pacing and GPU load; do not assert hardware performance from Node tests.",
+        "No mobile entry or rotation gate. Automatic logical landscape, inverse-mapped touch coordinates, independent thumbs, safe cancel/release during rotation. Preserve collision and desktop control.",
+        "Compact compass rail and selected readout; preserve actual spatial routing and accessible hit targets. Verify visual layout in native and rotated landscape.",
+        "Latest user direction supersedes mobile fullscreen/rotation popup: start directly after Genesis, attempt native fullscreen only on genuine activation, use rotated landscape when native orientation is unavailable. Single larger 106x50 Esc bottom lip; click/tap and keyboard menu function required.",
+        "Smooth orientation transition, no mobile question or popup, no fake native fullscreen.",
+        "Verify actual iOS and Android landscape, rotated touch mapping, modal layout, menu reachability and native denial without blocking entry.",
+        "Preserve real fullscreen status, actual Esc focus and activation, touch target and dialog semantics."
       ],
       "requiredTests": [
         "Full exact combined Node/build/Chromium/WebGL acceptance, repeat full reloads in same session, welcome dismissal, fullscreen fallback, modal/pill transitions, artwork browsing and actual viewport captures.",
         "Fullscreen real-browser verification, repeated Esc focus/menus, frame-time telemetry during controlled rotations on affected hardware.",
-        "Mobile landscape entry, fullscreen/orientation denial fallback, simultaneous two-thumb movement/look and rotation/cancel tests on actual browser/device."
+        "Mobile landscape entry, fullscreen/orientation denial fallback, simultaneous two-thumb movement/look and rotation/cancel tests on actual browser/device.",
+        "Actual Chromium visual and interaction acceptance for no-popup rotated landscape, rotated artwork hit testing, archive, simultaneous thumb controls, compass and Esc lip."
       ],
       "definitionOfDone": "Exact combined green CI and independent visual review; integrate via existing non-forced CAS, no auto-deployment. Final release remains separate.",
       "endScopeIds": [
@@ -2663,17 +2671,17 @@
         "ES-17"
       ],
       "dependencies": [],
-      "workHead": "586a431bf5ba33fd703a639be7adf775fef8a8ef",
-      "observedWorkerHead": "586a431bf5ba33fd703a639be7adf775fef8a8ef",
+      "workHead": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
+      "observedWorkerHead": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
       "candidate": null,
       "evidence": {
-        "liveSha": "efd184161389757bc3970e1bba212fea9654d0a3",
-        "deployment": "dpl_B1R2CVvVceL9SYUdVoJSmoAzMYx6",
+        "liveSha": "0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0",
+        "deployment": "dpl_HsQUbFApEgcwg7ek6qv66KXD7hL2",
         "domain": "eckhard-besuden-v3.vercel.app",
         "state": "READY",
-        "focusedTests": "29 passed, 1 Chromium test skipped; 758/758 archive build",
+        "focusedTests": "31 passed, 1 Chromium test skipped; 758/758 archive build",
         "archive": "758/758",
-        "limitations": "Targeted Node tests and static build; actual mobile fullscreen/orientation permissions, concurrent touch rendering and physical device QA unverified.",
+        "limitations": "Targeted Node and static build only; actual mobile/browser visual, fullscreen permission, rotated pointer and modal QA remain outstanding.",
         "priorSources": [
           "cee26579751c3bb199ba3feed0f8f2fcbbbecb97",
           "b8a0b416101cac8b9bb491a681890034d5e2b2b0",
@@ -2685,7 +2693,9 @@
           "5f06535ef330b93f3ba20e884222de17608c53e8",
           "2e63b7c452cd90a1536624f67581050edf4a5e03",
           "0c371513dc8356f200b7849ec5dc34a33f588f46",
-          "e23c4a1d8def549e6dd865028eda61ad0e88316c"
+          "e23c4a1d8def549e6dd865028eda61ad0e88316c",
+          "586a431bf5ba33fd703a639be7adf775fef8a8ef",
+          "eadb05fd8781f11067a0cd3b2fe24463f34eb79b"
         ]
       }
     }
@@ -2845,7 +2855,8 @@
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used.",
           "Calmer mouse look, bounded input gain, reachable dock-independent stop while auto-walking, Escape to stop, no accidental movement on popup or menu.",
           "Escape stops active movement/look before menu; one unobtrusive Escape trigger; calmer adaptive rendering without changing collision safety.",
-          "Mobile: independent left analog joystick and right-thumb relative look, simultaneous movement, swept collision, pointer capture/release/cancel, safe stop on rotation and modal interruptions; desktop unchanged."
+          "Mobile: independent left analog joystick and right-thumb relative look, simultaneous movement, swept collision, pointer capture/release/cancel, safe stop on rotation and modal interruptions; desktop unchanged.",
+          "No mobile entry or rotation gate. Automatic logical landscape, inverse-mapped touch coordinates, independent thumbs, safe cancel/release during rotation. Preserve collision and desktop control."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2867,7 +2878,7 @@
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P06"
+        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
       },
       {
         "id": "ES-07",
@@ -2877,7 +2888,8 @@
         "acceptance": [
           "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
           "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected.",
-          "Keep compass usable; remove competing header logo; defer final compass design until the actual gallery environment is complete."
+          "Keep compass usable; remove competing header logo; defer final compass design until the actual gallery environment is complete.",
+          "Compact compass rail and selected readout; preserve actual spatial routing and accessible hit targets. Verify visual layout in native and rotated landscape."
         ],
         "evidence": {
           "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
@@ -2899,7 +2911,7 @@
           "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
           "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
       },
       {
         "id": "ES-08",
@@ -2938,7 +2950,8 @@
           "Welcome and fullscreen recommendation after EVERY successful full reload, independent of session/local storage. Optional fullscreen or normal entry, detailed help reachable; no accidental dismissal. Group menu items and show archive as a milky animated popup.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll.",
           "Single Esc menu replaces three-tab pill; archive/search/help/fullscreen accessible inside. Minimal welcome each full reload, no persistent control hints. Actual fullscreen result and honest browser fallback.",
-          "Mobile landscape entry requests actual fullscreen and orientation lock; portrait gate requests physical rotation; honest explicit browser fallback when native APIs fail."
+          "Mobile landscape entry requests actual fullscreen and orientation lock; portrait gate requests physical rotation; honest explicit browser fallback when native APIs fail.",
+          "Latest user direction supersedes mobile fullscreen/rotation popup: start directly after Genesis, attempt native fullscreen only on genuine activation, use rotated landscape when native orientation is unavailable. Single larger 106x50 Esc bottom lip; click/tap and keyboard menu function required."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -2966,7 +2979,7 @@
           "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P06"
+        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
       },
       {
         "id": "ES-10",
@@ -2977,7 +2990,8 @@
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay.",
           "One coherent simulation reveal timeline: black origin, softly reconstruct actual framebuffer, reveal compass after reconstruction, dock after welcome choice. Dock fades/translates down behind all popups and returns smoothly. Respect reduced motion.",
-          "Smooth open/close of single Esc menu and popups; no interactive hidden elements."
+          "Smooth open/close of single Esc menu and popups; no interactive hidden elements.",
+          "Smooth orientation transition, no mobile question or popup, no fake native fullscreen."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2998,7 +3012,7 @@
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
         ],
-        "latestUserDirection": "07.12.2026 UX-CHROME-P05"
+        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
       },
       {
         "id": "ES-11",
@@ -3126,7 +3140,8 @@
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence.",
           "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix.",
           "Verify fullscreen API and fallback on desktop/mobile; actual device rendering and frame pacing.",
-          "Verify mobile landscape and dual-thumb controls on actual iOS Safari and Android Chrome; emulated dual-touch and cancellation regression required."
+          "Verify mobile landscape and dual-thumb controls on actual iOS Safari and Android Chrome; emulated dual-touch and cancellation regression required.",
+          "Verify actual iOS and Android landscape, rotated touch mapping, modal layout, menu reachability and native denial without blocking entry."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3147,7 +3162,7 @@
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P06"
+        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
       },
       {
         "id": "ES-16",
@@ -3159,7 +3174,8 @@
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim.",
           "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation.",
           "One accessible Esc entry with focus restored; modal-specific Escape takes priority.",
-          "Respect safe areas, explicit fullscreen permission and release; preserve menu/archive accessibility and keyboard behavior."
+          "Respect safe areas, explicit fullscreen permission and release; preserve menu/archive accessibility and keyboard behavior.",
+          "Preserve real fullscreen status, actual Esc focus and activation, touch target and dialog semantics."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3182,7 +3198,7 @@
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P06"
+        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
       },
       {
         "id": "ES-17",
@@ -3569,9 +3585,9 @@
       },
       "priorityHandoff": {
         "id": "UX-CHROME-P04",
-        "sourceSha": "586a431bf5ba33fd703a639be7adf775fef8a8ef",
-        "liveSha": "efd184161389757bc3970e1bba212fea9654d0a3",
-        "rule": "Consolidate cumulative live UX/mobile changes and peer checkpoints before new optional work. Physical-device fullscreen, dual touch and frame pacing remain open."
+        "sourceSha": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
+        "liveSha": "0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0",
+        "rule": "Consolidate cumulative live UX/mobile/compass changes and peer checkpoints. Latest no-popup mobile direction supersedes prior rotation gate. Physical device and full browser verification outstanding."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",

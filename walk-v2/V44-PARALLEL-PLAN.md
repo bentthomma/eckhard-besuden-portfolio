@@ -107,3 +107,10 @@ User decision: mobile devices enter through a direct fullscreen request; request
 
 
 Verified interim `efd184161389757bc3970e1bba212fea9654d0a3` source `586a431bf5ba33fd703a639be7adf775fef8a8ef`: 29 targeted tests passed, 1 Chromium test skipped; actual mobile hardware acceptance outstanding.
+
+### UX-MOBILE-P07 / CO-P06 — direct landscape and restrained spatial navigation (07.12.2026)
+
+Latest user direction supersedes mobile welcome/rotation gate from UX-MOBILE-P06: no mobile entry/rotation/fullscreen question or popup. Start directly after Genesis in a logical landscape viewport. Try native orientation lock without blocking; if device remains portrait, rotate the rendered landscape layout, including touch coordinate mapping and native modal geometry. Try actual fullscreen only with real browser user activation, never fabricate native fullscreen or repeatedly prompt. Preserve physical orientation change, two independent thumb controls, correct artwork hit testing, collision and release. Desktop welcome unchanged. Refine existing compass into a lighter central readout and quieter rail, retain truthful spatial routing, accessible hit areas, no competing brand. Replace tiny Esc with one larger bottom lip/pill and keep click/tap/Escape actions functional. Actual mobile/browser visual and gesture verification required, no unsupported claims. Keep graphics unchanged.
+
+
+Verified interim `0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0` source `4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5`: 31 targeted tests passed, 1 Chromium test skipped; 758/758 archive build. Full browser/device acceptance pending.
