@@ -5,3 +5,23 @@
 .gallery-journey-veil{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
 .spatial-stage.navigating .gallery-journey-veil{will-change:opacity}
 @media(prefers-reduced-motion:reduce){.gallery-journey-veil{display:none}}
+
+/* Four overlapping, differently paced soft fields on ONE paper surface.
+   The gallery itself stays geometrically still; neither the original images
+   nor the resting viewport acquire a mask. */
+@property --paper-front-progress {syntax:"<number>";inherits:false;initial-value:0;}
+.paper-front-ready{
+ --paper-front-progress:0;
+ --paper-a:max(0%,calc(var(--paper-front-progress)*128%));
+ --paper-b:max(0%,calc(var(--paper-front-progress)*139% - 12%));
+ --paper-c:max(0%,calc(var(--paper-front-progress)*153% - 25%));
+ --paper-d:max(0%,calc(var(--paper-front-progress)*161% - 33%));
+ mask-image:
+  radial-gradient(ellipse 82% 96% at 18% 24%,#000 max(0%,calc(var(--paper-a) - 14%)),transparent var(--paper-a)),
+  radial-gradient(ellipse 91% 81% at 78% 30%,#000 max(0%,calc(var(--paper-b) - 13%)),transparent var(--paper-b)),
+  radial-gradient(ellipse 85% 95% at 34% 82%,#000 max(0%,calc(var(--paper-c) - 16%)),transparent var(--paper-c)),
+  radial-gradient(ellipse 80% 87% at 87% 76%,#000 max(0%,calc(var(--paper-d) - 15%)),transparent var(--paper-d));
+ mask-composite:add;
+ mask-repeat:no-repeat;
+}
+.paper-front-ready[data-active=true]{will-change:mask-image;}
