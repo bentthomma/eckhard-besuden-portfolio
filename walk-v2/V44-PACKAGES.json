@@ -146,7 +146,9 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "workBranch": "qa/v44-task-co-p05-compass01"
     },
     {
       "id": "UX-P05",
