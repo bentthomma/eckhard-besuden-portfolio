@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
-    "run": 47723246518,
-    "tests": "146/146",
-    "artifact": 16018263941
+    "sha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+    "run": 47724221339,
+    "tests": "147/147",
+    "artifact": 16018602544
   },
   "release": {
     "status": "BLOCKED",
@@ -858,7 +858,7 @@
     },
     {
       "id": "ERR-P01",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-compass",
       "kind": "product",
       "priority": "P1",
@@ -895,10 +895,11 @@
         "branch": "qa/v44-candidate-err-p01-78e86ac4-fd9e46df",
         "batchId": "BATCH-ERR-P01-78e86ac4",
         "integratingPeer": "qa/v44-compass",
-        "run": 47724221339
+        "run": 47724221339,
+        "ciStatus": "success"
       },
       "evidence": {
-        "phase": "accepted work",
+        "phase": "integrated exact candidate",
         "run": 47722840758,
         "sourceSha": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
         "changedPaths": [
@@ -933,10 +934,17 @@
           }
         },
         "visual": "Actual room and no-WebGL fallback, archive failure, reopened real archive, recovered atlas scene inspected. No broken canvas, usable reload/archive controls, real detail decode and filter, no page errors. Persistent no-WebGL is a controlled fault, not proof of hardware.",
-        "limitations": "Transient 503 and WebGL getContext rejection; physical device failure and in-session context loss not tested (ERR-P02)."
+        "limitations": "Transient 503 and WebGL getContext rejection; physical device failure and in-session context loss not tested (ERR-P02).",
+        "combinedRun": 47724221339,
+        "combinedJob": 146318629641,
+        "combinedTests": "147/147",
+        "combinedArtifact": 16018602544,
+        "combinedCi": "success",
+        "combinedReview": "Exact candidate single added test, work and candidate blob 4aea58e8dac64cfa693090e93255aaafbf5360ac equal. Actual CI recovered room/atlas, real archive filter and original detail, persistent no-WebGL fallback, all nine evidence captures published. Logged fallback, archive failure/reopen and recovered scene previews visually reviewed; no new issue. Actual integration ref confirmed already at exact candidate; no redundant ref write."
       },
       "baseSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
-      "workBranch": "qa/v44-task-err-p01-compass-d86e2aea"
+      "workBranch": "qa/v44-task-err-p01-compass-d86e2aea",
+      "integratedSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72"
     },
     {
       "id": "ERR-P02",
@@ -2653,7 +2661,18 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": {
+      "activeBatch": null,
+      "batchRules": [
+        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
+        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
+        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
+        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
+        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
+        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
+      ],
+      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
+      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
+      "lastBatch": {
         "id": "BATCH-ERR-P01-78e86ac4",
         "owner": "qa/v44-compass",
         "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
@@ -2669,56 +2688,9 @@
           "walk-v2/startup-recovery-v44.test.mjs"
         ],
         "run": 47724221339,
-        "ciStatus": "IN_PROGRESS",
-        "review": "Exact source single added test; absent at current base. Work CI 140/140 full browser; real startup and archive recovery evidence inspected. No runtime change."
-      },
-      "batchRules": [
-        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
-        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
-        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
-        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
-        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
-        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
-      ],
-      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
-      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
-      "lastBatch": {
-        "id": "BATCH-CA-GEN-SW-LI-513d7e30",
-        "owner": "qa/v44-camera",
-        "baseSha": "513d7e30b05b514a3df10a178252f83ed7466333",
-        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
-        "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
-        "packages": [
-          "CA-P06",
-          "GEN-P01",
-          "SW-P01",
-          "LI-P06"
-        ],
-        "sources": {
-          "CA-P06": "2de628406f1fe70e526f6652e24999664e1b6628",
-          "GEN-P01": "9ba4718860e616c0826384f56a22e548a34a3372",
-          "SW-P01": "17915467c5fafda9cbc8da5f73d8f018105716d5",
-          "LI-P06": "e4662a5f098f237016546301667cc9754eac1435"
-        },
-        "changedPaths": [
-          "walk-v2/camera-v44-notes.md",
-          "walk-v2/view-v44.mjs",
-          "walk-v2/view-v44.test.mjs",
-          "walk-v2/genesis-visibility.test.mjs",
-          "walk-v2/search-wall-v44.test.mjs",
-          "walk-v2/lighting-v44.test.mjs",
-          "walk-v2/museum-materials.mjs"
-        ],
-        "run": 47723246518,
         "ciStatus": "success",
-        "supersedes": {
-          "id": "BATCH-CA-GEN-SW-d86e2aea",
-          "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
-          "run": 47722740255,
-          "reason": "UX-P05 integrated; old base stale."
-        },
-        "review": "Exact source delta and current-base blob checks for all seven files. Previous CA/GEN/SW evidence preserved. LI-P06 combined 140/140 full browser run 47722392762, artifact 16017978527; independently inspected actual mobile and desktop capture, confirmed MSAA marker 46→0 and unchanged draw calls. Ceiling-only depth bias. Preserve CO/UX. No overlapping reservations.",
-        "integratedSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
+        "review": "Exact source single added test; absent at current base. Work CI 140/140 full browser; real startup and archive recovery evidence inspected. No runtime change.",
+        "integratedSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72"
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
