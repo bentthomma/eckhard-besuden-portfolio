@@ -74,12 +74,12 @@ function syncViewing(){
 }
 function syncZoomPill(){
  const root=document.documentElement,ready=!root.classList.contains('canvas-preview')||root.classList.contains('canvas-complete');
- const active=Boolean(ready&&all.length&&!dock.hidden&&page==='works'&&mode==='space'&&!dialog.open&&!guideDialog.open);
- const wasHidden=galleryControls.hidden;galleryControls.hidden=!active;
- zoomPill.setContext({active,visible:!document.hidden&&!viewing.isHidden(),editorial:currentDestination!=='works',blocked:Boolean(dockPanel||viewPointers.size||pageJourney.pending()||galleryControls.contains(document.activeElement))});
- if(active&&wasHidden&&!('ResizeObserver' in window))measureZoomTrack();
+ const cameraContext=Boolean(all.length&&!dock.hidden&&page==='works'&&mode==='space'&&!dialog.open&&!guideDialog.open),active=ready&&cameraContext;
+ const wasHidden=galleryControls.hidden;galleryControls.hidden=!cameraContext;
+ zoomPill.setContext({active,visible:!document.hidden&&!viewing.isHidden(),editorial:page==='works'&&currentDestination!=='works',blocked:Boolean(dockPanel||viewPointers.size||pageJourney.pending()||galleryControls.contains(document.activeElement))});
+ if(cameraContext&&wasHidden&&!('ResizeObserver' in window))measureZoomTrack();
 }
-function suspendViewing(){quietTap.cancel();viewPointers.clear();viewing.setContext({eligible:false,blocked:false});zoomPill.setContext({active:false,visible:false});galleryControls.hidden=true;}
+function suspendViewing(){quietTap.cancel();viewPointers.clear();viewing.setContext({eligible:false,blocked:false});zoomPill.setContext({active:false,visible:false,editorial:page==='works'&&currentDestination!=='works'});galleryControls.hidden=true;}
 document.addEventListener('pointerdown',e=>{if(inChrome(e.target)){viewing.controlIntent();viewPointers.add(e.pointerId);syncViewing();}else if(spatial.stage.contains(e.target)){viewPointers.add(e.pointerId);syncViewing();}},{capture:true,passive:true});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{if(viewPointers.delete(e.pointerId))queueMicrotask(syncViewing);},{capture:true,passive:true});
 // Pointer releases can be lost across tab switches. Clear stale gesture
