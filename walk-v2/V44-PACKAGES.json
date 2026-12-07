@@ -283,6 +283,30 @@
       "workHead": null,
       "candidate": null,
       "evidence": null
+    },
+    {
+      "id": "SW-P01",
+      "status": "CLAIMED",
+      "owner": "qa/v44-quality",
+      "kind": "product",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "workBranch": "qa/v44-task-sw-p01-quality-f35224f4",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/search-wall-v44.test.mjs"
+      ],
+      "scope": "Add bounded real-browser regression for private Search Wall with differently shaped original archive works, replacement, repeat compass approach and separate browser sessions; close documented QA-P05/P06 coverage gap, test only.",
+      "interfaces": "Use actual built gallery, existing UI, stage/compass diagnostics, unchanged runtime, source art, existing tests and dependencies. Reduced-motion arrivals explicitly do not measure continuous walk collision.",
+      "acceptance": [
+        "Select two different archive works of wide/tall source aspect via real search; confirm selected path, arrival matches cached dynamic goal, compass distance <0.45 m, no popup, no extra base art after replacement and artwork budget remains bounded.",
+        "Move to entrance and reapproach selected work via actual compass; verify same target. Fresh isolated browser context has no selected private work; independently select different work and verify first context unchanged.",
+        "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
     }
   ]
 }
