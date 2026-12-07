@@ -1958,19 +1958,21 @@
       {
         "id": "ES-19",
         "area": "Security and privacy",
-        "status": "UNVERIFIED",
+        "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
           "Review actual production build output and runtime trust boundaries: no credentials or private configuration included; user/search/metadata text not interpreted as executable markup; no unexpected third-party network or persistent cross-session search state; safe external links.",
           "Review pinned dependencies/workflow actions, applicable advisories and production headers; no unresolved material exploitable findings; noindex is not authentication; document static public gallery threat model and actual limitations."
         ],
         "evidence": {
-          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-          "run": 47719905641,
-          "artifact": 16016804068,
-          "checks": "Source inspection finds local asset fetches, textContent in detail and pinned direct dependencies/actions; no lockfile in baseline tree, Vercel nosniff/referrer/noindex. No complete security/advisory review or proof of vulnerability."
+          "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "run": 47721594429,
+          "artifact": 16017657346,
+          "checks": "Independent exact source review, tree/metadata inventory, text sinks, local-resource/privacy boundaries, workflow pins and configured headers. SW-P01 isolated browser-session evidence green. No demonstrated public-runtime exploit; Sharp 0.34.5 matches high-severity advisories with build-only trusted-input boundary. No lockfile or actual resolved transitive graph. UX-P05 integrated delta only guide CSS/test; no new data/endpoint exposure.",
+          "reportSha": "fdc5f0a47fc05e72631aecc77976355c2ae6a08b",
+          "reportPath": "walk-v2/qa-v44/SEC-P01.md"
         },
-        "remaining": "SEC-P01 scoped review; create a minimal fix only for demonstrated relevant issues; SW-P01 isolation.",
+        "remaining": "Reconcile final exact combined SHA, actual dist/public network/headers and ASSET-P01 inventory; explicitly disposition known build-only Sharp advisories and unavailable resolved dependency evidence; no security claim beyond evidence.",
         "packageIds": [
           "SEC-P01",
           "SW-P01",
