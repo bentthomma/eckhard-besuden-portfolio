@@ -46,7 +46,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Validate and build
-        run: node --test walk-v2/*.test.mjs && node walk-v2/build.mjs
+        run: node --test walk-v2/*.test.mjs && node walk-v2/build.mjs && node walk-v2/artwork-integrity-v44.mjs
       - name: Browser smoke tests
         run: node walk-v2/browser-smoke.mjs
       - name: Publish full-resolution visual evidence
