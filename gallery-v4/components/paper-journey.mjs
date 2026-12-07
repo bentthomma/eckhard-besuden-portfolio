@@ -25,7 +25,8 @@ export function createPaperJourney(veil,reduced,{onActive=()=>{}}={}){
   if(animation===a)animation=null;return token===generation;
  }
  function cancel({settle=false}={}){
-  if(!active&&!running)return;
+  if(!active&&!running&&!animation)return;
+  if(settle&&!active&&!running&&animation)return;
   const from=read(),token=++generation;stopPending();
   if(!settle||reduced.matches||typeof veil.animate!=='function'||from<.001){clear();return;}
   // Let the user move immediately. A partially visible veil withdraws
