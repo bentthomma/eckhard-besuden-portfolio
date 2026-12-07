@@ -5,9 +5,9 @@ import {ATRIUM,ENTRANCE,walkable,safeRoute,segmentClear,dist} from './walk-core.
 test('camera presets retain safe reachable destinations at representative display aspects',()=>{for(const [w,h] of [[320,568],[412,824],[1100,760],[1920,1080],[2560,1080]]){const fov=cameraFov(w,h),aspect=w/h;assert(Number.isFinite(fov)&&fov>=35&&fov<=100);const e=entranceView(fov,aspect);assert(Number.isFinite(e.yaw)&&Number.isFinite(e.pitch));const views=[e,...['new','random','water'].map(k=>exhibitionView(k,fov,aspect)),...[0,1,2].map(i=>roomView(i,fov,aspect)),...ATRIUM.benches.map(b=>seatView(b,fov,aspect))];for(const v of views){assert(walkable(v.point));if(v.slot)assert(Number.isFinite(v.slot.x+v.slot.y+v.slot.z));const route=safeRoute(ENTRANCE,v.point);assert(route.length);let p=ENTRANCE;for(const q of route){assert(segmentClear(p,q));p=q}assert(dist(p,v.point)<.01)}}});
 
 
-import {projectComposition,artworkCorners,artworkView,seatedComposition,SEATED_FOV_MAX,seatedLensFov} from './view-v44.mjs';
+import {projectComposition,artworkCorners,artworkView,searchArtworkView,seatedComposition,SEATED_FOV_MAX,seatedLensFov} from './view-v44.mjs';
 import {EYE_HEIGHT,center,slots,fit,benchApproach,lineOfSight,cameraYaw} from './walk-core.mjs';
-import {exhibitSlot} from './wall-model.mjs';
+import {exhibitSlot,SEARCH_ROOM,SEARCH_SLOT} from './wall-model.mjs';
 const displays=[[320,568],[412,824],[360,800],[768,1024],[1100,760],[1920,1080],[2560,1080]];
 const inside=(box,x=1,y=1)=>!!box&&box.minX>=-x&&box.maxX<=x&&box.minY>=-y&&box.maxY<=y;
 const near=(a,b)=>Math.abs(a-b)<1e-8;
@@ -278,4 +278,27 @@ test('CA-P06: actual seated corners verify fit and impossibility for wide, squar
    assert(screenExtent>1,label+' wide work crosses physical viewport at the cap');
   }
  }
+});
+
+test('SW-P02: independent Search Wall projection fits measured-style asymmetric HUD bands',()=>{
+ const s=exhibitSlot(SEARCH_ROOM,SEARCH_SLOT),start=center(0);
+ for(const [w,h,top,bottom] of [[320,568,184,490],[412,824,184,746],[1100,760,118,674],[844,390,118,306],[360,800,184,722]])for(const ar of [.4,.6375,1,1.6129,3]){
+  const a=w/h,f=cameraFov(w,h),size=packageSize(s,ar),frame={minY:1-2*bottom/h,maxY:1-2*top/h,x:.95},v=searchArtworkView(start,s,size,f,a,frame);
+  const label=w+'x'+h+' ratio '+ar;
+  assert(v?.fits&&walkable(v.point),label);
+  const corners=renderedPlaneCorners(s,size);
+  assert(corners.every(q=>lineOfSight(v.point,q)),label);
+  let p=start;for(const q of v.route){assert(segmentClear(p,q),label);p=q}assert(dist(p,v.point)<.01);
+  const cam=new PerspectiveCamera(f,a,.07,42);cam.position.set(v.point.x,EYE_HEIGHT,v.point.z);cam.lookAt(v.slot.x,v.slot.y,v.slot.z);cam.updateMatrixWorld(true);
+  const points=corners.map(q=>q.project(cam));assertProjectionDepth(points,label);
+  const box=projectionBox(points);
+  assert(box.minX>=-.950001&&box.maxX<=.950001&&box.minY>=frame.minY-1e-6&&box.maxY<=frame.maxY+1e-6,label);
+  assert(Math.abs(cameraYaw(v.point,v.slot)-cameraYaw(v.point,s))<1e-8,label);
+  assert(Math.abs(Math.atan2(v.slot.y-EYE_HEIGHT,dist(v.point,v.slot))-Math.atan2(s.y-EYE_HEIGHT,dist(v.point,s)))<=.30001,label);
+ }
+ const size=packageSize(s,.6375),a=1100/760,f=cameraFov(1100,760),base=artworkView(start,s,size,f,a);
+ const clear=searchArtworkView(start,s,size,f,a,{minY:-1,maxY:1,x:1});
+ assert.deepEqual(clear.point,base.point);assert.deepEqual(clear.route,base.route);assert.deepEqual(clear.slot,s);
+ const impossible=searchArtworkView(start,s,size,f,a,{minY:.3,maxY:.31,x:.95});
+ assert.equal(impossible.fits,false);assert.deepEqual(impossible.point,base.point);assert.deepEqual(impossible.route,base.route);
 });

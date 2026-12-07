@@ -6,7 +6,7 @@ import {createSimulationAudio} from './simulation-audio.mjs';
 import {MANUAL_CODES,manualStep,movementHeld,isTextEntry} from './manual-motion.mjs';
 import {createMouseLook} from './mouse-look-v44.mjs';
 import {mountCompass} from './simulation-compass.mjs';
-import {cameraFov,entranceView,exhibitionView,roomView,seatView,artworkView,seatedComposition,seatedLensFov,SEATED_FOV_MAX} from './view-v44.mjs';
+import {cameraFov,entranceView,exhibitionView,roomView,seatView,artworkView,searchArtworkView,seatedComposition,seatedLensFov,SEATED_FOV_MAX} from './view-v44.mjs';
 import {mountGuide} from './guide-v44.mjs';
 import {loadBaseAtlas,createArtworkStream,visibleFrom} from './gallery-textures.mjs';
 import {loadMuseumMaterials} from './museum-materials.mjs';
@@ -94,7 +94,7 @@ async function boot(data){
  const loaded=new Map(),frustum=new T.Frustum(),matrix=new T.Matrix4(),ray=new T.Raycaster(),mouse=new T.Vector2(),portalBoxes=DOORS.map(d=>new T.Box3(new T.Vector3(d.x-HALF_DOOR,0,d.z-d.depth),new T.Vector3(d.x+HALF_DOOR,d.height,d.z+d.depth)));
  const entry=entranceView(standingFov,camera.aspect),motion=new WalkMotion(entry.point),input=new PointerSession();let p=motion.position,yaw=entry.yaw,pitch=entry.pitch,yawTarget=yaw,pitchTarget=pitch,yawVelocity=0,pitchVelocity=0,autoTurn=false,manualLook=false,arrivalArt=null,settleArt=null,activeRoom=-1,trackpad=false,paused=false;
  let raf=0,last=performance.now(),lastCull=-Infinity,dirty=true,disposed=false,first=false,readyToRender=false,lastHover=0,qualityScale=1,frameMean=.025,qualityFrames=0,lastQuality=0,continuous=false;
- const statsEnabled=new URLSearchParams(location.search).get('stats')==='1';let randomWall=null,collectionCycle=null,searchArt=null,searchJob=null,searchView=null,seated=null,seatAnchor=null,seatOptics=null,seatBlend=0,lastFloorTap=null;const reservedArt=new Set();
+ const statsEnabled=new URLSearchParams(location.search).get('stats')==='1';let randomWall=null,collectionCycle=null,searchArt=null,searchJob=null,searchView=null,searchViewportKey=stage.clientWidth+'x'+stage.clientHeight,seated=null,seatAnchor=null,seatOptics=null,seatBlend=0,lastFloorTap=null;const reservedArt=new Set();
  const keys=new Set();let manualVelocity={x:0,z:0};const manualMoving=()=>movementHeld(keys)||Math.hypot(manualVelocity.x,manualVelocity.z)>.014;const lookingKeys=()=>['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].some(k=>keys.has(k));
  stage.dataset.mouseLook='off';
  const mouseLook=createMouseLook({doc:document,canvas,allowed:()=>controlsAllowed()&&!isTextEntry(document.activeElement),onLook:(dx,dy)=>{yawTarget+=dx*.0024;pitchTarget=clamp(pitchTarget-dy*.0024,-PITCH_LIMIT,PITCH_LIMIT);lastCull=-Infinity;request()},onMode:mode=>{stage.dataset.mouseLook=mode;canvas.classList.toggle('locked',mode!=='off');clearPointerStyles();request()},onEscape:()=>stop(true)});
@@ -203,11 +203,11 @@ async function boot(data){
    if(disposed||searchJob!==controller||controller.signal.aborted){artworkStream.disposeArt(data.layer);data=null;return}
    const record=loaded.get(SEARCH_ROOM),slot=exhibitSlot(SEARCH_ROOM,SEARCH_SLOT);art=makeArt(SEARCH_ROOM,SEARCH_SLOT,data.work,slot,data.layer);data=null;
    renderer.initTexture(art.plaque.tex);
-   const best=artworkView(p,slot,art.size,standingFov,camera.aspect);if(!best)throw Error('No safe approach');
+   const best=planSearch(art);if(!best)throw Error('No safe approach');
    if(searchArt){record.arts=record.arts.filter(a=>a!==searchArt);record.labels=record.labels.filter(a=>a!==searchArt.plaque);record.hits=record.hits.filter(h=>!searchArt.hitMeshes.includes(h));releaseWallArt(searchArt)}
-   searchArt=art;art=null;searchView={art:searchArt,point:{...best.point},fov:standingFov,aspect:camera.aspect};record.g.add(searchArt.holder);searchArt.holder.updateMatrixWorld(true);searchArt.box.setFromObject(searchArt.plane).expandByScalar(.025);record.arts.push(searchArt);record.labels.push(searchArt.plaque);record.hits.push(...searchArt.hitMeshes);artworkStream.register(searchArt);lastCull=-Infinity;
+   searchArt=art;art=null;rememberSearch(searchArt,best);record.g.add(searchArt.holder);searchArt.holder.updateMatrixWorld(true);searchArt.box.setFromObject(searchArt.plane).expandByScalar(.025);record.arts.push(searchArt);record.labels.push(searchArt.plaque);record.hits.push(...searchArt.hitMeshes);artworkStream.register(searchArt);lastCull=-Infinity;
    if(statsEnabled)stage.dataset.searchCurrent=searchArt.work.path;compass.select('search');
-   nav.close();showGuide(false);startPath(best.point,{turn:true,art:{s:slot,work:searchArt.work},route:best.route});request();
+   nav.close();showGuide(false);startPath(best.point,{turn:true,art:{s:best.slot,work:searchArt.work},route:best.route});request();
   }catch(e){if(art)releaseWallArt(art);else if(data)artworkStream.disposeArt(data.layer);if(searchJob===controller)$('#quick-status').textContent='Werk konnte nicht aufgehängt werden. Erneut wählen.'}finally{clearTimeout(timer);if(searchJob===controller)searchJob=null}
  }
  function stream(now){lastCull=now;artworkStream.update(now,{position:p,yaw,pitch,yawTarget,pitchTarget,yawVelocity,pitchVelocity,route:motion.route,speed:motion.speed,autoTurn:autoTurn&&!manualLook,arrival:arrivalArt?.s||settleArt?.s,targetPath:arrivalArt?.work?.path||settleArt?.work?.path,frustum});if(statsEnabled){stage.dataset.roomGroups=String(loaded.size);stage.dataset.featureLights=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.count||0),0));stage.dataset.nativeFeatureLights=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.nativeCount||0),0));stage.dataset.featureLightsCompiled=String([...loaded.values()].reduce((n,r)=>n+(r.featureLight?.compiled||0),0));stage.dataset.graphics=museum?'baked':'legacy';stage.dataset.ceilingReveals=JSON.stringify((loaded.get(roomOf(p.z))?.ceilingReveals||[]).map(m=>[m.position.x,m.position.y,m.position.z,m.scale.x,m.scale.y,m.scale.z]));stage.dataset.lightPatches=String(museum?.manifest.ranges.reduce((n,r)=>n+r.patches,0)||0)}}
@@ -225,12 +225,27 @@ async function boot(data){
   if(!manualLook&&!input.active?.look&&!mouseLook.active){yawTarget=yaw+wrapAngle(seatOptics.yaw-yaw);pitchTarget=clamp(seatOptics.pitch,-PITCH_LIMIT,PITCH_LIMIT)}
   request()}else if(art.module)showIsland(art.module);else showFocus(art.work)}
  function sit(b){if(!b)return;const size=seatWorkSize(b),{point,slot}=seatView(b,standingFov,camera.aspect,size,seatOptions);startPath(point,{turn:true,art:{s:slot,seat:b}})}
+ // Read persistent chrome only on selection/viewport replanning, never
+ // on every camera frame. The bottom row stays anchored while its panel
+ // closes. A small clearance includes the one-pixel outer pill border.
+ function searchHudFrame(){
+  const r=stage.getBoundingClientRect();if(r.height<=0)return null;
+  const upper=['#simulation-compass','.top .brand','#help'].map(s=>$(s)?.getBoundingClientRect()).filter(Boolean);
+  const row=$('#gallery-pill .gn-row')?.getBoundingClientRect();
+  const top=clamp(Math.max(r.top,...upper.map(q=>q.bottom))+8-r.top,0,r.height);
+  const bottom=clamp((row?.top??r.bottom)-8-r.top,0,r.height);
+  return {minY:1-2*bottom/r.height,maxY:1-2*top/r.height,x:.95};
+ }
+ function planSearch(art){return searchArtworkView(p,art.s,art.size,standingFov,camera.aspect,searchHudFrame())}
+ function rememberSearch(art,best){
+  searchView={art,point:{...best.point},look:{...best.slot},fov:standingFov,aspect:camera.aspect,viewport:searchViewportKey,fits:best.fits};
+  if(statsEnabled)stage.dataset.searchHudFits=String(best.fits);
+ }
  function searchDestination(){
   if(!searchArt)return null;
-  const stale=!searchView||searchView.art!==searchArt||searchView.fov!==standingFov||searchView.aspect!==camera.aspect;
-  // Keep an active walking route stable through a viewport resize. A new
-  // viewing point may be chosen when standing still, never by teleporting.
-  if(stale&&!motion.moving){const best=artworkView(p,searchArt.s,searchArt.size,standingFov,camera.aspect);if(best)searchView={art:searchArt,point:{...best.point},fov:standingFov,aspect:camera.aspect};else if(searchView?.art===searchArt){searchView.fov=standingFov;searchView.aspect=camera.aspect}}
+  const stale=!searchView||searchView.art!==searchArt||searchView.fov!==standingFov||searchView.aspect!==camera.aspect||searchView.viewport!==searchViewportKey;
+  // Never retarget an in-flight path or recenter manual gaze on resize.
+  if(stale&&!motion.moving){const best=planSearch(searchArt);if(best)rememberSearch(searchArt,best);else if(searchView?.art===searchArt){searchView.fov=standingFov;searchView.aspect=camera.aspect;searchView.viewport=searchViewportKey}}
   return searchView?.art===searchArt?{id:'search',point:searchView.point,subject:searchArt.s}:null;
  }
  function motionUI(){const b=$('#walk-stop'),active=motion.moving||manualMoving();const state=manualMoving()?'walking':motion.state,stopping=state==='braking'&&!motion.pending;if(b.hidden===active)b.hidden=!active;const label=stopping?'Hält an …':'Anhalten';if(b.dataset.state!==state||b.disabled!==stopping){b.dataset.state=state;b.querySelector('span').textContent=label;b.disabled=stopping}$('#stage').dataset.motion=state}
@@ -238,7 +253,7 @@ async function boot(data){
  function stop(immediate=false){clearManual();motion.halt(immediate);p=motion.position;arrivalArt=null;settleArt=null;autoTurn=false;manualLook=true;goal.visible=false;hover.visible=false;yawTarget=yaw;pitchTarget=pitch;yawVelocity=pitchVelocity=0;motionUI();request()}
  function takeLookControl(){$('#hint').classList.add('quiet');autoTurn=false;manualLook=true;settleArt=null;hover.visible=false;showFocus(null);yawTarget=yaw;pitchTarget=pitch;yawVelocity=pitchVelocity=0;request()}
  function startPath(end,{turn=true,art=null,route=null,pace=1.45}={}){if(paused||introMotion.active)return false;clearManual();if(!motion.go(end,route,pace))return false;stand();lastCull=-Infinity;$('#hint').classList.add('quiet');showFocus(null);settleArt=null;autoTurn=turn&&!input.active?.look;manualLook=!!input.active?.look;arrivalArt=art;const destination=motion.goal||motion.position;goal.position.set(destination.x,.013,destination.z);goal.visible=!art&&motion.moving;hover.visible=false;motionUI();if(reduced.matches||!motion.moving){if(reduced.matches){motion.teleport(end);yawVelocity=pitchVelocity=0}p=motion.position;goal.visible=false;motionUI();if(art){if(!manualLook){setLookAt(art.s);yaw=yawTarget;pitch=pitchTarget}finishArrival(art)}arrivalArt=null;autoTurn=false}request();return true}
- function approach(w,selected=null){if(!w)return;if(searchArt&&(selected===searchArt||(!selected&&searchArt.work.path===w.path))){const a=searchArt,target=searchDestination();if(target&&startPath(target.point,{turn:true,art:{s:a.s,work:a.work}}))return;const best=artworkView(p,a.s,a.size,standingFov,camera.aspect);if(best){searchView={art:a,point:{...best.point},fov:standingFov,aspect:camera.aspect};startPath(best.point,{turn:true,art:{s:a.s,work:a.work},route:best.route})}return}if(isRandom(w))randomWall?.holdCurrent();if(selected)collectionCycle?.hold(selected.id);for(let i=0;i<roomData.length;i++){const j=roomData[i].findIndex(x=>x.path===w.path);if(j<0||islandAt(i,j)||omittedAt(i,j))continue;const s=exhibitSlot(i,j),art={s,work:w};const size=artworkSize(w,s,i,j);const best=artworkView(p,s,size,standingFov,camera.aspect);if(!best)return;if((dist(p,best.point)<.22||(!motion.moving&&lineOfSight(p,s)&&Math.abs(dist(p,s)-viewingDistance(size,standingFov,camera.aspect))<.65&&((p.x-s.x)*s.nx+(p.z-s.z)*s.nz)>.9))&&Math.abs(wrapAngle(cameraYaw(p,s)-yaw))<.22){showFocus(w);return}startPath(best.point,{turn:true,art,route:best.route});return}}
+ function approach(w,selected=null){if(!w)return;if(searchArt&&(selected===searchArt||(!selected&&searchArt.work.path===w.path))){const a=searchArt,target=searchDestination();if(target&&startPath(target.point,{turn:true,art:{s:searchView.look,work:a.work}}))return;const best=planSearch(a);if(best){rememberSearch(a,best);startPath(best.point,{turn:true,art:{s:best.slot,work:a.work},route:best.route})}return}if(isRandom(w))randomWall?.holdCurrent();if(selected)collectionCycle?.hold(selected.id);for(let i=0;i<roomData.length;i++){const j=roomData[i].findIndex(x=>x.path===w.path);if(j<0||islandAt(i,j)||omittedAt(i,j))continue;const s=exhibitSlot(i,j),art={s,work:w};const size=artworkSize(w,s,i,j);const best=artworkView(p,s,size,standingFov,camera.aspect);if(!best)return;if((dist(p,best.point)<.22||(!motion.moving&&lineOfSight(p,s)&&Math.abs(dist(p,s)-viewingDistance(size,standingFov,camera.aspect))<.65&&((p.x-s.x)*s.nx+(p.z-s.z)*s.nz)>.9))&&Math.abs(wrapAngle(cameraYaw(p,s)-yaw))<.22){showFocus(w);return}startPath(best.point,{turn:true,art,route:best.route});return}}
  function visitIsland(module){const s=slots(module.room)[module.slot],size={w:Math.min(2.15,s.maxW),h:Math.min(1.43,s.maxH)},best=artworkView(p,s,size,standingFov,camera.aspect);if(!best){showIsland(module);return}startPath(best.point,{turn:true,art:{s,module},route:best.route})}
  function visitWall(kind){compass.select(kind);const {slot:s,point}=exhibitionView(kind,standingFov,camera.aspect);startPath(point,{turn:true,art:{s,wall:kind}})}
  function toRoom(i){if(i<0||i>=ROOMS)return;compass.select(i===0?'center':i===1?'collection':'search');const {point,slot}=roomView(i,standingFov,camera.aspect);startPath(point,{turn:true,art:slot?{s:slot}:null})}
@@ -286,7 +301,7 @@ async function boot(data){
  canvas.addEventListener('pointerleave',()=>{if(!input.active?.look)clearPointerStyles();request()});
  function toggleTrackpad(){trackpad=!trackpad;$('#look-mode').setAttribute('aria-pressed',String(trackpad));$('#look-mode').textContent=trackpad?'Trackpad-Modus: an':'Trackpad-Modus: aus';stage.classList.toggle('trackpad',trackpad);resetInput();return trackpad}
  function modal(open){if(open===paused)return;paused=open;continuous=false;if(open){stop(true);resetInput();if(raf)cancelAnimationFrame(raf);raf=0;artworkStream.pause();randomWall?.pause();collectionCycle?.pause()}else{if(!document.hidden){randomWall?.resume();collectionCycle?.resume()}last=performance.now();lastCull=-Infinity;request()}}
- function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const requested=Math.min(devicePixelRatio||1,w<700?1.4:1.75)*qualityScale;renderer.setPixelRatio(introMotion.active?genesisRenderRatio(w,h,requested,renderer.capabilities.maxTextureSize):requested);renderer.setSize(w,h,false);revealUniforms.dpr.value=renderer.getPixelRatio();if(statsEnabled){stage.dataset.renderScale=qualityScale.toFixed(2);stage.dataset.frameMeanMs=(frameMean*1000).toFixed(1)}const nextAspect=w/h,nextStanding=cameraFov(w,h),opticsChanged=nextAspect!==camera.aspect||nextStanding!==standingFov;camera.aspect=nextAspect;standingFov=nextStanding;if(opticsChanged&&seatAnchor)seatOptics=planSeat(seatAnchor);camera.fov=seatedLensFov(standingFov,seatOptics?.fov??standingFov,seatBlend);camera.updateProjectionMatrix();lastCull=-Infinity;request()}
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;searchViewportKey=w+'x'+h;const requested=Math.min(devicePixelRatio||1,w<700?1.4:1.75)*qualityScale;renderer.setPixelRatio(introMotion.active?genesisRenderRatio(w,h,requested,renderer.capabilities.maxTextureSize):requested);renderer.setSize(w,h,false);revealUniforms.dpr.value=renderer.getPixelRatio();if(statsEnabled){stage.dataset.renderScale=qualityScale.toFixed(2);stage.dataset.frameMeanMs=(frameMean*1000).toFixed(1)}const nextAspect=w/h,nextStanding=cameraFov(w,h),opticsChanged=nextAspect!==camera.aspect||nextStanding!==standingFov;camera.aspect=nextAspect;standingFov=nextStanding;if(opticsChanged&&seatAnchor)seatOptics=planSeat(seatAnchor);camera.fov=seatedLensFov(standingFov,seatOptics?.fov??standingFov,seatBlend);camera.updateProjectionMatrix();lastCull=-Infinity;request()}
  const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);
  function visibility(){continuous=false;if(document.hidden){resetInput();stop(true);if(raf)cancelAnimationFrame(raf);raf=0;artworkStream.pause();randomWall?.pause();collectionCycle?.pause()}else{if(!paused){randomWall?.resume();collectionCycle?.resume()}last=performance.now();lastCull=-Infinity;request()}}
  document.addEventListener('visibilitychange',visibility);

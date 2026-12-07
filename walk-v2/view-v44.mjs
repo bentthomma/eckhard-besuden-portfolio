@@ -255,3 +255,47 @@ export function artworkView(start,slot,size,fov,aspect){
  }
  return best||bestViewingPoint(start,slot,size,fov,aspect);
 }
+
+// Deliberate private Search Wall arrivals use the actual unobscured HUD
+// frame, not merely the viewport. Normal approaches and the standing lens
+// remain unchanged. The virtual look target is not the compass subject.
+export function searchArtworkView(start,slot,size,fov,aspect,frame){
+ const base=artworkView(start,slot,size,fov,aspect);if(!base)return null;
+ const a=ratio(aspect),corners=artworkCorners(slot,size);
+ const valid=frame&&Number.isFinite(frame.minY)&&Number.isFinite(frame.maxY)&&frame.minY>=-1&&frame.maxY<=1&&frame.maxY-frame.minY>.08;
+ const safe=valid?{minY:frame.minY,maxY:frame.maxY,x:clamp(Number.isFinite(frame.x)?frame.x:.95,.2,1)}:{minY:-1,maxY:1,x:1};
+ const fits=b=>!!b&&b.minX>=-safe.x-1e-7&&b.maxX<=safe.x+1e-7&&b.minY>=safe.minY-1e-7&&b.maxY<=safe.maxY+1e-7;
+ const original=projectComposition(base.point,slot,corners,fov,a);
+ const fallback={...base,slot:{...slot},fits:!frame?fits(original):!!valid&&fits(original)};
+ if(!valid||fallback.fits)return fallback;
+ // Retreat from the proven approach if necessary. Centre the actual
+ // painted bounds in the asymmetric band, with bounded gaze correction.
+ const tx=Math.cos(slot.rot),tz=-Math.sin(slot.rot);
+ const dx=base.point.x-slot.x,dz=base.point.z-slot.z;
+ const startD=dx*slot.nx+dz*slot.nz,off0=dx*tx+dz*tz;
+ const offsets=[...new Set([off0,0,-.28,.28,-.60,.60])].sort((a,b)=>Math.abs(a)-Math.abs(b));
+ const centerY=(safe.minY+safe.maxY)/2,distances=[startD];
+ for(let d=startD+.08;d<=9;d+=.08)distances.push(d);
+ for(const d of distances){
+  const candidates=[];
+  for(const off of offsets){
+   const point={x:slot.x+slot.nx*d+tx*off,z:slot.z+slot.nz*d+tz*off};
+   if(!walkable(point)||!visible(point,corners))continue;
+   const heading=pose(point,slot),range=dist(point,slot);
+   let lo=heading.pitch-.30,hi=heading.pitch+.30;
+   // The projected rectangle midpoint decreases as pitch increases.
+   for(let i=0;i<13;i++){
+    const p=(lo+hi)/2,target=aim(point,heading.yaw,p,range),box=projectComposition(point,target,corners,fov,a);
+    if(!box)break;
+    if((box.minY+box.maxY)/2>centerY)lo=p;else hi=p;
+   }
+   const target=aim(point,heading.yaw,(lo+hi)/2,range),box=projectComposition(point,target,corners,fov,a);
+   if(fits(box))candidates.push({point,slot:target,score:Math.abs(Math.atan2(off,d)),fits:true});
+  }
+  candidates.sort((a,b)=>a.score-b.score);
+  for(const c of candidates){const route=safeRoute(start,c.point);if(route.length)return {...c,route}}
+ }
+ // A pathological viewport may have no physically possible clear frame.
+ // Preserve the safe normal approach and expose the unmet margin honestly.
+ return fallback;
+}
