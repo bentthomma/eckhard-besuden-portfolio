@@ -123,3 +123,43 @@
 #access-enrol-dialog[data-access-mode="owner"] .owner-row{align-items:flex-start}
 @media(max-width:480px){#access-enrol-dialog[data-access-mode="owner"] .owner-row{flex-wrap:wrap}#access-enrol-dialog[data-access-mode="owner"] .owner-row-actions{width:100%}}
 @media(prefers-reduced-motion:reduce){#access-enrol-dialog[data-access-mode="owner"]{transition:none}#access-enrol-dialog[open]::backdrop{animation:none}}
+
+/* One calm access overview: counts, person disclosures and contextual actions. */
+#owner-panel .owner-title{align-items:flex-start;margin-bottom:22px}
+#owner-panel .owner-kicker{font:500 11px/1.4 AccessApfel,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--access-muted);margin-bottom:6px}
+#owner-panel .owner-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--access-line);padding:16px 0;gap:0}
+#owner-panel .owner-overview>div{display:grid;gap:3px;padding:0 18px;min-width:0}
+#owner-panel .owner-overview>div:first-child{padding-left:0;border-right:1px solid var(--access-line)}
+#owner-panel .owner-overview strong{font:400 30px/1.12 AccessOrtica,Georgia,serif;font-variant-numeric:tabular-nums}
+#owner-panel .owner-overview span{font:13px/1.4 AccessApfel,Arial,sans-serif;color:var(--access-muted)}
+#owner-panel .owner-block{border:0;padding-top:0;margin-top:24px}
+#owner-panel .owner-add-person{border:1px solid var(--access-line);border-radius:12px;color:var(--access-ink);padding:9px 13px;min-height:44px}
+#owner-panel .owner-person{border-bottom:1px solid var(--access-line);min-width:0}
+#owner-panel .owner-person-summary{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:82px;padding:12px 0;list-style:none;cursor:pointer}
+#owner-panel .owner-person-summary::-webkit-details-marker{display:none}
+#owner-panel .owner-avatar{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--access-line);border-radius:50%;font:400 20px AccessOrtica,Georgia,serif;color:var(--access-muted);background:#eeebe5}
+#owner-panel .owner-person-copy{display:grid;gap:4px;min-width:0}
+#owner-panel .owner-person-copy strong{font-weight:500;font-size:16px;overflow-wrap:anywhere}
+#owner-panel .owner-person-copy small{color:var(--access-muted);font-size:12px}
+#owner-panel .owner-chevron{width:9px;height:9px;justify-self:center;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform var(--bes-cross) var(--bes-ease);color:var(--access-muted)}
+#owner-panel .owner-person[open] .owner-chevron{transform:rotate(225deg)}
+#owner-panel .owner-state{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:1.4;color:var(--access-muted);width:max-content;max-width:100%}
+#owner-panel .owner-state::before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%;flex:none}
+#owner-panel .owner-state[data-state="active"]{color:#4c5841}
+#owner-panel .owner-state[data-state="locked"]{color:#96372e}
+#owner-panel .owner-person-body{padding:0 0 15px 52px;min-width:0}
+#owner-panel .owner-person-tools .owner-row{border:0;padding:0;min-height:0;display:block}
+#owner-panel .owner-person-tools .owner-row-copy{display:none}
+#owner-panel .owner-person-tools .owner-row-actions{display:flex;justify-content:flex-start;gap:6px}
+#owner-panel .owner-person-tools button{border:1px solid var(--access-line);border-radius:10px;padding:6px 11px;min-height:44px}
+#owner-panel .owner-device-label{font-size:11px;text-transform:uppercase;letter-spacing:.10em;color:var(--access-muted);margin-top:15px}
+#owner-panel .owner-device-list .owner-row{border:0;border-bottom:1px solid var(--access-line);margin:0;padding:10px 0;min-height:56px;flex-direction:row;align-items:center}
+#owner-panel .owner-device-list .owner-row:last-child{border-bottom:0}
+#owner-panel .owner-device-list .owner-row-actions{width:auto;flex:none;justify-content:flex-end}
+#owner-panel .owner-device-list .owner-row-actions button{padding:6px 9px;font-size:12px;min-height:44px}
+#owner-panel .owner-empty-devices{font-size:13px;color:var(--access-muted);padding-top:10px}
+#owner-panel .owner-device-confirmation h3{margin-bottom:8px}
+#owner-panel .owner-device-confirmation #device-confirm-name{font-weight:500;margin-bottom:8px}
+.access-shell[data-embedded="true"][data-access-preview="true"] #owner-panel .owner-links{display:none}
+@media(max-width:480px){#owner-panel .owner-person-body{padding-left:0}#owner-panel .owner-person-summary{grid-template-columns:34px minmax(0,1fr) 14px;gap:10px}#owner-panel .owner-avatar{width:34px;height:34px}#owner-panel .owner-device-list .owner-row{flex-wrap:wrap}#owner-panel .owner-overview>div{padding-left:12px}}
+@media(prefers-reduced-motion:reduce){#owner-panel .owner-chevron{transition:none}}

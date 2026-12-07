@@ -32,3 +32,9 @@ The old "switch to Studio" concept is superseded. Preserve one gallery shell, on
 Acceptance for this slice: preview-only enablement, local metadata edits retain source assets, geometry, ordering and drafts, menu no longer routes to Studio, logout removes editor controls; public build retains existing protected route until migration is complete.
 
 Login handoff: successful preview authentication closes the login sheet before loading the owner management panel; the separate Zugänge action is the only integrated owner-management entry. Empty German titles can be edited using their existing English title or filename as a form fallback.
+
+### Access overview implementation
+- [x] Compact people/device totals; registered means valid registration, not live online presence.
+- [x] Native person disclosures, grouped device rows, contextual invitation actions; live refresh preserves disclosure state and focuses surviving controls.
+- [x] In-dialog confirmation for device removal; legacy and individual-device permissions remain server controlled. Same popup and no Studio navigation in the preview.
+- [ ] Actual visual acceptance on desktop/mobile and refinement of login typography/motion.
