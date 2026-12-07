@@ -21,7 +21,41 @@
       "LI-P06 residual ceiling seam disposition",
       "Independent combined visual review of final exact SHA"
     ],
-    "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39"
+    "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
+    "cycle": {
+      "version": "4.4",
+      "mode": "RELEASE_STABILIZATION",
+      "decision": "Finish V4.4 and achieve exact development = production branch = public deployed source. Decentralized execution remains binding. No optional new feature or enhancement packages before V4.4 is live. Finish and integrate useful already-started packages; defer nonessential experimental/test-only work if it delays the release, without deleting work or branches. New packages only for a demonstrated blocking defect or prerequisite of the final combined release.",
+      "entryIntegrationSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "entryProductionSha": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
+      "initialPackageIds": [
+        "AR-P04",
+        "ID-P04",
+        "LI-P06",
+        "CA-P06",
+        "CO-P05",
+        "UX-P05",
+        "QA-P06",
+        "PERF-P01",
+        "GEN-P01",
+        "SW-P01"
+      ],
+      "definitionOfDone": [
+        "Material visual issues AR-P04 and ID-P04 resolved to agreed finite acceptance; residual LI-P06 seam either fixed or explicitly independently accepted as nonblocking with evidence.",
+        "Resolve reproducible regressions found by current packages; close, integrate or explicitly defer other packages with evidence. No expanding scope to perfect every detail.",
+        "Freeze final integration SHA; verify exact full unit/build/Chromium/WebGL and required visual artifacts; independent QA report on that SHA with explicit release approval.",
+        "Any peer claims release via ledger CAS; non-forced fast-forward website-v3 from current production to approved integration SHA; verify actual public Vercel alias serves that same Git commit and deployment READY.",
+        "Confirm equality of integration HEAD, website-v3 HEAD, and live deployment git SHA at completion. Then close V4.4 cycle; optional enhancements move to next release, not this one."
+      ],
+      "publicDomain": "eckhard-besuden-v3.vercel.app",
+      "currentLiveVerified": {
+        "sha": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
+        "deployment": "dpl_6Mv3RQAFZdZ8GKyDQuZZPZGggggp",
+        "target": "production",
+        "state": "READY"
+      },
+      "scopeNote": "Release policy is a bounded project-management decision to converge on the user-requested equality; not a production promotion or bypass of existing QA."
+    }
   },
   "packages": [
     {
@@ -345,7 +379,7 @@
     },
     {
       "id": "GEN-P01",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-general-peer",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -367,9 +401,11 @@
       "evidence": {
         "scopeVerified": true,
         "run": 47720365640,
-        "ciStatus": "in_progress",
-        "ciConclusion": null,
-        "limitations": "Controlled document/clock/audio spy; not physical tab switching or actual playback."
+        "ciStatus": "completed",
+        "ciConclusion": "success",
+        "limitations": "Controlled document/clock/audio spy; not physical tab switching or actual playback.",
+        "job": 146306380137,
+        "acceptance": "Exact work SHA passed full Validate/build and browser; publish artifacts passed. Three added deterministic controller tests. Not a physical tab or audible playback test. Eligible for combined candidate integration; no new product features."
       },
       "workBranch": "qa/v44-task-gen-p01-general"
     },
