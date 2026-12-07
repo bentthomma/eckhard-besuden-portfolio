@@ -1,3 +1,5 @@
+**VERBINDLICH 07.12.2026 — [KOSTENKONTROLLE V1.0](../COST-CONTROL.md).** Keine automatische Veröffentlichung. Alle älteren Trigger- und Release-Regeln sind nachgeordnet. Standard-CI nur nach Kostenprüfung, genau eine notwendige Kandidatenprüfung; keine Artefaktuploads ohne verifizierte Freireserve. Tests und visuelle Abnahme unverändert. Neue ausdrückliche Nutzerfreigabe vor jeder Veröffentlichung. Bestehende Pfadreservierungen und fachlicher Endscope bleiben unverändert.
+
 # Living Gallery V4.4 — decentralized development and integration protocol
 
 **BINDING CURRENT USER DECISION (07.12.2026): Every worker may define, claim, implement, test, review and integrate a bounded package. There is no permanent central integrator or exclusive module owner.** This supersedes all former central-chat-only integration, fixed-role and assignment rules, including frozen copies on old branches. The project and release gates remain unchanged. No other repository may be modified.
