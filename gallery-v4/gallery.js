@@ -11,6 +11,7 @@ import {createPaperJourney} from './components/paper-journey.mjs';
 import {GALLERY_ZOOM,shouldNavigate} from './components/gallery-camera.mjs';
 import {mountGalleryGuide} from './components/gallery-guide.mjs';
 import {createViewingMode,createQuietTapRouter,revealsChrome} from './components/viewing-mode.mjs';
+import {startPublicEvents} from './components/exhibitions-live.mjs';
 'use strict';
 for(const [name,value] of Object.entries(motionProperties()))document.documentElement.style.setProperty(name,value);
 const $=s=>document.querySelector(s);
@@ -317,7 +318,7 @@ async function stepTo(n,writeHistory=true){
  finally{if(token===swapRequest)dialog.removeAttribute('aria-busy');}
 }
 function route({initial=false}={}){
- setDockPanel(null);const r=routeHash(location.hash);
+ setDockPanel(null);if(location.hash==='#termine'||location.hash==='#kuenstler'){finishPreview({settle:true});pageJourney.cancel();if(dialog.open)closeDetail(true);currentDestination=location.hash==='#termine'?'exhibitions':'about';switchPage(currentDestination);updateGalleryControls();return;}const r=routeHash(location.hash);
  if(r.key){pageJourney.cancel();currentDestination='works';switchPage('works');if(!all.length)return;let i=view.findIndex(w=>workKey(w)===r.key);if(i<0&&byKey.has(r.key)){search.value='';category.value='all';filter();i=view.findIndex(w=>workKey(w)===r.key);}if(i>=0){if(dialog.open&&i===active&&phase!=='closing'){if(pendingIndex!==active)stepTo(i,false);return;}openDetail(i,(mode==='space'?spatial.findTile(r.key):tileMap.get(r.key))||null,false);}else{closeDetail();history.replaceState({galleryPage:'works'},'','#works');}}
  else{const wasOpen=dialog.open;if(wasOpen)closeDetail(r.page!=='works'||mode==='wall'&&r.page!==page);if((wasOpen||initial)&&r.page==='works'){currentDestination='works';switchPage('works');return;}if(!initial&&r.page===currentDestination&&!pageJourney.pending())return;navigate(r.page,{animate:!initial});}
 }
@@ -340,7 +341,7 @@ async function init(){
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();guide.setWorks(all);byKey=new Map(all.map(w=>[workKey(w),w]));view=all;wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;
  gallery.querySelectorAll('.art').forEach(b=>tileMap.set(b.dataset.key,b));if(wallA){resize?.observe(wallA);layoutWall(wallA);}updateCategories();
  if(shown&&shown===view.length)installBanner();updateCount();spatial.setWorks(view);setupDock();setMode('space');document.getElementById('initial-identity')?.remove();if(reduced.matches)spatial.finishIntro();if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))checkMore();},{rootMargin:'400px'});observer.observe(sentinel);}
- route({initial:true});if(!document.documentElement.classList.contains('canvas-preview')||document.documentElement.classList.contains('canvas-complete'))maybeGuide();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact','simulation'].includes(lab))navigate(lab,{animate:false});if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');if(lab==='guide')guide.open({manual:true});syncViewing();
+ startPublicEvents();route({initial:true});if(!document.documentElement.classList.contains('canvas-preview')||document.documentElement.classList.contains('canvas-complete'))maybeGuide();checkMore();const lab=new URLSearchParams(location.search).get('lab');if(lab&&['about','exhibitions','partner','contact','simulation'].includes(lab))navigate(lab,{animate:false});if(lab==='filter')setDockPanel('filter');if(lab==='detail'&&view.length)openDetail(0,spatial.findTile(workKey(view[0])),false);if(lab==='dock')setDockPanel('menu');if(lab==='guide')guide.open({manual:true});syncViewing();
  }catch(e){console.error(e);finishPreview();document.getElementById('initial-identity')?.remove();text(count,t('Galerie konnte nicht geladen werden.','Gallery could not be loaded.'));more.hidden=true;}
 }
 init();

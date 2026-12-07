@@ -103,3 +103,5 @@ After 30 seconds on the usable artwork wall, hide the main dock, zoom controls a
 
 ### Katalogkorrektur 07.12.2026 — 4artists
 Expliziter Nutzerentscheid: Werk 469/755, „4artists“, 2009, Sonstige, `assets/bilder/sonstige/2009-4artists.jpg` ist ein Diagramm und gehört nicht zur Bilderwand. Vollständig aus öffentlichem Katalog, Suche, Detailroute, ausgeliefertem Einzelbild und künftigen Mosaiken ausschliessen. Originalarchiv erhalten. Nach dieser vierten Exclusion beträgt der Sollbestand 754 Werke; ältere 755-Angaben sind historische Zwischenstände. Keine weiteren Dateien auf Verdacht entfernen.
+
+- Editorial increment: date-first exhibition poster with explicitly labelled archived artwork as keyvisual until a rights-cleared documentary gallery photo is available; Instagram in distinct deep blue with an existing Seehas painting and a direct link; portrait-led about and simple contact board. Reuse the existing same-origin Studio public event projection. If unavailable, show the verified historical Konstanz event with honest status; never treat archived data as an upcoming event. No parallel calendar service or copied authentication secrets.

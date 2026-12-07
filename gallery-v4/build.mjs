@@ -4,11 +4,13 @@ import {createHash} from 'node:crypto';
 import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
 import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances,editorialClearance} from './components/packed-world.mjs';
 const root=process.cwd(), out=path.join(root,'dist');
+const {BOARD_ASSETS}=await import('./components/editorial-data.mjs');
 const rawSource=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(rawSource)||!rawSource.length)throw new Error('No artwork metadata');
 // Exact public catalogue exclusions confirmed by the user. Keep source archive intact.
 const excludedNotices=new Set(['assets/bilder/frauen/2022-hadiissharifi.jpg','assets/bilder/tiere/2025-beppo-testbild.jpg','assets/bilder/frauen/2025-sixtinische-madonna.jpg','assets/bilder/sonstige/2009-4artists.jpg']);
 const source=rawSource.filter(w=>!excludedNotices.has(w.path));
+for(const [id,asset] of Object.entries(BOARD_ASSETS)){if(excludedNotices.has(asset))throw Error('Excluded editorial asset '+id);await readFile(asset);if(id!=='about'&&!source.some(w=>w.path===asset))throw Error('Unknown artwork key visual '+id);}
 console.log('Editorial placeholder exclusions: '+(rawSource.length-source.length));
 if(!source.length)throw new Error('No artwork after exclusions');
 if(source.some(w=>excludedNotices.has(w.path)))throw Error('Excluded preview image in public catalogue');

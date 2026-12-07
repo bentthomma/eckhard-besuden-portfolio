@@ -1,4 +1,6 @@
 import {previewWordmark} from './intro-motion.mjs';
+import {BOARD_ASSETS} from './editorial-data.mjs';
+import {updateWorldCalendar} from './exhibitions-live.mjs';
 const DATA={
 intro:{de:['Malerei','Eckhard Besuden',['Abstrakte und konkrete Malerei.','Allensbach am Bodensee.']],en:['Painting','Eckhard Besuden',['Abstract and figurative painting.','Allensbach on Lake Constance.']]},
 about:{de:['Antideterminismus','Keine Regeln. Keine Tricks. Keine Geschichte.',['Das Wichtige an der Arbeit ist nur noch das Bild.']],en:['Antideterminism','No rules. No tricks. No story.',['What matters in the work is the painting itself.']]},
@@ -6,7 +8,27 @@ exhibitions:{de:['Ausstellungen','Malerei begegnen.',['Letzte gelistete Ausstell
 partner:{de:['','Instagram',[],[['@eckhardbesuden ↗','https://www.instagram.com/eckhardbesuden/']]],en:['','Instagram',[],[['@eckhardbesuden ↗','https://www.instagram.com/eckhardbesuden/']]]},
 contact:{de:['','Kontakt',[],[['Nachricht schreiben','#contact'],['Telefon','tel:+49753398779']]],en:['','Contact',[],[['Write a message','#contact'],['Phone','tel:+49753398779']]]}
 };
+function node(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;}
+function image(id,alt){const figure=node('figure',null,'board-image'),img=node('img');img.src='/'+BOARD_ASSETS[id];img.alt=alt;img.loading='lazy';img.decoding='async';img.draggable=false;img.addEventListener('error',()=>figure.classList.add('board-image-missing'),{once:true});figure.append(img);return figure;}
+function action(label,href){const a=node('a',label,'board-link');a.href=href;if(href.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}return a;}
+function editorialBoard(id,lang){
+ const en=lang==='en',el=node('article',null,'world-module world-'+id+' editorial-board');el.dataset.module=id;
+ const copy=node('div',null,'board-copy');
+ if(id==='exhibitions'){
+  el.setAttribute('aria-label',en?'Exhibitions':'Ausstellungen');
+  const art=image(id,'');art.append(node('figcaption',en?'Artwork · key visual':'Gemälde · Bildmotiv','board-image-label'));copy.dataset.worldEvents='';updateWorldCalendar(copy,lang);el.append(art,copy);
+ }else if(id==='partner'){
+  el.setAttribute('aria-label','Instagram · Eckhard Besuden');const art=image(id,en?'Seehas painting by Eckhard Besuden':'Seehas-Gemälde von Eckhard Besuden');
+  copy.append(node('p','Instagram','board-kicker'),node('h2','@eckhardbesuden','board-handle'),node('p',en?'Painting and new work.':'Malerei und neue Werke.','board-small'),action(en?'Open Instagram ↗':'Auf Instagram ↗','https://www.instagram.com/eckhardbesuden/'));el.append(art,copy);
+ }else if(id==='about'){
+  el.setAttribute('aria-label',en?'About Eckhard Besuden':'Über Eckhard Besuden');const art=image(id,'Eckhard Besuden');copy.append(node('p','Eckhard Besuden','board-kicker'),node('h2',en?'The painting itself.':'Nur noch das Bild.','board-quote'),node('p',en?'Antideterminism':'Antideterminismus','board-small'),action(en?'About the artist ↗':'Über den Künstler ↗','#kuenstler'));el.append(art,copy);
+ }else{
+  el.setAttribute('aria-label',en?'Contact':'Kontakt');copy.append(node('p','Allensbach am Bodensee','board-kicker'),node('h2',en?'Get in touch.':'Kontakt','board-contact-title'),action(en?'Write a message ↗':'Nachricht schreiben ↗','#contact'));el.append(copy);
+ }
+ return el;
+}
 export function moduleNode(id,lang='de'){
+ if(id!=='intro')return editorialBoard(id,lang);
  const [eyebrow,heading,lines,links=[]]=DATA[id]?.[lang]||DATA[id].de;
  const el=document.createElement('article');el.className='world-module world-'+id;el.dataset.module=id;el.setAttribute('aria-label',eyebrow||heading);
  const copy=document.createElement('div');copy.className='module-copy';const p=document.createElement('p');p.className='module-eyebrow';p.textContent=eyebrow;const title=id==='intro'?previewWordmark():document.createElement('h2');if(id!=='intro')title.textContent=heading;

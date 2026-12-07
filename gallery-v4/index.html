@@ -42,6 +42,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 
 <link rel="stylesheet" href="/components/canvas-preview.css">
 <link rel="stylesheet" href="/components/viewing-mode.css">
+<link rel="stylesheet" href="/components/editorial-boards.css">
 <script type="module" src="/gallery.js"></script>
 </head>
 <body>
@@ -95,12 +96,11 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
    <a class="instagram" href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r=".8" fill="currentColor" stroke="none"/></svg>@eckhardbesuden <span aria-hidden="true">↗</span></a>
   </aside>
  </template>
- <section id="exhibitions" class="editorial exhibitions">
-  <p class="eyebrow" data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</p>
-  <h2 data-de="Malerei begegnen." data-en="Encounter painting.">Malerei begegnen.</h2>
-  <p data-de="Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026." data-en="Solo exhibition at Bürgersaal Konstanz, 27–28 November 2026.">Einzelausstellung im Bürgersaal Konstanz, 27.–28. November 2026.</p>
-  <p><a href="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch" target="_blank" rel="noopener noreferrer" data-de="Alle Ausstellungstermine ↗" data-en="All exhibition dates ↗">Alle Ausstellungstermine ↗</a></p>
-  <p><a href="https://www.instagram.com/eckhardbesuden/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></p>
+ <section id="exhibitions" class="editorial exhibitions editorial-calendar">
+ <p class="eyebrow" data-de="Eckhard Besuden" data-en="Eckhard Besuden">Eckhard Besuden</p>
+ <h2 data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</h2>
+ <div id="public-exhibitions" aria-live="polite"><p data-de="Termine werden geladen." data-en="Loading dates.">Termine werden geladen.</p></div>
+ <p class="calendar-source"><a href="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch" target="_blank" rel="noopener noreferrer" data-de="Historische Terminquelle ↗" data-en="Historical calendar source ↗">Historische Terminquelle ↗</a></p>
  </section>
  <section id="about" class="editorial about">
   <img src="/assets/bilder/portrait/Eckhard20201210.jpg" alt="Eckhard Besuden" loading="lazy" decoding="async">
