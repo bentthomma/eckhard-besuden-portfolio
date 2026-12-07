@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 import {hanging} from './islands.mjs';
 
-const repo=fileURLToPath(new URL('../',import.meta.url));
+const repo=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function under(root,path){
  assert(typeof path==='string'&&path.length>0&&!path.includes('\\')&&!path.split('/').includes('..'),'Unsafe asset path: '+path);
