@@ -1747,7 +1747,7 @@
         "ES-14",
         "ES-15"
       ],
-      "workHead": null,
+      "workHead": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
       "candidate": null,
       "evidence": {
         "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
@@ -1777,7 +1777,38 @@
           "artRectTop": 151.87867598176024,
           "viewport": "412x824",
           "observation": "Reproduced after four-package CI."
-        }
+        },
+        "workRun": 47724806368,
+        "workCi": "IN_PROGRESS",
+        "implementation": "Search Wall-specific frame derived from actual persistent HUD and anchored navigation row; pure camera plan keeps normal approach when possible, otherwise safe retreat and bounded virtual gaze; cache includes viewport dimensions; manual gaze and in-flight path unchanged.",
+        "directNumeric": {
+          "cases": 25,
+          "failures": 0,
+          "examples": [
+            {
+              "viewport": "412x824",
+              "illustrativeBand": "184–746 px",
+              "artTop": 200.3,
+              "artBottom": 729.7,
+              "artWidth": 353
+            },
+            {
+              "viewport": "320x568",
+              "illustrativeBand": "184–490 px",
+              "artTop": 185.8,
+              "artBottom": 488.2,
+              "artWidth": 202
+            }
+          ],
+          "limitation": "Illustrative pixel bands, not actual post-fix browser metrics; independent Three.js and DOM assertions pending exact CI."
+        },
+        "changedPaths": [
+          "walk-v2/view-v44.mjs",
+          "walk-v2/view-v44.test.mjs",
+          "walk-v2/walk.mjs",
+          "walk-v2/search-wall-v44.test.mjs"
+        ],
+        "verification": "Four syntax adapters parsed; actual modules and new browser test require CI. No old assertion removed."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "taskBranch": "qa/v44-task-sw-p02-camera-78e86ac4"
