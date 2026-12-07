@@ -14,7 +14,7 @@ export function createAdaptiveZoom({onState,now=()=>Date.now(),setTimer=(fn,ms)=
  }
  function setContext(next){
   if(disposed)return;
-  const enteringEditorial=Boolean(next.editorial)&&!editorial;
+  const enteringEditorial=Boolean(next.editorial)&&(!editorial||!active);
   active=Boolean(next.active);visible=next.visible!==false;blocked=Boolean(next.blocked);editorial=Boolean(next.editorial);
   if(!active||!visible||blocked)cancelHover();
   if(active&&visible&&!blocked&&editorial&&(enteringEditorial||state==='expanded-intro')){publish('compact');}
@@ -23,8 +23,8 @@ export function createAdaptiveZoom({onState,now=()=>Date.now(),setTimer=(fn,ms)=
  function explore({distance:delta=0,zoomRatio=1}={}){
   if(disposed||!active||!visible||state!=='expanded-intro')return;
   distance+=Math.max(0,Number.isFinite(delta)?delta:0);
-  if(Number.isFinite(zoomRatio)&&zoomRatio>0)zoomTravel+=Math.abs(Math.log(zoomRatio));
-  if(distance>=ZOOM_PILL.distance||zoomTravel>=Math.log(ZOOM_PILL.zoomRatio)-1e-9){
+  if(Number.isFinite(zoomRatio)&&zoomRatio>0)zoomTravel+=Math.log(zoomRatio);
+  if(distance>=ZOOM_PILL.distance||Math.abs(zoomTravel)>=Math.log(ZOOM_PILL.zoomRatio)-1e-9){
    deadline=now()+ZOOM_PILL.delay;publish('expanded-active');arm();
   }
  }
