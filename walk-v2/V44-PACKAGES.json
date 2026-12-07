@@ -127,7 +127,7 @@
         "Matched full-resolution R4 mobile pose and A/B fixture distinguishing AA/UV/material/geometry.",
         "Reproducible cause or precisely scoped follow-up, preserved light and shader tests, final commit."
       ],
-      "workHead": "68d65d39ac696809e9ae9abdcb6e2b94a31f2973",
+      "workHead": "e4662a5f098f237016546301667cc9754eac1435",
       "candidate": null,
       "evidence": {
         "referenceRun": 47718580248,
@@ -149,7 +149,19 @@
           "aboveLocalRGB3": 63,
           "maxLocalRGBDifference": 43
         },
-        "diagnostic": "Full-resolution R4 artifact inspected; projected cell edge endpoints match the dotted lines. Chromium A/B fixture committed: real baked maps, flat marker backing, MSAA on/off, split vs shared indexed geometry. Exact run pending; not READY."
+        "diagnostic": "Reproduced at R4 mobile pose. MSAA exposes close structural backing; shared indexed geometry alone does not fix, nor is atlas necessary for the defect. Ceiling-only slope-scaled depth bias committed; new regression requires zero marker pixels, unchanged MSAA and draw calls.",
+        "diagnosticArtifact": 16017118354,
+        "diagnosticTests": "140/140 + full Chromium/WebGL",
+        "diagnosticResults": {
+          "roi": 278,
+          "aaFlatSplitMarkerPixels": 46,
+          "aaFlatJoinedMarkerPixels": 46,
+          "noAaFlatSplitMarkerPixels": 0,
+          "aaNoBackingMarkerPixels": 0,
+          "msaaSamples": 4
+        },
+        "fixRun": 47721646224,
+        "fixStatus": "pending"
       },
       "taskBranch": "qa/v44-task-li-p06-lighting-01",
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859"
