@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {resolveTheme,THEME_KEY,waveGeometry,THEME_WAVE} from './components/theme.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {resolveTheme,THEME_KEY,waveGeometry,THEME_WAVE,themeCookie,mountTheme} from './components/theme.mjs';
 const html=await readFile(new URL('./index.html',import.meta.url),'utf8'),css=await readFile(new URL('./components/theme.css',import.meta.url),'utf8'),js=await readFile(new URL('./gallery.js',import.meta.url),'utf8'),paint=await readFile(new URL('./components/paint-splats.mjs',import.meta.url),'utf8');
 function luma(s){return [0,2,4].map(i=>parseInt(s.slice(i+1,i+3),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);}
 function contrast(a,b){return (Math.max(luma(a),luma(b))+.05)/(Math.min(luma(a),luma(b))+.05);}
@@ -20,7 +20,7 @@ test('one same-document root ripple with a feathered edge, not navigation or rel
  const source=await readFile(new URL('./components/theme.mjs',import.meta.url),'utf8');
  assert.match(source,/doc.startViewTransition\(\(\)=>/);
  assert.match(source,/origin:b.getBoundingClientRect\(\)/);
- assert.match(source,/transition\?\.skipTransition\(\)/);
+ assert.match(source,/current\?\.skipTransition\(\)/);assert.match(source,/if\(disposed\|\|transition\|\|timer\|\|theme===requested\)return/);
  assert.match(css,/::view-transition-new\(root\)/);
  assert.match(css,/mask-image:radial-gradient\(circle at var\(--theme-wave-x/);
  assert.match(css,/--theme-wave-r:var\(--theme-wave-radius\)/);
@@ -34,4 +34,29 @@ test('expanded zoom and main pill share appearance, keep menu open and do not re
  assert.match(canvas,/listen\(document,'gallery:theme'/);
  assert.match(canvas,/dark:\{surface:'#10151c'/);
  assert.doesNotMatch(css,/world-art img\{[^}]*filter:/);
+});
+
+test('light exposes the room from the outside by reversing the same dark mask',()=>{
+ assert.match(css,/data-theme-wave-direction=in\]::view-transition-old\(root\)\{animation-direction:reverse;\}/);
+ assert.match(css,/html\[data-theme=dark\]\.dock-ready \.gallery-dock\{/);
+ assert.match(css,/html\[data-theme=dark\]\.canvas-preview \.dark-intro\{mix-blend-mode:difference\}/);
+ assert.match(html,/html\[data-theme=dark\]\.intro-boot\{background:#fff\}/);
+ assert.ok(html.indexOf('document.cookie.split(";")')<html.indexOf('<link rel="stylesheet"'));
+ assert.equal(themeCookie('dark',true),'besuden-gallery-theme=dark; Max-Age=31536000; Path=/; SameSite=Lax; Secure');
+ assert.equal(themeCookie('invalid'),'besuden-gallery-theme=light; Max-Age=31536000; Path=/; SameSite=Lax');
+});
+test('rapid requests serialize one wave at a time and retain the final requested appearance',async()=>{
+ const old=globalThis.CustomEvent;globalThis.CustomEvent??=class extends Event{constructor(type,options){super(type);this.detail=options.detail;}};
+ const classes=new Set(),storage=new EventTarget(),doc=new EventTarget(),changes=[],jobs=[];
+ Object.assign(storage,{innerWidth:1440,innerHeight:900,CSS:{registerProperty(){}},location:{protocol:'https:'},localStorage:{setItem(){}},getComputedStyle:()=>({visibility:'visible'})});
+ const root={dataset:{theme:'light'},ownerDocument:doc,classList:{add:(...v)=>v.forEach(x=>classes.add(x)),remove:(...v)=>v.forEach(x=>classes.delete(x))},style:{setProperty(){}}};
+ Object.assign(doc,{defaultView:storage,hidden:false,body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>null,startViewTransition(update){let complete;const finished=new Promise(r=>complete=r);const job={ready:Promise.resolve(),finished,skipTransition:complete,complete,update};jobs.push(job);queueMicrotask(update);return job;}});
+ const reduced=new EventTarget();reduced.matches=false;doc.addEventListener('gallery:theme',e=>changes.push(e.detail));
+ const controller=mountTheme({root,controls:{querySelectorAll:()=>[]},reduced});const rect={left:100,top:100,width:48,height:48};
+ try{
+  controller.setTheme('dark',{origin:rect});await Promise.resolve();assert.equal(root.dataset.theme,'dark');assert.equal(root.dataset.themeWaveDirection,'out');
+  controller.setTheme('light',{origin:rect});controller.setTheme('dark',{origin:rect});controller.setTheme('light',{origin:rect});assert.equal(jobs.length,1);
+  jobs[0].complete();await Promise.resolve();await Promise.resolve();await Promise.resolve();assert.equal(jobs.length,2);assert.equal(root.dataset.themeWaveDirection,'in');await Promise.resolve();
+  jobs[1].complete();await Promise.resolve();await Promise.resolve();await Promise.resolve();assert.equal(controller.getTheme(),'light');assert.equal(classes.has('theme-wave'),false);assert.match(doc.cookie,/=light;/);
+ }finally{controller.dispose();globalThis.CustomEvent=old;}
 });
