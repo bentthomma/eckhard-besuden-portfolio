@@ -388,11 +388,14 @@
       "candidate": null,
       "evidence": {
         "workRun": 47720567464,
-        "workStatus": "queued at checkpoint",
+        "workJob": 146307123618,
+        "workStatus": "in_progress",
+        "validateAndBuild": "success",
+        "browser": "in_progress",
         "changedPaths": [
           "walk-v2/search-wall-v44.test.mjs"
         ],
-        "limitations": "Actual new tests and captures pending; no product approval or integration."
+        "limitations": "Exact work CI still running; full smoke/log/PNG assessment not yet available. Integration is not authorized until READY and exact candidate succeeds."
       }
     }
   ]
