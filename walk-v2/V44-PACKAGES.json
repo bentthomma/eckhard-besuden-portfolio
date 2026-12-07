@@ -366,7 +366,7 @@
       "workBranch": "qa/v44-task-sw-p01-quality-f35224f4",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "17915467c5fafda9cbc8da5f73d8f018105716d5",
       "allowedPaths": [
         "walk-v2/search-wall-v44.test.mjs"
       ],
@@ -377,9 +377,16 @@
         "Move to entrance and reapproach selected work via actual compass; verify same target. Fresh isolated browser context has no selected private work; independently select different work and verify first context unchanged.",
         "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
       ],
-      "workHead": null,
+      "workHead": "17915467c5fafda9cbc8da5f73d8f018105716d5",
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "workRun": 47720567464,
+        "workStatus": "queued at checkpoint",
+        "changedPaths": [
+          "walk-v2/search-wall-v44.test.mjs"
+        ],
+        "limitations": "Actual new tests and captures pending; no product approval or integration."
+      }
     }
   ]
 }
