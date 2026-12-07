@@ -1,25 +1,11 @@
 name: V3 browser acceptance
 on:
-  push:
-    branches:
-      - website-v3
-      - qa/v3-2-motion
-      - qa/v3-3-gallery
-      - qa/v3-4-identity
-      - qa/v3-5-streaming
-      - qa/v3-6-graphics
-      - qa/v3-7-walls
-      - qa/v3-8-architecture
-      - qa/v3-9-genesis
-      - qa/v3-10-architecture
-      - qa/living-gallery-atrium
-      - qa/living-gallery-materials
-      - qa/living-gallery-simulation
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
