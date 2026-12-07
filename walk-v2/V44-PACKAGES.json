@@ -160,12 +160,13 @@
       ],
       "workHead": "e4662a5f098f237016546301667cc9754eac1435",
       "candidate": {
-        "sha": "0cd2bfda774a05f2edfd91f4d665418a7dd9f003",
-        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "base": "513d7e30b05b514a3df10a178252f83ed7466333",
         "workSha": "e4662a5f098f237016546301667cc9754eac1435",
-        "branch": "qa/v44-candidate-li-p06-d86e2aea-e4662a5f",
-        "owner": "qa/v44-lighting",
-        "run": 47722392762
+        "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
+        "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
+        "integratingPeer": "qa/v44-camera",
+        "run": null
       },
       "evidence": {
         "referenceRun": 47718580248,
@@ -231,7 +232,23 @@
         "Matched full-resolution R4 mobile pose and A/B fixture distinguishing AA/UV/material/geometry.",
         "Reproducible cause or precisely scoped follow-up, preserved light and shader tests, final commit."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "previousCandidates": [
+        {
+          "sha": "0cd2bfda774a05f2edfd91f4d665418a7dd9f003",
+          "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "workSha": "e4662a5f098f237016546301667cc9754eac1435",
+          "branch": "qa/v44-candidate-li-p06-d86e2aea-e4662a5f",
+          "owner": "qa/v44-lighting",
+          "run": 47722392762,
+          "status": "STALE",
+          "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
+          "reason": "UX-P05 integrated; re-batch reviewed deltas.",
+          "ciConclusion": "success",
+          "tests": "140/140",
+          "artifact": 16017978527
+        }
+      ]
     },
     {
       "id": "CA-P06",
@@ -255,13 +272,13 @@
       ],
       "workHead": "2de628406f1fe70e526f6652e24999664e1b6628",
       "candidate": {
-        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
-        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "base": "513d7e30b05b514a3df10a178252f83ed7466333",
         "workSha": "2de628406f1fe70e526f6652e24999664e1b6628",
-        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
-        "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+        "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
+        "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47722740255
+        "run": null
       },
       "evidence": {
         "directChecks": {
@@ -315,6 +332,18 @@
           "tests": "141/141",
           "artifact": 16016799528,
           "supersededBy": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a"
+        },
+        {
+          "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+          "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "workSha": "2de628406f1fe70e526f6652e24999664e1b6628",
+          "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+          "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+          "integratingPeer": "qa/v44-camera",
+          "run": 47722740255,
+          "status": "STALE",
+          "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
+          "reason": "UX-P05 integrated; re-batch reviewed deltas."
         }
       ]
     },
@@ -627,13 +656,13 @@
       ],
       "workHead": "9ba4718860e616c0826384f56a22e548a34a3372",
       "candidate": {
-        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
-        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "base": "513d7e30b05b514a3df10a178252f83ed7466333",
         "workSha": "9ba4718860e616c0826384f56a22e548a34a3372",
-        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
-        "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+        "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
+        "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47722740255
+        "run": null
       },
       "evidence": {
         "scopeVerified": true,
@@ -678,6 +707,18 @@
           "ciStatus": "in_progress",
           "ciConclusion": null,
           "reason": "CO-P05 promoted by verified non-forced fast-forward; never promote stale sibling."
+        },
+        {
+          "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+          "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "workSha": "9ba4718860e616c0826384f56a22e548a34a3372",
+          "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+          "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+          "integratingPeer": "qa/v44-camera",
+          "run": 47722740255,
+          "status": "STALE",
+          "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
+          "reason": "UX-P05 integrated; re-batch reviewed deltas."
         }
       ]
     },
@@ -703,13 +744,13 @@
       ],
       "workHead": "17915467c5fafda9cbc8da5f73d8f018105716d5",
       "candidate": {
-        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
-        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "base": "513d7e30b05b514a3df10a178252f83ed7466333",
         "workSha": "17915467c5fafda9cbc8da5f73d8f018105716d5",
-        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
-        "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+        "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
+        "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47722740255
+        "run": null
       },
       "evidence": {
         "workRun": 47720567464,
@@ -756,6 +797,18 @@
           "ciStatus": "in_progress",
           "ciConclusion": null,
           "reason": "CO-P05 promoted by verified non-forced fast-forward; never promote stale sibling."
+        },
+        {
+          "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+          "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "workSha": "17915467c5fafda9cbc8da5f73d8f018105716d5",
+          "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+          "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+          "integratingPeer": "qa/v44-camera",
+          "run": 47722740255,
+          "status": "STALE",
+          "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
+          "reason": "UX-P05 integrated; re-batch reviewed deltas."
         }
       ]
     },
@@ -2163,31 +2216,41 @@
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
       "activeBatch": {
-        "id": "BATCH-CA-GEN-SW-d86e2aea",
+        "id": "BATCH-CA-GEN-SW-LI-513d7e30",
         "owner": "qa/v44-camera",
-        "baseSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
-        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
-        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+        "baseSha": "513d7e30b05b514a3df10a178252f83ed7466333",
+        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
         "packages": [
           "CA-P06",
           "GEN-P01",
-          "SW-P01"
+          "SW-P01",
+          "LI-P06"
         ],
         "sources": {
           "CA-P06": "2de628406f1fe70e526f6652e24999664e1b6628",
           "GEN-P01": "9ba4718860e616c0826384f56a22e548a34a3372",
-          "SW-P01": "17915467c5fafda9cbc8da5f73d8f018105716d5"
+          "SW-P01": "17915467c5fafda9cbc8da5f73d8f018105716d5",
+          "LI-P06": "e4662a5f098f237016546301667cc9754eac1435"
         },
         "changedPaths": [
           "walk-v2/camera-v44-notes.md",
           "walk-v2/view-v44.mjs",
           "walk-v2/view-v44.test.mjs",
           "walk-v2/genesis-visibility.test.mjs",
-          "walk-v2/search-wall-v44.test.mjs"
+          "walk-v2/search-wall-v44.test.mjs",
+          "walk-v2/lighting-v44.test.mjs",
+          "walk-v2/museum-materials.mjs"
         ],
-        "run": 47722740255,
-        "ciStatus": "IN_PROGRESS",
-        "review": "CA exact old-base combined 141/141 and seat/search captures; GEN/SW source tests and isolated full CI verified; current camera blobs match base, two new files absent, no reservation collision. CO-P05 preserved; combined search/compass interactions must pass exact CI."
+        "run": null,
+        "ciStatus": "BRANCH_CREATION_PENDING",
+        "supersedes": {
+          "id": "BATCH-CA-GEN-SW-d86e2aea",
+          "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+          "run": 47722740255,
+          "reason": "UX-P05 integrated; old base stale."
+        },
+        "review": "Exact source delta and current-base blob checks for all seven files. Previous CA/GEN/SW evidence preserved. LI-P06 combined 140/140 full browser run 47722392762, artifact 16017978527; independently inspected actual mobile and desktop capture, confirmed MSAA marker 46→0 and unchanged draw calls. Ceiling-only depth bias. Preserve CO/UX. No overlapping reservations."
       },
       "batchRules": [
         "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
