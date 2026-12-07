@@ -561,7 +561,7 @@
     },
     {
       "id": "GEN-P01",
-      "status": "CANDIDATE",
+      "status": "READY",
       "owner": "qa/v44-general-peer",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -579,18 +579,7 @@
         "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
       ],
       "workHead": "9ba4718860e616c0826384f56a22e548a34a3372",
-      "candidate": {
-        "sha": "cb0ae32a4650988e4c7cddeb28533e063149d071",
-        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-        "workSha": "9ba4718860e616c0826384f56a22e548a34a3372",
-        "branch": "qa/v44-candidate-sw-p01-gen-p01-f35224f4-17915467",
-        "run": 47721890031,
-        "packages": [
-          "SW-P01",
-          "GEN-P01"
-        ],
-        "integratingPeer": "qa/v44-quality"
-      },
+      "candidate": null,
       "evidence": {
         "scopeVerified": true,
         "run": 47720365640,
@@ -598,7 +587,8 @@
         "ciConclusion": "success",
         "limitations": "Controlled document/clock/audio spy; not physical tab switching or actual playback.",
         "job": 146306380137,
-        "acceptance": "Exact work SHA passed full Validate/build and browser; publish artifacts passed. Three added deterministic controller tests. Not a physical tab or audible playback test. Eligible for combined candidate integration; no new product features."
+        "acceptance": "Exact work SHA passed full Validate/build and browser; publish artifacts passed. Three added deterministic controller tests. Not a physical tab or audible playback test. Eligible for combined candidate integration; no new product features.",
+        "releaseStabilization": "Work CI green; two test-only files retained, ready for next current-base combined candidate. Prefer batch with already-ready product changes rather than repeated stale CI cycles; no new functionality or release delay for optional test-only churn."
       },
       "workBranch": "qa/v44-task-gen-p01-general",
       "endScopeIds": [
@@ -615,11 +605,30 @@
         "Verify pause/resume calls, inert state while active and restoration, listener cleanup and finish once; distinguish mocked visibility and audio from physical browser evidence.",
         "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "previousCandidates": [
+        {
+          "sha": "cb0ae32a4650988e4c7cddeb28533e063149d071",
+          "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "workSha": "9ba4718860e616c0826384f56a22e548a34a3372",
+          "branch": "qa/v44-candidate-sw-p01-gen-p01-f35224f4-17915467",
+          "run": 47721890031,
+          "packages": [
+            "SW-P01",
+            "GEN-P01"
+          ],
+          "integratingPeer": "qa/v44-quality",
+          "status": "STALE",
+          "supersededBy": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "ciStatus": "in_progress",
+          "ciConclusion": null,
+          "reason": "CO-P05 promoted by verified non-forced fast-forward; never promote stale sibling."
+        }
+      ]
     },
     {
       "id": "SW-P01",
-      "status": "CANDIDATE",
+      "status": "READY",
       "owner": "qa/v44-quality",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -638,18 +647,7 @@
         "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
       ],
       "workHead": "17915467c5fafda9cbc8da5f73d8f018105716d5",
-      "candidate": {
-        "sha": "cb0ae32a4650988e4c7cddeb28533e063149d071",
-        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-        "workSha": "17915467c5fafda9cbc8da5f73d8f018105716d5",
-        "branch": "qa/v44-candidate-sw-p01-gen-p01-f35224f4-17915467",
-        "run": 47721890031,
-        "packages": [
-          "SW-P01",
-          "GEN-P01"
-        ],
-        "integratingPeer": "qa/v44-quality"
-      },
+      "candidate": null,
       "evidence": {
         "workRun": 47720567464,
         "workJob": 146307123618,
@@ -661,7 +659,7 @@
           "walk-v2/search-wall-v44.test.mjs"
         ],
         "observations": "Four real browser images inspected. Wide desktop and tall mobile entire artwork visible; repeated compass goal identical, distance 0; isolated contexts, replacement 25 base textures and bounded art budget. Mobile tall-work compass caption/arrows touch upper painted edge: verify existing CO-P05 combined scope. Reduced-motion arrival is not continuous collision verification.",
-        "releaseStabilization": "Existing bounded regression package complete; no optional expansion."
+        "releaseStabilization": "Work CI green; two test-only files retained, ready for next current-base combined candidate. Prefer batch with already-ready product changes rather than repeated stale CI cycles; no new functionality or release delay for optional test-only churn."
       },
       "endScopeIds": [
         "ES-06",
@@ -677,7 +675,26 @@
         "Move to entrance and reapproach selected work via actual compass; verify same target. Fresh isolated browser context has no selected private work; independently select different work and verify first context unchanged.",
         "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "previousCandidates": [
+        {
+          "sha": "cb0ae32a4650988e4c7cddeb28533e063149d071",
+          "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "workSha": "17915467c5fafda9cbc8da5f73d8f018105716d5",
+          "branch": "qa/v44-candidate-sw-p01-gen-p01-f35224f4-17915467",
+          "run": 47721890031,
+          "packages": [
+            "SW-P01",
+            "GEN-P01"
+          ],
+          "integratingPeer": "qa/v44-quality",
+          "status": "STALE",
+          "supersededBy": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "ciStatus": "in_progress",
+          "ciConclusion": null,
+          "reason": "CO-P05 promoted by verified non-forced fast-forward; never promote stale sibling."
+        }
+      ]
     },
     {
       "id": "ERR-P01",
