@@ -896,7 +896,7 @@
         "branch": "qa/v44-candidate-err-p01-78e86ac4-fd9e46df",
         "batchId": "BATCH-ERR-P01-78e86ac4",
         "integratingPeer": "qa/v44-compass",
-        "run": null
+        "run": 47724221339
       },
       "evidence": {
         "phase": "accepted work",
@@ -2473,8 +2473,8 @@
         "changedPaths": [
           "walk-v2/startup-recovery-v44.test.mjs"
         ],
-        "run": null,
-        "ciStatus": "PENDING_BRANCH",
+        "run": 47724221339,
+        "ciStatus": "IN_PROGRESS",
         "review": "Exact source single added test; absent at current base. Work CI 140/140 full browser; real startup and archive recovery evidence inspected. No runtime change."
       },
       "batchRules": [
