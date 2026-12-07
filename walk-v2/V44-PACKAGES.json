@@ -1772,7 +1772,22 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "swP02WallMark": {
+          "sha": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
+          "run": 47724806368,
+          "artifact": 16019318075,
+          "captures": [
+            "v44-search-tall_mobile.png",
+            "v44-search-tall_mobile_320.png",
+            "v44-search-tall_mobile_320_repeat.png"
+          ],
+          "observation": "At 412x824 the physical Search Wall heading intersects the compass rail. At 320x568 the physical subtitle competes with compass arrival caption. The actual painting is now HUD-clear, with 23.3px and 8.8px margins respectively. Desktop artwork clear. This is a physical wall-sign hierarchy issue, not a reason to undo the camera fix.",
+          "implementationLocation": "walk-v2/walk.mjs wallMark() and existing SEARCH_ROOM label invocation (heading Search Wall, sub Dein ausgewähltes Werk, y=3.45, width=2.5). Existing workLabel() truncation risk remains in scope.",
+          "nextCheck": "After SW-P02 is integrated, compare matched mobile Search Wall arrivals and desktop/overview signage. Demonstrate readable separation of visible wall heading/subtitle and compass where feasible, or document exact limitation; preserve the corrected painting bounds, original artwork, camera, compass and all existing tests. Do not add another package or expand existing label-only scope.",
+          "limitations": "Native-size logged JPEG previews for portrait; full-resolution artifact exists; physical device not tested."
+        }
+      }
     },
     {
       "id": "SW-P02",
