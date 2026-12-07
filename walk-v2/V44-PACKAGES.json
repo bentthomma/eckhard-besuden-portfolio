@@ -231,7 +231,7 @@
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "003bc28da6e99fea8d6440bd0d9fd63d4c8dc3da",
       "allowedPaths": [
         "walk-v2/browser-smoke.mjs"
       ],
@@ -241,9 +241,25 @@
         "Fixed camera/viewport and renderer recorded; bounded sample duration; report median and p95 frame intervals and renderer mode.",
         "No weaker tests, no artificial benchmark thresholds, no new dependencies; exact full CI and evidence."
       ],
-      "workHead": null,
+      "workHead": "003bc28da6e99fea8d6440bd0d9fd63d4c8dc3da",
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "taskBranch": "qa/v44-task-perf-p01-frame-diagnostics",
+        "sourceSha": "003bc28da6e99fea8d6440bd0d9fd63d4c8dc3da",
+        "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+        "scopeDiff": {
+          "files": [
+            "walk-v2/browser-smoke.mjs"
+          ],
+          "additions": 39,
+          "deletions": 0
+        },
+        "staticChecks": "V8 syntax parse (ES module imports removed, async body preserved); extracted summary verified on empty, one, even and 100-point samples (4/4).",
+        "taskRun": 47720304157,
+        "taskRunStatus": "in_progress",
+        "taskRunConclusion": null,
+        "acceptance": "Pending actual Chromium timing lines, existing full checks and full-resolution visual evidence; no production changes. rAF interval is not rendered FPS or physical-device performance."
+      }
     },
     {
       "id": "GEN-P01",
