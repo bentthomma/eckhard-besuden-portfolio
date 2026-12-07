@@ -1115,7 +1115,7 @@
       "problem": "Activation and mute pass browser smoke, but controller failure/visibility lifecycle and queue cleanup not independently exercised. Reproduced AUDIO-FAIL-CUE-01: new tones after explicit unavailable state; failed toggle cannot mute.",
       "scope": "Add deterministic simulation-audio lifecycle regression tests and minimal correction of reproduced unavailable-state cue/queue/resume behavior; no UI redesign.",
       "goal": "Deterministic failure reproduction and passing scoped fix/lifecycle tests; exact combined CI, existing browser audio/Genesis regression retained; no claim of audible or device testing.",
-      "interfaces": "Preserve createSimulationAudio exports, opt-in preference, original clips, existing button/caption contract and Genesis timeline; no duplicate Genesis-clock tests. Runtime edits only for demonstrated AUDIO-FAIL-CUE-01.",
+      "interfaces": "Preserve createSimulationAudio exports, opt-in preference, original clips, existing button/caption contract and Genesis timeline; no duplicate Genesis-clock tests. Runtime edits only for demonstrated AUDIO-FAIL-CUE-01 and AUDIO-ABORT-01 (terminal simulation fallback).",
       "dependencies": [],
       "acceptance": [
         "Default muted; consent resumes/loads, phase cues queue without duplicates; hidden/paused suppress new playback; mute/abort releases queued/playing sources; resume only if enabled.",
@@ -1172,7 +1172,18 @@
           "testBlob": "35d0e5b58d68d7758893fcb23bce88131d6c52c4",
           "regression": "Delayed activation after document becomes hidden cannot restart context; all earlier failure, mute, queue and consent assertions retained."
         },
-        "workSha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093"
+        "workSha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+        "abortFinding": {
+          "id": "AUDIO-ABORT-01",
+          "baselineSha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+          "sourceBlob": "7b3ab5b3142a8fae1964c93bd085cdfc09f281f6",
+          "baselineTestBlob": "35d0e5b58d68d7758893fcb23bce88131d6c52c4",
+          "runtime": "Node v22.16.0",
+          "reproduction": "walk.mjs fallback() calls simulationAudio.abort(); webglcontextlost invokes fallback. Two deterministic tests against hash-verified source: active context remains running after abort; delayed resume and fetch settle after abort and context becomes running. 8/10 before, 10/10 after local correction. Preserve preference and ordinary completion; terminal abort must prevent later phase changes, output and resume.",
+          "correctedSourceBlob": "e366ad3f0bb992a2828cb363389c349944563e34",
+          "correctedTestBlob": "d380a8548375cda91949cb44420b7d0d708b9373",
+          "qualification": "Controlled context/DOM test, not audible playback or physical device evidence."
+        }
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "workBranch": "qa/v44-task-audio-p01-78e86ac4-onboarding"
