@@ -1548,8 +1548,8 @@
         "existingBuildTests": "146/146",
         "existingBuildAtlas": 24,
         "existingBuildVariants": 45,
-        "reviewRun": null,
-        "reviewCi": "pending",
+        "reviewRun": 47725420566,
+        "reviewCi": "in_progress",
         "limitations": "Original source attribution not independently established; no source edits. Independent built SHA-256, actual variant/atlas verification pending exact review CI.",
         "previousReviewFailure": {
           "sha": "e35b0eed1d8ff6d45dd08727b30b1b332cc6319d",
@@ -1557,6 +1557,32 @@
           "job": 146321236747,
           "reason": "fileURLToPath directory URL retained trailing slash, containment prefix added another slash; no source or dist mismatch demonstrated",
           "fixSha": "1767deaa4fe738a37d5ba676703e762ebff531ed"
+        },
+        "independentInspectionOfVerifier": {
+          "sha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
+          "run": 47724853195,
+          "job": 146320627138,
+          "validateAndBuild": "success",
+          "unitTests": "146/146",
+          "archiveRecords": 758,
+          "archiveOriginals": 758,
+          "sourceMetadataPreserved": true,
+          "totalOriginals": 760,
+          "originalBytes": 34876950,
+          "sha256Mismatches": 0,
+          "exhibited": 24,
+          "variants": 45,
+          "atlasRects": 24,
+          "atlasDimensions": [
+            1280,
+            1280
+          ],
+          "atlasOverlap": 0,
+          "enlargement": 0,
+          "fullCi": "failure",
+          "browserFailure": "Philosophy arrival timeout 45000ms in browser-smoke.mjs:103:185; arrived=false, motion=walking, speed=1.45, renderScale=0.77, frameMeanMs=54.8. No attribution to audit-only diff established.",
+          "artifact": 16019537441,
+          "disposition": "Actual dist verifier PASS at exact work SHA; no full-CI acceptance. Corrected independent audit and exact combined evidence still required."
         }
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
