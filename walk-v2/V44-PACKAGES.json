@@ -258,7 +258,50 @@
         "taskRun": 47720304157,
         "taskRunStatus": "in_progress",
         "taskRunConclusion": null,
-        "acceptance": "Pending actual Chromium timing lines, existing full checks and full-resolution visual evidence; no production changes. rAF interval is not rendered FPS or physical-device performance."
+        "acceptance": "Pending actual Chromium timing lines, existing full checks and full-resolution visual evidence; no production changes. rAF interval is not rendered FPS or physical-device performance.",
+        "samplerChecks": "3/3 simulated scheduler checks on exact extracted callback code: 20ms cadence (98 intervals), 400ms cadence (3), no callback (0); all completed in simulated 2000ms and left no queued callbacks. Not actual browser performance.",
+        "taskSteps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate and build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Browser smoke tests",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Publish full-resolution visual evidence",
+            "status": "pending",
+            "conclusion": null
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
       }
     },
     {
