@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
-    "run": 47725626181,
-    "tests": "157/157",
-    "artifact": 16019407761
+    "sha": "e54f86a2f45939af34937f1d23c38c5c72047043",
+    "run": 47726900024,
+    "tests": "159/159",
+    "artifact": 16019194775
   },
   "release": {
     "status": "BLOCKED",
@@ -18,8 +18,7 @@
     "blockers": [
       "AR-P04 visual water/crowns",
       "ID-P04 identity refinement/provenance",
-      "Independent combined visual review of final exact SHA",
-      "SW-P02 reproduced tall mobile Search Wall HUD overlap"
+      "Independent combined visual review of final exact SHA"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -1679,7 +1678,7 @@
     },
     {
       "id": "INPUT-P02",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-coordination",
       "kind": "product",
       "priority": "P1",
@@ -1715,13 +1714,15 @@
         "branch": "qa/v44-candidate-sw-input-caa72c04",
         "batchId": "BATCH-SW-INPUT-caa72c04",
         "integratingPeer": "qa/v44-coordination",
-        "ciStatus": "in_progress",
+        "ciStatus": "success",
         "reviewedPaths": [
           "walk-v2/input-interruption-v44.test.mjs"
         ],
         "baseBlobMatch": true,
         "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion.",
-        "run": 47726900024
+        "run": 47726900024,
+        "artifact": 16019194775,
+        "tests": "159/159"
       },
       "evidence": {
         "phase": "Exact source CI complete, READY for latest-base combined candidate",
@@ -1783,10 +1784,17 @@
         },
         "artifact": 16019806859,
         "fullBrowser": "PASS: original editorial normal-motion arrival and inline module, no uncaught browser or WebGL shader errors, complete original suite",
-        "acceptance": "Two real trusted key-repeat interruption cycles, exact zero reported pose drift and zero speed; fresh movement recovery passed; full Validate/build, shared Chromium/WebGL and artifact published. Source changes only new test. Exact latest-base candidate must still pass."
+        "acceptance": "Two real trusted key-repeat interruption cycles, exact zero reported pose drift and zero speed; fresh movement recovery passed; full Validate/build, shared Chromium/WebGL and artifact published. Source changes only new test. Exact latest-base candidate must still pass.",
+        "combinedRun": 47726900024,
+        "combinedJob": 146327157466,
+        "combinedTests": "159/159",
+        "combinedArtifact": 16019194775,
+        "combinedCi": "success",
+        "combinedReview": "Exact combined SHA e54f86a: 159/159, zero failures/skips, full build and Chromium/WebGL smoke passed, artifact 16019194775. Verified all five changed blobs equal immutable SW/INPUT sources, one parent caa72c0. Actual log JPEGs 412x824, 320x568 and 700px desktop inspected: painted surface clear, physical title/compass conflict remains SIGN-P01. Measured HUD clearance top/bottom 23.28/23.32px at 412, 8.79/8.79px at 320. Two trusted key repeats after controlled blur/focus: stopped pose identical after repeat, speed zero, pointer released; fresh recovery passed. Full PNG archive published; log previews inspected, no physical device or OS focus test."
       },
       "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
-      "taskBranch": "qa/v44-task-input-p02-coordination-a99fbdee"
+      "taskBranch": "qa/v44-task-input-p02-coordination-a99fbdee",
+      "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
     },
     {
       "id": "ARCHIVE-P02",
@@ -1947,7 +1955,7 @@
     },
     {
       "id": "SW-P02",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-camera",
       "kind": "product",
       "priority": "P1",
@@ -1991,7 +1999,7 @@
         "branch": "qa/v44-candidate-sw-input-caa72c04",
         "batchId": "BATCH-SW-INPUT-caa72c04",
         "integratingPeer": "qa/v44-coordination",
-        "ciStatus": "in_progress",
+        "ciStatus": "success",
         "reviewedPaths": [
           "walk-v2/view-v44.mjs",
           "walk-v2/view-v44.test.mjs",
@@ -2000,7 +2008,9 @@
         ],
         "baseBlobMatch": true,
         "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion.",
-        "run": 47726900024
+        "run": 47726900024,
+        "artifact": 16019194775,
+        "tests": "159/159"
       },
       "evidence": {
         "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
@@ -2129,11 +2139,18 @@
           "scope": "Reviewed actual four-file diff, preserved old assertions, new measured HUD bounds and independent Three.js projection, bounded virtual gaze/route checks, explicit impossible-frame fallback; scope compatible with current integration, all four touched paths unchanged since source base.",
           "visual": "Opened actual log JPEGs at native 412x824 and 320x568, including repeated narrow arrival: painted art visibly clear of compass and bottom pill. Physical Search Wall title intersects compass rail at 412; small subtitle competes with arrival caption at 320, already covered by SIGN-P01.",
           "disposition": "PASS for bounded painted-art clearance in work evidence; do not interpret as final visual release approval. Exact combined CI and full-resolution evidence still required. No physical device test. Other package's status and reservations preserved."
-        }
+        },
+        "combinedRun": 47726900024,
+        "combinedJob": 146327157466,
+        "combinedTests": "159/159",
+        "combinedArtifact": 16019194775,
+        "combinedCi": "success",
+        "combinedReview": "Exact combined SHA e54f86a: 159/159, zero failures/skips, full build and Chromium/WebGL smoke passed, artifact 16019194775. Verified all five changed blobs equal immutable SW/INPUT sources, one parent caa72c0. Actual log JPEGs 412x824, 320x568 and 700px desktop inspected: painted surface clear, physical title/compass conflict remains SIGN-P01. Measured HUD clearance top/bottom 23.28/23.32px at 412, 8.79/8.79px at 320. Two trusted key repeats after controlled blur/focus: stopped pose identical after repeat, speed zero, pointer released; fresh recovery passed. Full PNG archive published; log previews inspected, no physical device or OS focus test."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "taskBranch": "qa/v44-task-sw-p02-camera-78e86ac4",
-      "observedWorkerHead": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979"
+      "observedWorkerHead": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
+      "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
     },
     {
       "id": "ASSET-EV-P01",
@@ -2239,11 +2256,11 @@
     },
     {
       "id": "NAV-ARRIVAL-P02",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-coordination",
       "kind": "product",
       "priority": "P1",
-      "referenceCombined": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+      "referenceCombined": "e54f86a2f45939af34937f1d23c38c5c72047043",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
       "observedWorkerHead": null,
@@ -2386,8 +2403,33 @@
           ],
           "sourceReview": "Shared smoke creates touch context before desktop module route and reuses touch after desktop module arrival; earlier visual and Genesis contexts are explicitly closed. Two contexts thus remain open. Actual frame() clamps dt and WalkMotion.tick also caps it at .10s. Sampled frameMeanMs is not wall-clock frame trace; actual failing cadence and concurrency effect are unproven.",
           "conclusion": "All four timeout poses are walkable and within 0.1mm of the exact baseline path (rounded projection). This strongly narrows the issue to insufficient accumulated simulation time, not an observed geometric collision or wrong route. Deterministic constant 500ms frames exceed current 45s arrival deadline before gaze settlement. Actual browser single-vs-concurrent rAF/visibility and route progression measurements remain mandatory; retain 45s timeout, normal motion, collision and module assertions. Do not adjust dt cap from pure simulation alone."
-        }
-      }
+        },
+        "gazeSettlementFailure": {
+          "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+          "run": 47726721199,
+          "job": 146326593932,
+          "tests": "157/157",
+          "timeoutMs": 45000,
+          "pose": {
+            "x": 2.81,
+            "z": -0.45,
+            "speed": 0,
+            "motion": "idle",
+            "arrived": true,
+            "arrivalModule": "philosophy",
+            "yaw": 1.2093,
+            "yawTarget": 1.5708,
+            "gazeSettling": true,
+            "frameMeanMsDiagnostic": 57.9,
+            "renderScale": 0.66,
+            "maxBlank": 0
+          },
+          "observation": "Exact integration push rerun failed original editorial arrival at 45s although physical position reached and idle; gaze settling still true. Candidate push of same prior SHA passed earlier. This is a fifth documented failure, distinct from four walking poses; diagnostic must track gaze completion and module visibility separately. Candidate e54f86a passes exact combined acceptance; navigation flakiness remains unresolved."
+        },
+        "claimNote": "Resume investigation of repeated editorial arrival timeouts; test-only, retained ASSET-EV-P01 reservations do not overlap. Include gaze completion in actual rAF trace."
+      },
+      "baseSha": "e54f86a2f45939af34937f1d23c38c5c72047043",
+      "taskBranch": "qa/v44-task-nav-arrival-p02-coordination-e54f86a"
     },
     {
       "id": "CI-ARR-P01",
@@ -2496,6 +2538,28 @@
           "simulationArrival500ms": 46500,
           "reference": "NAV-ARRIVAL-P02.evidence.routeProjectionInvestigation",
           "conclusion": "All four timeout poses are walkable and within 0.1mm of the exact baseline path (rounded projection). This strongly narrows the issue to insufficient accumulated simulation time, not an observed geometric collision or wrong route. Deterministic constant 500ms frames exceed current 45s arrival deadline before gaze settlement. Actual browser single-vs-concurrent rAF/visibility and route progression measurements remain mandatory; retain 45s timeout, normal motion, collision and module assertions. Do not adjust dt cap from pure simulation alone."
+        },
+        "gazeSettlementFailure": {
+          "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+          "run": 47726721199,
+          "job": 146326593932,
+          "tests": "157/157",
+          "timeoutMs": 45000,
+          "pose": {
+            "x": 2.81,
+            "z": -0.45,
+            "speed": 0,
+            "motion": "idle",
+            "arrived": true,
+            "arrivalModule": "philosophy",
+            "yaw": 1.2093,
+            "yawTarget": 1.5708,
+            "gazeSettling": true,
+            "frameMeanMsDiagnostic": 57.9,
+            "renderScale": 0.66,
+            "maxBlank": 0
+          },
+          "observation": "Exact integration push rerun failed original editorial arrival at 45s although physical position reached and idle; gaze settling still true. Candidate push of same prior SHA passed earlier. This is a fifth documented failure, distinct from four walking poses; diagnostic must track gaze completion and module visibility separately. Candidate e54f86a passes exact combined acceptance; navigation flakiness remains unresolved."
         }
       }
     }
@@ -3257,7 +3321,18 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": {
+      "activeBatch": null,
+      "batchRules": [
+        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
+        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
+        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
+        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
+        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
+        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
+      ],
+      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
+      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
+      "lastBatch": {
         "id": "BATCH-SW-INPUT-caa72c04",
         "owner": "qa/v44-coordination",
         "baseSha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
@@ -3278,41 +3353,11 @@
           "walk-v2/walk.mjs",
           "walk-v2/input-interruption-v44.test.mjs"
         ],
-        "ciStatus": "in_progress",
-        "review": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion.",
-        "run": 47726900024
-      },
-      "batchRules": [
-        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
-        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
-        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
-        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
-        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
-        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
-      ],
-      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
-      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
-      "lastBatch": {
-        "id": "BATCH-AUDIO-P01-a99fbdee",
-        "owner": "qa/v44-coordination",
-        "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
-        "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
-        "branch": "qa/v44-candidate-audio-p01-a99fbdee-059d1e58",
-        "packages": [
-          "AUDIO-P01"
-        ],
-        "sources": {
-          "AUDIO-P01": "059d1e58dc5fb39ecfaf1519cd842721e0efd95d"
-        },
-        "changedPaths": [
-          "walk-v2/simulation-audio-v44.test.mjs",
-          "walk-v2/simulation-audio.mjs"
-        ],
-        "run": 47725626181,
         "ciStatus": "success",
-        "review": "Independent candidate review by qa/v44-coordination: exact one-commit diff contains only the two reserved audio paths; both candidate blob SHAs match accepted immutable source. All 10 audio cases, actual bundled voice decoding/activation, mute and full normal-motion philosophy arrival pass. 157/157, 0 failures/skips, no uncaught browser or shader errors. Actual Genesis seed/resolve/final JPEG previews inspected, no new visual regression attributable to audio. Full-resolution PNG artifact published; not independently opened here. Audible/physical-device evidence remains unverified.",
-        "artifact": 16019407761,
-        "integratedSha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850"
+        "review": "Exact combined SHA e54f86a: 159/159, zero failures/skips, full build and Chromium/WebGL smoke passed, artifact 16019194775. Verified all five changed blobs equal immutable SW/INPUT sources, one parent caa72c0. Actual log JPEGs 412x824, 320x568 and 700px desktop inspected: painted surface clear, physical title/compass conflict remains SIGN-P01. Measured HUD clearance top/bottom 23.28/23.32px at 412, 8.79/8.79px at 320. Two trusted key repeats after controlled blur/focus: stopped pose identical after repeat, speed zero, pointer released; fresh recovery passed. Full PNG archive published; log previews inspected, no physical device or OS focus test.",
+        "run": 47726900024,
+        "artifact": 16019194775,
+        "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
