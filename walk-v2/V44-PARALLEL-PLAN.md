@@ -148,3 +148,12 @@ Geometry verification: all 270 representative slot/aspect combinations place a s
 
 
 Verified interim `299acb2237c328143603704bde12da10f2477bac`, source `82bc237fab7135129838fafef31753a8413d9ba5`: 36 tests passed, 2 Chromium fixtures skipped; 270/270 side layout cases, all 758 archive works. Actual browser/visual acceptance remains outstanding.
+
+## VISITOR-REFINE-P09 — direct search and art, mobile logical layout, early waterfall (07.12.2026)
+
+Latest user direction removes automatic entry and artwork popups; help/fullscreen are voluntary menu actions. Left click/tap a work or plaque opens details; right click or left click empty canvas enters persistent free look; E remains available. Search from Entdecken, menu or direct compass magnifier and Dein Werk target. Sticky first input, current-work return, results within existing V1 capsule. Collapse after 15 seconds of inactivity, reset on input/scroll/touch and suspend while composing text. Logical landscape detail uses side-by-side contained original images and metadata; archive logical sizes and rotated safe areas; actual device keyboard/orientation evidence required. Water updates as soon as visible during Genesis, including framebuffer recapture, retaining 24 Hz and reduced motion. Compass inspired by Assassin's Creed Odyssey/Valhalla directional waypoint hierarchy and readable icons; no copied game assets. Preserve all real routes and offscreen arrows. Reference: https://news.ubisoft.com/en-us/article/5Rys9UeXZh9bAjnHBZN4pC/assassins-creed-valhalla-bringing-accessibility-to-a-viking-epic. Full exact browser, GPU, real mobile visual and keyboard testing required; preserve peer work.
+
+The physical Search Wall inscription itself is a clickable raycast target. Mobile standing camera reduces horizontal perspective at ultrawide aspects (86° cap for typical phone ratios), actual art positions use shifted exhibit layout. Focused tests cover inactivity, IME and mobile optics. Full physical device QA remains open.
+
+
+Verified interim `bc44f3b33b4fd41f4677f72250418be5d6aba15e`, source `67fc04c82da54646dd26dd5da3132928ac3c9c8d`: 39 targeted tests passed, 1 Chromium fixture skipped, all 758 archive works. Actual full browser/physical phone acceptance pending. Vercel standard build reported 8s.

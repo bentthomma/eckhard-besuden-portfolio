@@ -23,7 +23,8 @@
       "UX-CHROME-P04 cumulative live interim source requires exact shared integration and full visual/browser acceptance",
       "GFX-QUALITY-P01 actual WebGL/visual/performance acceptance and reconciliation with AR-P04",
       "GFX-MATERIAL-P02 and UX-MOUSE-P08 require exact combined full browser/visual acceptance; preserve all peer work",
-      "DESIGN-BRIDGE-P03 requires full visual/WebGL/browser acceptance and reconciliation with existing peer work."
+      "DESIGN-BRIDGE-P03 requires full visual/WebGL/browser acceptance and reconciliation with existing peer work.",
+      "VISITOR-REFINE-P09 requires exact combined full WebGL/mobile/browser acceptance"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -54,12 +55,12 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "299acb2237c328143603704bde12da10f2477bac",
-        "deployment": "dpl_TGKoazD1SVYicFQZJ49xKY8kg6mu",
+        "sha": "bc44f3b33b4fd41f4677f72250418be5d6aba15e",
+        "deployment": "dpl_7ybBmgDL6pf7TfQ7Wk4JTHF21XxP",
         "target": "production",
         "state": "READY",
         "kind": "USER_AUTHORIZED_INTERIM",
-        "sourceSha": "82bc237fab7135129838fafef31753a8413d9ba5"
+        "sourceSha": "67fc04c82da54646dd26dd5da3132928ac3c9c8d"
       },
       "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
@@ -2997,6 +2998,78 @@
           "b427745cd4d3bd8dd662e933d897b4b67d88aa96"
         ]
       }
+    },
+    {
+      "id": "VISITOR-REFINE-P09",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "9ec720c592cfa3b05b426f9f449e2da21499c8fd",
+      "allowedPaths": [
+        "walk-v2/index.html",
+        "walk-v2/gallery-nav.mjs",
+        "walk-v2/walk.mjs",
+        "walk-v2/view-v44.mjs",
+        "walk-v2/mouse-look-v44.mjs",
+        "walk-v2/simulation-compass.mjs",
+        "walk-v2/guide-v44.html",
+        "walk-v2/museum-v1-dock.css",
+        "walk-v2/visitor-refine-v46.test.mjs",
+        "walk-v2/visitor-ui-v44.test.mjs",
+        "walk-v2/visitor-experience-v44.test.mjs",
+        "walk-v2/mouse-look-v44.test.mjs",
+        "walk-v2/nav-focus-v44.test.mjs",
+        "walk-v2/search-wall-v44.test.mjs",
+        "walk-v2/guide-v44.test.mjs",
+        "walk-v2/compass-v44.test.mjs",
+        "walk-v2/browser-smoke.mjs"
+      ],
+      "scope": "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains. Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal. Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required. Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings.",
+      "goal": "Refine visitor UX while retaining V1 theme, physical scene, original artwork and mobile input.",
+      "interfaces": "Latest instruction supersedes automatic welcome and automatic artwork overlay. Preserve all peer work and collision, real routing, theme, archive and source art.",
+      "acceptance": [
+        "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+        "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+        "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+        "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
+      ],
+      "requiredTests": [
+        "Full Chromium/WebGL and physical mobile keyboard/orientation acceptance; actual before/after image ratios, 15s search lifecycle, deliberate wall and artwork raycasts, no spontaneous overlay, live water during reveal, compass visual and route evidence."
+      ],
+      "definitionOfDone": "Exact cumulative combined candidate and independently verified full browser/device acceptance.",
+      "endScopeIds": [
+        "ES-04",
+        "ES-06",
+        "ES-07",
+        "ES-09",
+        "ES-10",
+        "ES-11",
+        "ES-13",
+        "ES-15",
+        "ES-16",
+        "ES-17"
+      ],
+      "dependencies": [],
+      "workHead": "67fc04c82da54646dd26dd5da3132928ac3c9c8d",
+      "observedWorkerHead": "67fc04c82da54646dd26dd5da3132928ac3c9c8d",
+      "candidate": null,
+      "evidence": {
+        "liveSha": "bc44f3b33b4fd41f4677f72250418be5d6aba15e",
+        "deployment": "dpl_7ybBmgDL6pf7TfQ7Wk4JTHF21XxP",
+        "domain": "eckhard-besuden-v3.vercel.app",
+        "state": "READY",
+        "focusedTests": "39 passed, 1 Chromium fixture skipped",
+        "archive": "758/758",
+        "buildMachine": "Standard 4 core/8 GB, reported build 8s",
+        "limitations": "Actual physical phone distortion, keyboard, water timing and visual compass acceptance not verified. Full browser run remains pending.",
+        "priorSources": [
+          "82bc237fab7135129838fafef31753a8413d9ba5",
+          "6a1c192adb531fd70dfda55305e055f09e50ec12",
+          "2ca89c9560584ba8648dd0c99c0fc0232105a39f",
+          "f2ca5a5fc1a5ce3064337c2f87cce049fefb963f"
+        ]
+      }
     }
   ],
   "endScope": {
@@ -3129,7 +3202,11 @@
         "acceptance": [
           "At identical camera pose, at least two normal-motion captures demonstrate locally changing coherent downward water, restrained impact/pool response, unchanged static geometry; reduced motion disables unnecessary animation.",
           "Fuller believable natural crowns and coherent bench/installation details remain within existing collision extents and resource bounds.",
-          "Fuller natural instanced crowns within existing footprint; coherent downward water film and filtered pool ripples at actual aperture reflection. Actual matched temporal frames and static geometry verification."
+          "Fuller natural instanced crowns within existing footprint; coherent downward water film and filtered pool ripples at actual aperture reflection. Actual matched temporal frames and static geometry verification.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3143,9 +3220,10 @@
         "packageIds": [
           "AR-P04",
           "QA-FINAL-P01",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "VISITOR-REFINE-P09"
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-05",
@@ -3187,7 +3265,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3205,13 +3287,14 @@
           "CI-ARR-P01",
           "UX-CHROME-P04",
           "UX-MOUSE-P08",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-07",
@@ -3222,7 +3305,11 @@
           "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
           "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected.",
           "Keep compass usable; remove competing header logo; defer final compass design until the actual gallery environment is complete.",
-          "Compact compass rail and selected readout; preserve actual spatial routing and accessible hit targets. Verify visual layout in native and rotated landscape."
+          "Compact compass rail and selected readout; preserve actual spatial routing and accessible hit targets. Verify visual layout in native and rotated landscape.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
@@ -3238,13 +3325,14 @@
           "NAV-P01",
           "QA-FINAL-P01",
           "SW-P02",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
           "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-08",
@@ -3296,7 +3384,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3320,13 +3412,14 @@
           "NAV-ARRIVAL-P02",
           "UX-CHROME-P04",
           "UX-MOUSE-P08",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-10",
@@ -3342,7 +3435,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3358,13 +3455,14 @@
           "EV-P01",
           "QA-FINAL-P01",
           "UX-CHROME-P04",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-11",
@@ -3372,7 +3470,11 @@
         "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "Pure-black startup without logo, speech, skip button or visible technical bar; soft actual framebuffer reconstruction, optional reduced-motion path and accessible failure cleanup; welcome after every full successful reload."
+          "Pure-black startup without logo, speech, skip button or visible technical bar; soft actual framebuffer reconstruction, optional reduced-motion path and accessible failure cleanup; welcome after every full successful reload.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
@@ -3386,12 +3488,13 @@
           "ERR-P01",
           "COMPAT-P01",
           "QA-FINAL-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Black origin each full reload; actual framebuffer reconstruction on supported WebGL, accessible fallback; intentional skip only, incidental input does not skip; reduced-motion and pause/resume preserve timeline and release temporary resources."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-12",
@@ -3439,7 +3542,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3461,13 +3568,14 @@
           "UX-CHROME-P04",
           "GFX-QUALITY-P01",
           "GFX-MATERIAL-P02",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
           "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-14",
@@ -3515,7 +3623,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3534,13 +3646,14 @@
           "GFX-QUALITY-P01",
           "GFX-MATERIAL-P02",
           "UX-MOUSE-P08",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-16",
@@ -3560,7 +3673,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3579,13 +3696,14 @@
           "SIGN-P01",
           "UX-CHROME-P04",
           "UX-MOUSE-P08",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-17",
@@ -3604,7 +3722,11 @@
           "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
           "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
           "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
-          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+          "No automatic welcome or artwork popup. Deliberate click/tap opens artwork; E remains keyboard access, mouse capture on empty canvas/right click remains.",
+          "Search available at the physical Search Wall inscription, direct compass magnifier and V1 pill. Sticky first input; 15 seconds since last interaction, IME safe, explicit close and current-work return. No accidental outside dismissal.",
+          "Mobile logical landscape sizes, source-aspect artwork containment and side-by-side detail. Bounded ultrawide camera perspective, mapped safe areas, keyboard and rotated/native device tests required.",
+          "Water starts during visible Genesis, retaining 24Hz update budget and reduced-motion policy; sparse directional rail with distinct icons and selected route readout, truthful bearings."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3628,9 +3750,10 @@
           "UX-CHROME-P04",
           "GFX-QUALITY-P01",
           "GFX-MATERIAL-P02",
-          "DESIGN-BRIDGE-P03"
+          "DESIGN-BRIDGE-P03",
+          "VISITOR-REFINE-P09"
         ],
-        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
+        "latestUserDirection": "07.12.2026 VISITOR-REFINE-P09; direct entry and click-only details supersede automatic overlays."
       },
       {
         "id": "ES-18",
@@ -3982,10 +4105,10 @@
         "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
       },
       "priorityHandoff": {
-        "id": "DESIGN-BRIDGE-P03",
-        "sourceSha": "82bc237fab7135129838fafef31753a8413d9ba5",
-        "liveSha": "299acb2237c328143603704bde12da10f2477bac",
-        "rule": "Integrate cumulative latest live source with all prior graphics, mobile and mouse changes; V1 capsule supersedes single-Esc lip. Preserve peer changes and require exact combined visual and browser acceptance."
+        "id": "VISITOR-REFINE-P09",
+        "sourceSha": "67fc04c82da54646dd26dd5da3132928ac3c9c8d",
+        "liveSha": "bc44f3b33b4fd41f4677f72250418be5d6aba15e",
+        "rule": "Consolidate latest cumulative visitor/UI/graphics source and reconcile all peer changes. Latest direct search and no automatic popups supersede previous welcome/focus requirements."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
