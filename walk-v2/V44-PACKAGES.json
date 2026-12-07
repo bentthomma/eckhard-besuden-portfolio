@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
-    "run": 47718580248,
+    "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+    "run": 47719905641,
     "tests": "139/139",
-    "artifact": 16016771153
+    "artifact": 16016804068
   },
   "release": {
     "status": "BLOCKED",
