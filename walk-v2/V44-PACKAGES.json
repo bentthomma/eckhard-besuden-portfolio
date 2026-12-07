@@ -156,7 +156,7 @@
     },
     {
       "id": "CA-P06",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-camera",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -191,7 +191,12 @@
           "note": "Direct numeric tests; independent Three.js fixtures and whole-gallery captures require CI."
         },
         "workRun": 47720464803,
-        "workCi": "IN_PROGRESS"
+        "workCi": "SUCCESS",
+        "tests": "141/141",
+        "workJob": 146306788458,
+        "artifact": 16017037375,
+        "visualReview": "Actual SEATED, SEATED_PORTRAIT, MOBILE and SEARCH_WALL log captures reviewed. Seated 68.5927/85.7224 deg, eye 1.120, complete displayed work. Desktop diagnostic overlay remains an evidence-capture limitation; prior code does not own it.",
+        "acceptance": "All independent Three.js world-plane tests and existing full browser checks passed. Extreme portrait cap limitations documented. No production promotion."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "taskBranch": "qa/v44-task-ca-p06-camera-f35224f4",
