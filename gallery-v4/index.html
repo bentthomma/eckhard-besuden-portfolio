@@ -47,6 +47,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 <link rel="stylesheet" href="/components/viewing-mode.css">
 <link rel="stylesheet" href="/components/editorial-boards.css">
 <link rel="stylesheet" href="/components/theme.css">
+<link rel="stylesheet" href="/components/adaptive-zoom.css">
 <script type="module" src="/gallery.js"></script>
 </head>
 <body>
@@ -133,6 +134,8 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 </main>
 <footer><span>© 2006–2026 Eckhard Besuden</span><div><a href="https://www.eckhard-besuden.de/deutsch/kontakt.php" data-de="Impressum" data-en="Legal notice">Impressum</a><a href="https://www.eckhard-besuden.de/deutsch/datenschutz.php" data-de="Datenschutz" data-en="Privacy">Datenschutz</a><a href="#top" data-de="Nach oben ↑" data-en="Back to top ↑">Nach oben ↑</a></div><span class="font-credit">Typography: <a href="https://www.collletttivo.it/typefaces/ortica" target="_blank" rel="noopener noreferrer">Ortica — Ben Bovani</a> · <a href="https://www.collletttivo.it/typefaces/apfel-grotezk" target="_blank" rel="noopener noreferrer">Apfel Grotezk — Luigi Gorlero</a> / <a href="https://www.collletttivo.it/" target="_blank" rel="noopener noreferrer">Collletttivo</a></span></footer>
 <div id="gallery-controls" class="gallery-controls" role="group" aria-label="Bilderwand bedienen" hidden>
+ <button type="button" id="zoom-pill-open" aria-label="Zoomsteuerung öffnen" aria-controls="zoom-pill-content" aria-expanded="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg><span id="zoom-pill-percent" aria-hidden="true">100%</span></button>
+ <div class="zoom-pill-track" id="zoom-pill-content"><div class="zoom-pill-items">
  <div class="wheel-mode" role="group" aria-label="Mausradfunktion">
   <button type="button" id="wheel-scroll" aria-pressed="true" title="Scrollen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-4-14 4-4 4 4m-4 10 4 4 4-4"/></svg><span data-de="Scrollen" data-en="Scroll">Scrollen</span></button>
   <button type="button" id="wheel-zoom" aria-pressed="false" title="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg><span>Zoom</span></button>
@@ -143,6 +146,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
   <button type="button" id="gallery-plus" aria-label="Hineinzoomen" title="Hineinzoomen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg></button>
  </div>
  <button id="guide-help" type="button" class="guide-help" aria-label="Anleitung zur Bilderwand" title="Anleitung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2.1c-1 .7-1.7 1.4-1.7 2.9m0 3h.01"/></svg></button>
+ </div></div>
 </div>
 <dialog id="gallery-guide" aria-labelledby="guide-title" data-device="mouse" data-step="move" data-playing="false">
  <div class="guide-panel">
