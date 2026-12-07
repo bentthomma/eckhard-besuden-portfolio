@@ -93,7 +93,7 @@
         "Matched full-resolution R4 mobile pose and A/B fixture distinguishing AA/UV/material/geometry.",
         "Reproducible cause or precisely scoped follow-up, preserved light and shader tests, final commit."
       ],
-      "workHead": null,
+      "workHead": "68d65d39ac696809e9ae9abdcb6e2b94a31f2973",
       "candidate": null,
       "evidence": {
         "referenceRun": 47718580248,
@@ -108,7 +108,14 @@
           "pitch": 0.0467,
           "fov": 76.6
         },
-        "observation": "R4 original 412x824 PNG shows two dotted ceiling lines extending aperture side edges to rear wall."
+        "observation": "R4 original 412x824 PNG shows two dotted ceiling lines extending aperture side edges to rear wall.",
+        "diagnosticRun": 47720568699,
+        "baselineSeam": {
+          "samples": 88,
+          "aboveLocalRGB3": 63,
+          "maxLocalRGBDifference": 43
+        },
+        "diagnostic": "Full-resolution R4 artifact inspected; projected cell edge endpoints match the dotted lines. Chromium A/B fixture committed: real baked maps, flat marker backing, MSAA on/off, split vs shared indexed geometry. Exact run pending; not READY."
       },
       "taskBranch": "qa/v44-task-li-p06-lighting-01",
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859"
