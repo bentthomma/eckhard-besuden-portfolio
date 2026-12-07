@@ -14,7 +14,7 @@ export function createAdaptiveZoom({onState,now=()=>Date.now(),setTimer=(fn,ms)=
  }
  function setContext(next){
   if(disposed)return;
-  const enteringEditorial=Boolean(next.editorial)&&(!editorial||!active);
+  const enteringEditorial=Boolean(next.editorial)&&!editorial;
   active=Boolean(next.active);visible=next.visible!==false;blocked=Boolean(next.blocked);editorial=Boolean(next.editorial);
   if(!editorial)editorialPending=false;else if(enteringEditorial)editorialPending=true;
   if(!active||!visible||blocked)cancelHover();
