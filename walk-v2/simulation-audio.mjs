@@ -4,7 +4,7 @@ const LINES=Object.freeze({initializing:'Gallery simulation. Initializing.',cons
 const CLIPS=['initializing','construct','ready'];
 const NOTES={initializing:[196,247,330],construct:[220,294,370],interface:[392,523],ready:[440,660]};
 export function createSimulationAudio({root,button,menuButton,caption}){
- let enabled=false,ctx=null,loadPromise=null,phase='initializing',begun=false,finished=false,failed=false,voice=null,queue=[],paused=false;
+ let enabled=false,ctx=null,loadPromise=null,phase='initializing',begun=false,finished=false,failed=false,aborted=false,voice=null,queue=[],paused=false;
  const buffers=new Map(),spoken=new Set(),tones=new Set();
  try{enabled=localStorage.getItem('besuden-simulation-audio')==='on'}catch{}
  const Audio=window.AudioContext||window.webkitAudioContext;
@@ -25,11 +25,11 @@ export function createSimulationAudio({root,button,menuButton,caption}){
  function toggle(){if(failed)return;if(enabled&&!running()){activate();return}enabled=!enabled;try{localStorage.setItem('besuden-simulation-audio',enabled?'on':'off')}catch{}if(enabled)activate();else{stop();delete root.dataset.voice;try{ctx?.suspend()?.catch(()=>{})}catch{}ui()}}
  for(const b of [button,menuButton])b?.addEventListener('click',toggle);ui();
  function begin(){if(begun)return;begun=true;if(enabled)activate()}
- function setPhase(next){if(next===phase)return;phase=next;if(caption)caption.textContent=LINES[next]||'Resolving scene.';if(enabled&&!failed){cue(next);if(running())enqueue(next)}}
+ function setPhase(next){if(aborted||next===phase)return;phase=next;if(caption)caption.textContent=LINES[next]||'Resolving scene.';if(enabled&&!failed){cue(next);if(running())enqueue(next)}}
  function pause(){if(paused)return;paused=true;try{ctx?.suspend()?.catch(()=>{})}catch{}}
  function resume(){paused=false;if(enabled&&!failed){try{ctx?.resume()?.then(()=>{if(mustBeQuiet()){quietContext();return}ui();drain()}).catch(()=>{})}catch{}}}
  function finish(skipped=false){if(finished)return;finished=true;if(skipped){stop();delete root.dataset.voice;phase='ready';if(caption)caption.textContent=LINES.ready}else setPhase('ready');root.dataset.ready='true';ui()}
- function abort(){finished=true;stop();delete root.dataset.voice;root.dataset.ready='true';if(caption)caption.textContent='Simulation unavailable.'}
+ function abort(){if(aborted)return;aborted=true;finished=true;fail();root.dataset.ready='true';if(caption)caption.textContent='Simulation unavailable.'}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else resume()});
  // Preference is remembered, but playback needs browser permission or a user gesture.
  return{begin,setPhase,finish,abort,pause,resume,get enabled(){return enabled}};

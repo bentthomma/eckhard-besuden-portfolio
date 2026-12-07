@@ -88,3 +88,19 @@ test('Audio activation settling after a visibility pause cannot restart the hidd
   f.audio.setPhase('construct');f.audio.finish();await f.tick();assert.equal(starts(f),n);
  });
 });
+
+test('Audio fallback abort suspends the active context and preserves the terminal caption',async()=>{
+ await fixture({preference:'on'},async f=>{
+  f.audio.begin();await f.tick();assert.equal(f.root.dataset.audio,'ready');f.audio.setPhase('construct');const n=starts(f),r=f.trace.resumes;
+  f.audio.abort();assert.equal(f.context.state,'suspended','fallback must suspend the active context');assert.equal(f.root.dataset.audio,'unavailable');assert.equal(f.button.attributes['aria-pressed'],'false');assert.equal(f.menuButton.attributes['aria-disabled'],'true');assert(f.trace.voices[0].stopped);assert(f.trace.tones.every(t=>t.cancelled));
+  f.audio.setPhase('ready');f.audio.finish();f.click();f.visibility(true);f.visibility(false);await f.tick();assert.equal(starts(f),n);assert.equal(f.trace.resumes,r);assert.equal(f.caption.textContent,'Simulation unavailable.');assert.equal(f.root.dataset.voice,undefined);assert.equal(f.root.dataset.ready,'true');assert.equal(f.trace.preference,'on');
+ });
+});
+
+test('Audio fallback abort cannot be undone by pending activation or voice loading',async()=>{
+ await fixture({startSuspended:true,delayedResume:true,delayedFetch:true},async f=>{
+  f.audio.begin();f.click();await f.tick();const n=starts(f),r=f.trace.resumes;f.audio.abort();
+  f.releaseFetch();f.releaseResume();await f.tick();assert.equal(f.context.state,'suspended','late activation must not revive an aborted simulation');assert.equal(f.root.dataset.audio,'unavailable');assert.equal(f.root.dataset.voice,undefined);assert.equal(f.caption.textContent,'Simulation unavailable.');
+  f.click(f.menuButton);f.visibility(true);f.visibility(false);f.audio.setPhase('construct');await f.tick();assert.equal(starts(f),n);assert.equal(f.trace.resumes,r);assert.equal(f.trace.preference,'on');assert.equal(f.caption.textContent,'Simulation unavailable.');
+ });
+});
