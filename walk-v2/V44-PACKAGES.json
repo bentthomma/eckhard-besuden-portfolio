@@ -933,8 +933,8 @@
     },
     {
       "id": "ERR-P02",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-quality",
       "kind": "product",
       "priority": "P1",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -962,7 +962,11 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "reviewState": "actual context-loss lifecycle, existing bounded release prerequisite; no production edits"
+      },
+      "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+      "workBranch": "qa/v44-task-err-p02-quality-78e86ac4"
     },
     {
       "id": "ART-P01",
