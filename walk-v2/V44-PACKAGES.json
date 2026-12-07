@@ -1627,8 +1627,8 @@
     },
     {
       "id": "SW-P02",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-camera",
       "kind": "product",
       "priority": "P1",
       "referenceCombined": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
@@ -1683,8 +1683,20 @@
           "width": 338.1129657182679,
           "height": 525.0929074293197
         },
-        "observed": "Actual capture shows Search Wall selection caption and arrows painted across the top artwork edge. All four corners are within viewport and current 145/145 tests pass; viewport-only assertion misses HUD overlap. On desktop the wide/tall artwork remains fully visible. Exact new batch must be rechecked before editing."
-      }
+        "observed": "Actual capture shows Search Wall selection caption and arrows painted across the top artwork edge. All four corners are within viewport and current 145/145 tests pass; viewport-only assertion misses HUD overlap. On desktop the wide/tall artwork remains fully visible. Exact new batch must be rechecked before editing.",
+        "reproduced": {
+          "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+          "run": 47723246518,
+          "job": 146315527649,
+          "artifact": 16018263941,
+          "capture": "VISUAL_SEARCH_WALL_TALL_MOBILE",
+          "artRectTop": 151.87867598176024,
+          "viewport": "412x824",
+          "observation": "Reproduced after four-package CI."
+        }
+      },
+      "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+      "taskBranch": "qa/v44-task-sw-p02-camera-78e86ac4"
     }
   ],
   "endScope": {
