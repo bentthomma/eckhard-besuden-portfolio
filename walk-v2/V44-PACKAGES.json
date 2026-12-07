@@ -204,7 +204,7 @@
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
       "legacyBranch": "qa/v44-onboarding",
       "lastIntegratedWorkerSha": "9fe4579c105e248ca39d526ce8ce1ffa35c8c7e4",
-      "observedWorkerHead": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "observedWorkerHead": "2ace46941d5dcbcb373984e7ff0a2cd1201dfdf8",
       "allowedPaths": [
         "walk-v2/guide-v44.css",
         "walk-v2/guide-v44.html",
@@ -217,9 +217,18 @@
         "Actual before/after desktop/portrait/short-landscape captures at 320x568,390x844,1100x760,844x390.",
         "No clipped controls/overflow; keyboard and reduced motion tests. If no change necessary, focused test/evidence commit."
       ],
-      "workHead": null,
+      "workHead": "2ace46941d5dcbcb373984e7ff0a2cd1201dfdf8",
       "candidate": null,
-      "evidence": null,
+      "evidence": {
+        "state": "work-in-progress; not READY",
+        "run": 47720816848,
+        "previousBaseline": {
+          "sha": "6ade26243b78b6831adf7b784ac2349b41bb1946",
+          "run": 47720380908,
+          "fixture": "Before captures at all required dimensions; note 10–11 px, secondary 13 px, trackpad 12 px; desktop 568x320 chapter scroll 30 px. Full run failed on diagnostic visibility assertion; replacement hides diagnostic DOM only during capture and restores it."
+        },
+        "changes": "Typography/contrast, stable chapter, measured secondary sizes and control bounds; no copy or behavior change. Final CI and visual comparison pending."
+      },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "workBranch": "qa/v44-task-ux-p05-onboarding"
     },
