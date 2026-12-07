@@ -65,8 +65,8 @@ test('Chromium/WebGL: private Search Wall replaces real wide/tall works, shares 
     baseCount:+d.baseCount,artPeak:+d.artPeak,artBudget:+d.artBudget,maxBlank:+d.maxBlank,
     target:c.target,distance:c.distance===''?null:Number(c.distance),samples:JSON.parse(d.artSamples||'[]')};
   });
-  async function open(touch){
-   const context=await browser.newContext({viewport:touch?{width:412,height:824}:{width:1100,height:760},deviceScaleFactor:1,isMobile:touch,hasTouch:touch,reducedMotion:'reduce'});
+  async function open(touch,viewport=touch?{width:412,height:824}:{width:1100,height:760}){
+   const context=await browser.newContext({viewport,deviceScaleFactor:1,isMobile:touch,hasTouch:touch,reducedMotion:'reduce'});
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
@@ -97,6 +97,12 @@ test('Chromium/WebGL: private Search Wall replaces real wide/tall works, shares 
    assert.equal(await p.locator('#art-dialog').evaluate(d=>d.open),false,'Search must not open detail popup');
    assert(rect.left>=0&&rect.top>=0&&rect.left+rect.width<=v.width+.01&&rect.top+rect.height<=v.height+.01,'Artwork corners must remain inside viewport');
    assert(expected.kind==='wide'?rect.width>rect.height:rect.height>rect.width,'Projected artwork must preserve expected landscape/portrait form');
+   // SW-P02: actual rendered HUD, not merely the viewport. Include the
+   // complete compass row and the stable collapsed navigation pill.
+   const hud=await p.evaluate(()=>({top:Math.max(...['#simulation-compass','.top .brand','#help'].map(k=>document.querySelector(k).getBoundingClientRect().bottom)),bottom:document.querySelector('#gallery-pill .gn-row').getBoundingClientRect().top,planned:document.querySelector('#stage').dataset.searchHudFits}));
+   assert.equal(hud.planned,'true','Expected a physically feasible HUD-clear plan');
+   assert(rect.top>=hud.top+2&&rect.top+rect.height<=hud.bottom-2,'Painted artwork overlaps persistent HUD: '+JSON.stringify({rect,hud,viewport:v}));
+   s.hud=hud;
    return s;
   }
   async function select(p,expected){
@@ -114,7 +120,7 @@ test('Chromium/WebGL: private Search Wall replaces real wide/tall works, shares 
     assert.equal(await stats.evaluate(e=>getComputedStyle(e).display),'none');
     await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
     const shot=await p.screenshot({path:join(repo,'v44-search-'+name.toLowerCase()+'.png')});
-    console.log('SEARCH_WALL_'+name+':'+JSON.stringify({path:expected.work.path,sourceAspect:expected.ratio,goal:s.goal,position:{x:s.x,z:s.z},distance:s.distance,baseCount:s.baseCount,artPeak:s.artPeak,artBudget:s.artBudget,rect:s.samples.find(a=>a.path===expected.work.path).rect,viewport:p.viewportSize()}));
+    console.log('SEARCH_WALL_'+name+':'+JSON.stringify({path:expected.work.path,sourceAspect:expected.ratio,goal:s.goal,position:{x:s.x,z:s.z},distance:s.distance,baseCount:s.baseCount,artPeak:s.artPeak,artBudget:s.artBudget,rect:s.samples.find(a=>a.path===expected.work.path).rect,hud:s.hud,viewport:p.viewportSize()}));
     console.log('VISUAL_SEARCH_WALL_'+name+':'+(await sharp(shot).resize({width:700,withoutEnlargement:true}).jpeg({quality:76}).toBuffer()).toString('base64'));
    }finally{await stats.evaluate((e,old)=>old===null?e.removeAttribute('style'):e.setAttribute('style',old),prior)}
   }
@@ -125,6 +131,16 @@ test('Chromium/WebGL: private Search Wall replaces real wide/tall works, shares 
   const second=await select(b.page,tall);
   await capture(b.page,'TALL_MOBILE',second,tall);
   await b.context.close();
+  const narrow=await open(true,{width:320,height:568});
+  const narrowFirst=await select(narrow.page,tall);
+  await capture(narrow.page,'TALL_MOBILE_320',narrowFirst,tall);
+  await narrow.page.locator('#home').click();await narrow.page.locator('#pill-entrance').click();
+  await narrow.page.waitForFunction(()=>{const d=document.querySelector('#stage').dataset;return d.motion==='idle'&&+d.z>0});
+  const narrowCompass=narrow.page.locator('#simulation-compass');
+  for(let n=0;n<6;n++){const prev=await narrowCompass.getAttribute('data-target');if(prev==='search')break;await narrow.page.locator('#compass-next').click();await narrow.page.waitForFunction(old=>document.querySelector('#simulation-compass').dataset.target!==old,prev)}
+  assert.equal(await narrowCompass.getAttribute('data-target'),'search');await narrow.page.locator('#compass-target').click();
+  const narrowRepeat=await arrival(narrow.page,tall);assert.deepEqual(narrowRepeat.goal,narrowFirst.goal,'Narrow repeat uses the same HUD-clear goal');
+  await capture(narrow.page,'TALL_MOBILE_320_REPEAT',narrowRepeat,tall);await narrow.context.close();
   await a.page.bringToFront();
   const isolated=await arrival(a.page,wide);
   assert.deepEqual(isolated.goal,first.goal,'Other session changed first session viewpoint');
