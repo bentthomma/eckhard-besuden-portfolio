@@ -43,7 +43,7 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  }
  function cancelSchedule(){clearTimeout(timer);timer=0;}
  function open({manual=false}={}){
-  cancelSchedule();if(disposed||dialog.open||(!manual&&seen())||!canOpen())return false;
+  cancelSchedule();if(disposed||dialog.open||(!manual&&seen())||!canOpen({manual}))return false;
   fillDemo();syncDevice();delete dialog.dataset.staticPreview;closing=false;manualOpen=manual;onOpen?.();dialog.showModal();sequence.setVisible(!document.hidden);sequence.open(!reduced.matches);syncPlay();
   if(!reduced.matches&&panel.animate)animation=panel.animate([{opacity:0,transform:'translate3d(0,12px,0)'},{opacity:1,transform:'none'}],{duration:950,easing:MOTION.ease});
   // Focus the heading for announcement, not a large primary action ring.
