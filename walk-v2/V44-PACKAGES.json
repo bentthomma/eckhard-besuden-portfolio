@@ -1358,7 +1358,8 @@
       "goal": "Reliable clean visual evidence for final independent review, no weakening or product modification.",
       "interfaces": "Wait for PERF-P01 path reservation release; preserve timing sample, all existing assertions, VISUAL_* markers and camera poses; no runtime UI change.",
       "dependencies": [
-        "PERF-P01"
+        "PERF-P01",
+        "CI-ARR-P01"
       ],
       "acceptance": [
         "Actual rendered stats element has zero bounds for each acceptance shot and previous state restored in finally; no diagnostic strip in relevant actual PNGs.",
@@ -1456,7 +1457,8 @@
         "SIGN-P01",
         "SW-P02",
         "ASSET-EV-P01",
-        "NAV-ARRIVAL-P02"
+        "NAV-ARRIVAL-P02",
+        "CI-ARR-P01"
       ],
       "acceptance": [
         "Each mandatory endscope criterion has explicit PASS/FAIL/NOT VERIFIED and exact SHA/run/artifact or authorized limitation decision; material outstanding defects block approval.",
@@ -1951,7 +1953,7 @@
       "workHead": "d874e8a6027be7fdbed9706561a0a143f08ca014",
       "candidate": null,
       "evidence": {
-        "phase": "Work committed; exact CI running",
+        "phase": "Work committed; Validate and build passed, full smoke pending",
         "sourceSha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
         "run": 47724853195,
         "ciStatus": "in_progress",
@@ -1965,7 +1967,9 @@
           "verifiedAt": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
         },
         "scopeCheck": "GitHub compare: one commit, two reserved files only. Existing Validate and build command appended with read-only verifier; all existing browser/permissions unchanged. No extra build, runtime changes or dependency additions.",
-        "limitations": "No actual dist audit PASS until exact CI completes; source manifest count only independently checked. Independent ASSET-P01 review and final QA still required."
+        "limitations": "Exact post-build verifier ran successfully as part of Validate and build (workflow command includes verifier). Detailed audit counts and full browser outcome not yet available; independent review required.",
+        "buildStep": "success",
+        "job": 146320627138
       }
     },
     {
@@ -2043,6 +2047,84 @@
         "common": "browser-smoke.mjs:103:185 timeout 45000ms; arrivalModule philosophy, arrived false, motion walking, speed=pace=1.45, gazeSettling=false. Diagnostics are last reported values, not live rAF sample. 154/154 unit/regression tests green on latest AUDIO failure, actual voice activation/mute passed. Successful exact integration candidate a99fbdee run 47724221339 and ERR-P02 source run 47724332660 pass same editorial arrival assertion.",
         "sourceObservation": "walk.mjs frame(now) clamps motion delta to .10s and slows simulated travel at large frame gaps; runtime hypothesis only. Do not change cap without measured route/safety proof.",
         "coordination": "Separate from NAV-P01 compass, PERF-P01 timing instrumentation, and SW-P02 reserved shared runtime. Test-only new path; future runtime or shared harness edits require fresh CAS reservation."
+      }
+    },
+    {
+      "id": "CI-ARR-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/browser-smoke.mjs"
+      ],
+      "problem": "Repeated exact shared philosophy-arrival timeout in distinct PERF and AUDIO work runs blocks unrelated integration.",
+      "scope": "Finite shared acceptance harness investigation of duplicated normal-motion arrival timeout, after existing PERF path claim; no runtime change.",
+      "goal": "Reliable normal-motion module arrival evidence without sacrificing real product behavior coverage.",
+      "interfaces": "Preserve actual movement, existing 45-second wait and all assertions; no product timing or resource adjustments; coordinate with PERF-P01 and EV-P01.",
+      "dependencies": [
+        "PERF-P01"
+      ],
+      "acceptance": [
+        "Reproduce/diagnose the two exact failures using existing logging and one active renderer versus existing concurrent contexts. Establish route start, progress, finish, visibility, elapsed time and finite movement; distinguish runner load from runtime stuck movement.",
+        "If contention is demonstrated, make the smallest harness-only change (e.g. sequence desktop module route before opening mobile context, or explicitly close finished contexts); retain genuine normal-motion route, target/module/idle assertions, timeout, touch/help and all other gates and capture poses. No artificial teleport, reduced-motion substitution, timeout-only widening or weakened assertion.",
+        "If actual single-renderer route still stalls, report exact reproducible product defect and open a narrowly reserved runtime correction instead. If PERF-P01 already resolves the issue, close with exact before/after evidence; avoid duplicated edits.",
+        "Run exact combined CI and at least one independent repeated shared smoke verification on the tested source with the same assertions; record actual evidence, no claim of universal absence of flakiness."
+      ],
+      "requiredTests": [
+        "Reproduce/diagnose the two exact failures using existing logging and one active renderer versus existing concurrent contexts. Establish route start, progress, finish, visibility, elapsed time and finite movement; distinguish runner load from runtime stuck movement.",
+        "If contention is demonstrated, make the smallest harness-only change (e.g. sequence desktop module route before opening mobile context, or explicitly close finished contexts); retain genuine normal-motion route, target/module/idle assertions, timeout, touch/help and all other gates and capture poses. No artificial teleport, reduced-motion substitution, timeout-only widening or weakened assertion.",
+        "If actual single-renderer route still stalls, report exact reproducible product defect and open a narrowly reserved runtime correction instead. If PERF-P01 already resolves the issue, close with exact before/after evidence; avoid duplicated edits.",
+        "Run exact combined CI and at least one independent repeated shared smoke verification on the tested source with the same assertions; record actual evidence, no claim of universal absence of flakiness."
+      ],
+      "definitionOfDone": "Exact cause/mitigation with bounded combined repeat evidence, or specific actual runtime defect routed to separate task; no false green.",
+      "endScopeIds": [
+        "ES-06",
+        "ES-17",
+        "ES-20"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": {
+        "runs": [
+          {
+            "package": "PERF-P01",
+            "sha": "003bc28da6e99fea8d6440bd0d9fd63d4c8dc3da",
+            "run": 47720304157,
+            "job": 146306264015,
+            "tests": "139/139",
+            "pose": {
+              "x": 1.7616,
+              "z": 2.1063,
+              "speed": 1.45,
+              "frameMeanMs": 109.9,
+              "arrivalModule": "philosophy",
+              "arrived": false,
+              "motion": "walking"
+            }
+          },
+          {
+            "package": "AUDIO-P01",
+            "sha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+            "run": 47724313126,
+            "job": 146318917118,
+            "tests": "154/154",
+            "pose": {
+              "x": 2.5966,
+              "z": 0.5332,
+              "speed": 1.45,
+              "frameMeanMs": 80.2,
+              "arrivalModule": "philosophy",
+              "arrived": false,
+              "motion": "walking"
+            }
+          }
+        ],
+        "observation": "Two unrelated work branches pass all node tests then fail shared browser-smoke.mjs philosophy module arrival at 45000ms, still walking with no blank art. Both have an open mobile WebGL context when desktop normal-motion route starts; capped simulation dt and renderer contention are hypotheses, not proof. frameMeanMs is a sampled renderer diagnostic, not actual device FPS. ERR-P02 and the combined integration pass the same shared check."
       }
     }
   ],
@@ -2212,7 +2294,8 @@
           "SW-P01",
           "QA-FINAL-P01",
           "INPUT-P02",
-          "NAV-ARRIVAL-P02"
+          "NAV-ARRIVAL-P02",
+          "CI-ARR-P01"
         ]
       },
       {
@@ -2493,7 +2576,8 @@
           "QA-FINAL-P01",
           "STREAM-P02",
           "RES-P02",
-          "NAV-ARRIVAL-P02"
+          "NAV-ARRIVAL-P02",
+          "CI-ARR-P01"
         ]
       },
       {
@@ -2572,7 +2656,8 @@
           "PERF-P01",
           "QA-FINAL-P01",
           "ASSET-EV-P01",
-          "NAV-ARRIVAL-P02"
+          "NAV-ARRIVAL-P02",
+          "CI-ARR-P01"
         ]
       },
       {
@@ -2904,6 +2989,54 @@
         "cause": "Vercel ignored build only allows website-v3; build.mjs additionally rejects VERCEL_GIT_COMMIT_REF other than website-v3. Both verified; deliberate restrictions preserved. CI screenshots remain available; no new preview, global Vercel setting change or production promotion.",
         "liveSha": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
         "liveDeployment": "dpl_6Mv3RQAFZdZ8GKyDQuZZPZGggggp"
+      },
+      "arrivalCi": {
+        "runs": [
+          {
+            "package": "PERF-P01",
+            "sha": "003bc28da6e99fea8d6440bd0d9fd63d4c8dc3da",
+            "run": 47720304157,
+            "job": 146306264015,
+            "tests": "139/139",
+            "pose": {
+              "x": 1.7616,
+              "z": 2.1063,
+              "speed": 1.45,
+              "frameMeanMs": 109.9,
+              "arrivalModule": "philosophy",
+              "arrived": false,
+              "motion": "walking"
+            }
+          },
+          {
+            "package": "AUDIO-P01",
+            "sha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+            "run": 47724313126,
+            "job": 146318917118,
+            "tests": "154/154",
+            "pose": {
+              "x": 2.5966,
+              "z": 0.5332,
+              "speed": 1.45,
+              "frameMeanMs": 80.2,
+              "arrivalModule": "philosophy",
+              "arrived": false,
+              "motion": "walking"
+            }
+          }
+        ],
+        "observation": "Two unrelated work branches pass all node tests then fail shared browser-smoke.mjs philosophy module arrival at 45000ms, still walking with no blank art. Both have an open mobile WebGL context when desktop normal-motion route starts; capped simulation dt and renderer contention are hypotheses, not proof. frameMeanMs is a sampled renderer diagnostic, not actual device FPS. ERR-P02 and the combined integration pass the same shared check.",
+        "package": "CI-ARR-P01",
+        "disposition": "P1 bounded harness investigation queued after PERF-P01 and before EV-P01; other claims not touched. Preserve current timeout/assertions."
+      },
+      "contextLossIndependent": {
+        "sourceSha": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
+        "run": 47724332660,
+        "job": 146319054089,
+        "tests": "147/147",
+        "artifact": 16018582408,
+        "reviewer": "qa/v44-coordination",
+        "disposition": "Independent code/log and actual fallback/recovered log previews inspected. Native trusted WebGL loss observed, pointer release, idle and no disposed motion, archive detail decoded and reload restores 24 base textures plus working movement. Archive detail preview decode unavailable to this reviewer; assertions pass, physical GPU/VRAM not verified. No change to active owner's status; exact combined CI remains mandatory."
       }
     }
   }
