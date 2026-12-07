@@ -18,7 +18,8 @@
     "blockers": [
       "AR-P04 visual water/crowns",
       "ID-P04 identity refinement/provenance",
-      "Independent combined visual review of final exact SHA"
+      "Independent combined visual review of final exact SHA",
+      "Repeated editorial route/gaze settlement timeout under variable Chromium rendering load (NAV-ARRIVAL-P02 / CI-ARR-P01)"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -2263,7 +2264,7 @@
       "referenceCombined": "e54f86a2f45939af34937f1d23c38c5c72047043",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "9f9ae664fa8ad2a6890a3707c68488b8f5054c38",
       "allowedPaths": [
         "walk-v2/editorial-arrival-v44.test.mjs"
       ],
@@ -2287,7 +2288,7 @@
         "ES-17",
         "ES-20"
       ],
-      "workHead": null,
+      "workHead": "9f9ae664fa8ad2a6890a3707c68488b8f5054c38",
       "candidate": null,
       "evidence": {
         "finding": "EDITORIAL-ARRIVAL-TIMEOUT-01",
@@ -2426,7 +2427,19 @@
           },
           "observation": "Exact integration push rerun failed original editorial arrival at 45s although physical position reached and idle; gaze settling still true. Candidate push of same prior SHA passed earlier. This is a fifth documented failure, distinct from four walking poses; diagnostic must track gaze completion and module visibility separately. Candidate e54f86a passes exact combined acceptance; navigation flakiness remains unresolved."
         },
-        "claimNote": "Resume investigation of repeated editorial arrival timeouts; test-only, retained ASSET-EV-P01 reservations do not overlap. Include gaze completion in actual rAF trace."
+        "claimNote": "Resume investigation of repeated editorial arrival timeouts; test-only, retained ASSET-EV-P01 reservations do not overlap. Include gaze completion in actual rAF trace.",
+        "diagnosticCheckpoint": {
+          "sha": "9f9ae664fa8ad2a6890a3707c68488b8f5054c38",
+          "base": "e54f86a2f45939af34937f1d23c38c5c72047043",
+          "run": 47728352404,
+          "status": "pending",
+          "changedPaths": [
+            "walk-v2/editorial-arrival-v44.test.mjs"
+          ],
+          "implementation": "Actual Playwright normal-motion gallery: isolated desktop, desktop with second mobile WebGL context, and 140ms bounded deliberate main-thread workload in independent native rAF observer. Records native timestamp percentiles, >100/>500ms counts, estimated capped observer time, visibility, projected remaining route, walkability, physical arrival, gaze error, exact module attribute mutation and final actual title. Same original 45s limit, no fake rAF/teleport/clock or runtime edits. Each scenario must pass; diagnostics logged on failure. Full real Chromium not yet verified.",
+          "validation": "JS module body parsed with import and import.meta adaptation, one-commit diff only reserved new test. CI triggered, not READY.",
+          "limitations": "Observer itself adds small workload; capped observer-time is estimate, not actual runtime accumulator. Concurrent context activity/visibility measured; deliberate busy work not physical device performance. No conclusion before exact run."
+        }
       },
       "baseSha": "e54f86a2f45939af34937f1d23c38c5c72047043",
       "taskBranch": "qa/v44-task-nav-arrival-p02-coordination-e54f86a"
