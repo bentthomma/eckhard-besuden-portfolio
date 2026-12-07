@@ -172,13 +172,13 @@
     },
     {
       "id": "QA-P06",
-      "status": "CLAIMED",
+      "status": "REVIEWED",
       "owner": "qa/v44-quality",
       "kind": "review",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
       "legacyBranch": "qa/v44-quality",
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": "731fbd4ff89e76e8eb386805b0817a0e0a290644",
+      "observedWorkerHead": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
       "allowedPaths": [
         "walk-v2/qa-v44/**"
       ],
@@ -189,9 +189,16 @@
         "PASS/FAIL/NOT VERIFIED for each gate; specific reproducible issues and limitations; report commit.",
         "No product release sign-off while material visual gates remain."
       ],
-      "workHead": null,
+      "workHead": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+        "run": 47718580248,
+        "tests": "139/139 + full Chromium/WebGL",
+        "artifact": 16016771153,
+        "report": "walk-v2/qa-v44/QA-P06-7df1c5f.md",
+        "disposition": "Product NO-GO; compact atlas and dominant aperture stripe repair pass; AR/ID open, residual ceiling seams and intermittent screenshot diagnostics tracked; physical devices, listening and aggregate FPS/heap/VRAM unverified."
+      }
     },
     {
       "id": "PERF-P01",
