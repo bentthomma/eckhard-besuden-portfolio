@@ -1140,15 +1140,15 @@
       "status": "OPEN",
       "owner": null,
       "kind": "product",
-      "priority": "P2",
-      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "priority": "P1",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
       "observedWorkerHead": null,
       "allowedPaths": [
         "walk-v2/browser-smoke.mjs"
       ],
-      "problem": "QA-P06 found intermittent visible debug statistics in actual full-resolution shared smoke captures; UX-P05 addresses guide captures only.",
+      "problem": "The exact green UX-P05 run 47722194390 still shows a white render-stats debug strip over upper artwork in VISUAL_V44_SEATED. QA-P06 previously reproduced intermittent overlay in full native PNG. This is a test-evidence flaw, not a confirmed production overlay. Preserve diagnostics while making release captures reliable.",
       "scope": "Make shared smoke acceptance screenshots reliably exclude only diagnostic overlay and capture stable frames, preserving all metrics, names and full-resolution artifact behavior.",
       "goal": "Reliable clean visual evidence for final independent review, no weakening or product modification.",
       "interfaces": "Wait for PERF-P01 path reservation release; preserve timing sample, all existing assertions, VISUAL_* markers and camera poses; no runtime UI change.",
@@ -1247,7 +1247,8 @@
         "INPUT-P02",
         "ARCHIVE-P02",
         "NAV-LAYOUT-P02",
-        "RES-P02"
+        "RES-P02",
+        "SIGN-P01"
       ],
       "acceptance": [
         "Each mandatory endscope criterion has explicit PASS/FAIL/NOT VERIFIED and exact SHA/run/artifact or authorized limitation decision; material outstanding defects block approval.",
@@ -1492,6 +1493,43 @@
       "workHead": null,
       "candidate": null,
       "evidence": null
+    },
+    {
+      "id": "SIGN-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P2",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/walk.mjs",
+        "walk-v2/exhibit-signage-v44.test.mjs"
+      ],
+      "problem": "Actual UX-P05 browser views (run 47722194390: RANDOM, NEW, ROOM_2, ROOM_3 and SEATED) show extremely small exhibit plaques at overview distances. The existing workLabel() in walk.mjs draws at most three lines, slices each to 50 characters, uses Canvas fillText maxWidth and does not indicate omitted title text. Actual archive metadata at 513d7e30 includes a 51-character unbroken 1984 title 'Warumliebtsiemichnichtmehristdochklarwarumbloedmann'. This is a reproducible layout risk; no claim that all titles are unreadable or that the existing artwork images are faulty.",
+      "scope": "One restrained museum signage quality package: inspect close viewing distances and improve workLabel() text layout/readability only when actual projected/Canvas evidence confirms the gap. Check existing wallMark/room label hierarchy visually, but only modify them if required to resolve a demonstrated signage mismatch without altering room composition.",
+      "goal": "Legible, consistent artwork plaques at realistic near-viewing distance, without intrusive overview HUD or competition with paintings.",
+      "interfaces": "Only edit the three named label functions and minimal direct label call arguments if necessary in walk.mjs; no camera, navigation, motion, lighting, asset, archive, metadata, collision, other runtime or identity edits. Keep existing canvas texture disposal, aspect-safe placement, authentic title/year/technique, and original artwork detail dialog as full-text access. Preserve any concurrent runtime modifications by three-way reconciliation.",
+      "dependencies": [],
+      "acceptance": [
+        "Use actual short, long unbroken and multiline archived artwork titles and techniques; verify Canvas text fits the measured plaque bounds, wraps or clearly indicates intentional abbreviation, never silently loses metadata; full original title remains available in existing detail UI.",
+        "Review matched near-view and overview browser images at desktop 1100x760 and portrait 412x824, including seated/Random or representative wall. Improve near-view readability without oversizing labels in overview, covering any artwork, moving artwork, or changing camera/navigation. Record actual distances and any physical readability limitation.",
+        "Preserve plaque resource disposal, current geometry/placement and original artwork pixels, with focused layout regression and unchanged full combined CI. If no meaningful issue is reproduced, close with measured evidence, not speculative restyling."
+      ],
+      "requiredTests": [
+        "Focused deterministic measured wrapping/abbreviation cases plus actual matched close-view browser captures, existing full exact combined CI."
+      ],
+      "definitionOfDone": "One scoped immutable commit or evidence-based closure; no signage redesign beyond the verified readability issue.",
+      "endScopeIds": [
+        "ES-01",
+        "ES-13",
+        "ES-16"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
     }
   ],
   "endScope": {
@@ -1545,7 +1583,8 @@
         "packageIds": [
           "AR-P04",
           "LI-P06",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "SIGN-P01"
         ]
       },
       {
@@ -1672,14 +1711,14 @@
           "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected."
         ],
         "evidence": {
-          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
-          "run": 47718580248,
-          "artifact": 16016771153,
-          "checks": "Combined compass stress and six selection pass; R4 seated title proximity remains CO-P05 task.",
+          "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "run": 47721594429,
+          "artifact": 16017657346,
+          "checks": "Integrated compass caption relocated above rail; latest UX-P05 Random/New/seat images show improved separation from artwork and wall title, mobile remains compact.",
           "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
           "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
         },
-        "remaining": "CO-P05 matched arrival/seat and narrow screen checks.",
+        "remaining": "Remaining real destination-arrival coverage NAV-P01 and independent final visual revalidation.",
         "packageIds": [
           "CO-P05",
           "NAV-P01",
@@ -1719,12 +1758,12 @@
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
         "evidence": {
-          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-          "run": 47719905641,
-          "artifact": 16016804068,
-          "checks": "Exact integrated UX-P04 guide and desktop/touch lifecycle pass; UX-P05 larger text and required viewport measurements passed on isolated work 2ace4694, not yet integrated."
+          "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
+          "run": 47722194390,
+          "artifact": 16017973071,
+          "checks": "Integrated guide legibility change; exact 139/139 plus full browser, actual desktop HOLD and mobile FIND capture inspected. Text hierarchy clearer; no new broad guide redesign justified."
         },
-        "remaining": "Promote verified UX-P05; examine navigation/archive/detail accessibility and layout, retain short-format scroll limitation.",
+        "remaining": "Remaining A11Y-P01, ART-P01 and NAV-LAYOUT-P02, final visual acceptance.",
         "packageIds": [
           "UX-P05",
           "A11Y-P01",
@@ -1826,7 +1865,8 @@
           "CO-P05",
           "QA-FINAL-P01",
           "ASSET-P01",
-          "STREAM-P02"
+          "STREAM-P02",
+          "SIGN-P01"
         ]
       },
       {
@@ -1862,12 +1902,12 @@
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
         "evidence": {
-          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-          "run": 47719905641,
-          "artifact": 16016804068,
-          "checks": "Combined browser desktop/412x824 touch passes; UX-P05 14 input/viewport combinations, full-resolution 320/390/844 guide images isolated; physical device status unverified."
+          "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
+          "run": 47722194390,
+          "artifact": 16017973071,
+          "checks": "Current desktop and mobile emulation plus integrated guide revision verified; physical device matrix remains unverified."
         },
-        "remaining": "Integrate UX-P05; COMPAT-P01 actual platform matrix and documented gaps.",
+        "remaining": "COMPAT-P01 and NAV-LAYOUT-P02; revalidate final combined candidate.",
         "packageIds": [
           "UX-P05",
           "COMPAT-P01",
@@ -1897,7 +1937,8 @@
           "ERR-P01",
           "COMPAT-P01",
           "QA-FINAL-P01",
-          "NAV-LAYOUT-P02"
+          "NAV-LAYOUT-P02",
+          "SIGN-P01"
         ]
       },
       {
@@ -2294,6 +2335,42 @@
           "RES-P02"
         ]
       }
+    },
+    "latestQualityReview": {
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "run": 47722194390,
+      "artifact": 16017973071,
+      "checked": "Actual logged 700px gallery and 800px guide previews, not a fresh full-resolution independent release certification.",
+      "findings": [
+        {
+          "area": "Compass and guide",
+          "disposition": "Improved; integrated UX and CO. Preserve restrained hierarchy. Do not redesign successful modules merely to create work."
+        },
+        {
+          "area": "Lighting",
+          "candidate": "0cd2bfda774a05f2edfd91f4d665418a7dd9f003",
+          "run": 47722392762,
+          "tests": "140/140 and complete browser",
+          "disposition": "Matched mobile preview shows diagonal ceiling traces largely eliminated. Lighting agent separately reports 46 to zero marker pixels with MSAA and same draw calls; final combined independent review pending. Do not treat candidate as production."
+        },
+        {
+          "area": "Architecture",
+          "disposition": "Water still reads as isolated short bright streaks, vegetation thin in Random; AR-P04 already owns correction. Prioritize real temporal before/after with natural flow, no artificial extra ornaments, no collision or source artwork changes."
+        },
+        {
+          "area": "Identity",
+          "disposition": "Current vector legible large but small join/spacing issue remains ID-P04. Do not substitute unverified artist mark."
+        },
+        {
+          "area": "Exhibition signage",
+          "disposition": "SIGN-P01 concrete close-view legibility and truncation risk, no expanded visual scope."
+        },
+        {
+          "area": "Evidence",
+          "disposition": "EV-P01 P1: exact UX candidate seat capture contains debug strip over artwork; correct evidence only after existing PERF reservation resolves."
+        }
+      ],
+      "stopRule": "Keep the original 22 criteria; close material blockers and demonstrated gaps, not every subjective aesthetic preference. No additional optional feature backlog, no duplicate QA."
     }
   }
 }
