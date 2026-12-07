@@ -204,7 +204,7 @@
     },
     {
       "id": "CO-P05",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-compass",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -223,7 +223,13 @@
         "Six-target stress and existing checks; if shared projection input needed, create separate bounded package."
       ],
       "workHead": "a2343fb2ba2ecf1c3aadeba7aa5505c7ea3e0a78",
-      "candidate": null,
+      "candidate": {
+        "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+        "workSha": "a2343fb2ba2ecf1c3aadeba7aa5505c7ea3e0a78",
+        "branch": "qa/v44-candidate-co-p05-f35224f4-a2343fb2",
+        "run": 47721594429
+      },
       "evidence": {
         "phase": "accepted work",
         "run": 47720459967,
