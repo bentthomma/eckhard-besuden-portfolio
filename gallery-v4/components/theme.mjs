@@ -16,6 +16,7 @@ export function mountTheme({root=document.documentElement,controls=document.getE
   root.dataset.theme=theme;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.galleryTheme===theme)));
   toggles.forEach(b=>{b.setAttribute('aria-pressed',String(theme==='dark'));b.dataset.activeTheme=theme;});
   meta?.setAttribute('content',theme==='dark'?'#080a0e':'#f9f8f5');
+  doc.dispatchEvent(new CustomEvent('gallery:theme',{detail:theme}));
  }
  function clear(){
   clearTimeout(timer);root.classList.remove('theme-changing','theme-wave');
@@ -40,7 +41,7 @@ export function mountTheme({root=document.documentElement,controls=document.getE
   requested=next;const token=++serial;
   transition?.skipTransition();transition=null;clear();
   if(reduced.matches||doc.hidden||!origin){theme=requested;sync();return requested;}
-  if(typeof doc.startViewTransition==='function'){
+  if(typeof doc.startViewTransition==='function'&&typeof storage.CSS?.registerProperty==='function'){
    const g=waveGeometry(origin,storage.innerWidth,storage.innerHeight);
    for(const [key,value] of Object.entries(g))root.style.setProperty('--theme-wave-'+key,value+'px');
    root.classList.add('theme-wave');
@@ -57,6 +58,7 @@ export function mountTheme({root=document.documentElement,controls=document.getE
  const controller=new AbortController(),options={signal:controller.signal};
  buttons.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.galleryTheme,{origin:b.getBoundingClientRect()}),options));
  toggles.forEach(b=>b.addEventListener('click',()=>setTheme(requested==='dark'?'light':'dark',{origin:b.getBoundingClientRect()}),options));
+ doc.addEventListener('pointerdown',e=>{if(transition&&!e.target?.closest?.('[data-gallery-theme],[data-theme-toggle]')){transition.skipTransition();}},options);
  storage.addEventListener('storage',e=>{if(e.key===THEME_KEY)setTheme(e.newValue,{persist:false});},options);
  reduced.addEventListener?.('change',e=>{if(e.matches){++serial;transition?.skipTransition();transition=null;clear();theme=requested;sync();}},options);
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden){++serial;transition?.skipTransition();transition=null;clear();theme=requested;sync();}},options);
