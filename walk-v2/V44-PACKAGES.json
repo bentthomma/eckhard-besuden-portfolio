@@ -1679,7 +1679,7 @@
     },
     {
       "id": "INPUT-P02",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-coordination",
       "kind": "product",
       "priority": "P1",
@@ -1708,7 +1708,20 @@
         "ES-18"
       ],
       "workHead": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
-      "candidate": null,
+      "candidate": {
+        "sha": "e54f86a2f45939af34937f1d23c38c5c72047043",
+        "base": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+        "workSha": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
+        "branch": "qa/v44-candidate-sw-input-caa72c04",
+        "batchId": "BATCH-SW-INPUT-caa72c04",
+        "integratingPeer": "qa/v44-coordination",
+        "ciStatus": "pending_branch",
+        "reviewedPaths": [
+          "walk-v2/input-interruption-v44.test.mjs"
+        ],
+        "baseBlobMatch": true,
+        "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion."
+      },
       "evidence": {
         "phase": "Exact source CI complete, READY for latest-base combined candidate",
         "sourceSha": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
@@ -1933,7 +1946,7 @@
     },
     {
       "id": "SW-P02",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-camera",
       "kind": "product",
       "priority": "P1",
@@ -1970,7 +1983,23 @@
         "ES-15"
       ],
       "workHead": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
-      "candidate": null,
+      "candidate": {
+        "sha": "e54f86a2f45939af34937f1d23c38c5c72047043",
+        "base": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+        "workSha": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
+        "branch": "qa/v44-candidate-sw-input-caa72c04",
+        "batchId": "BATCH-SW-INPUT-caa72c04",
+        "integratingPeer": "qa/v44-coordination",
+        "ciStatus": "pending_branch",
+        "reviewedPaths": [
+          "walk-v2/view-v44.mjs",
+          "walk-v2/view-v44.test.mjs",
+          "walk-v2/walk.mjs",
+          "walk-v2/search-wall-v44.test.mjs"
+        ],
+        "baseBlobMatch": true,
+        "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion."
+      },
       "evidence": {
         "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
         "run": 47722740255,
@@ -3226,7 +3255,30 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": null,
+      "activeBatch": {
+        "id": "BATCH-SW-INPUT-caa72c04",
+        "owner": "qa/v44-coordination",
+        "baseSha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+        "sha": "e54f86a2f45939af34937f1d23c38c5c72047043",
+        "branch": "qa/v44-candidate-sw-input-caa72c04",
+        "packages": [
+          "SW-P02",
+          "INPUT-P02"
+        ],
+        "sources": {
+          "SW-P02": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
+          "INPUT-P02": "7970ed3688655ab7003a3bf9c71386dd916b31c8"
+        },
+        "changedPaths": [
+          "walk-v2/search-wall-v44.test.mjs",
+          "walk-v2/view-v44.mjs",
+          "walk-v2/view-v44.test.mjs",
+          "walk-v2/walk.mjs",
+          "walk-v2/input-interruption-v44.test.mjs"
+        ],
+        "ciStatus": "pending_branch",
+        "review": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion."
+      },
       "batchRules": [
         "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
         "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
