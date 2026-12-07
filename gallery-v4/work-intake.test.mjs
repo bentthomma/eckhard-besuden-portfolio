@@ -25,3 +25,9 @@ test('intake stays local, requires edit mode, and appends without routing into S
  const ui=readFileSync('gallery-v4/components/work-intake.mjs','utf8'),gallery=readFileSync('gallery-v4/gallery.js','utf8'),html=readFileSync('gallery-v4/index.html','utf8');
  assert.match(ui,/dataset.editMode==='true'&&document.documentElement.dataset.accessPreview==='true'/);assert.match(ui,/mutate\(current=>/);assert.doesNotMatch(ui,/fetch\(|location\.assign|\/api\//);assert.match(gallery,/preserveCamera:true/);assert.match(gallery,/localIntakeWorks\(state\).map\(storage.projectImage\)/);assert.match(html,/id="intake-dialog"/);
 });
+
+test('intake waits for categories and does not report a completed transaction as unsaved',()=>{
+ const ui=readFileSync('gallery-v4/components/work-intake.mjs','utf8'),html=readFileSync('gallery-v4/index.html','utf8');
+ assert.match(ui,/file.disabled=!ready\|\|busy/);assert.match(ui,/ready=true;pending.textContent='';sync\(\)/);
+ assert.match(ui,/Local artwork saved; gallery refresh needed/);assert.match(html,/<details id="intake-optional">/);
+});

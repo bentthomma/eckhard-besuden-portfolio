@@ -51,3 +51,5 @@ One task per sheet. The authentication popup opens over the existing gallery; us
 - [x] Restores local additions from IndexedDB; adds them to gallery ordering and search; explicit Werk ansehen action; no automatic jump to a separate Studio.
 - [ ] Browser visual and functional acceptance, especially large image decode, keyboard, mobile, filter retention and actual reload. Production publication remains a distinct future package.
 Design defaults: 15 MiB / 40 megapixel guard, JPEG/PNG/WebP; title and category required; other metadata optional. No AI-invented artwork metadata or image transforms.
+
+Refinement: only image, title and category are required on the main path; year, medium, dimensions and description are disclosed on demand. Categories load before selecting the image. A completed database transaction remains successful even if its gallery projection fails, with explicit recovery copy. Existing spatial nodes are eligible for reuse while the intake sheet freezes the camera.

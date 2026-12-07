@@ -5,26 +5,26 @@ import {timing} from '/studio/design-motion.mjs';
 
 export function mountWorkIntake({dialog,trigger,onOpen,onClose,onAdded,onView}){
  const $=s=>dialog.querySelector(s),form=$('#intake-form'),file=$('#intake-file'),image=$('#intake-image'),fields=$('#intake-fields'),error=$('#intake-error'),pending=$('#intake-pending'),save=$('#intake-save'),success=$('#intake-success'),closeButton=$('#intake-close');
- let selection=null,objectUrl=null,version=0,busy=false,decoding=false,closing=false,saved=null,nextView=null;
+ let selection=null,objectUrl=null,version=0,busy=false,decoding=false,closing=false,ready=false,saved=null,nextView=null;
  const allowed=()=>document.documentElement.dataset.editMode==='true'&&document.documentElement.dataset.accessPreview==='true';
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function sync(){trigger.hidden=!allowed();save.disabled=!allowed()||!selection||busy||decoding;closeButton.disabled=busy;file.disabled=busy}
+ function sync(){trigger.hidden=!allowed();save.disabled=!allowed()||!ready||!selection||busy||decoding;closeButton.disabled=busy;file.disabled=!ready||busy}
  function release(){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;image.removeAttribute('src')}
- function reset(){version++;busy=decoding=closing=false;delete dialog.dataset.closing;form.inert=false;selection=saved=nextView=null;release();form.reset();form.hidden=false;success.hidden=true;fields.hidden=true;image.hidden=true;$('#intake-picture-copy').hidden=false;error.textContent=pending.textContent='';sync()}
+ function reset(){version++;busy=decoding=closing=ready=false;delete dialog.dataset.closing;form.inert=false;success.inert=false;selection=saved=nextView=null;release();form.reset();form.elements.namedItem('category').replaceChildren(new Option('Bitte auswählen',''));$('#intake-optional').open=false;form.hidden=false;success.hidden=true;$('#intake-view').disabled=false;$('#intake-success-copy').textContent='Dein Werk ist in der lokalen Galerie gespeichert.';fields.hidden=true;image.hidden=true;$('#intake-picture-copy').hidden=false;error.textContent=pending.textContent='';sync()}
  async function open(){
   if(!allowed()||dialog.open||document.querySelector('dialog[open]'))return;
-  reset();dialog.showModal();onOpen?.();closeButton.focus({preventScroll:true});
+  reset();dialog.showModal();onOpen?.();closeButton.focus({preventScroll:true});pending.textContent='Kategorien werden geladen …';
   try{const token=version,state=await readState();if(token!==version||!dialog.open)return;
    const select=form.elements.namedItem('category');select.replaceChildren(new Option('Bitte auswählen',''));
-   for(const [id,label] of Object.entries(categoryRegistry(state)))select.add(new Option(label,id));
-  }catch(e){error.textContent=e.message}
+   for(const [id,label] of Object.entries(categoryRegistry(state)))select.add(new Option(label,id));ready=true;pending.textContent='';sync();
+  }catch(e){if(dialog.open&&!closing){error.textContent=e.message;pending.textContent='';sync()}}
  }
  function close({force=false,view=null}={}){
   if(!dialog.open||closing||busy&&!force)return;
-  closing=true;version++;nextView=view;form.inert=true;dialog.dataset.closing='true';
+  closing=true;version++;nextView=view;form.inert=true;success.inert=true;
   if(reduced()||!dialog.animate){dialog.close();return}
   const style=getComputedStyle(dialog),from={opacity:style.opacity,transform:style.transform};
-  dialog.getAnimations?.().forEach(a=>a.cancel());
+  dialog.getAnimations?.().forEach(a=>a.cancel());dialog.dataset.closing='true';
   const a=dialog.animate([from,{opacity:0,transform:'translateY(8px) scale(.985)'}],{duration:timing.dialogClose,easing:timing.ease,fill:'both'});
   a.finished.catch(()=>{}).then(()=>{if(dialog.open)dialog.close();a.cancel()});
  }
@@ -35,7 +35,7 @@ export function mountWorkIntake({dialog,trigger,onOpen,onClose,onAdded,onView}){
  trigger.addEventListener('click',open);
  document.addEventListener('besuden:edit-mode',()=>{sync();if(!allowed()&&dialog.open)close({force:true})});
  file.addEventListener('change',async()=>{
-  if(!allowed()||busy)return;const f=file.files?.[0],token=++version;release();selection=null;fields.hidden=true;image.hidden=true;$('#intake-picture-copy').hidden=false;error.textContent='';decoding=Boolean(f);pending.textContent=f?'Bild wird geprüft …':'';sync();if(!f)return;
+  if(!allowed()||!ready||busy)return;const f=file.files?.[0],token=++version;release();selection=null;fields.hidden=true;image.hidden=true;$('#intake-picture-copy').hidden=false;error.textContent='';decoding=Boolean(f);pending.textContent=f?'Bild wird geprüft …':'';sync();if(!f)return;
   let candidate=null;
   try{
    if(!f.size||f.size>MAX_UPLOAD_BYTES)throw Error('Bitte ein Bild bis 15 MB wählen.');
@@ -55,8 +55,9 @@ export function mountWorkIntake({dialog,trigger,onOpen,onClose,onAdded,onView}){
   try{const values=Object.fromEntries(new FormData(form)),id='local-'+crypto.randomUUID(),work=previewWork({id,...selection,category:values.category,fields:values}),base=await baseData();
    if(token!==version||!allowed())return;
    const state=await mutate(current=>{if(!allowed()||version!==token)throw Error('Bearbeitung beendet.');return change(current,base.works,base.rooms,{type:'createPreviewWork',id,data:work})});
-   const published=projectImage(state.items[id].published);onAdded?.(published);
-   if(token!==version||!dialog.open)return;saved=published;form.hidden=true;success.hidden=false;$('#intake-view').focus({preventScroll:true});
+   let published=null;try{published=projectImage(state.items[id].published);onAdded?.(published)}catch(e){console.warn('Local artwork saved; gallery refresh needed',e);published=null}
+   if(token!==version||!dialog.open)return;saved=published;form.hidden=true;success.hidden=false;
+   if(!published){$('#intake-success-copy').textContent='Gespeichert. Das Werk erscheint beim nächsten Laden der Galerie.';$('#intake-view').disabled=true;$('#intake-done').focus({preventScroll:true})}else $('#intake-view').focus({preventScroll:true});
    if(!reduced())success.animate?.([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:timing.sheetContent,easing:timing.ease});
   }catch(e){if(token===version)error.textContent=e.message||'Speichern fehlgeschlagen.'}
   finally{if(token===version){busy=false;pending.textContent='';sync()}}

@@ -120,7 +120,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  }
  function setWorks(list,withModules=true,{preserveCamera=false}={}){
   const same=showModules===withModules&&works.length===list.length&&works.every((w,i)=>workKey(w)===workKey(list[i]));if(same)return;
-  stop();const animate=active&&!paused&&!reduced.matches&&introDone&&nodes.size>0;
+  stop();const animate=active&&(!paused||preserveCamera)&&!reduced.matches&&introDone&&nodes.size>0;
   const stageRect=animate?stage.getBoundingClientRect():null;const sizes=new Map();if(animate&&!withModules){for(const n of nodes.values())if(n.im&&!sizes.has(workKey(n.cell.work)))sizes.set(workKey(n.cell.work),{width:n.box.width,height:n.box.height});}
   stage.classList.toggle('exploring-art',!withModules);works=list;showModules=withModules;cat=catalogue(works,withModules);
   packed=active&&showModules&&works.length?packWorld(works,g,{identity}):null;finite=active&&!showModules?searchLayout(works,g,{sizes}):null;

@@ -55,3 +55,10 @@
 #intake-dialog .intake-check{font-size:26px;color:var(--bes-olive)}
 @media(max-width:480px){#intake-dialog{padding:20px 16px}#intake-dialog .intake-fields-grid{grid-template-columns:1fr 1fr;gap:9px}}
 @media(prefers-reduced-motion:reduce){#intake-dialog[open],#intake-dialog[open]::backdrop{animation:none!important}}
+
+#intake-dialog #intake-optional{border-block:1px solid var(--access-line);padding:0}
+#intake-dialog #intake-optional summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;list-style:none;color:var(--access-ink)}
+#intake-dialog #intake-optional summary::-webkit-details-marker{display:none}
+#intake-dialog #intake-optional summary::after{content:'+';font-size:19px;color:var(--access-muted)}
+#intake-dialog #intake-optional[open] summary::after{content:'−'}
+#intake-dialog .intake-optional-fields{display:grid;gap:12px;padding:4px 0 14px}
