@@ -76,7 +76,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  function setZoom(value,offset={x:0,y:0},{direct=false,to=offset}={}){
   if(!active||paused||!works.length)return false;
   const next=clampGalleryZoom(value);if(Math.abs(next-targetZoom)<1e-6&&!direct)return false;
-  onExplore({zoomRatio:next/targetZoom});
+  onExplore({zoomRatio:next/targetZoom,distance:direct?Math.hypot(to.x-offset.x,to.y-offset.y):0});
   finishIntro();if(journeyAnimation)cancelJourney();
   if(direct){zoomAnchor=null;target=constrain(cameraAtZoom(target,targetZoom,next,offset,to),next);targetZoom=next;directInput=true;schedule();return true;}
   if(reduced.matches){const dest=cameraAtZoom(camera,cameraZoom,next,offset,to);stop();cameraZoom=targetZoom=next;camera=constrain(dest,next);target={...camera};syncWorld();return true;}
