@@ -95,7 +95,23 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "referenceRun": 47718580248,
+        "referenceArtifact": 16016771153,
+        "referencePose": {
+          "width": 412,
+          "height": 824,
+          "x": -0.12,
+          "y": 1.62,
+          "z": 7.18,
+          "yaw": 0.0208,
+          "pitch": 0.0467,
+          "fov": 76.6
+        },
+        "observation": "R4 original 412x824 PNG shows two dotted ceiling lines extending aperture side edges to rear wall."
+      },
+      "taskBranch": "qa/v44-task-li-p06-lighting-01",
+      "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859"
     },
     {
       "id": "CA-P06",
