@@ -38,8 +38,8 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   if(!active||paused||!g.w||!g.h||document.hidden)return;
   const scale=Math.min(cameraZoom,targetZoom),vg=viewGeometry(),margin=Math.min(low?LIMITS.lowMargin:LIMITS.margin,Math.min(g.w,g.h)*STREAMING.enter),budget=zoomNodeBudget(low?LIMITS.lowMaxNodes:LIMITS.maxNodes,scale,low);
   const ahead=constrain(predictedCamera(camera,velocity,g,cameraZoom),scale);
-  const current=queryWindow(camera,cameraZoom,0,Number.MAX_SAFE_INTEGER).concat(queryWindow(camera,cameraZoom,margin,budget));
-  const predicted=(!introDone&&previewEnabled())?[]:queryWindow(ahead,scale,margin,budget,velocity);
+  const current=queryWindow(camera,cameraZoom,margin,Number.MAX_SAFE_INTEGER);
+  const predicted=(!introDone&&previewEnabled())||(ahead.x===camera.x&&ahead.y===camera.y&&scale===cameraZoom)?[]:queryWindow(ahead,scale,margin,budget,velocity);
   const retained=[...nodes.values()].filter(n=>n.im&&n.el.classList.contains('loaded'));
   lastRenderCamera={...camera};lastRenderScale=cameraZoom;
   let items=selectStreamingItems({current,predicted,retained,camera,ahead,geometry:vg,limit:budget,retainMargin:Math.min(g.w,g.h)*STREAMING.retain/cameraZoom});
