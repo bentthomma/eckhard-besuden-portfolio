@@ -129,6 +129,16 @@ test('Chromium/WebGL: actual context loss during walking releases input and perm
   await page.waitForFunction(()=>{const d=document.querySelector('#art-dialog'),i=document.querySelector('#art-img');return d.open&&!i.hidden&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0});
   assert((await page.locator('#art-title').textContent()).trim().length>0);
   assert.equal(await page.locator('#stage canvas').count(),0);
+  // A decoded image can still be invisible during the native dialog entry
+  // and image fade. Wait for actual settled paint, not a fixed delay or
+  // disabled animations; retain normal-motion acceptance.
+  await page.waitForFunction(()=>{
+   const dialog=document.querySelector('#art-dialog'),image=document.querySelector('#art-img');
+   const settled=e=>e.getAnimations().every(a=>!a.pending&&(a.playState==='finished'||a.playState==='idle'));
+   const rect=image.getBoundingClientRect();
+   return dialog.open&&!image.hidden&&image.complete&&image.naturalWidth>0&&image.naturalHeight>0&&rect.width>0&&rect.height>0&&settled(dialog)&&settled(image)&&Number(getComputedStyle(dialog).opacity)>=.99&&Number(getComputedStyle(image).opacity)>=.99;
+  },null,{timeout:15000});
+  console.log('CONTEXT_LOSS_ARCHIVE_SETTLED:'+JSON.stringify(await page.locator('#art-img').evaluate(image=>({naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,imageOpacity:Number(getComputedStyle(image).opacity),dialogOpacity:Number(getComputedStyle(image.closest('dialog')).opacity),title:document.querySelector('#art-title').textContent}))));
   await capture('ARCHIVE_DETAIL');
   await page.locator('[data-close="art-dialog"]').click();
   await page.locator('[data-close="archive-dialog"]').click();
@@ -145,13 +155,15 @@ test('Chromium/WebGL: actual context loss during walking releases input and perm
   assert(await page.evaluate(()=>{const gl=document.querySelector('#stage canvas').getContext('webgl2');return !!gl&&!gl.isContextLost()}));
   assert(await page.locator('#fallback-reload').isHidden());
   assert(await page.locator('#fallback-archive').isHidden());
+  // Preserve the actual stable recovered entrance composition before pointer
+  // lock changes the visitor's gaze; still assert real movement below.
+  await capture('RECOVERED');
   // Confirm the newly created 3D controls are usable, not merely a painted frame.
   await page.keyboard.down('KeyW');
   try{await page.waitForFunction(start=>{const d=document.querySelector('#stage').dataset;return +d.speed>.15&&Math.hypot(+d.x-start.x,+d.z-start.z)>.18},recovered,{timeout:20000})}
   finally{await page.keyboard.up('KeyW')}
   await page.waitForFunction(()=>document.querySelector('#stage').dataset.motion==='idle'&&!document.pointerLockElement);
   console.log('CONTEXT_LOSS_RECOVERY:'+JSON.stringify({archiveRecords:works.length,archiveCountLabel:count,recovered,finalPose:await pose(),viewport:page.viewportSize()}));
-  await capture('RECOVERED');
   assert.deepEqual(errors,[],'Unexpected page or WebGL shader errors');
   await context.close();
   console.log('PASS real WebGL context loss during movement, input release, archive detail and reload recovery');
