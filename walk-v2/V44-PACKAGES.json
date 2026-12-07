@@ -21,7 +21,8 @@
       "Repeated editorial route/gaze settlement timeout under variable Chromium rendering load (NAV-ARRIVAL-P02 / CI-ARR-P01)",
       "Explicit new user release approval and verified Standard/fixed build machine, On-Demand disabled, Git deployment safety and cost preflight (COST-CONTROL.md V1.0)",
       "UX-CHROME-P04 cumulative live interim source requires exact shared integration and full visual/browser acceptance",
-      "GFX-QUALITY-P01 actual WebGL/visual/performance acceptance and reconciliation with AR-P04"
+      "GFX-QUALITY-P01 actual WebGL/visual/performance acceptance and reconciliation with AR-P04",
+      "GFX-MATERIAL-P02 and UX-MOUSE-P08 require exact combined full browser/visual acceptance; preserve all peer work"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -52,12 +53,12 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "3dc5a1a380b820cf515495cab3289cf8f0292d03",
-        "deployment": "dpl_J6n9ipGnCiLVkFx9Bs8U5NNZkMWd",
+        "sha": "06ca2e32e74f69fa2464ed17dde1fc0f4b623978",
+        "deployment": "dpl_8TxDgtVBcmc6MAVRYaZ9SWwGcwG6",
         "target": "production",
         "state": "READY",
         "kind": "USER_AUTHORIZED_INTERIM",
-        "sourceSha": "328c4147d007259fcac4b924061c311c97959619"
+        "sourceSha": "02a46f98d7fa56c7b99ff401b413ec43f28906d4"
       },
       "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
@@ -2672,8 +2673,8 @@
         "ES-17"
       ],
       "dependencies": [],
-      "workHead": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
-      "observedWorkerHead": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
+      "workHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+      "observedWorkerHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
       "candidate": null,
       "evidence": {
         "liveSha": "0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0",
@@ -2745,8 +2746,8 @@
         "ES-15",
         "ES-17"
       ],
-      "workHead": "328c4147d007259fcac4b924061c311c97959619",
-      "observedWorkerHead": "328c4147d007259fcac4b924061c311c97959619",
+      "workHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+      "observedWorkerHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
       "candidate": null,
       "evidence": {
         "liveSha": "3dc5a1a380b820cf515495cab3289cf8f0292d03",
@@ -2765,6 +2766,162 @@
         "priorSources": [
           "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
           "91ab66495e595bfa3e6673c9f17292ff536008a6"
+        ]
+      }
+    },
+    {
+      "id": "GFX-MATERIAL-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "9ec720c592cfa3b05b426f9f449e2da21499c8fd",
+      "allowedPaths": [
+        "walk-v2/material-source/**",
+        "walk-v2/material-bake-v46.mjs",
+        "walk-v2/material-v46.test.mjs",
+        "walk-v2/bake-museum.mjs",
+        "walk-v2/museum-materials.mjs",
+        "walk-v2/atrium.mjs",
+        "walk-v2/walk.mjs"
+      ],
+      "scope": "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art. Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes. Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance.",
+      "goal": "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+      "interfaces": "Reconcile latest cumulative live source with existing worker claims, preserve exact art, routes and all independent evidence. No overwrite of worker branches.",
+      "acceptance": [
+        "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+        "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
+        "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
+      ],
+      "requiredTests": [
+        "Exact combined full browser/WebGL and independent visual/interaction acceptance. Existing focused tests retained."
+      ],
+      "definitionOfDone": "Integrated and independently accepted exact combined candidate; final release separately gated.",
+      "endScopeIds": [
+        "ES-02",
+        "ES-03",
+        "ES-13",
+        "ES-15",
+        "ES-17"
+      ],
+      "dependencies": [],
+      "workHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+      "observedWorkerHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+      "candidate": null,
+      "evidence": {
+        "liveSha": "06ca2e32e74f69fa2464ed17dde1fc0f4b623978",
+        "deployment": "dpl_8TxDgtVBcmc6MAVRYaZ9SWwGcwG6",
+        "sourceSha": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+        "state": "READY",
+        "focusedTests": "41 passed; 1 Chromium/WebGL graphics fixture skipped",
+        "archive": "758/758",
+        "materialSourceCount": 9,
+        "runtimeMaps": 7,
+        "materialTransferBytes": 1717412,
+        "estimatedMaterialRgba8MipBytes": 21670571,
+        "sourceBytes": 3974330,
+        "materialSets": [
+          {
+            "name": "stone",
+            "size": 1024,
+            "bytes": 506852
+          },
+          {
+            "name": "plaster",
+            "size": 768,
+            "bytes": 844403
+          },
+          {
+            "name": "oak",
+            "size": 512,
+            "bytes": 366157
+          }
+        ],
+        "isolatedMouseBrowser": "Exact blob b53cd94a8e70bfea39e336108873a16044aebb6d: 4/4 actual Chromium scenarios, both buttons native lock and simulated denied-lock fallback; no accidental canvas click and Escape release. Not full gallery acceptance.",
+        "limitations": "Actual full scene shader rendering, matched visual appearance, full browser navigation and physical device frame performance not yet verified.",
+        "priorSources": [
+          "328c4147d007259fcac4b924061c311c97959619",
+          "a82952221843eb36eb7659f75829ac536734c80c",
+          "8ce84b6aa9261f69a5516a08693fc8b611acba44",
+          "5826ec65a65552502f72fe0a14321c357bece4f8"
+        ]
+      }
+    },
+    {
+      "id": "UX-MOUSE-P08",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "9ec720c592cfa3b05b426f9f449e2da21499c8fd",
+      "allowedPaths": [
+        "walk-v2/mouse-look-v44.mjs",
+        "walk-v2/mouse-look-v44.test.mjs",
+        "walk-v2/walk.mjs",
+        "walk-v2/guide-v44.html",
+        "walk-v2/guide-v44.test.mjs",
+        "walk-v2/index.html",
+        "walk-v2/visitor-ui-v44.css",
+        "walk-v2/browser-smoke.mjs"
+      ],
+      "scope": "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release. Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged. Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass.",
+      "goal": "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
+      "interfaces": "Reconcile latest cumulative live source with existing worker claims, preserve exact art, routes and all independent evidence. No overwrite of worker branches.",
+      "acceptance": [
+        "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
+        "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
+        "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
+      ],
+      "requiredTests": [
+        "Exact combined full browser/WebGL and independent visual/interaction acceptance. Existing focused tests retained."
+      ],
+      "definitionOfDone": "Integrated and independently accepted exact combined candidate; final release separately gated.",
+      "endScopeIds": [
+        "ES-06",
+        "ES-09",
+        "ES-15",
+        "ES-16"
+      ],
+      "dependencies": [],
+      "workHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+      "observedWorkerHead": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+      "candidate": null,
+      "evidence": {
+        "liveSha": "06ca2e32e74f69fa2464ed17dde1fc0f4b623978",
+        "deployment": "dpl_8TxDgtVBcmc6MAVRYaZ9SWwGcwG6",
+        "sourceSha": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+        "state": "READY",
+        "focusedTests": "41 passed; 1 Chromium/WebGL graphics fixture skipped",
+        "archive": "758/758",
+        "materialSourceCount": 9,
+        "runtimeMaps": 7,
+        "materialTransferBytes": 1717412,
+        "estimatedMaterialRgba8MipBytes": 21670571,
+        "sourceBytes": 3974330,
+        "materialSets": [
+          {
+            "name": "stone",
+            "size": 1024,
+            "bytes": 506852
+          },
+          {
+            "name": "plaster",
+            "size": 768,
+            "bytes": 844403
+          },
+          {
+            "name": "oak",
+            "size": 512,
+            "bytes": 366157
+          }
+        ],
+        "isolatedMouseBrowser": "Exact blob b53cd94a8e70bfea39e336108873a16044aebb6d: 4/4 actual Chromium scenarios, both buttons native lock and simulated denied-lock fallback; no accidental canvas click and Escape release. Not full gallery acceptance.",
+        "limitations": "Actual full scene shader rendering, matched visual appearance, full browser navigation and physical device frame performance not yet verified.",
+        "priorSources": [
+          "328c4147d007259fcac4b924061c311c97959619",
+          "a82952221843eb36eb7659f75829ac536734c80c",
+          "8ce84b6aa9261f69a5516a08693fc8b611acba44",
+          "5826ec65a65552502f72fe0a14321c357bece4f8"
         ]
       }
     }
@@ -2835,7 +2992,10 @@
         "acceptance": [
           "Stone, plaster, wood, water and foliage respond coherently to available light; no obvious tiling, severe aliasing or distracting surface discontinuities at normal viewing distance.",
           "Baked and legacy materials render without shader errors; original art is not recolored or synthetically replaced.",
-          "Shared honed limestone and mineral plaster with bounded seamless albedo/relief/roughness, real-scale artwork contact shadows and no modification of original image pixels. Actual same-pose visual review required."
+          "Shared honed limestone and mineral plaster with bounded seamless albedo/relief/roughness, real-scale artwork contact shadows and no modification of original image pixels. Actual same-pose visual review required.",
+          "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+          "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2850,9 +3010,10 @@
           "AR-P04",
           "LI-P06",
           "QA-FINAL-P01",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "GFX-MATERIAL-P02"
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 GFX-MATERIAL-P02"
       },
       {
         "id": "ES-03",
@@ -2862,7 +3023,10 @@
         "acceptance": [
           "Matched baked/legacy and mobile 412x824 aperture views show credible recessed skylight, light distribution, soft contact and no materially distracting stripe/leak.",
           "Retain neutral exhibit illumination, compact 1584x600 atlas contract, existing gradient and decoded-memory assertions; no calibrated-lux or physically exact GI claim.",
-          "Preserve compact neutral baked indirect light and existing energy/gradient bounds; improved aperture-clipped analytic reflections and normal response without additional reflection or dynamic shadow passes."
+          "Preserve compact neutral baked indirect light and existing energy/gradient bounds; improved aperture-clipped analytic reflections and normal response without additional reflection or dynamic shadow passes.",
+          "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+          "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
         ],
         "evidence": {
           "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
@@ -2874,9 +3038,10 @@
         "packageIds": [
           "LI-P06",
           "QA-FINAL-P01",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "GFX-MATERIAL-P02"
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 GFX-MATERIAL-P02"
       },
       {
         "id": "ES-04",
@@ -2937,7 +3102,10 @@
           "Calmer mouse look, bounded input gain, reachable dock-independent stop while auto-walking, Escape to stop, no accidental movement on popup or menu.",
           "Escape stops active movement/look before menu; one unobtrusive Escape trigger; calmer adaptive rendering without changing collision safety.",
           "Mobile: independent left analog joystick and right-thumb relative look, simultaneous movement, swept collision, pointer capture/release/cancel, safe stop on rotation and modal interruptions; desktop unchanged.",
-          "No mobile entry or rotation gate. Automatic logical landscape, inverse-mapped touch coordinates, independent thumbs, safe cancel/release during rotation. Preserve collision and desktop control."
+          "No mobile entry or rotation gate. Automatic logical landscape, inverse-mapped touch coordinates, independent thumbs, safe cancel/release during rotation. Preserve collision and desktop control.",
+          "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
+          "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2953,13 +3121,14 @@
           "INPUT-P02",
           "NAV-ARRIVAL-P02",
           "CI-ARR-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "UX-MOUSE-P08"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
+        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
       },
       {
         "id": "ES-07",
@@ -3032,7 +3201,10 @@
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll.",
           "Single Esc menu replaces three-tab pill; archive/search/help/fullscreen accessible inside. Minimal welcome each full reload, no persistent control hints. Actual fullscreen result and honest browser fallback.",
           "Mobile landscape entry requests actual fullscreen and orientation lock; portrait gate requests physical rotation; honest explicit browser fallback when native APIs fail.",
-          "Latest user direction supersedes mobile fullscreen/rotation popup: start directly after Genesis, attempt native fullscreen only on genuine activation, use rotated landscape when native orientation is unavailable. Single larger 106x50 Esc bottom lip; click/tap and keyboard menu function required."
+          "Latest user direction supersedes mobile fullscreen/rotation popup: start directly after Genesis, attempt native fullscreen only on genuine activation, use rotated landscape when native orientation is unavailable. Single larger 106x50 Esc bottom lip; click/tap and keyboard menu function required.",
+          "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
+          "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3054,13 +3226,14 @@
           "QA-FINAL-P01",
           "NAV-LAYOUT-P02",
           "NAV-ARRIVAL-P02",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "UX-MOUSE-P08"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
+        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
       },
       {
         "id": "ES-10",
@@ -3161,7 +3334,10 @@
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
           "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions.",
           "At stationary near visible work, automatic compact metadata; avoid artwork obstruction. Original artwork detail and continuous previous/next cycle. Archive modal with frosted background, preserved original images and filtering.",
-          "Preserve original artwork, metadata and all 758 archive records. Fixed physical penumbra may alter architecture shadows only, not artwork texture."
+          "Preserve original artwork, metadata and all 758 archive records. Fixed physical penumbra may alter architecture shadows only, not artwork texture.",
+          "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+          "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3181,13 +3357,14 @@
           "SW-P02",
           "ASSET-EV-P01",
           "UX-CHROME-P04",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "GFX-MATERIAL-P02"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
           "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 GFX-MATERIAL-P02"
       },
       {
         "id": "ES-14",
@@ -3225,7 +3402,13 @@
           "Verify fullscreen API and fallback on desktop/mobile; actual device rendering and frame pacing.",
           "Verify mobile landscape and dual-thumb controls on actual iOS Safari and Android Chrome; emulated dual-touch and cancellation regression required.",
           "Verify actual iOS and Android landscape, rotated touch mapping, modal layout, menu reachability and native denial without blocking entry.",
-          "Shared materials, scene, lighting and geometry across desktop, native landscape and rotated mobile. Minor adaptive render resolution allowed; no arbitrary separate low-quality mobile model."
+          "Shared materials, scene, lighting and geometry across desktop, native landscape and rotated mobile. Minor adaptive render resolution allowed; no arbitrary separate low-quality mobile model.",
+          "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+          "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance.",
+          "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
+          "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3241,13 +3424,15 @@
           "NAV-LAYOUT-P02",
           "SW-P02",
           "UX-CHROME-P04",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "GFX-MATERIAL-P02",
+          "UX-MOUSE-P08"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
       },
       {
         "id": "ES-16",
@@ -3260,7 +3445,10 @@
           "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation.",
           "One accessible Esc entry with focus restored; modal-specific Escape takes priority.",
           "Respect safe areas, explicit fullscreen permission and release; preserve menu/archive accessibility and keyboard behavior.",
-          "Preserve real fullscreen status, actual Esc focus and activation, touch target and dialog semantics."
+          "Preserve real fullscreen status, actual Esc focus and activation, touch target and dialog semantics.",
+          "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
+          "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3277,13 +3465,14 @@
           "QA-FINAL-P01",
           "NAV-LAYOUT-P02",
           "SIGN-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "UX-MOUSE-P08"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
+        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
       },
       {
         "id": "ES-17",
@@ -3295,7 +3484,10 @@
           "Fixed entrance and moving scenario measure median/p95 browser rAF interval and renderer mode, no misleading physical FPS claim; assess actual device responsiveness when available and investigate material regressions, not arbitrary thresholds.",
           "Investigate reported tearing on real device using frame-time and render-scale telemetry; throttle mouse-triggered texture work, adaptive DPR under sustained load, avoid redundant framebuffer allocation. Do not declare fixed without actual browser/device evidence.",
           "Measure mobile dual-input frame pacing and GPU load; do not assert hardware performance from Node tests.",
-          "Best feasible visual performance: retain packed maps and compact baked atlas; use static opaque shell batching, parallel loading and existing adaptive pixel ratio. Measure actual renderer calls/triangles and median/p95 frame intervals, do not claim physical FPS or total VRAM from geometry counts. Batch-on/off actual WebGL pixel and pick equivalence, real mobile device thermal/frame pacing."
+          "Best feasible visual performance: retain packed maps and compact baked atlas; use static opaque shell batching, parallel loading and existing adaptive pixel ratio. Measure actual renderer calls/triangles and median/p95 frame intervals, do not claim physical FPS or total VRAM from geometry counts. Batch-on/off actual WebGL pixel and pick equivalence, real mobile device thermal/frame pacing.",
+          "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
+          "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3317,9 +3509,10 @@
           "NAV-ARRIVAL-P02",
           "CI-ARR-P01",
           "UX-CHROME-P04",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "GFX-MATERIAL-P02"
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 GFX-MATERIAL-P02"
       },
       {
         "id": "ES-18",
@@ -3671,10 +3864,10 @@
         "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
       },
       "priorityHandoff": {
-        "id": "GFX-QUALITY-P01",
-        "sourceSha": "328c4147d007259fcac4b924061c311c97959619",
-        "liveSha": "3dc5a1a380b820cf515495cab3289cf8f0292d03",
-        "rule": "Latest user authorizes graphics focus now. Source includes all cumulative live UX/mobile/compass changes. Reconcile existing peer changes including AR-P04 without overwriting; full actual graphics/browser/device acceptance pending."
+        "id": "GFX-MATERIAL-P02",
+        "sourceSha": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+        "liveSha": "06ca2e32e74f69fa2464ed17dde1fc0f4b623978",
+        "rule": "Consolidate cumulative live source including persistent two-button free look and actual material maps. Reconcile AR-P04 and other active claims without overwriting. Final full WebGL/device QA remains pending."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",

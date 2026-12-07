@@ -125,3 +125,17 @@ Focused graphics regressions include exact Three geometry, pick and disposal equ
 
 
 Verified interim `3dc5a1a380b820cf515495cab3289cf8f0292d03` source `328c4147d007259fcac4b924061c311c97959619`: 36 targeted tests passed; 1 WebGL Chromium test skipped. Full archive 758/758. Standard build reported 10s. Actual visual quality, shader and device performance still require independent proof. Preserve AR-P04 claim and reconcile its work, do not overwrite worker refs.
+
+### UX-MOUSE-P08 — persistent two-button free look
+
+Latest user direction: both left and right mouse buttons on the 3D canvas activate persistent free look, standing or walking, with cursor capture when native permission permits. They must not trigger accidental floor travel or artwork selection. Explicit capture survives WASD release; WASD-only automatic capture may still release when last movement key lifts. Esc stops/relinquishes capture, subsequent Esc opens menu; M is optional toggle. Stable artwork metadata remains visible and E opens current work, no forced mouse navigation. Menus, native lock loss, focus loss and modal interruptions release safely. Mobile unchanged. Existing desktop click-to-walk and drag-only tutorial/test expectations are superseded by the user; retain explicit automated coverage for all other navigation routes and picking geometry. Actual Chromium and physical-device acceptance still required.
+
+
+## GFX-MATERIAL-P02 — real architectural PBR materials, 07.12.2026
+
+Use actual locally vendored 1K CC0 Poly Haven Marble 01, White Plaster 02 and Oak Veneer 01. All nine source maps have exact Git blob SHA and pinned provenance. Offline preparation calibrates neutral gallery albedo, GL normals and roughness without changing artwork; large 2.4 m stone repeat, 1 m plaster, 1.8 m oak with 90-degree image and normal rotation. Retain compact baked irradiance, packed normal-XY/roughness shell (1024² stone, 768² plaster), shared 512² oak. Same materials across devices, no new passes or runtime third-party requests. Material-only transfer budget 5 MiB and estimated RGBA8 mip allocation 23 MiB. Actual visual comparison and physical device performance remain open. Retain other worker refs and previous graphics regressions.
+
+Mouse module local browser fixture: exact committed blob `b53cd94a8e70bfea39e336108873a16044aebb6d` exercised using actual Chromium pointer lock and explicit denial fallback, both left and right button, movement-key release persistence, Escape release and no accidental canvas click. 4/4 isolated browser scenarios passed. This is not full gallery acceptance. Real gallery smoke expectations updated to the new user-directed behavior. Material bake tests verify source identities, channel packing, output dimensions and resource budget.
+
+
+Verified live interim `06ca2e32e74f69fa2464ed17dde1fc0f4b623978`, source `02a46f98d7fa56c7b99ff401b413ec43f28906d4`: 41 targeted tests passed, 1 WebGL fixture skipped, 758/758 artworks, isolated mouse module 4/4 browser scenarios. Actual material transfer 1717412 bytes, estimated RGBA8 mip allocation 21670571 bytes (material maps only). Full device/scene validation pending.
