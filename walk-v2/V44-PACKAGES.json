@@ -2218,7 +2218,82 @@
         ],
         "common": "browser-smoke.mjs:103:185 timeout 45000ms; arrivalModule philosophy, arrived false, motion walking, speed=pace=1.45, gazeSettling=false. Diagnostics are last reported values, not live rAF sample. 154/154 unit/regression tests green on latest AUDIO failure, actual voice activation/mute passed. Successful exact integration candidate a99fbdee run 47724221339 and ERR-P02 source run 47724332660 pass same editorial arrival assertion.",
         "sourceObservation": "walk.mjs frame(now) clamps motion delta to .10s and slows simulated travel at large frame gaps; runtime hypothesis only. Do not change cap without measured route/safety proof.",
-        "coordination": "Separate from NAV-P01 compass, PERF-P01 timing instrumentation, and SW-P02 reserved shared runtime. Test-only new path; future runtime or shared harness edits require fresh CAS reservation."
+        "coordination": "Separate from NAV-P01 compass, PERF-P01 timing instrumentation, and SW-P02 reserved shared runtime. Test-only new path; future runtime or shared harness edits require fresh CAS reservation.",
+        "routeProjectionInvestigation": {
+          "sourceSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+          "reviewer": "qa/v44-coordination",
+          "method": "Executed actual fetched walk-core, wall-model, view-v44 and islands modules in isolated JS with fixed 1100x760, actual entranceView and Philosophy slot/artworkView, WalkMotion.tick with actual .10s cap. No browser or physical performance measurement.",
+          "start": {
+            "x": -3.75,
+            "z": 9.15
+          },
+          "goal": {
+            "x": 2.81,
+            "z": -0.45
+          },
+          "fov": 55,
+          "routeLengthM": 12.265860636494358,
+          "waypoints": 24,
+          "simulation": [
+            {
+              "frameMs": 16.6667,
+              "arrivalMs": 9250
+            },
+            {
+              "frameMs": 50,
+              "arrivalMs": 9250
+            },
+            {
+              "frameMs": 100,
+              "arrivalMs": 9300
+            },
+            {
+              "frameMs": 150,
+              "arrivalMs": 13950
+            },
+            {
+              "frameMs": 250,
+              "arrivalMs": 23250
+            },
+            {
+              "frameMs": 500,
+              "arrivalMs": 46500
+            },
+            {
+              "frameMs": 1000,
+              "arrivalMs": 93000
+            }
+          ],
+          "allSafeAndArrived": true,
+          "observedFailureProjections": [
+            {
+              "run": 47720304157,
+              "nearestPathM": 0,
+              "distanceAlongM": 9.374,
+              "remainingM": 2.892
+            },
+            {
+              "run": 47723437300,
+              "nearestPathM": 0.0001,
+              "distanceAlongM": 9.834,
+              "remainingM": 2.432
+            },
+            {
+              "run": 47724313126,
+              "nearestPathM": 0,
+              "distanceAlongM": 11.26,
+              "remainingM": 1.006
+            },
+            {
+              "run": 47724853195,
+              "nearestPathM": 0,
+              "distanceAlongM": 8.795,
+              "remainingM": 3.471
+            }
+          ],
+          "sourceReview": "Shared smoke creates touch context before desktop module route and reuses touch after desktop module arrival; earlier visual and Genesis contexts are explicitly closed. Two contexts thus remain open. Actual frame() clamps dt and WalkMotion.tick also caps it at .10s. Sampled frameMeanMs is not wall-clock frame trace; actual failing cadence and concurrency effect are unproven.",
+          "conclusion": "All four timeout poses are walkable and within 0.1mm of the exact baseline path (rounded projection). This strongly narrows the issue to insufficient accumulated simulation time, not an observed geometric collision or wrong route. Deterministic constant 500ms frames exceed current 45s arrival deadline before gaze settlement. Actual browser single-vs-concurrent rAF/visibility and route progression measurements remain mandatory; retain 45s timeout, normal motion, collision and module assertions. Do not adjust dt cap from pure simulation alone."
+        }
       }
     },
     {
@@ -2314,7 +2389,21 @@
             }
           }
         ],
-        "observation": "Two unrelated work branches pass all node tests then fail shared browser-smoke.mjs philosophy module arrival at 45000ms, still walking with no blank art. Both have an open mobile WebGL context when desktop normal-motion route starts; capped simulation dt and renderer contention are hypotheses, not proof. frameMeanMs is a sampled renderer diagnostic, not actual device FPS. ERR-P02 and the combined integration pass the same shared check. Third independent identical failure on ASSET-EV-P01, including successful audit before smoke."
+        "observation": "Two unrelated work branches pass all node tests then fail shared browser-smoke.mjs philosophy module arrival at 45000ms, still walking with no blank art. Both have an open mobile WebGL context when desktop normal-motion route starts; capped simulation dt and renderer contention are hypotheses, not proof. frameMeanMs is a sampled renderer diagnostic, not actual device FPS. ERR-P02 and the combined integration pass the same shared check. Third independent identical failure on ASSET-EV-P01, including successful audit before smoke.",
+        "routeProjectionInvestigation": {
+          "sourceSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+          "routeLengthM": 12.265860636494358,
+          "remainingM": [
+            2.892,
+            2.432,
+            1.006,
+            3.471
+          ],
+          "maxNearestPathM": 0.0001,
+          "simulationArrival500ms": 46500,
+          "reference": "NAV-ARRIVAL-P02.evidence.routeProjectionInvestigation",
+          "conclusion": "All four timeout poses are walkable and within 0.1mm of the exact baseline path (rounded projection). This strongly narrows the issue to insufficient accumulated simulation time, not an observed geometric collision or wrong route. Deterministic constant 500ms frames exceed current 45s arrival deadline before gaze settlement. Actual browser single-vs-concurrent rAF/visibility and route progression measurements remain mandatory; retain 45s timeout, normal motion, collision and module assertions. Do not adjust dt cap from pure simulation alone."
+        }
       }
     }
   ],
