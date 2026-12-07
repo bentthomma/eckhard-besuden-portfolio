@@ -1469,7 +1469,8 @@
       "lastIntegratedWorkerSha": null,
       "observedWorkerHead": null,
       "allowedPaths": [
-        "walk-v2/qa-v44/ASSET-P01.md"
+        "walk-v2/qa-v44/ASSET-P01.md",
+        "walk-v2/asset-integrity-v44.test.mjs"
       ],
       "problem": "Build checks selected rooms and atlas count, but no independent all-archive original-file integrity reconciliation.",
       "scope": "Audit actual built archive against source artwork, generated variants and atlas references; report only.",
@@ -1496,7 +1497,7 @@
       "evidence": null,
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "workBranch": "qa/v44-task-asset-p01-compass-78e86ac4",
-      "implementationNote": "Independent review-only audit while ERR-P01 combined browser CI is running. No product or asset edits. Record source integrity, exact build evidence and duplicate-blob findings; keep full built-file hash check open until verified."
+      "implementationNote": "Independent review-only audit while ERR-P01 combined browser CI is running. No product or asset edits. Record source integrity, exact build evidence and duplicate-blob findings; keep full built-file hash check open until verified. Reserve a review-branch-only Node audit fixture to execute the missing byte/hash and generated-image checks under the existing CI. Not a product delta, do not integrate the review branch."
     },
     {
       "id": "STREAM-P02",
