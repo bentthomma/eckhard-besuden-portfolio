@@ -56,9 +56,9 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
    if(upgrading>=2)break;if(!n.im||!n.el.classList.contains('loaded')||n.upgrading||!intersects(screenBox(n.box,camera,vg),vg.w,vg.h))continue;
    const width=n.box.width*cameraZoom,src=zoomGallerySource(n.cell.work,width);
    if(n.im.getAttribute('src')===src||n.upgradeFailed===src||n.im.naturalWidth>=width*Math.min(2,window.devicePixelRatio||1)*.93)continue;
-   n.upgrading=true;upgrading++;const image=new Image();image.decoding='async';image.fetchPriority='low';
-   const done=()=>{n.upgrading=false;upgrading--;queueMicrotask(improveResolution);};
-   image.onload=()=>{const ready=()=>{if(n.el.isConnected&&image.naturalWidth>n.im.naturalWidth){n.im.src=src;n.src=src;}else n.upgradeFailed=src;done();};if(image.decode)image.decode().then(ready,()=>{n.upgradeFailed=src;done();});else ready();};
+   const release=queue.reserve();if(!release)break;n.upgrading=true;upgrading++;const image=new Image();image.decoding='async';image.fetchPriority='low';
+   let settled=false;const done=()=>{if(settled)return;settled=true;n.upgrading=false;upgrading--;release();queueMicrotask(improveResolution);};
+   image.onload=()=>{const ready=()=>{if(n.el.isConnected&&!paused&&active&&image.naturalWidth>n.im.naturalWidth){n.im.src=src;n.src=src;}else if(n.el.isConnected&&!paused&&active)n.upgradeFailed=src;done();};if(image.decode)image.decode().then(ready,()=>{n.upgradeFailed=src;done();});else ready();};
    image.onerror=()=>{n.upgradeFailed=src;done();};image.src=src;
   }
  }
