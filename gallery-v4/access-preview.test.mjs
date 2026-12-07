@@ -32,3 +32,12 @@ test('smooth owner sheet uses inert template and retains protected native fallba
  assert.match(ui,/request=accessRequest/);assert.match(ui,/!recovery&&!key&&!ownerRemembered/);
  assert.match(build,/if\(preview\)\{\s*await mkdir\('dist\/preview\/access'/);
 });
+
+test('returning from Studio or a cached gallery rechecks the isolated preview session',async()=>{
+ const storage=store(),gallery=createPreviewAccess({storage}),access=createPreviewAccess({storage});
+ assert.equal(gallery.session().authenticated,false);
+ await access.request('login',{role:'owner',code:'1234'});assert.equal(gallery.session().authenticated,true);
+ await access.request('invite-create',{name:'Local test',pin:'6789'});
+ assert.equal((await gallery.request('manage')).invitations.length,3);
+ await access.request('logout');assert.equal(gallery.session().authenticated,false);await assert.rejects(gallery.request('manage'),{status:401});
+});

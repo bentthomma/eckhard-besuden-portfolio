@@ -9,7 +9,8 @@ test('active V1 exposes a native sign-in fallback and loads session navigation',
  assert.doesNotMatch(anchor,/\bhidden\b/);
  assert.match(html,/src="\/components\/studio-entry.mjs"/);
  assert.match(entry,/link.dataset.de=state.de;link.dataset.en=state.en/);
- assert.match(entry,/if\(studioEntryState\(session\).kind==='artist-unlock'\)\{e.preventDefault\(\);openEnrollment\('',true\)\}/);
+ assert.match(entry,/const kind=studioEntryState\(session\).kind/);
+ assert.match(entry,/if\(kind==='artist-unlock'\)\{e.preventDefault\(\);openEnrollment\('',true\)\}/);
 });
 test('new browser, failed session check and remembered owner have a reachable sign-in',()=>{
  for(const s of [null,{}, {authenticated:false,registered:false,ownerRemembered:false},{authenticated:false,ownerRemembered:true},{authenticated:false,registered:true,ownerRemembered:true},{role:'owner'}]){

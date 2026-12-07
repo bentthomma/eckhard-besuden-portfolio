@@ -5,14 +5,16 @@ export function createPreviewAccess({storage,clock=()=>new Date()}={}){
  let loggedIn=false,serial=3;
  let invitations=[{id:'sample-1',name:'Beispiel Künstler',enabled:true,attempts:0,link_available:true},{id:'sample-2',name:'Beispiel Team',enabled:true,attempts:0,link_available:true}];
  let devices=[{id:'sample-device-1',invite_id:'sample-1',person:'Beispiel Künstler',device:'Tablet',browser:'Safari',active:true,attempts:0,last_seen:clock().toISOString()},{id:'sample-device-2',invite_id:'sample-1',person:'Beispiel Künstler',device:'Desktop',browser:'Chrome',active:true,attempts:0,last_seen:clock().toISOString()}];
- try{loggedIn=storage?.getItem(PREVIEW_SESSION)==='demo';const saved=JSON.parse(storage?.getItem(DATA_KEY)||'null');if(saved&&Array.isArray(saved.invitations)&&Array.isArray(saved.devices)&&Number.isInteger(saved.serial)){({invitations,devices,serial}=saved)}}catch{}
+ function reload(){if(!storage)return;try{loggedIn=storage.getItem(PREVIEW_SESSION)==='demo';const saved=JSON.parse(storage.getItem(DATA_KEY)||'null');if(saved&&Array.isArray(saved.invitations)&&Array.isArray(saved.devices)&&Number.isInteger(saved.serial)){({invitations,devices,serial}=saved)}}catch{}}
+ reload();
  function persist(){try{storage?.setItem(DATA_KEY,JSON.stringify({invitations,devices,serial}))}catch{}}
  function setLogin(value){loggedIn=value;try{if(value)storage?.setItem(PREVIEW_SESSION,'demo');else storage?.removeItem(PREVIEW_SESSION)}catch{}}
- function session(){return {authenticated:loggedIn,...(loggedIn?{role:'owner'}:{}),ownerRemembered:true,registered:false,enrolling:false}}
+ function session(){reload();return {authenticated:loggedIn,...(loggedIn?{role:'owner'}:{}),ownerRemembered:true,registered:false,enrolling:false}}
  function fail(message,status=400){const e=Error(message);e.status=status;throw e}
  function find(id){const i=invitations.find(x=>x.id===id);if(!i)fail('Beispielzugang nicht gefunden.',404);return i}
  const key=id=>'demo-'+id;
  async function request(op,body={}){
+  reload();
   if(op==='session'||op==='owner-session')return session();
   if(op==='login'){
    if(body.role!=='owner'||body.recovery||body.code!=='1234')fail('Falsche Test-PIN. Verwende 1234.',401);
