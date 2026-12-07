@@ -218,6 +218,17 @@ html.gallery-intro-running #simulation-compass .compass-mark {
 html.gallery-intro-running #simulation-compass .compass-selection {
   opacity: clamp(0,calc((var(--intro-top,0) - .55)*3),1);
 }
+/* CO-P05: keep desktop navigation copy above the scale instead of at
+   the physical wall-title height. The layout is constant during arrival,
+   motion and rotation. Separate rows preserve all 44px interactive areas.
+   Portrait/touch retain the established brand → rail → selection stack. */
+@media (min-width: 801px) {
+  #simulation-compass.simulation-hud {
+    top: max(6px, calc(env(safe-area-inset-top) + 6px));
+  }
+  #simulation-compass .compass-selection { grid-row: 1; }
+  #simulation-compass .compass-belt { grid-row: 2; }
+}
 @media (max-width: 800px) {
   #simulation-compass.simulation-hud {
     top: max(64px,calc(env(safe-area-inset-top) + 60px),var(--hud-mobile-top,72px));

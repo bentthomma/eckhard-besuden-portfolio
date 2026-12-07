@@ -186,6 +186,37 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
         assert(geometry.b.x>geometry.brand.right&&geometry.b.right<geometry.help.x);
         assert(geometry.b.width>width*.60);
       }else assert(geometry.b.y>=Math.max(geometry.brand.bottom,geometry.help.bottom));
+      // CO-P05: each desktop caption has its own row above the compass
+      // scale. Check actual button/text geometry, not merely CSS declarations.
+      // Portrait retains the original stack; no overlapping hit targets.
+      const captionGeometry=()=>hud.evaluate(e=>{
+        const rect=node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+        const readout=e.querySelector('#compass-target'),range=document.createRange();
+        range.selectNodeContents(readout);
+        return{caption:rect(range),selection:rect(e.querySelector('.compass-selection')),
+          belt:rect(e.querySelector('.compass-belt')),marks:rect(e.querySelector('#compass-marks')),
+          controls:[...e.querySelectorAll('.compass-selection button')].map(rect),
+          header:[rect(document.querySelector('.brand')),rect(document.querySelector('#help'))]};
+      });
+      const assertCaptionRows=(layout,w)=>{
+        assert(layout.controls.every(b=>b.height>=44&&b.width>=44),JSON.stringify(layout));
+        const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5;
+        for(const button of layout.controls){
+          assert(!overlap(button,layout.marks),JSON.stringify({w,layout}));
+          for(const brand of layout.header)assert(!overlap(button,brand),JSON.stringify({w,layout}));
+        }
+        if(w>800){
+          assert(layout.selection.bottom<=layout.belt.top+.5,JSON.stringify(layout));
+          // Conservative desktop exclusion bands based on the 1100x760
+          // R4 captures: wall title near y=100 (seat), y=115 (Random),
+          // Search Wall title at the very top and painted surface y>=115.
+          // This is a DOM layout fixture, not a substitute for actual
+          // WebGL screenshots or a claim of arbitrary-scene occlusion.
+          assert(layout.caption.top>=17&&layout.caption.bottom<=90,JSON.stringify(layout));
+        }else assert(layout.selection.top>=layout.belt.bottom-.5,JSON.stringify(layout));
+      };
+      const baselineCaption=await captionGeometry();
+      assertCaptionRows(baselineCaption,width);
       const seen=new Set();
       for(let i=0;i<6;i++){
         const id=await hud.getAttribute('data-target');seen.add(id);
@@ -259,6 +290,40 @@ test('Chromium: actual compass markup, six target clicks, contrast fixtures and 
       assert(Math.abs(Number(await hud.getAttribute('data-distance'))-.9)<.01);
       assert.equal(await hud.locator('#compass-target').textContent(),'Random · Blickpunkt 1 m');
       assert.equal(await hud.locator('[data-destination="random"] span').isVisible(),false);
+      // Arrival and exhibit mode must not move the navigation row. At the
+      // actual R4 desktop aspect, verify all six readout lengths and the
+      // projected title-clearance band. Keep the previous fixture sizes.
+      const exhibitCaption=await captionGeometry();assertCaptionRows(exhibitCaption,width);
+      assert(Math.abs(exhibitCaption.selection.top-baselineCaption.selection.top)<.5);
+      if(width===1100){
+        await page.setViewportSize({width:1100,height:760});
+        const captures=[];
+        for(const id of ['random','search']){
+          await page.evaluate(async id=>{
+            const {destinationPoint,destinationSubject}=await import('/simulation-compass.mjs');
+            const {cameraYaw}=await import('/walk-core.mjs');
+            const f=window.compassFixture,subject=destinationSubject(id);
+            const point=destinationPoint(id,55,innerWidth/innerHeight);
+            f.state.position=point;f.state.yaw=cameraYaw(point,subject);
+            f.state.context={target:{id,point,subject},viewFov:55};f.compass.select(id);f.update();
+          },id);
+          const layout=await captionGeometry();assertCaptionRows(layout,width);
+          assert(Number(await hud.getAttribute('data-distance'))<.02);
+          assert.equal(await hud.locator('#compass-target').textContent(),id==='random'?'Random · Hier':'Search Wall · Hier');
+          captures.push({id,caption:layout.caption,selection:layout.selection,belt:layout.belt});
+        }
+        console.log('COMPASS_CAPTION_LAYOUT:'+JSON.stringify({width:1100,height:760,captures}));
+        await page.setViewportSize({width:1100,height:520});
+        await page.evaluate(async()=>{
+          const {destinationSubject}=await import('/simulation-compass.mjs');
+          const {cameraYaw}=await import('/walk-core.mjs');
+          const f=window.compassFixture,subject=destinationSubject('random');
+          f.state.position={x:.4,z:6.2};f.state.yaw=cameraYaw(f.state.position,subject);
+          f.state.context={pitch:0,target:{id:'random',point:{x:.4,z:7.1},subject}};
+          f.compass.select('random');f.update();
+        });
+      }else console.log('COMPASS_CAPTION_LAYOUT:'+JSON.stringify({width,caption:exhibitCaption.caption,selection:exhibitCaption.selection,belt:exhibitCaption.belt}));
+
       if(width===1100||width===412){
         // Actual original artwork, used only as a high-frequency contrast
         // fixture. This is not a fake WebGL gallery screenshot.
