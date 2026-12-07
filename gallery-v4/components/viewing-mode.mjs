@@ -1,21 +1,21 @@
 // Viewing time, not mouse inactivity. One one-shot timer; no idle polling.
 export const VIEWING_DELAY=30000;
-export function createViewingMode({onHidden,delay=VIEWING_DELAY,now=()=>performance.now(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id)}){
- let eligible=false,blocked=false,hidden=false,deadline=0,timer=null,disposed=false;
+export function createViewingMode({onHidden,delay=VIEWING_DELAY,now=()=>Date.now(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id)}){
+ let eligible=false,blocked=false,visible=true,hidden=false,deadline=0,timer=null,disposed=false;
  function clear(){if(timer!==null){clearTimer(timer);timer=null;}}
  function setHidden(value){if(hidden===value)return;hidden=value;onHidden(value);}
  function arm(){
-  clear();if(disposed||!eligible||blocked||hidden)return;
+  clear();if(disposed||!eligible||!visible||blocked||hidden)return;
   const remaining=deadline-now();
   if(remaining<=0){setHidden(true);return;}
-  timer=setTimer(()=>{timer=null;if(eligible&&!blocked&&!disposed)arm();},remaining);
+  timer=setTimer(()=>{timer=null;if(eligible&&visible&&!blocked&&!disposed)arm();},remaining);
  }
  function setContext(next){
   if(disposed)return;
-  const e=Boolean(next.eligible),b=Boolean(next.blocked);
-  if(e===eligible&&b===blocked)return;
+  const e=Boolean(next.eligible),b=Boolean(next.blocked),v=next.visible!==false;
+  if(e===eligible&&b===blocked&&v===visible){if(eligible&&visible&&!blocked&&!hidden&&deadline<=now())arm();return;}
   const entering=e&&!eligible;
-  eligible=e;blocked=b;
+  eligible=e;blocked=b;visible=v;
   if(!eligible){clear();deadline=0;setHidden(false);return;}
   if(entering)deadline=now()+delay;
   arm();

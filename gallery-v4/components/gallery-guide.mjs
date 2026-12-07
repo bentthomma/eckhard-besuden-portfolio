@@ -29,7 +29,7 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  const touch=matchMedia('(hover: none) and (pointer: coarse)');
  // Keep the once-only state across visual refinements: don't force another
  // modal onto people who have already dismissed the previous guide.
- const seenKey='besuden-gallery-guide-v2';let works=[],focusWork=null,timer=0,shown=false,closing=false,animation=null,disposed=false,lastIntent=-Infinity;
+ const seenKey='besuden-gallery-guide-v2';let works=[],focusWork=null,timer=0,shown=false,closing=false,animation=null,disposed=false,lastIntent=-Infinity,manualOpen=false;
  const labels={move:{de:['Ziehen oder scrollen.','Mit einem Finger wischen.'],en:['Drag or scroll.','Swipe with one finger.']},zoom:{de:['Oben links Zoom wählen. Mausrad drehen.','Zwei Finger zusammen- oder auseinanderziehen.'],en:['Select Zoom at the top left. Use the wheel.','Pinch or spread two fingers.']},open:{de:['Ein Gemälde anklicken.','Ein Gemälde antippen.'],en:['Click a painting.','Tap a painting.']}};
  function seen(){if(shown)return true;try{return localStorage.getItem(seenKey)==='1';}catch{return false;}}
  function remember(){shown=true;try{localStorage.setItem(seenKey,'1');}catch{}}
@@ -44,7 +44,7 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  function cancelSchedule(){clearTimeout(timer);timer=0;}
  function open({manual=false}={}){
   cancelSchedule();if(disposed||dialog.open||(!manual&&seen())||!canOpen())return false;
-  fillDemo();syncDevice();delete dialog.dataset.staticPreview;closing=false;onOpen?.();dialog.showModal();sequence.setVisible(!document.hidden);sequence.open(!reduced.matches);syncPlay();
+  fillDemo();syncDevice();delete dialog.dataset.staticPreview;closing=false;manualOpen=manual;onOpen?.();dialog.showModal();sequence.setVisible(!document.hidden);sequence.open(!reduced.matches);syncPlay();
   if(!reduced.matches&&panel.animate)animation=panel.animate([{opacity:0,transform:'translate3d(0,12px,0)'},{opacity:1,transform:'none'}],{duration:950,easing:MOTION.ease});
   // Focus the heading for announcement, not a large primary action ring.
   dialog.querySelector('#guide-title')?.focus({preventScroll:true});return true;
@@ -54,7 +54,7 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
   if(!reduced.matches&&panel.animate){animation=panel.animate([{opacity,transform:'none'},{opacity:0,transform:'translate3d(0,6px,0)'}],{duration:MOTION.panelExit,easing:MOTION.ease,fill:'forwards'});animation.finished.then(()=>{if(dialog.open)dialog.close();},()=>{if(dialog.open)dialog.close();});}else dialog.close();
  }
  const events=new AbortController(),opts={signal:events.signal};
- dialog.addEventListener('close',()=>{animation?.cancel();animation=null;closing=false;sequence.close();syncPlay();onClose?.();},opts);
+ dialog.addEventListener('close',()=>{animation?.cancel();animation=null;closing=false;sequence.close();syncPlay();onClose?.({manual:manualOpen});},opts);
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();},opts);
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();},opts);
  dialog.querySelector('#guide-dismiss').addEventListener('click',close,opts);dialog.querySelector('#guide-close').addEventListener('click',close,opts);
@@ -66,5 +66,5 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  for(const type of ['pointerdown','wheel','keydown'])window.addEventListener(type,e=>{if(!dialog.open&&!e.target?.closest?.('#language')){lastIntent=performance.now();if(timer)cancelSchedule();}},{capture:true,passive:true,signal:events.signal});
  touch.addEventListener?.('change',syncDevice,opts);reduced.addEventListener?.('change',e=>{if(e.matches)sequence.setPlaying(false);syncPlay();},opts);
  syncDevice();syncPlay();
- return {open,close,schedule,setWorks(list){works=list;},setLanguage(){syncCopy();syncPlay();},dispose(){if(disposed)return;disposed=true;cancelSchedule();sequence.close();const wasOpen=dialog.open;events.abort();animation?.cancel();if(wasOpen){dialog.close();onClose?.();}}};
+ return {open,close,schedule,setWorks(list){works=list;},setLanguage(){syncCopy();syncPlay();},dispose(){if(disposed)return;disposed=true;cancelSchedule();sequence.close();const wasOpen=dialog.open;events.abort();animation?.cancel();if(wasOpen){dialog.close();onClose?.({manual:manualOpen});}}};
 }

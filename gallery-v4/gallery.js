@@ -33,12 +33,13 @@ const detailCache=createDetailCache(),caption=dialog.querySelector('.detail-capt
 history.scrollRestoration='manual';
 const t=(de,en)=>lang==='en'?en:de;
 const guideDialog=$('#gallery-guide'),galleryControls=$('#gallery-controls');
-const guide=mountGalleryGuide({dialog:guideDialog,reduced,getLanguage:()=>lang,canOpen:()=>Boolean(all.length&&page==='works'&&currentDestination==='works'&&!pageJourney.pending()&&!dockPanel&&!dialog.open),onOpen:()=>{suspendViewing();spatial.freeze();guideDialog.append($('#language'));},onClose:()=>{document.body.append($('#language'));spatial.resume();syncViewing();$('#guide-help')?.focus({preventScroll:true});}});
+const guide=mountGalleryGuide({dialog:guideDialog,reduced,getLanguage:()=>lang,canOpen:()=>Boolean(all.length&&page==='works'&&currentDestination==='works'&&!pageJourney.pending()&&!dockPanel&&!dialog.open),onOpen:()=>{suspendViewing();spatial.freeze();guideDialog.append($('#language'));},onClose:({manual=false}={})=>{document.body.append($('#language'));spatial.resume();(manual?$('#guide-help'):spatial.stage)?.focus({preventScroll:true});syncViewing();}});
 // The viewing clock starts only after the intro and the usable gallery.
-const chrome=[dock,galleryControls,$('#language')],ownedInert=new Set(),viewPointers=new Set(),hoveredChrome=new Set();
+const chrome=[dock,galleryControls,$('#language')],ownedInert=new Set(),viewPointers=new Set();
 const inChrome=node=>Boolean(node?.closest?.('#gallery-dock,#gallery-controls,#language'));
 const viewing=createViewingMode({onHidden(hidden){
  quietTap.cancel();
+ if(hidden&&inChrome(document.activeElement))spatial.stage.focus({preventScroll:true});
  document.documentElement.dataset.galleryChrome=hidden?'hidden':'shown';
  for(const el of chrome){if(hidden&&!el.inert){el.inert=true;ownedInert.add(el);}else if(!hidden&&ownedInert.delete(el))el.inert=false;}
 }});
@@ -51,25 +52,26 @@ const quietTap=createQuietTapRouter({isHidden:viewing.isHidden,onReveal:()=>view
 function syncViewing(){
  const root=document.documentElement;
  const ready=(!root.classList.contains('canvas-preview')||root.classList.contains('canvas-complete'));
- const eligible=Boolean(ready&&all.length&&!dock.hidden&&page==='works'&&mode==='space'&&currentDestination==='works'&&!dialog.open&&!guideDialog.open&&!document.hidden&&!pageJourney.pending());
- const focus=document.activeElement,keyboardFocus=inChrome(focus)&&focus.matches(':focus-visible');
- viewing.setContext({eligible,blocked:Boolean(dockPanel||viewPointers.size||hoveredChrome.size||keyboardFocus)});
+ const eligible=Boolean(ready&&all.length&&!dock.hidden&&page==='works'&&mode==='space'&&currentDestination==='works'&&!dialog.open&&!guideDialog.open&&!pageJourney.pending());
+ // Visibility pauses the timeout, not the viewing deadline. Programmatic
+ // focus and mouse hover are not actual use of the controls.
+ viewing.setContext({eligible,visible:!document.hidden,blocked:Boolean(dockPanel||viewPointers.size)});
  if(!eligible)quietTap.cancel();
 }
-function suspendViewing(){quietTap.cancel();viewPointers.clear();hoveredChrome.clear();viewing.setContext({eligible:false,blocked:false});}
-for(const el of chrome){
- el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!viewing.isHidden()){hoveredChrome.add(el);syncViewing();}});
- el.addEventListener('pointerleave',()=>{hoveredChrome.delete(el);syncViewing();});
-}
+function suspendViewing(){quietTap.cancel();viewPointers.clear();viewing.setContext({eligible:false,blocked:false});}
 document.addEventListener('pointerdown',e=>{if(inChrome(e.target)){viewing.controlIntent();viewPointers.add(e.pointerId);syncViewing();}else if(spatial.stage.contains(e.target)){viewPointers.add(e.pointerId);syncViewing();}},{capture:true,passive:true});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{if(viewPointers.delete(e.pointerId))queueMicrotask(syncViewing);},{capture:true,passive:true});
-window.addEventListener('blur',()=>{viewPointers.clear();hoveredChrome.clear();quietTap.cancel();syncViewing();});
-document.addEventListener('focusin',e=>{if(inChrome(e.target))viewing.controlIntent();syncViewing();});
-document.addEventListener('focusout',()=>queueMicrotask(syncViewing));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendViewing();else syncViewing();});
+// Pointer releases can be lost across tab switches. Clear stale gesture
+// state without treating a browser focus change as a new gallery visit.
+function clearViewingPointers(){viewPointers.clear();quietTap.cancel();}
+window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons&&viewPointers.delete(e.pointerId))syncViewing();},{capture:true,passive:true});
+window.addEventListener('blur',()=>{clearViewingPointers();syncViewing();});
+window.addEventListener('focus',syncViewing);
+window.addEventListener('pageshow',syncViewing);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearViewingPointers();syncViewing();});
 document.addEventListener('keydown',e=>{
  if(viewing.isHidden()&&revealsChrome(e)&&!dialog.open&&!guideDialog.open){quietTap.cancel();viewing.reveal();if(e.key==='Escape')e.preventDefault();}
- else if(!viewing.isHidden()&&inChrome(e.target))viewing.controlIntent();
+ else if(!viewing.isHidden()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(inChrome(e.target)||e.key==='Tab'))viewing.controlIntent();
 },{capture:true});
 function updateGalleryScale(value=1){const percent=Math.round(value*100);$('#gallery-scale-reset').textContent=percent+'%';$('#gallery-minus').disabled=value<=GALLERY_ZOOM.min+.002;$('#gallery-plus').disabled=value>=GALLERY_ZOOM.max-.002;}
 function updateGalleryControls(){galleryControls.hidden=!(page==='works'&&mode==='space'&&currentDestination==='works');syncViewing();}
