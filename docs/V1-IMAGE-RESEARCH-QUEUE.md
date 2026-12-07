@@ -30,3 +30,5 @@ Date 07.12.2026 (user follow-up). Authoritative addendum on qa/v1-integration; f
 - FADGI cultural heritage digitization guidelines overview: https://www.digitizationguidelines.gov/guidelines/digitize-technical.html — image fidelity and monitored quality. No FADGI compliance or color calibration claimed.
 - ImageHash: https://github.com/JohannesBuchner/imagehash — average/perceptual/difference/wavelet/color/crop-resistant hashes; candidate generation only. 
 - PDQ reference: https://github.com/facebook/ThreatExchange/blob/main/pdq/README.md — alternative DCT-based perceptual signatures and quality checks; thresholds are dataset-dependent.
+
+- [x] Nutzerkorrektur 07.12.: 4artists (2009, assets/bilder/sonstige/2009-4artists.jpg) anhand Screenshot-Titel und Position 469/755 exakt identifiziert; nicht als Gemälde behandeln. Build-Exclusion hinzugefügt; neue Ausgangszahl 754 nach Build. Zukünftige Inventare und Mosaike müssen die vier Ausschlüsse beachten.

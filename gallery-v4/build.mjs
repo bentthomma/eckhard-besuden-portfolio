@@ -7,7 +7,7 @@ const root=process.cwd(), out=path.join(root,'dist');
 const rawSource=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(rawSource)||!rawSource.length)throw new Error('No artwork metadata');
 // Exact public catalogue exclusions confirmed by the user. Keep source archive intact.
-const excludedNotices=new Set(['assets/bilder/frauen/2022-hadiissharifi.jpg','assets/bilder/tiere/2025-beppo-testbild.jpg','assets/bilder/frauen/2025-sixtinische-madonna.jpg']);
+const excludedNotices=new Set(['assets/bilder/frauen/2022-hadiissharifi.jpg','assets/bilder/tiere/2025-beppo-testbild.jpg','assets/bilder/frauen/2025-sixtinische-madonna.jpg','assets/bilder/sonstige/2009-4artists.jpg']);
 const source=rawSource.filter(w=>!excludedNotices.has(w.path));
 console.log('Editorial placeholder exclusions: '+(rawSource.length-source.length));
 if(!source.length)throw new Error('No artwork after exclusions');
