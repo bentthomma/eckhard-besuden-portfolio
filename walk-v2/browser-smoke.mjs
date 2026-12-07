@@ -178,5 +178,44 @@ try{
  await visualCapture(living,'SEARCH_WALL');console.log('PASS personal Search Wall and compass share actual artwork viewpoint; no artwork popup');
  await living.goto(origin+'/?stats=1&collectiontest=1');await living.waitForFunction(()=>document.documentElement.dataset.intro==='done');if(await living.locator('#start').isVisible())await living.locator('#start').click();await living.waitForFunction(()=>Number(document.querySelector('#stage').dataset.collectionSwaps)>=2,null,{timeout:45000});const live=await living.locator('#stage').evaluate(e=>({...e.dataset}));assert.equal(live.maxBlank,'0');assert(Number(live.artPeak)<=Number(live.artBudget));console.log('PASS regular collection cycles sequentially without blank textures');
  await livingContext.close();
+ // PERF-P01: diagnostic only. rAF callback intervals are not GPU frame times:
+ // this renderer may intentionally skip idle draws. No speed threshold is used.
+ const perfContext=await browser.newContext({viewport:{width:1100,height:760},deviceScaleFactor:1,reducedMotion:'no-preference'});
+ const perf=await perfContext.newPage();
+ perf.on('pageerror',e=>errors.push(e.message));perf.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+ try{
+  await perf.bringToFront();await ready(perf);await perf.locator('#render-stats').evaluate(e=>e.style.visibility='hidden');
+  await perf.waitForTimeout(350);
+  const environment=await perf.evaluate(()=>{
+   const canvas=document.querySelector('#stage canvas'),gl=canvas.getContext('webgl2'),debug=gl?.getExtension('WEBGL_debug_renderer_info');
+   return{viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},graphics:document.querySelector('#stage').dataset.graphics,renderer:gl?(debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)):null,vendor:gl?(debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR)):null,rendererIdentity:debug?'unmasked':gl?'masked':'unavailable',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}
+  });
+  const summarize=values=>{
+   const sorted=[...values].sort((a,b)=>a-b),n=sorted.length;if(!n)return{medianMs:null,p95Ms:null,maxMs:null};
+   const round=x=>Number(x.toFixed(3)),mid=Math.floor(n/2);
+   return{medianMs:round(n%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2),p95Ms:round(sorted[Math.ceil(.95*n)-1]),maxMs:round(sorted[n-1])}
+  };
+  assert.deepEqual(summarize([40,10,30,20]),{medianMs:25,p95Ms:40,maxMs:40});
+  assert.deepEqual(summarize([]),{medianMs:null,p95Ms:null,maxMs:null});
+  const measure=async(label)=>{
+   const sample=await perf.evaluate(windowMs=>new Promise(resolve=>{
+    const stage=document.querySelector('#stage'),canvas=stage.querySelector('canvas');
+    const snapshot=()=>{const d=stage.dataset;return{pose:{x:+d.x,z:+d.z,yaw:+d.yaw,pitch:+d.pitch,fov:+d.cameraFov},motion:d.motion,canvas:{width:canvas.width,height:canvas.height},visibility:document.visibilityState}};
+    const before=snapshot(),start=performance.now(),deadline=start+windowMs,intervals=[];
+    let last=null,raf=0,timer=0,done=false;
+    function finish(){if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);resolve({windowMs,elapsedMs:performance.now()-start,before,after:snapshot(),intervals})}
+    function frame(t){if(t>=start&&t<=deadline){if(last!==null&&t>last)intervals.push(t-last);last=t}if(t>=deadline||performance.now()>=deadline)finish();else raf=requestAnimationFrame(frame)}
+    timer=setTimeout(finish,windowMs);raf=requestAnimationFrame(frame)
+   }),2000);
+   const {before,after,intervals}=sample;
+   const distance=Math.hypot(after.pose.x-before.pose.x,after.pose.z-before.pose.z);
+   const visible=before.visibility==='visible'&&after.visibility==='visible';
+   const motionObserved=label==='moving'?distance>0:distance===0&&before.motion==='idle'&&after.motion==='idle';
+   console.log('PERF_V44:'+JSON.stringify({scenario:label,metric:'browser-rAF-callback-interval-not-rendered-FPS',softwareRenderingRequested:'ANGLE/SwiftShader',browser:browser.version(),environment,windowMs:sample.windowMs,elapsedMs:Number(sample.elapsedMs.toFixed(3)),sampleCount:intervals.length,...summarize(intervals),valid:visible&&motionObserved&&intervals.length>0,visible,motionObserved,distance,before,after}));
+  };
+  await measure('entrance-idle');
+  await perf.keyboard.down('KeyW');
+  try{await measure('moving')}finally{await perf.keyboard.up('KeyW')}
+ }finally{await perfContext.close()}
  assert.deepEqual(errors,[]);console.log('PASS no uncaught browser or WebGL shader errors');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
