@@ -238,13 +238,14 @@ test('Chromium/WebGL: guide appears after Genesis, advances, closes and reopens 
          // Finish only the entrance/chapter fade, preserving the demonstration phase.
          await page.locator('#guide').evaluate(e=>{for(const a of e.getAnimations({subtree:true}))if(a.animationName==='guide-v44-enter'||a.animationName==='guide-v44-chapter'||a.animationName==='guide-v44-legible-chapter')a.finish()});
          const stats=page.locator('#render-stats');
-         const old=await stats.evaluate(e=>{const old=e.style.cssText;e.style.setProperty('visibility','hidden','important');return old});
+         const old=await stats.evaluate(e=>{const old={hidden:e.hidden,style:e.style.cssText};e.hidden=true;e.style.setProperty('display','none','important');return old});
          try{
-           assert.equal(await stats.evaluate(e=>getComputedStyle(e).visibility),'hidden','diagnostic overlay must not contaminate visual evidence');
+           await page.waitForFunction(()=>document.querySelector('#render-stats').getClientRects().length===0);
+           assert.equal(await stats.evaluate(e=>e.getClientRects().length),0,'diagnostic overlay must not contaminate visual evidence');
            const shot=await page.screenshot({type:'png',path:join(repo,'v44-guide-'+name.toLowerCase()+'.png'),style:'#render-stats{visibility:hidden!important}'});
            const jpeg=await sharp(shot).resize({width:800,withoutEnlargement:true}).jpeg({quality:76}).toBuffer();
            console.log('VISUAL_GUIDE_WEBGL_'+name+':'+jpeg.toString('base64'));
-         }finally{await stats.evaluate((e,style)=>{e.style.cssText=style},old)}
+         }finally{await stats.evaluate((e,old)=>{e.style.cssText=old.style;e.hidden=old.hidden},old)}
        };
        if(!touch){
          // Capture the actual hold state without racing a four-second demo.
