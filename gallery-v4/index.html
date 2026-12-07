@@ -13,10 +13,12 @@
 html{scrollbar-width:none;scrollbar-gutter:auto}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 html.intro-boot{background:#10100f}
+html[data-theme=dark].intro-boot{background:#fff}
 html.canvas-preview:not(.canvas-complete),html.canvas-preview:not(.canvas-complete) body{overflow:hidden;overscroll-behavior:none;scrollbar-gutter:auto}
 html.canvas-preview:not(.canvas-complete) body{height:100dvh;margin:0}
 #canvas-veil{display:none}
 html.intro-boot #canvas-veil{display:block;position:fixed;inset:0;background:#10100f;z-index:50;overflow:hidden;pointer-events:none}
+html[data-theme=dark].intro-boot #canvas-veil{background:#fff}
 html.intro-boot:not(.canvas-running) .dark-intro-wordmark{visibility:hidden}
 html.intro-boot #language{visibility:hidden}
 @media(prefers-reduced-motion:reduce){html.intro-boot #canvas-veil{display:none}}
@@ -24,7 +26,7 @@ html.intro-boot #language{visibility:hidden}
 <script>
 const galleryParams=new URLSearchParams(location.search),galleryRoot=document.documentElement;
 // Resolve the chosen room before the first stylesheet or frame.
-let initialTheme=galleryParams.get("theme");if(initialTheme!=="dark"&&initialTheme!=="light"){try{initialTheme=localStorage.getItem("besuden-gallery-theme")}catch{}}galleryRoot.dataset.theme=initialTheme==="dark"?"dark":"light";
+let initialTheme=galleryParams.get("theme");if(initialTheme!=="dark"&&initialTheme!=="light"){try{initialTheme=document.cookie.split(";").map(v=>v.trim()).find(v=>v.startsWith("besuden-gallery-theme="))?.split("=")[1]}catch{}if(initialTheme!=="dark"&&initialTheme!=="light"){try{initialTheme=localStorage.getItem("besuden-gallery-theme")}catch{}}}galleryRoot.dataset.theme=initialTheme==="dark"?"dark":"light";
 document.querySelector('meta[name="theme-color"]')?.setAttribute("content",galleryRoot.dataset.theme==="dark"?"#080a0e":"#f9f8f5");
 if(galleryParams.get("motion")==="canvas"||(!galleryParams.has("motion")&&!galleryParams.has("lab")&&(!location.hash||location.hash==="#works")))galleryRoot.classList.add("canvas-preview");
 if(galleryRoot.classList.contains("canvas-preview")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)galleryRoot.classList.add("intro-boot");
@@ -79,9 +81,9 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
    </div>
   </div>
   <p id="viewing-mode-hint" class="sr-only" data-de="Nach 30 Sekunden blendet sich die Steuerung aus. Doppelklick, Doppeltippen, Escape oder Tab zeigen sie wieder." data-en="Controls hide after 30 seconds. Double-click, double-tap, Escape or Tab restores them.">Nach 30 Sekunden blendet sich die Steuerung aus. Doppelklick, Doppeltippen, Escape oder Tab zeigen sie wieder.</p>
-  <p id="space-hint" class="sr-only" data-de="Ziehen oder scrollen · Werk antippen" data-en="Drag or scroll · Tap a painting">Ziehen oder scrollen · Werk antippen</p>
+  <p id="space-hint" class="sr-only" data-de="Ziehen, scrollen oder WASD/Pfeiltasten · Werk antippen" data-en="Drag, scroll or WASD/arrow keys · Tap a painting">Ziehen, scrollen oder WASD/Pfeiltasten · Werk antippen</p>
   <div id="spatial-view" hidden>
-   <div id="spatial-stage" class="spatial-stage" tabindex="0" aria-label="Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen." aria-describedby="space-hint viewing-mode-hint">
+   <div id="spatial-stage" class="spatial-stage" tabindex="0" aria-label="Interaktive Bilderwand. Mit WASD oder den Pfeiltasten bewegen, mit Tab ein Werk wählen." aria-keyshortcuts="W A S D ArrowUp ArrowLeft ArrowDown ArrowRight" aria-describedby="space-hint viewing-mode-hint">
     <div id="spatial-plane" class="spatial-plane"></div><div class="edge-strip left" aria-hidden="true"></div><div class="edge-strip right" aria-hidden="true"></div><div class="edge-strip top" aria-hidden="true"></div><div class="edge-strip bottom" aria-hidden="true"></div>
     <p id="space-empty" class="space-empty" hidden data-de="Keine Werke gefunden." data-en="No works found.">Keine Werke gefunden.</p>
    </div>
@@ -158,17 +160,18 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
     <div class="guide-demo-mode guide-mouse" aria-hidden="true"><span data-de="Scrollen" data-en="Scroll">Scrollen</span><span>Zoom</span></div>
     <div class="guide-demo-detail" aria-hidden="true"><img alt="" draggable="false"><div><strong></strong><span></span></div></div>
     <svg class="guide-demo-cursor guide-mouse" viewBox="0 0 32 32" aria-hidden="true"><path d="m7 3 19 15-10 1-4 9Z" fill="#292724" stroke="white" stroke-width="1.5"/></svg>
-    <div class="guide-demo-touch guide-touch" aria-hidden="true"><i></i><i></i></div>
+    <div class="guide-demo-keys guide-mouse" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+     <div class="guide-demo-touch guide-touch" aria-hidden="true"><i></i><i></i></div>
     <div class="guide-demo-ring" aria-hidden="true"></div>
    </div>
    <div class="guide-instructions" role="group" aria-label="Bedienung">
-    <button class="guide-step" type="button" data-guide-step="move" aria-pressed="true"><span class="guide-icon guide-move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg></span><span class="guide-step-copy"><strong data-de="Bewegen" data-en="Move">Bewegen</strong><span class="guide-mouse" data-de="Ziehen oder scrollen." data-en="Drag or scroll.">Ziehen oder scrollen.</span><span class="guide-touch" data-de="Mit einem Finger wischen." data-en="Swipe with one finger.">Mit einem Finger wischen.</span></span></button>
+    <button class="guide-step" type="button" data-guide-step="move" aria-pressed="true"><span class="guide-icon guide-move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg></span><span class="guide-step-copy"><strong data-de="Bewegen" data-en="Move">Bewegen</strong><span class="guide-mouse" data-de="Ziehen, scrollen oder WASD / Pfeiltasten." data-en="Drag, scroll or use WASD / arrow keys.">Ziehen, scrollen oder WASD / Pfeiltasten.</span><span class="guide-touch" data-de="Mit einem Finger wischen." data-en="Swipe with one finger.">Mit einem Finger wischen.</span></span></button>
     <button class="guide-step" type="button" data-guide-step="zoom" aria-pressed="false"><span class="guide-icon guide-pinch"><svg class="guide-mouse" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg><svg class="guide-touch" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14-6 6m0-5v5h5m5-10 6-6m-5 0h5v5"/><circle cx="10" cy="14" r="2"/><circle cx="14" cy="10" r="2"/></svg></span><span class="guide-step-copy"><strong data-de="Zoomen" data-en="Zoom">Zoomen</strong><span class="guide-mouse" data-de="Oben links Zoom wählen. Mausrad drehen." data-en="Select Zoom at the top left. Use the wheel.">Oben links Zoom wählen. Mausrad drehen.</span><span class="guide-touch" data-de="Zwei Finger zusammen- oder auseinanderziehen." data-en="Pinch or spread two fingers.">Zwei Finger zusammen- oder auseinanderziehen.</span></span></button>
     <button class="guide-step" type="button" data-guide-step="open" aria-pressed="false"><span class="guide-icon guide-select"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m6 17 5-6 4 4 3-3M15 7h2"/></svg></span><span class="guide-step-copy"><strong data-de="Öffnen" data-en="Open">Öffnen</strong><span class="guide-mouse" data-de="Ein Gemälde anklicken." data-en="Click a painting.">Ein Gemälde anklicken.</span><span class="guide-touch" data-de="Ein Gemälde antippen." data-en="Tap a painting.">Ein Gemälde antippen.</span></span></button>
    </div>
   </div>
   <p id="guide-instruction" class="guide-instruction" aria-live="off"></p>
-  <footer class="guide-footer"><div class="guide-playback"><button id="guide-play" type="button" aria-pressed="false" aria-label="Beispiel pausieren"><svg class="guide-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="guide-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg></button><span id="guide-position" aria-hidden="true">01 / 03</span></div><span class="guide-viewing-note"><span class="guide-mouse" data-de="Steuerung zurück: Doppelklick" data-en="Show controls: double-click">Steuerung zurück: Doppelklick</span><span class="guide-touch" data-de="Steuerung zurück: Doppeltippen" data-en="Show controls: double-tap">Steuerung zurück: Doppeltippen</span></span><button id="guide-dismiss" type="button"><span data-de="Entdecken" data-en="Start exploring">Entdecken</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></footer>
+  <footer class="guide-footer"><div class="guide-playback"><button id="guide-play" type="button" aria-pressed="false" aria-label="Beispiel pausieren"><svg class="guide-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="guide-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg></button><span id="guide-position" aria-hidden="true">01 / 03</span></div><span class="guide-viewing-note"><span class="guide-mouse" data-de="Steuerung zurück: Doppelklick oder Esc" data-en="Show controls: double-click or Esc">Steuerung zurück: Doppelklick oder Esc</span><span class="guide-touch" data-de="Steuerung zurück: Doppeltippen" data-en="Show controls: double-tap">Steuerung zurück: Doppeltippen</span></span><button id="guide-dismiss" type="button"><span data-de="Entdecken" data-en="Start exploring">Entdecken</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></footer>
  </div>
 </dialog>
 <div id="site-journey-veil" class="site-journey-veil" aria-hidden="true"></div>
