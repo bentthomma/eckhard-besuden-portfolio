@@ -341,3 +341,111 @@ test('compact 12-bit atlas maintains solved gradient accuracy on every room face
  console.log('V44 compact atlas gradient error: '+JSON.stringify({samples:count,legacyMAE:oldError/count,compactMAE:newError/count,maxCompactError:max}));
  assert(newError<oldError&&newError/count<.005&&max<.10);
 });
+
+
+// LI-P06: reproduce the R4 mobile ceiling-cell lines at the recorded pose.
+// Actual bake textures, exact shell and reveal dimensions. The magenta
+// backing is a diagnostic only: it makes partial geometry coverage visible
+// independently of the light atlas. No scene, artwork or runtime changes.
+test('LI-P06 R4 mobile ceiling seam diagnostic: isolate MSAA, atlas and shared geometry',{timeout:120000},async context=>{
+ const {existsSync}=await import('node:fs'),{readFile,writeFile,mkdtemp,rm}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{join}=await import('node:path');
+ let chromium;try{({chromium}=await import('playwright'))}catch(e){if(process.env.CI)throw e;context.skip('Playwright not installed locally');return;}
+ if(!existsSync(chromium.executablePath())&&!process.env.CI){context.skip('Chromium not installed locally');return;}
+ const {bakeMuseum}=await import('./bake-museum.mjs'),dir=await mkdtemp(join(tmpdir(),'v44-li-p06-'));
+ const modules=Object.fromEntries(['museum-materials.mjs','museum-light.mjs','walk-core.mjs'].map(f=>['/'+f,new URL('./'+f,import.meta.url)]));
+ modules['/vendor/three.module.min.js']=new URL('../node_modules/three/build/three.module.min.js',import.meta.url);
+ modules['/vendor/three.core.min.js']=new URL('../node_modules/three/build/three.core.min.js',import.meta.url);
+ let browser;const errors=[];
+ try{
+  const manifest=await bakeMuseum(dir);
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const page=await browser.newPage({viewport:{width:412,height:824},deviceScaleFactor:1});
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS|GL_INVALID/i.test(m.text()))errors.push(m.text())});
+  await page.route('http://museum-seam.test/**',async route=>{
+   const path=new URL(route.request().url()).pathname;
+   if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><body style="margin:0"></body>'});
+   if(path==='/architecture.json')return route.fulfill({json:manifest});
+   if(modules[path])return route.fulfill({contentType:'text/javascript',body:await readFile(modules[path])});
+   if(/^\/architecture\/[a-z0-9-]+\.png$/.test(path))return route.fulfill({contentType:'image/png',body:await readFile(join(dir,path.slice(1)))});
+   return route.fulfill({status:404,body:'Not found'});
+  });
+  await page.goto('http://museum-seam.test/');
+  const result=await page.evaluate(async()=>{
+   const T=await import('/vendor/three.module.min.js'),{loadMuseumMaterials}=await import('/museum-materials.mjs');
+   const {ceilingCells,ceilingRevealBoxes,lightPanels,LIGHT_Y,faceUV,faceDimensions,atlasUV}=await import('/museum-light.mjs');
+   const {ROOM_INTERIORS,ROOM_HEIGHTS}=await import('/walk-core.mjs');
+   const room=0,H=ROOM_HEIGHTS[0],r=ROOM_INTERIORS[0],width=412,height=824,cells=ceilingCells(room),panel=lightPanels(room)[0];
+   const camera=new T.PerspectiveCamera(76.6,width/height,.07,42);camera.position.set(-.12,1.62,7.18);camera.rotation.set(.0467,-.0208,0,'YXZ');camera.updateMatrixWorld(true);
+   // Exact shared-coordinate topology for A/B only. Production still calls
+   // individual surface() cells. Vertex positions/UVs use the same mapping.
+   function merged(layout){
+    const positions=[],normals=[],uv=[],lightUV=[],indices=[],points=new Map(),dim=faceDimensions(room,'ceiling');
+    const vertex=(x,z)=>{const key=x.toFixed(8)+':'+z.toFixed(8);if(points.has(key))return points.get(key);
+     const i=positions.length/3,p={x,y:H-.0015,z},[u,v]=faceUV(room,'ceiling',p);
+     positions.push(x,p.y,z);normals.push(0,-1,0);uv.push(u*dim.w/1.2,v*dim.h/1.2);lightUV.push(...atlasUV(layout,room,'ceiling',u,v));points.set(key,i);return i;
+    };
+    for(const c of cells){const a=vertex(c.x-c.w/2,c.z-c.d/2),b=vertex(c.x+c.w/2,c.z-c.d/2),d=vertex(c.x-c.w/2,c.z+c.d/2),e=vertex(c.x+c.w/2,c.z+c.d/2);indices.push(a,b,e,a,e,d)}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('museumUV',new T.Float32BufferAttribute(lightUV,2));g.setIndex(indices);g.computeBoundingSphere();return g;
+   }
+   const project=(x,z)=>{const p=new T.Vector3(x,H-.0015,z).project(camera);return[(p.x*.5+.5)*width,(-p.y*.5+.5)*height]};
+   const seamPixels=new Set();
+   for(const x of [panel[0]-panel[2]/2,panel[0]+panel[2]/2])for(let z=r.back+.12;z<panel[1]-panel[3]/2-.12;z+=.005){
+    const [px,py]=project(x,z);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=Math.round(px)+i,b=Math.round(py)+j;if(a>=0&&a<width&&b>=0&&b<height)seamPixels.add(b*width+a);}
+   }
+   if(seamPixels.size<20)throw Error('R4 projected seam region missing');
+   const shots={};
+   for(const aa of [true,false]){
+    const renderer=new T.WebGLRenderer({antialias:aa,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(width,height,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+    const museum=await loadMuseumMaterials(renderer),layout=museum.manifest.lightDetail.layout;
+    const gl=renderer.getContext(),box=new T.BoxGeometry(1,1,1);
+    const flat=new T.MeshBasicMaterial({color:0x999999,toneMapped:false}),marker=new T.MeshBasicMaterial({color:0xff00ff,toneMapped:false}),backing=new T.MeshBasicMaterial({color:0xe9e7e1,toneMapped:false}),emitter=new T.MeshBasicMaterial({color:0xfffcf4,toneMapped:false});
+    const sc=new T.Scene();sc.background=new T.Color(0x999999);
+    const add=(w,h,d,x,y,z,mat)=>{const mesh=new T.Mesh(box,mat);mesh.scale.set(w,h,d);mesh.position.set(x,y,z);sc.add(mesh);return mesh};
+    const bases=cells.map(c=>add(c.w,.14,c.d,c.x,H+.07,c.z,backing));
+    const surfaces=cells.map(c=>museum.surface(sc,room,'ceiling',{x:c.x,y:H-.0015,z:c.z,w:c.w,h:c.d,rotationX:Math.PI/2}));
+    const native=surfaces[0].material;
+    const bias={factor:native.polygonOffsetFactor,units:native.polygonOffsetUnits};
+    if(!native.polygonOffset||bias.factor>=0||bias.units>=0)throw Error('Ceiling depth bias missing');
+    const joined=new T.Mesh(merged(layout),native);joined.visible=false;sc.add(joined);
+    for(const [x,z,w,d] of lightPanels(room))add(w,.022,d,x,H-LIGHT_Y+.011,z,emitter);
+    for(const c of ceilingRevealBoxes(room))add(c.w,c.h,c.d,c.x,c.y,c.z,museum.revealMaterial(room));
+    for(const [name,useFlat,useJoined,useBacking] of [['native-split',false,false,true],['flat-split',true,false,true],['flat-joined',true,true,true],['native-joined',false,true,true],['flat-no-backing',true,false,false],['flat-fixed',true,false,true],['native-fixed',false,false,true]]){
+     const fixed=name.endsWith('-fixed');
+     for(const mat of [flat,native]){mat.polygonOffset=fixed;mat.polygonOffsetFactor=bias.factor;mat.polygonOffsetUnits=bias.units;}
+     for(const b of bases){b.material=useFlat?marker:backing;b.visible=useBacking}
+     for(const m of surfaces){m.visible=!useJoined;m.material=useFlat?flat:native}
+     joined.visible=useJoined;joined.material=useFlat?flat:native;
+     renderer.render(sc,camera);
+     const data=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data);
+     let markerPixels=0,maxMarker=0;
+     for(const p of seamPixels){const k=((height-1-Math.floor(p/width))*width+p%width)*4,signal=Math.min(data[k],data[k+2])-data[k+1];if(signal>5)markerPixels++;maxMarker=Math.max(maxMarker,signal)}
+     shots[(aa?'aa':'noaa')+'-'+name]={markerPixels,maxMarker,renderCalls:renderer.info.render.calls,samples:gl.getParameter(gl.SAMPLES),png:renderer.domElement.toDataURL('image/png').split(',')[1]};
+    }
+    joined.geometry.dispose();museum.dispose();box.dispose();for(const m of [flat,marker,backing,emitter])m.dispose();renderer.dispose();renderer.forceContextLoss();
+   }
+   return{pose:{width,height,x:-.12,y:1.62,z:7.18,yaw:.0208,pitch:.0467,fov:76.6},roi:seamPixels.size,shots};
+  });
+  assert.deepEqual(errors,[]);
+  assert.equal(result.pose.width,412);assert.equal(result.pose.height,824);
+  assert(result.roi>20);
+  assert(result.shots['aa-native-split'].samples>0,'AA control must have real multisampling');
+  assert.equal(result.shots['noaa-native-split'].samples,0);
+  // The marker distinguishes a depth-coverage defect from atlas/UV shading.
+  // On the pinned software renderer the reference leak must reproduce, and
+  // the corrected material must suppress it without disabling MSAA.
+  const before=result.shots['aa-flat-split'],after=result.shots['aa-flat-fixed'];
+  assert(before.markerPixels>0,'reference seam did not reproduce');
+  assert.equal(result.shots['noaa-flat-split'].markerPixels,0);
+  assert.equal(result.shots['aa-flat-no-backing'].markerPixels,0);
+  assert.equal(after.markerPixels,0,'ceiling depth bias must remove the exposed backing');
+  assert.equal(after.samples,before.samples);
+  assert.equal(after.renderCalls,before.renderCalls);
+  const summaries={};for(const [key,{png,...metrics}] of Object.entries(result.shots)){
+   const bytes=Buffer.from(png,'base64');assert(bytes.length>1000);
+   await writeFile('v44-li-p06-'+key+'.png',bytes);
+   summaries[key]=metrics;
+   if(['aa-native-split','aa-native-joined','aa-flat-split','aa-flat-joined','noaa-flat-split','aa-flat-fixed','aa-native-fixed'].includes(key))console.log('VISUAL_LI_P06_'+key.toUpperCase().replaceAll('-','_')+':'+png);
+  }
+  console.log('LI-P06 seam diagnostic: '+JSON.stringify({pose:result.pose,roi:result.roi,shots:summaries}));
+ }finally{await browser?.close();await rm(dir,{recursive:true,force:true})}
+});

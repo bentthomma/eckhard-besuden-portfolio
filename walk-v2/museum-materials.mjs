@@ -92,7 +92,12 @@ export async function loadMuseumMaterials(renderer){const response=await fetch('
   const key=room+':'+face;if(materials.has(key))return materials.get(key);
   const floor=face==='floor',pack=floor?packs.stone:packs.plaster;
   const tints=floor?[0xf1efeb,0xebedef,0xeeeae4]:[0xfffefa,0xf9fbff,0xfffcf6];
-  const m=new T.MeshBasicMaterial({color:tints[room],map:pack.map,toneMapped:false,side:T.FrontSide});
+  // Grazing-angle MSAA depth interpolation can expose the structural slab
+  // behind the 1.5 mm ceiling finish at cell edges. A slope-scaled depth bias
+  // on the opaque ceiling only avoids this without moving the surface,
+  // changing the aperture, UVs, lighting, collision or global AA.
+  const m=new T.MeshBasicMaterial({color:tints[room],map:pack.map,toneMapped:false,side:T.FrontSide,
+   polygonOffset:face==='ceiling',polygonOffsetFactor:face==='ceiling'?-2:0,polygonOffsetUnits:face==='ceiling'?-2:0});
   const panels=lightPanels(room),ceiling=ROOM_HEIGHTS[room]-LIGHT_Y;
   const origin=facePoint(room,face,0,0),alongU=facePoint(room,face,1,0),alongV=facePoint(room,face,0,1);
   const axis=p=>new T.Vector3(p.x-origin.x,p.y-origin.y,p.z-origin.z).normalize();
