@@ -280,9 +280,16 @@
         "Verify pause/resume calls, inert state while active and restoration, listener cleanup and finish once; distinguish mocked visibility and audio from physical browser evidence.",
         "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
       ],
-      "workHead": null,
+      "workHead": "9ba4718860e616c0826384f56a22e548a34a3372",
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "scopeVerified": true,
+        "run": 47720365640,
+        "ciStatus": "in_progress",
+        "ciConclusion": null,
+        "limitations": "Controlled document/clock/audio spy; not physical tab switching or actual playback."
+      },
+      "workBranch": "qa/v44-task-gen-p01-general"
     },
     {
       "id": "SW-P01",
