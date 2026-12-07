@@ -160,9 +160,16 @@
         "Matched 1100x760 views or faithful fixtures, 320/412px clearance, no overlap with painted surface.",
         "Six-target stress and existing checks; if shared projection input needed, create separate bounded package."
       ],
-      "workHead": null,
+      "workHead": "a2343fb2ba2ecf1c3aadeba7aa5505c7ea3e0a78",
       "candidate": null,
-      "evidence": null,
+      "evidence": {
+        "phase": "work verification",
+        "run": 47720459967,
+        "changedPaths": [
+          "walk-v2/compass-v44.css",
+          "walk-v2/compass-v44.test.mjs"
+        ]
+      },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "workBranch": "qa/v44-task-co-p05-compass01"
     },
