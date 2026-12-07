@@ -1125,14 +1125,14 @@
     },
     {
       "id": "AUDIO-P01",
-      "status": "CLAIMED",
+      "status": "CANDIDATE",
       "owner": "qa/v44-onboarding",
       "kind": "product",
       "priority": "P1",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+      "observedWorkerHead": "059d1e58dc5fb39ecfaf1519cd842721e0efd95d",
       "allowedPaths": [
         "walk-v2/simulation-audio-v44.test.mjs",
         "walk-v2/simulation-audio.mjs"
@@ -1154,8 +1154,21 @@
       "endScopeIds": [
         "ES-12"
       ],
-      "workHead": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
-      "candidate": null,
+      "workHead": "059d1e58dc5fb39ecfaf1519cd842721e0efd95d",
+      "candidate": {
+        "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+        "base": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+        "workSha": "059d1e58dc5fb39ecfaf1519cd842721e0efd95d",
+        "branch": "qa/v44-candidate-audio-p01-a99fbdee-059d1e58",
+        "integratingPeer": "qa/v44-onboarding",
+        "run": 47725626181,
+        "ciStatus": "in_progress",
+        "reviewedPaths": [
+          "walk-v2/simulation-audio-v44.test.mjs",
+          "walk-v2/simulation-audio.mjs"
+        ],
+        "baseBlobMatch": true
+      },
       "evidence": {
         "finding": {
           "id": "AUDIO-FAIL-CUE-01",
@@ -1175,8 +1188,8 @@
           "oscillatorStartsAfterUnavailable": "before: 5 additional starts; after: 0",
           "details": "fetch/decode rejection; delayed resume after failure; delayed failure after mute; ordinary consent, phase deduplication, mute, visibility and abort. Exact GitHub blobs verified against locally tested files."
         },
-        "workRun": 47724313126,
-        "workCi": "in_progress",
+        "workRun": 47724944861,
+        "workCi": "success",
         "changedPaths": [
           "walk-v2/simulation-audio-v44.test.mjs",
           "walk-v2/simulation-audio.mjs"
@@ -1191,13 +1204,13 @@
           "disposition": "Retain failure; do not weaken test or mark full acceptance."
         },
         "latestLocal": {
-          "tests": "8/8",
-          "priorFix": "7/8; deterministic pending-resume visibility test fails with running instead of suspended",
-          "sourceBlob": "7b3ab5b3142a8fae1964c93bd085cdfc09f281f6",
-          "testBlob": "35d0e5b58d68d7758893fcb23bce88131d6c52c4",
-          "regression": "Delayed activation after document becomes hidden cannot restart context; all earlier failure, mute, queue and consent assertions retained."
+          "tests": "10/10",
+          "priorFix": "8/10",
+          "sourceBlob": "e366ad3f0bb992a2828cb363389c349944563e34",
+          "testBlob": "d380a8548375cda91949cb44420b7d0d708b9373",
+          "regression": "Terminal fallback and late activation. Exact GitHub blobs verified; all 10 audio cases passed in work CI."
         },
-        "workSha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+        "workSha": "059d1e58dc5fb39ecfaf1519cd842721e0efd95d",
         "abortFinding": {
           "id": "AUDIO-ABORT-01",
           "baselineSha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
@@ -1208,7 +1221,16 @@
           "correctedSourceBlob": "e366ad3f0bb992a2828cb363389c349944563e34",
           "correctedTestBlob": "d380a8548375cda91949cb44420b7d0d708b9373",
           "qualification": "Controlled context/DOM test, not audible playback or physical device evidence."
-        }
+        },
+        "previousWork": {
+          "sha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
+          "run": 47724313126,
+          "ci": "in_progress"
+        },
+        "workJob": 146320913100,
+        "workArtifact": 16019631422,
+        "workTests": "156/156",
+        "workReview": "Exact work CI all steps green; 156/156, voice decode and activation, persistent mute, Genesis and philosophy wall arrival pass; logged Genesis seed/final JPEG previews reviewed, full-resolution artifact published. No audible or physical-device proof."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "workBranch": "qa/v44-task-audio-p01-78e86ac4-onboarding"
