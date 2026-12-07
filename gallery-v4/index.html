@@ -58,7 +58,10 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
   <a href="#exhibitions" data-de="Ausstellungen" data-en="Exhibitions">Ausstellungen</a>
   <a href="#about" data-de="Über" data-en="About">Über</a>
   <a href="#contact" data-de="Kontakt" data-en="Contact">Kontakt</a>
-  <a id="pilot-studio-link" href="/atelier/" hidden aria-label="Studio öffnen">Studio</a>
+  <a id="pilot-studio-link" href="/zugang/" data-access-state="sign-in" data-de="Anmelden" data-en="Sign in">Anmelden</a>
+  <button type="button" id="pilot-edit-toggle" class="inline-menu-action" aria-pressed="false" hidden>Bearbeiten</button>
+  <button type="button" id="pilot-add-work" class="inline-menu-action" data-de="Werk hinzufügen" data-en="Add artwork" hidden>Werk hinzufügen</button>
+  <button type="button" id="pilot-sign-out" class="inline-menu-action" hidden>Abmelden</button>
   <span class="nav-marker" aria-hidden="true"></span>
  </nav>
 </header>
@@ -178,9 +181,25 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
  <div class="detail-panel">
   
   <div class="detail-art"><button id="zoom" class="zoom-frame" type="button" aria-label="Gemälde anklicken zum Zoomen" aria-pressed="false"><img id="detail-image" alt="" draggable="false"></button></div>
-  <div class="detail-info"><div class="detail-caption"><p class="eyebrow" id="detail-category"></p><h2 id="detail-title"></h2><p class="year" id="detail-year"></p><details id="detail-extra" hidden><summary>Info</summary><dl id="detail-meta"></dl></details></div><div class="detail-nav"><button id="prev" class="icon-button" type="button" aria-label="Vorheriges Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="position" aria-live="polite" aria-atomic="true"></span><button id="next" class="icon-button" type="button" aria-label="Nächstes Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><button id="zoom-toggle" type="button" class="quiet-button" aria-pressed="false" aria-label="Bild vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6" id="zoom-plus"/></svg><span id="zoom-label">Zoom</span></button><button id="close" class="close icon-button" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+  <div class="detail-info"><div class="detail-caption"><p class="eyebrow" id="detail-category"></p><h2 id="detail-title"></h2><p class="year" id="detail-year"></p><details id="detail-extra" hidden><summary>Info</summary><dl id="detail-meta"></dl></details></div><div id="inline-work-editor" hidden><button type="button" id="inline-edit-open" class="inline-edit-button" data-de="Werk bearbeiten" data-en="Edit artwork">Werk bearbeiten</button><form id="inline-edit-form" hidden><label for="inline-title">Titel</label><input id="inline-title" name="title_de" required maxlength="200"><label for="inline-year">Jahr</label><input id="inline-year" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"><label for="inline-technique">Technik</label><input id="inline-technique" name="technique_de" maxlength="200"><label for="inline-dimensions">Masse</label><input id="inline-dimensions" name="dimensions" maxlength="100"><label for="inline-description">Beschreibung</label><textarea id="inline-description" name="description_de" rows="3" maxlength="4000"></textarea><p class="inline-edit-note">Design-Test · nur auf diesem Browser gespeichert.</p><p id="inline-edit-error" role="alert" class="inline-edit-error"></p><div class="inline-edit-actions"><button type="button" id="inline-edit-cancel">Abbrechen</button><button type="submit" id="inline-edit-save">Speichern</button></div></form><p id="inline-edit-status" role="status"></p></div><div class="detail-nav"><button id="prev" class="icon-button" type="button" aria-label="Vorheriges Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="position" aria-live="polite" aria-atomic="true"></span><button id="next" class="icon-button" type="button" aria-label="Nächstes Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><button id="zoom-toggle" type="button" class="quiet-button" aria-pressed="false" aria-label="Bild vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6" id="zoom-plus"/></svg><span id="zoom-label">Zoom</span></button><button id="close" class="close icon-button" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
  </div>
  <p id="detail-status" class="sr-only" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="intake-dialog" class="gallery-intake-sheet" aria-labelledby="intake-title">
+ <div class="access-shell intake-shell">
+  <header class="intake-header"><div><p class="intake-eyebrow">Galerie · Bearbeiten</p><h1 id="intake-title">Werk hinzufügen</h1></div><button type="button" id="intake-close" class="access-quiet" aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <form id="intake-form">
+   <label id="intake-picture" class="intake-picture" for="intake-file"><img id="intake-image" alt="Bildvorschau" hidden><span id="intake-picture-copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m4 18 6-6 4 4 3-3 4 4M15 8h.01"/></svg><strong>Bild auswählen</strong><small>JPG, PNG oder WebP · bis 15 MB</small></span></label>
+   <input id="intake-file" class="access-sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="intake-error">
+   <div id="intake-fields" hidden>
+    <div class="intake-fields-grid"><label>Titel<input name="title_de" maxlength="200" required></label><label>Kategorie<select name="category" required></select></label></div>
+    <details id="intake-optional"><summary>Weitere Angaben (optional)</summary><div class="intake-optional-fields"><div class="intake-fields-grid"><label>Jahr<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label><label>Technik<input name="technique_de" maxlength="200"></label><label>Masse<input name="dimensions" maxlength="100"></label></div><label>Beschreibung<textarea name="description_de" rows="3" maxlength="4000"></textarea></label></div></details>
+   </div>
+   <p id="intake-error" class="access-error" role="alert"></p><p id="intake-pending" role="status"></p>
+   <div class="intake-footer"><p>Design-Test · nur in diesem Browser.</p><button id="intake-save" class="access-primary" type="submit" disabled>Zur Galerie hinzufügen <span aria-hidden="true">↗</span></button></div>
+  </form>
+  <section id="intake-success" hidden><div class="intake-check" aria-hidden="true">✓</div><h2>Werk hinzugefügt</h2><p id="intake-success-copy">Dein Werk ist in der lokalen Galerie gespeichert.</p><button id="intake-view" class="access-primary" type="button">Werk ansehen <span aria-hidden="true">↗</span></button><button id="intake-done" class="access-quiet" type="button">Fertig</button></section>
+ </div>
 </dialog>
 <script type="module" src="/components/studio-entry.mjs"></script>
 </body></html>

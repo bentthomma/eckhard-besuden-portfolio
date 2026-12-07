@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {accessOverview,invitationStatus,registeredDeviceStatus} from '../studio/access-ui.mjs';
+test('overview keeps each device with its person, including blocked and unregistered devices',()=>{
+ const owner={invitations:[{id:'a',enabled:true,attempts:0},{id:'b',enabled:false,attempts:7}],connected_devices:[{id:'d1',invite_id:'a',active:true,attempts:0},{id:'d2',invite_id:'a',active:true,attempts:5},{id:'d3',invite_id:'b',active:false},{id:'d4',invite_id:'missing',active:true}],devices:[{id:'legacy',active:true}]};
+ const o=accessOverview(owner);assert.deepEqual(o.people.map(p=>p.devices.map(d=>d.id)),[['d1','d2'],['d3']]);assert.deepEqual(o.people.map(p=>p.registered),[2,0]);assert.equal(o.registered,4);assert.equal(o.other[0].id,'d4');assert.equal(o.legacy[0].id,'legacy');assert.equal(o.people[1].status.kind,'inactive');
+ assert.deepEqual(accessOverview(),{people:[],other:[],legacy:[],registered:0});
+});
+test('registration status is not represented as online; blocked PIN is distinct from revoked registration',()=>{
+ assert.equal(registeredDeviceStatus({active:true}).label,'Registriert');assert.equal(registeredDeviceStatus({active:true,attempts:5}).kind,'locked');assert.equal(registeredDeviceStatus({active:false,attempts:5}).kind,'inactive');
+ assert.equal(invitationStatus({enabled:true,attempts:5}).kind,'locked');assert.equal(invitationStatus({enabled:false}).kind,'inactive');
+});
+test('person disclosures preserve the native node on refresh; destructive actions require confirmation',()=>{
+ const ui=readFileSync('studio/access-ui.mjs','utf8'),html=readFileSync('studio/access-owner.html','utf8');
+ assert.match(ui,/node=old;\s*if\(old.dataset.rowSignature/);assert.match(ui,/reconcileRows\(list,next\)/);
+ assert.match(ui,/actions.push\(\['Entfernen',\(\)=>confirmDevice/);assert.match(ui,/\$\('confirm-device-revoke'\).onclick/);
+ assert.match(html,/id="owner-device-confirmation"[^>]*hidden/);assert.doesNotMatch(ui,/if\(confirm\(d.device/);
+});

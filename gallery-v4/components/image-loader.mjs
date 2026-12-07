@@ -8,12 +8,14 @@ export function imageQueue(limit=4){
  return {add,remove,pump,setPaused,stats:()=>({queued:queued.size,running:running.size,limit,paused})};
 }
 export const assetUrl=p=>'/'+p.split('/').map(encodeURIComponent).join('/');
-export function gallerySource(w,displayWidth){const target=displayWidth*Math.min(2,globalThis.devicePixelRatio||1),v=(w.variants||[]).filter(x=>x.kind==='gallery').sort((a,b)=>a.width-b.width);return assetUrl((v.find(x=>x.width>=target)||v.at(-1))?.path||w.path);}
-export function detailSource(w){return assetUrl(w.variants?.find(v=>v.kind==='approved-detail')?.path||w.path);}
+const localSource=w=>typeof w._studioId==='string'&&w._studioId.startsWith('local-')&&typeof w._studioUrl==='string'&&w._studioUrl.startsWith('blob:')?w._studioUrl:null;
+export function gallerySource(w,displayWidth){const local=localSource(w);if(local)return local;const target=displayWidth*Math.min(2,globalThis.devicePixelRatio||1),v=(w.variants||[]).filter(x=>x.kind==='gallery').sort((a,b)=>a.width-b.width);return assetUrl((v.find(x=>x.width>=target)||v.at(-1))?.path||w.path);}
+export function detailSource(w){return localSource(w)||assetUrl(w.variants?.find(v=>v.kind==='approved-detail')?.path||w.path);}
 
 // Only upgrade a zoomed visible tile when its original can deliver materially
 // more pixels than the largest gallery thumbnail. No AI candidate substitution.
 export function zoomGallerySource(w,displayWidth){
+ const local=localSource(w);if(local)return local;
  const target=displayWidth*Math.min(2,globalThis.devicePixelRatio||1),variants=(w.variants||[]).filter(v=>v.kind==='gallery'),largest=Math.max(0,...variants.map(v=>v.width));
  return largest&&target>largest*1.15&&w.width>largest?assetUrl(w.path):gallerySource(w,displayWidth);
 }

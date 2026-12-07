@@ -118,13 +118,13 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   while(leaving.size>LIMITS.maxNodes){const [el,n]=leaving.entries().next().value;leaving.delete(el);n.exit?.cancel();el.remove();}
   render();
  }
- function setWorks(list,withModules=true){
+ function setWorks(list,withModules=true,{preserveCamera=false}={}){
   const same=showModules===withModules&&works.length===list.length&&works.every((w,i)=>workKey(w)===workKey(list[i]));if(same)return;
-  stop();const animate=active&&!paused&&!reduced.matches&&introDone&&nodes.size>0;
+  stop();const animate=active&&(!paused||preserveCamera)&&!reduced.matches&&introDone&&nodes.size>0;
   const stageRect=animate?stage.getBoundingClientRect():null;const sizes=new Map();if(animate&&!withModules){for(const n of nodes.values())if(n.im&&!sizes.has(workKey(n.cell.work)))sizes.set(workKey(n.cell.work),{width:n.box.width,height:n.box.height});}
   stage.classList.toggle('exploring-art',!withModules);works=list;showModules=withModules;cat=catalogue(works,withModules);
   packed=active&&showModules&&works.length?packWorld(works,g,{identity}):null;finite=active&&!showModules?searchLayout(works,g,{sizes}):null;
-  camera=constrain({x:0,y:0});target={...camera};empty.hidden=!!works.length;
+  camera=constrain(preserveCamera?camera:{x:0,y:0});target={...camera};empty.hidden=!!works.length;
   if(animate){const margin=low?LIMITS.lowMargin:LIMITS.margin,limit=low?LIMITS.lowMaxNodes:LIMITS.maxNodes;reflow(windowItems(margin,limit),stageRect);}
   else{clear();if(active){apply();render();}}
  }
@@ -151,6 +151,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  function cancelDrag(){const ids=new Set(touches.keys());if(drag)ids.add(drag.id);drag=null;touches.clear();pinchActive=false;for(const id of ids)try{stage.releasePointerCapture(id);}catch{}stage.classList.remove('is-dragging');}
  function freeze(){paused=true;finishIntro();cancelDrag();stop();}
  function resume(){paused=false;if(active){resize();render();}}
+ function refreshWorkMetadata(key,patch){for(const n of nodes.values()){if(!n.im||workKey(n.cell.work)!==key)continue;Object.assign(n.cell.work,patch);const t=getTitle(n.cell.work);n.el.setAttribute('aria-label',t);n.im.alt=t;}}
  function setLanguage(){for(const n of nodes.values()){if(n.cell.kind==='module'){const fresh=moduleNode(n.cell.id,getLanguage());n.el.replaceChildren(...fresh.childNodes);n.el.setAttribute('aria-label',fresh.getAttribute('aria-label'));if(n.cell.id==='intro'){syncPreviewElement(n.el);alignWordmark(n.el);}}else{const t=getTitle(n.cell.work);n.el.setAttribute('aria-label',t);n.im.alt=t;}}}
  function findTile(key){let best=null,d=Infinity;for(const n of nodes.values()){if(n.cell.kind!=='work'||n.el.dataset.key!==key||n.el.disabled)continue;const vg=viewGeometry(),b=screenBox(n.box,camera,vg);if(!intersects(b,vg.w,vg.h))continue;const score=Math.hypot(b.x+b.width/2-vg.w/2,b.y+b.height/2-vg.h/2);if(score<d){d=score;best=n.el;}}return best;}
  const startDrag=(id,x,y,tile=null,moved=false)=>({id,x,y,sx:x,sy:y,time:performance.now(),moved,tile,vx:0,vy:0});
@@ -196,5 +197,5 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>{queue.setPaused(document.hidden);if(document.hidden){cancelDrag();stop();}else if(active)render();});
  reduced.addEventListener?.('change',()=>{stage.classList.toggle('lite-effects',low||reduced.matches);if(reduced.matches){cameraZoom=targetZoom;camera={...target};stop();syncWorld();finishIntro();}});
- return {setWorks,setActive,freeze,resume,reset,setLanguage,findTile,goTo,finishIntro,setWheelMode,setZoom,zoomBy,stage,stats:()=>({nodes:nodes.size,...queue.stats(),idle:!frame,low,zoom:cameraZoom,wheelMode})};
+ return {setWorks,setActive,freeze,resume,reset,setLanguage,refreshWorkMetadata,findTile,goTo,finishIntro,setWheelMode,setZoom,zoomBy,stage,stats:()=>({nodes:nodes.size,...queue.stats(),idle:!frame,low,zoom:cameraZoom,wheelMode})};
 }

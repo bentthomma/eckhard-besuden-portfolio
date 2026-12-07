@@ -1,4 +1,5 @@
 // Deterministic, local-only catalog projection. Do not expose as a production API.
+import {inlineMetadata,previewWork,isLocalWorkId} from './inline-work-core.mjs';
 export const categories={abstrakt:"Abstrakt",blumen:"Blumen",frauen:"Frauen",seebilder:"Seebilder",sonstige:"Sonstige",tiere:"Tiere",schluesselwerke:"Schlüsselwerke"};
 
 // Stable category identities: display names and merge redirects are independent
@@ -101,6 +102,21 @@ export function change(state,base,rooms,action){
   next.events[id]={...next.events[id],visible:false};log("Ausstellung ausgeblendet",next.events[id].title);return next;
  }
  const old=entry(state,base,id);
+ if(action.type==="createPreviewWork"){
+  if(old||!isLocalWorkId(id))throw Error("Diese Werk-ID ist bereits vergeben oder ungültig.");
+  const d=action.data||{},category=resolveCategory(state,d.category);
+  if(!category)throw Error("Bitte eine Kategorie auswählen.");
+  const published=categoryWork(state,previewWork({id,imageBlob:d.imageBlob,width:d.width,height:d.height,category,fields:d}));
+  next.items[id]={published,draft:null,hidden:false,ig:null,updated:now,created:now,inlineIntake:true};
+  log("Werk zur lokalen Vorschau hinzugefügt",published.title_de);return next;
+ }
+ if(action.type==="editPublishedMetadata"){
+  if(!old?.published)throw Error("Werk nicht gefunden.");
+  if(action.expectedUpdated!==undefined&&action.expectedUpdated!==old.updated)throw Error("Dieses Werk wurde zwischenzeitlich geändert. Bitte erneut öffnen.");
+  const patch=inlineMetadata(action.data||{});
+  next.items[id]={...old,published:{...old.published,...patch},inlineMetadata:true,updated:now};
+  log("Werkangaben lokal bearbeitet",patch.title_de);return next;
+ }
  if(action.type==="draft"){
   const d=action.data;
   if(!d||idOf(d)!==id)throw Error("Ungültiges Werk.");
