@@ -911,36 +911,49 @@
     },
     {
       "id": "AUDIO-P01",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-onboarding",
       "kind": "product",
-      "priority": "P2",
+      "priority": "P1",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "513d7e30b05b514a3df10a178252f83ed7466333",
       "allowedPaths": [
-        "walk-v2/simulation-audio-v44.test.mjs"
+        "walk-v2/simulation-audio-v44.test.mjs",
+        "walk-v2/simulation-audio.mjs"
       ],
-      "problem": "Activation and mute pass browser smoke, but controller failure/visibility lifecycle and queue cleanup not independently exercised.",
-      "scope": "Add focused deterministic simulation-audio controller tests using controlled Web Audio/fetch/document stubs and real local clip metadata; actual listening belongs to compatibility review.",
-      "goal": "Audio controller lifecycle and failure contract measured; any real defect separated from test package.",
-      "interfaces": "Preserve createSimulationAudio exports and opt-in, original clips and no external audio; no duplicate Genesis-clock tests.",
+      "problem": "Activation and mute pass browser smoke, but controller failure/visibility lifecycle and queue cleanup not independently exercised. Reproduced AUDIO-FAIL-CUE-01: new tones after explicit unavailable state; failed toggle cannot mute.",
+      "scope": "Add deterministic simulation-audio lifecycle regression tests and minimal correction of reproduced unavailable-state cue/queue/resume behavior; no UI redesign.",
+      "goal": "Deterministic failure reproduction and passing scoped fix/lifecycle tests; exact combined CI, existing browser audio/Genesis regression retained; no claim of audible or device testing.",
+      "interfaces": "Preserve createSimulationAudio exports, opt-in preference, original clips, existing button/caption contract and Genesis timeline; no duplicate Genesis-clock tests. Runtime edits only for demonstrated AUDIO-FAIL-CUE-01.",
       "dependencies": [],
       "acceptance": [
         "Default muted; consent resumes/loads, phase cues queue without duplicates; hidden/paused suppress new playback; mute/abort releases queued/playing sources; resume only if enabled.",
-        "Missing clip/decode rejection or unavailable audio produces usable unavailable state without unhandled rejection; test scope labelled simulated, not audible proof."
+        "Missing clip/decode rejection or unavailable audio produces usable unavailable state without unhandled rejection; test scope labelled simulated, not audible proof.",
+        "After failed clip/decode: no additional oscillator/voice starts or inappropriate resume, cleanup of active/queued output; successful enable/mute and phase queue remain correct. Assert reproduction against exact pre-fix source."
       ],
       "requiredTests": [
         "Node deterministic audio fixture; existing browser real decode/mute regression retained; full CI."
       ],
-      "definitionOfDone": "Audio controller lifecycle and failure contract measured; any real defect separated from test package.",
+      "definitionOfDone": "Deterministic failure reproduction and passing scoped fix/lifecycle tests; exact combined CI, existing browser audio/Genesis regression retained; no claim of audible or device testing.",
       "endScopeIds": [
         "ES-12"
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "finding": {
+          "id": "AUDIO-FAIL-CUE-01",
+          "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+          "blob": "7286c997df20ae0a8995bab1418da6da30367ce0",
+          "reproduction": "Exact module hash verified; Node v22.16.0 deterministic EventTarget DOM + running AudioContext counters + fetch returns ok:false for all three clips. Begin, enable, flush microtasks: unavailable, aria-pressed=false, oscillator starts=3. setPhase('construct'): starts=6. Click unavailable toggle, finish(): starts=8, suspends=0, enabled=true. Assertion of no new oscillator starts after unavailable fails 8!==3. Controller call-count evidence, not audible playback.",
+          "cause": "warm failure sets failed and stop; setPhase still calls cue/enqueue, cue/tone do not check failed; toggle returns early; resume can resume failed context.",
+          "expected": "Stop all output and prevent future cues/voice/resume on unavailable; preserve successful enable/mute, original voice files and Genesis timeline."
+        }
+      },
+      "baseSha": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "workBranch": "qa/v44-task-audio-p01-onboarding"
     },
     {
       "id": "NAV-P01",
