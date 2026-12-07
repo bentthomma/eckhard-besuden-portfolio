@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-    "run": 47719905641,
+    "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+    "run": 47721594429,
     "tests": "139/139",
-    "artifact": 16016804068
+    "artifact": 16017657346
   },
   "release": {
     "status": "BLOCKED",
@@ -282,7 +282,7 @@
     },
     {
       "id": "CO-P05",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-compass",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -319,7 +319,18 @@
         "tests": "139/139 + complete Chromium/WebGL",
         "artifact": 16018095095,
         "visual": "Actual RANDOM, SEATED, SEARCH_WALL, original art desktop and 320px fixture inspected. Captions above rail, no wall title/painted surface overlap in tested captures. 1100px text bounds y18–37; 320/412px selection bounds y133–177, >=44px controls. 864 motion frames, max pin error .035898px, min mark gap 9.4375px. Mobile layout unchanged.",
-        "limitations": "Chromium emulation, not physical devices; arbitrary-view art occlusion not asserted."
+        "limitations": "Chromium emulation, not physical devices; arbitrary-view art occlusion not asserted.",
+        "integratedBy": "qa/v44-quality",
+        "combinedRun": 47721594429,
+        "combinedJob": 146310262953,
+        "combinedTests": "139/139",
+        "combinedArtifact": 16017657346,
+        "combinedCi": "success",
+        "verifiedPaths": [
+          "walk-v2/compass-v44.css",
+          "walk-v2/compass-v44.test.mjs"
+        ],
+        "independentReview": "Exact candidate captures: desktop caption clear of Random/seat painted area and wall title, Search Wall painting clear; mobile unchanged. Intermittent stats strip is test-only. Six-target stress passed. Tall mobile search edge remains a minor preexisting observation for final QA."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "workBranch": "qa/v44-task-co-p05-compass01",
@@ -335,7 +346,8 @@
         "Matched 1100x760 views or faithful fixtures, 320/412px clearance, no overlap with painted surface.",
         "Six-target stress and existing checks; if shared projection input needed, create separate bounded package."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "integratedSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a"
     },
     {
       "id": "UX-P05",
