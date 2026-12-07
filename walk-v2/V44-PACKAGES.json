@@ -1836,7 +1836,7 @@
       "taskBranch": "qa/v44-task-asset-ev-p01-coordination-78e86ac4",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "d874e8a6027be7fdbed9706561a0a143f08ca014",
       "allowedPaths": [
         "walk-v2/artwork-integrity-v44.mjs",
         ".github/workflows/v3-browser.yml"
@@ -1864,9 +1864,25 @@
         "ES-19",
         "ES-20"
       ],
-      "workHead": null,
+      "workHead": "d874e8a6027be7fdbed9706561a0a143f08ca014",
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "phase": "Work committed; exact CI running",
+        "sourceSha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
+        "run": 47724853195,
+        "ciStatus": "in_progress",
+        "changedPaths": [
+          ".github/workflows/v3-browser.yml",
+          "walk-v2/artwork-integrity-v44.mjs"
+        ],
+        "sourceManifest": {
+          "count": 758,
+          "uniquePaths": 758,
+          "verifiedAt": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
+        },
+        "scopeCheck": "GitHub compare: one commit, two reserved files only. Existing Validate and build command appended with read-only verifier; all existing browser/permissions unchanged. No extra build, runtime changes or dependency additions.",
+        "limitations": "No actual dist audit PASS until exact CI completes; source manifest count only independently checked. Independent ASSET-P01 review and final QA still required."
+      }
     }
   ],
   "endScope": {
