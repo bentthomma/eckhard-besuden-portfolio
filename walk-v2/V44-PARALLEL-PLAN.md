@@ -100,3 +100,10 @@ Verbindliche Korrekturen: Die untere Drei-Tab-Pille entfällt vollständig. Ein 
 
 
 Verified interim: `07ff6c02fe23adbb68762937c1f21c102f02c6ca`, source `2e63b7c452cd90a1536624f67581050edf4a5e03`, 23 targeted tests passed, 1 Chromium test skipped; actual GPU/browser/device evidence outstanding.
+
+### UX-MOBILE-P06 — mobile landscape simulation (07.12.2026)
+
+User decision: mobile devices enter through a direct fullscreen request; request landscape orientation lock after fullscreen permission. Browsers that deny or lack either API must not be described as fullscreen. Give an honest explicit browser fallback; block gameplay in portrait and prompt physical rotation, without fake CSS rotation. One unobtrusive analog left-thumb joystick controls forward/back/strafe with the same swept collision logic as keyboard; independent right-thumb relative look works concurrently. Tap works/seats/editorial elements as before, no accidental floor walking from thumb drags. Pointer ownership, release, cancel, lost capture, menus, modal, orientation changes, hidden tab and context loss must stop motion; safe areas and low visual distraction. Desktop controls unchanged. Verify actual iOS/Android fullscreen permissions, rotation, dual touch, no stuck input, focus/archives and frame pacing; no claim of hardware verification from emulation. Keep the existing graphics scope separate.
+
+
+Verified interim `efd184161389757bc3970e1bba212fea9654d0a3` source `586a431bf5ba33fd703a639be7adf775fef8a8ef`: 29 targeted tests passed, 1 Chromium test skipped; actual mobile hardware acceptance outstanding.
