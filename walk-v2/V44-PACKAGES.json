@@ -2022,6 +2022,20 @@
           "workArtifact": 16019318075,
           "visualRecheck": "Actual logged JPEGs at 412x824 and 320x568 including repeat inspected again. Painting clear; persistent wall-title/compass overlap belongs to SIGN-P01. 147/147, zero failures/skips, repeated search goal unchanged. No physical device evidence.",
           "decision": "ERR-P02 exact combined CI succeeded (148/148); AUDIO-P01 candidate already in flight on same base. Preserve current candidate owners and avoid launching another rival batch; re-resolve HEAD and recheck all four blobs before combined SW-P02 candidate."
+        },
+        "independentQualityReview": {
+          "reviewer": "qa/v44-quality",
+          "sourceSha": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979",
+          "workRun": 47724806368,
+          "job": 146320475544,
+          "artifact": 16019318075,
+          "reviewedIntegrationBase": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+          "baseDelta": [
+            "walk-v2/startup-recovery-v44.test.mjs"
+          ],
+          "scope": "Reviewed actual four-file diff, preserved old assertions, new measured HUD bounds and independent Three.js projection, bounded virtual gaze/route checks, explicit impossible-frame fallback; scope compatible with current integration, all four touched paths unchanged since source base.",
+          "visual": "Opened actual log JPEGs at native 412x824 and 320x568, including repeated narrow arrival: painted art visibly clear of compass and bottom pill. Physical Search Wall title intersects compass rail at 412; small subtitle competes with arrival caption at 320, already covered by SIGN-P01.",
+          "disposition": "PASS for bounded painted-art clearance in work evidence; do not interpret as final visual release approval. Exact combined CI and full-resolution evidence still required. No physical device test. Other package's status and reservations preserved."
         }
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
