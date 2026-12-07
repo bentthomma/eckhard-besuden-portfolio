@@ -16,3 +16,14 @@ test('unapproved candidates do not replace source in detail',()=>{const w={path:
 test('gallery uses the smallest sufficient variant; detail is separate',()=>{const w={path:'assets/bilder/a.jpg',variants:[{kind:'gallery',path:'assets/derived/320.webp',width:320},{kind:'gallery',path:'assets/derived/640.webp',width:640},{kind:'approved-detail',path:'assets/derived/detail.webp',width:2400}]};assert.equal(gallerySource(w,300),'/assets/derived/320.webp');assert.equal(gallerySource(w,400),'/assets/derived/640.webp');assert.equal(detailSource(w),'/assets/derived/detail.webp');assert.equal(assetUrl('assets/bilder/ä#?.jpg'),'/assets/bilder/%C3%A4%23%3F.jpg');});
 
 test('only first two visible requests get high fetch priority',()=>{const log=[],q=imageQueue(4),nodes=Array.from({length:4},(_,i)=>new MockImage(log,String(i)));nodes.forEach((n,i)=>q.add(String(i),n,'/'+i,i===3?1:-1000+i));q.pump();assert.deepEqual(nodes.map(n=>n.fetchPriority),['high','high','auto','low']);});
+
+test('base request occupies its slot until decode resolves; upgrades cannot bypass queue',async()=>{
+ const log=[],q=imageQueue(1),a=new MockImage(log,'a'),b=new MockImage(log,'b');let finish;
+ a.decode=()=>new Promise(resolve=>finish=resolve);
+ q.add('a',a,'/a',-1000);q.add('b',b,'/b',0);q.pump();a.dispatchEvent(new Event('load'));await wait();
+ assert.deepEqual(log,['a']);assert.equal(q.stats().running,1);assert.equal(q.reserve(),null);finish();await wait();await wait();assert.deepEqual(log,['a','b']);
+ b.dispatchEvent(new Event('load'));await wait();const release=q.reserve();assert.equal(typeof release,'function');assert.equal(q.stats().reserved,1);release();release();assert.equal(q.stats().reserved,0);
+});
+test('reserved upgrade slot shares the strict capacity and releases pending visible work',async()=>{
+ const log=[],q=imageQueue(1),a=new MockImage(log,'visible');const release=q.reserve();q.add('a',a,'/a',-1000);q.pump();assert.deepEqual(log,[]);release();await wait();assert.deepEqual(log,['visible']);q.setPaused(true);assert.equal(q.reserve(),null);
+});
