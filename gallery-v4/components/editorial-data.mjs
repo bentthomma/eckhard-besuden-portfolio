@@ -1,6 +1,12 @@
 // Local, already archived images. Paintings are illustrative key visuals,
 // not documentary photographs of events or actual Instagram posts.
-export const BOARD_ASSETS=Object.freeze({"exhibitions":"assets/bilder/abstrakt/2024-dreidimensionen.jpg","partner":"assets/bilder/tiere/2024-gabrielesseehasultramarinazurblau.jpg","about":"assets/bilder/portrait/Eckhard20201210.jpg"});
+export const BOARD_ASSETS=Object.freeze({"exhibitions":"assets/gallery-bg.webp","partner":"assets/bilder/tiere/2024-gabrielesseehasultramarinazurblau.jpg","about":"assets/bilder/portrait/Eckhard20201210.jpg"});
+// Existing gallery-room artwork backdrop; this is a visual composition,
+// not documentation of the event venue.
+export const ROOM_ART=Object.freeze([
+ {path:'assets/bilder/abstrakt/2024-dreidimensionen.jpg',x:52,y:23,width:21,ratio:500/310},
+ {path:'assets/bilder/abstrakt/2023-abstraktesblumenbeet.jpg',x:75,y:26,width:13,ratio:500/246}
+]);
 export const CALENDAR_SOURCE="https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch";
 export const ARCHIVE_EVENT=Object.freeze({id:'konstanz-2026-11',title:'Einzelausstellung',venue:'Bürgersaal Konstanz',startDate:'2026-11-27',endDate:'2026-11-28',source:CALENDAR_SOURCE});
 export function validDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}

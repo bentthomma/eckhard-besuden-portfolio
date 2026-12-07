@@ -86,3 +86,26 @@
  .world-contact .board-copy{justify-content:center}
  .world-contact a.board-link{margin-top:0}
 }
+
+/* Exhibition wall: architecture stays visible, no overlay label on the art.
+   The existing room photograph/motif and original artwork are a staged
+   composition; the text sits in its own dark, warm contrast field. */
+.spatial-stage .world-exhibitions.editorial-board{background:#201c18;color:#f8f2e9}
+.world-exhibitions .board-gallery-room{inset:0;width:100%;height:100%;background:#34271e;isolation:isolate}
+.world-exhibitions .board-room-scene{position:absolute;top:50%;left:50%;width:max(100cqw,150cqh);aspect-ratio:1.5;transform:translate(-50%,-50%)}
+.world-exhibitions .board-room-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.world-exhibitions .board-room-art{position:absolute;height:auto;object-fit:contain;box-shadow:0 1px 2px #100c08aa,2px 6px 10px #100c0866;outline:1px solid #9c846b66}
+.world-exhibitions .board-gallery-room::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#201c18 0%,#201c18f7 31%,#201c18d9 48%,#201c1861 63%,#201c1800 82%);pointer-events:none}
+.world-exhibitions .board-copy{right:40%;padding:clamp(10px,4cqh,24px) clamp(11px,4cqw,26px);text-shadow:0 1px 3px #17120c66}
+.world-exhibitions .board-kicker{color:#d6c8b8}
+.world-exhibitions a.board-link{border-bottom:1px solid #d6c8b88c;text-decoration:none;gap:7px}
+.world-partner .board-social-brand{display:flex;align-items:center;gap:8px;font:500 clamp(11px,4.2cqh,15px)/1.2 var(--sans);letter-spacing:.015em;color:#f1f5fa;flex:none}
+.world-partner .board-instagram-mark{display:block;width:clamp(24px,10cqh,38px);height:clamp(24px,10cqh,38px);padding:5px;background:#f8f5f0;border-radius:9px;object-fit:contain}
+@container(max-width:340px){.world-exhibitions .board-copy{right:30%;padding:8px 10px}.world-exhibitions .board-gallery-room::after{background:linear-gradient(90deg,#201c18 0%,#201c18f5 43%,#201c18c4 60%,#201c1800 100%)}.world-partner .board-social-brand{gap:5px;font-size:11px}.world-partner .board-instagram-mark{width:25px;height:25px;padding:4px}}
+@container(max-height:185px){.world-partner .board-copy{gap:3px}.world-partner .board-instagram-mark{width:24px;height:24px;padding:4px}.world-exhibitions .board-copy{padding:6px 8px}}
+/* Calendar heading repeats the same spatial motif: a related destination,
+   not an unrelated utility page. No invented documentary caption. */
+#exhibitions.editorial-calendar .calendar-hero{position:relative;min-height:clamp(180px,32vh,310px);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:clamp(22px,4vw,44px);margin:0 0 32px;overflow:hidden;background:#30261e url('/assets/gallery-bg.webp') center 53%/cover no-repeat;color:#f9f4ec;isolation:isolate}
+#exhibitions .calendar-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#201c18eb,#201c1873 62%,#201c181a);z-index:-1}
+#exhibitions.editorial-calendar .calendar-hero h2{margin:0;font-size:clamp(38px,6vw,72px);text-wrap:balance}
+#exhibitions .calendar-hero .eyebrow{color:#e2d6c8;margin:0}

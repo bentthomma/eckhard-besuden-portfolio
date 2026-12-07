@@ -4,13 +4,14 @@ import {createHash} from 'node:crypto';
 import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
 import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances,editorialClearance} from './components/packed-world.mjs';
 const root=process.cwd(), out=path.join(root,'dist');
-const {BOARD_ASSETS}=await import('./components/editorial-data.mjs');
+const {BOARD_ASSETS,ROOM_ART}=await import('./components/editorial-data.mjs');
 const rawSource=JSON.parse(await readFile('bilder-metadaten.json','utf8'));
 if(!Array.isArray(rawSource)||!rawSource.length)throw new Error('No artwork metadata');
 // Exact public catalogue exclusions confirmed by the user. Keep source archive intact.
 const excludedNotices=new Set(['assets/bilder/frauen/2022-hadiissharifi.jpg','assets/bilder/tiere/2025-beppo-testbild.jpg','assets/bilder/frauen/2025-sixtinische-madonna.jpg','assets/bilder/sonstige/2009-4artists.jpg']);
 const source=rawSource.filter(w=>!excludedNotices.has(w.path));
-for(const [id,asset] of Object.entries(BOARD_ASSETS)){if(excludedNotices.has(asset))throw Error('Excluded editorial asset '+id);await readFile(asset);if(id!=='about'&&!source.some(w=>w.path===asset))throw Error('Unknown artwork key visual '+id);}
+for(const [id,asset] of Object.entries(BOARD_ASSETS)){if(excludedNotices.has(asset))throw Error('Excluded editorial asset '+id);await readFile(asset);if(id==='partner'&&!source.some(w=>w.path===asset))throw Error('Unknown artwork key visual '+id);}
+for(const art of ROOM_ART){if(excludedNotices.has(art.path)||!source.some(w=>w.path===art.path))throw Error('Unapproved room artwork '+art.path);await readFile(art.path);}
 console.log('Editorial placeholder exclusions: '+(rawSource.length-source.length));
 if(!source.length)throw new Error('No artwork after exclusions');
 if(source.some(w=>excludedNotices.has(w.path)))throw Error('Excluded preview image in public catalogue');
@@ -83,5 +84,6 @@ if(Object.keys(variants).length)await cp('assets/derived',path.join(out,'assets/
 console.log('Reviewed AI detail variants: '+ordered.filter(w=>w.variants?.some(v=>v.kind==='approved-detail')).length);
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
 await cp('gallery-v4/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v4/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v4/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v4/components',path.join(out,'components'),{recursive:true});await cp('gallery-v4/lab',path.join(out,'lab'),{recursive:true});await cp('docs/references/wordmark-selected.png',path.join(out,'lab/wordmark-selected.png'));
+await mkdir(path.join(out,'assets'),{recursive:true});await cp('assets/gallery-bg.webp',path.join(out,'assets/gallery-bg.webp'));
 await cp('assets/bilder',path.join(out,'assets/bilder'),{recursive:true,filter:p=>!excludedNotices.has(path.relative(root,path.resolve(p)).split(path.sep).join('/'))});await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
 console.log('Gallery built: '+ordered.length+' / '+source.length+' artwork records; '+errors.length+' missing or invalid images.');

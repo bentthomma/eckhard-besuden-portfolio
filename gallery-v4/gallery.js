@@ -12,6 +12,7 @@ import {GALLERY_ZOOM,shouldNavigate} from './components/gallery-camera.mjs';
 import {mountGalleryGuide} from './components/gallery-guide.mjs';
 import {createViewingMode,createQuietTapRouter,revealsChrome} from './components/viewing-mode.mjs';
 import {startPublicEvents} from './components/exhibitions-live.mjs';
+import {EDITORIAL_JOURNEY,animateEditorialArrival} from './components/editorial-journey.mjs';
 'use strict';
 for(const [name,value] of Object.entries(motionProperties()))document.documentElement.style.setProperty(name,value);
 const $=s=>document.querySelector(s);
@@ -317,8 +318,16 @@ async function stepTo(n,writeHistory=true){
  }catch{if(token===swapRequest){pendingIndex=active;text($('#detail-status'),t('Werk konnte nicht geladen werden.','Artwork could not be loaded.'));}}
  finally{if(token===swapRequest)dialog.removeAttribute('aria-busy');}
 }
+function openEditorialPage(hash,{animate=true}={}){
+ const target=hash==='#termine'?'exhibitions':'about',destination=hash.slice(1);
+ if(currentDestination===destination&&page===target&&!pageJourney.pending())return Promise.resolve(false);
+ if(pageJourney.pending()===destination)return Promise.resolve(false);
+ finishPreview({settle:true});if(dialog.open)closeDetail(true);
+ const journey=pageJourney.run(destination,()=>{currentDestination=destination;switchPage(target,{restore:false});window.scrollTo(0,0);updateGalleryControls();},{immediate:!animate,profile:EDITORIAL_JOURNEY,beforeReveal:()=>animateEditorialArrival(document.getElementById(target),reduced)});
+ syncViewing();journey.then(syncViewing,syncViewing);return journey;
+}
 function route({initial=false}={}){
- setDockPanel(null);if(location.hash==='#termine'||location.hash==='#kuenstler'){finishPreview({settle:true});pageJourney.cancel();if(dialog.open)closeDetail(true);currentDestination=location.hash==='#termine'?'exhibitions':'about';switchPage(currentDestination);updateGalleryControls();return;}const r=routeHash(location.hash);
+ setDockPanel(null);if(location.hash==='#termine'||location.hash==='#kuenstler'){openEditorialPage(location.hash,{animate:!initial});return;}const r=routeHash(location.hash);
  if(r.key){pageJourney.cancel();currentDestination='works';switchPage('works');if(!all.length)return;let i=view.findIndex(w=>workKey(w)===r.key);if(i<0&&byKey.has(r.key)){search.value='';category.value='all';filter();i=view.findIndex(w=>workKey(w)===r.key);}if(i>=0){if(dialog.open&&i===active&&phase!=='closing'){if(pendingIndex!==active)stepTo(i,false);return;}openDetail(i,(mode==='space'?spatial.findTile(r.key):tileMap.get(r.key))||null,false);}else{closeDetail();history.replaceState({galleryPage:'works'},'','#works');}}
  else{const wasOpen=dialog.open;if(wasOpen)closeDetail(r.page!=='works'||mode==='wall'&&r.page!==page);if((wasOpen||initial)&&r.page==='works'){currentDestination='works';switchPage('works');return;}if(!initial&&r.page===currentDestination&&!pageJourney.pending())return;navigate(r.page,{animate:!initial});}
 }
