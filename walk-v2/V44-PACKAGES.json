@@ -1767,7 +1767,7 @@
     },
     {
       "id": "SW-P02",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-camera",
       "kind": "product",
       "priority": "P1",
@@ -1835,7 +1835,7 @@
           "observation": "Reproduced after four-package CI."
         },
         "workRun": 47724806368,
-        "workCi": "IN_PROGRESS",
+        "workCi": "success",
         "implementation": "Search Wall-specific frame derived from actual persistent HUD and anchored navigation row; pure camera plan keeps normal approach when possible, otherwise safe retreat and bounded virtual gaze; cache includes viewport dimensions; manual gaze and in-flight path unchanged.",
         "directNumeric": {
           "cases": 25,
@@ -1864,10 +1864,43 @@
           "walk-v2/walk.mjs",
           "walk-v2/search-wall-v44.test.mjs"
         ],
-        "verification": "Four syntax adapters parsed; actual modules and new browser test require CI. No old assertion removed."
+        "verification": "Four syntax adapters parsed; actual modules and new browser test require CI. No old assertion removed.",
+        "workJob": 146320475544,
+        "workArtifact": 16019318075,
+        "tests": "147/147, 0 failed, 0 skipped; complete Chromium/WebGL browser smoke",
+        "workVisualReview": {
+          "method": "Actual logged JPEG previews: 412x824 and 320x568 native pixel dimensions (not original PNG); wide desktop 700px preview. Full-resolution PNG artifact published.",
+          "mobile412": {
+            "top": 200.28150724410906,
+            "bottom": 729.679379096379,
+            "hudTop": 177,
+            "hudBottom": 753,
+            "topClearance": 23.2815,
+            "bottomClearance": 23.3206,
+            "previousTop": 151.87867598176024
+          },
+          "mobile320": {
+            "top": 185.79076650314863,
+            "bottom": 488.2108556784618,
+            "hudTop": 177,
+            "hudBottom": 497,
+            "topClearance": 8.7908,
+            "bottomClearance": 8.7891,
+            "repeatSameGoal": true
+          },
+          "wideDesktop": {
+            "top": 130.56089504223618,
+            "bottom": 662.4128329419691,
+            "hudTop": 110,
+            "hudBottom": 683
+          },
+          "conclusion": "Painted surfaces clear persistent chrome in all checked arrivals; actual repeat goal unchanged, zero near-arrival compass distance, one added base texture and budget preserved. Wall's physical Search Wall title intersects the rail at 412px and subtitle competes with arrival caption at 320px; not painted artwork overlap. Record for existing SIGN-P01 after its dependency SW-P02; no scope expansion or extra package. No physical-device test."
+        },
+        "acceptance": "Exact work SHA passed full unit/build/browser/WebGL and actual HUD rectangle checks. Combined candidate on latest integration still required; ERR-P02 candidate already in flight, do not start rival batch."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
-      "taskBranch": "qa/v44-task-sw-p02-camera-78e86ac4"
+      "taskBranch": "qa/v44-task-sw-p02-camera-78e86ac4",
+      "observedWorkerHead": "ea8ef6653c0fbc562a5fa5a5ddfb8330759df979"
     },
     {
       "id": "ASSET-EV-P01",
