@@ -72,5 +72,9 @@
       "source": "/atelier/",
       "destination": "/api/studio-access?op=atelier"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  },
+  "ignoreCommand": "exit 0"
 }

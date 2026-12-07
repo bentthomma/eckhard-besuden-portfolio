@@ -1,3 +1,5 @@
+**VERBINDLICH 07.12.2026 — [KOSTENKONTROLLE V1.0](../COST-CONTROL.md).** Kein automatischer Vercel-Build oder Deployment. Entwicklung, lokale Tests, Integration und vollständige Abnahme laufen weiter. Veröffentlichung erst nach ausdrücklicher neuer Freigabe.
+
 # V1 Studio entry recovery
 
 Base: 130b3cc7e6e2739af12336cf1e5ba65c0aee9e11. Scope: gallery-v4 menu entry, presentation state, styling and regression tests. No changes to server authentication, PIN policy, cookies, database, invitations, artwork or Living Gallery (walk-v2).
