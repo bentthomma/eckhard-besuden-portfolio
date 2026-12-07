@@ -5,7 +5,8 @@ import {eventRequest,eventMap} from './events-client.mjs';
 import {timing,setFloatingPanel} from './design-motion.mjs';
 import {captureSection,crossfadeSection,captureArt,flyArt,snapshotSheet,changeSheet,resetSheet,settleScene,revealElement,watchArt,unwatchArt,panelOpen,bindDisclosure,settlePanels,captureGrid,moveGrid,cancelEffect,revealDialogRows,cancelDialogRows} from './motion.mjs';
 const $=s=>document.querySelector(s), by=id=>document.getElementById(id), text=(id,value)=>{by(id).textContent=value??""};
-const accessPilot=location.pathname==="/atelier/"||location.pathname==="/atelier",studioHome=accessPilot?"/atelier/":"/";
+const previewPilot=document.documentElement.dataset.studioPreview==="true"&&location.pathname.startsWith("/preview/studio");
+const accessPilot=location.pathname==="/atelier/"||location.pathname==="/atelier",studioHome=previewPilot?"/preview/studio/":accessPilot?"/atelier/":"/";
 let centralEvents=null,centralError="",centralLoading=null;
 const controls=["title","edit-category","year","description","technique","dimensions","slot"];
 const screens=["works","editor","history","exhibitions","previews"];
@@ -572,7 +573,7 @@ async function saveEvent(e){
 }
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",async()=>{closeDialog("menu-dialog");await route(b.dataset.screen)}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
-by("manage-access").addEventListener("click",async e=>{e.preventDefault();if(!await flush())return;location.assign("/zugang/")});
+by("manage-access").addEventListener("click",async e=>{e.preventDefault();if(!await flush())return;location.assign(previewPilot?"/preview/access/":"/zugang/")});
 by("profile").onclick=()=>switchDialog("menu-dialog","profile-dialog");by("back-editor").onclick=()=>route("works");
 by("nav").addEventListener("studio:pill-action",e=>{
  if(!booted||busy||preparing||changingPhoto||navigating||document.querySelector("dialog[open]")){e.preventDefault();return}
@@ -644,6 +645,7 @@ onChange(async()=>{if(!booted)return;if(screen==="editor"){syncStatus("Änderung
 async function boot(){
  try{
   if(accessPilot){const r=await fetch("/api/studio-access?op=session",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("Zugang konnte gerade nicht geprüft werden. Bitte Seite erneut öffnen.");const access=await r.json();by("manage-access").hidden=access.role!=="owner";if(!access.authenticated){location.replace(access.ownerRemembered?"/zugang/":location.hostname==="eckhard-besuden-studio.vercel.app"?"/einladung/":"/#studio-verbinden");return}}
+  if(previewPilot){if(sessionStorage.getItem('besuden-access-preview-session')!=='demo'){location.replace('/preview/access/');return}by('manage-access').hidden=false;by('manage-access').href='/preview/access/';by('back-public').hidden=false;by('back-public').href='/'}
   [base,state]=await Promise.all([baseData(),readState()]);
   syncCategories();
   booted=true;by("main").setAttribute("aria-busy","false");

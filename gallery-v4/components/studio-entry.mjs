@@ -3,26 +3,56 @@ import {studioEntryState,createSessionRefresh,studioUnlockDestination} from './s
 const link=document.getElementById('pilot-studio-link'),modal=document.getElementById('access-enrol-dialog');
 let session=null,controller=null,opening=false;
 const cleanShell=modal?.querySelector('.access-shell')?.cloneNode(true);
+const preview=document.documentElement.dataset.accessPreview==='true';
+let demoPromise=null,closing=false;
+function getDemo(){
+ if(!demoPromise)demoPromise=import('/preview/access/core.mjs').then(({createPreviewAccess})=>createPreviewAccess({storage:sessionStorage})).catch(error=>{demoPromise=null;throw error});
+ return demoPromise;
+}
+function closeAccess(){
+ if(!modal?.open||closing)return;closing=true;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!modal.animate){modal.close();return}
+ modal.dataset.closing='true';
+ const animation=modal.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px) scale(.985)'}],{duration:170,easing:'cubic-bezier(.22,.78,.25,1)',fill:'both'});
+ animation.finished.catch(()=>{}).then(()=>{if(modal.open)modal.close();animation.cancel()});
+}
 function renderEntry(){
  if(!link)return;
  const state=studioEntryState(session);link.dataset.accessState=state.kind;
  link.dataset.de=state.de;link.dataset.en=state.en;
- link.textContent=document.documentElement.lang==='en'?state.en:state.de;link.href=state.href;
+ link.textContent=document.documentElement.lang==='en'?state.en:state.de;link.href=preview?(state.kind==='admin'?'/preview/studio/':'/preview/access/'):state.href;
 }
 const {refresh,afterChange}=createSessionRefresh(async()=>{
+ if(preview)return (await getDemo()).session();
  const r=await fetch('/api/studio-access?op=session',{credentials:'same-origin',cache:'no-store'});
  return r.ok?await r.json():null;
 },data=>{session=data;renderEntry()});
+async function openOwner(){
+ if(opening||closing||modal?.open)return;
+ const template=document.getElementById('owner-access-template');
+ if(!modal||!template){location.assign(preview?'/preview/access/':'/zugang/');return}
+ opening=true;
+ try{
+  const shell=template.content.firstElementChild.cloneNode(true);
+  modal.querySelector('.access-shell').replaceWith(shell);modal.dataset.accessMode='owner';modal.setAttribute('aria-label','Studio anmelden');
+  shell.querySelector('.owner-links a[href="/"]')?.addEventListener('click',e=>{e.preventDefault();closeAccess()});
+  modal.showModal();
+  const [{mountAccess},transport]=await Promise.all([import('/studio/access-ui.mjs'),preview?getDemo():null]);
+  if(!modal.open||closing||!shell.isConnected)return;
+  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,invitationHref:key=>location.origin+'/preview/access/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:afterChange});
+ }catch{if(modal.open)modal.close();location.assign(preview?'/preview/access/':'/zugang/')}
+ finally{opening=false}
+}
 function inviteKey(){return location.hash.startsWith('#einladung=')?location.hash.slice('#einladung='.length):''}
 async function openEnrollment(key='',unlock=false){
- if(opening||modal?.open)return;
+ if(opening||closing||modal?.open)return;
  if(!modal){location.assign('/einladung/'+(key?'#key='+encodeURIComponent(key):''));return}
  opening=true;
  try{
   const {mountAccess}=await import('/studio/access-ui.mjs');modal.showModal();
   controller=mountAccess(modal.querySelector('.access-shell'),{role:'artist',linkKey:key,embedded:true,unlock,onConnected:async()=>{
    const done=modal.querySelector('#access-gallery');
-   if(done)done.onclick=async e=>{e.preventDefault();const verified=await afterChange();modal.close();if(unlock&&verified&&session?.authenticated)location.assign('/atelier/')};
+   if(done)done.onclick=async e=>{e.preventDefault();const verified=await afterChange();closeAccess();if(unlock&&verified&&session?.authenticated)location.assign('/atelier/')};
    await afterChange()
   }});
  }catch{location.assign('/einladung/'+(key?'#key='+encodeURIComponent(key):''))}
@@ -30,21 +60,24 @@ async function openEnrollment(key='',unlock=false){
 }
 async function route(){
  const hash=location.hash,key=inviteKey();
+ if(preview){if(hash==='#studio-verbinden')openOwner();return}
  if(key){openEnrollment(key);return}
  if(hash!=='#studio-verbinden')return;
  await refresh();
  if(location.hash!==hash)return; // A later navigation supersedes this route.
  const destination=studioUnlockDestination(session);
- if(destination)location.assign(destination);else openEnrollment('',true);
+ if(destination==='/zugang/')openOwner();else if(destination)location.assign(destination);else openEnrollment('',true);
 }
 link?.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
- // Only the registered artist unlock requires interception. The owner and
- // fallback links remain native navigation, even on a failed session check.
- if(studioEntryState(session).kind==='artist-unlock'){e.preventDefault();openEnrollment('',true)}
+ const kind=studioEntryState(session).kind;
+ if(kind==='artist-unlock'){e.preventDefault();openEnrollment('',true)}
+ else if(kind==='sign-in'){e.preventDefault();openOwner()}
 });
-modal?.querySelector('.access-modal-close')?.addEventListener('click',()=>modal.close());
+modal?.querySelector('.access-modal-close')?.addEventListener('click',closeAccess);
+modal?.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
 modal?.addEventListener('close',()=>{
+ closing=false;delete modal.dataset.closing;delete modal.dataset.accessMode;modal.setAttribute('aria-label','Studio verbinden');
  controller?.dispose();controller=null;const shell=modal.querySelector('.access-shell');
  if(shell&&cleanShell)shell.replaceWith(cleanShell.cloneNode(true));
  if(inviteKey()||location.hash==='#studio-verbinden')history.replaceState(history.state,'',location.pathname+location.search+'#works');refresh()

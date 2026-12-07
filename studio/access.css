@@ -109,3 +109,17 @@
 @media(prefers-reduced-motion:reduce){#access-enrol-dialog[open],#access-connected .access-success path,.access-step.access-pending .access-primary:after{animation:none!important}}
 
 .access-step{position:relative}.access-page .access-progress{top:0;right:0}.access-page .access-step .access-progress{font-size:10px}
+
+/* Owner sign-in is the same native sheet as enrollment, rather than a hard page jump. */
+#access-enrol-dialog[data-access-mode="owner"]{width:min(440px,calc(100% - 28px));transition:width var(--bes-sheet) var(--bes-ease)}
+#access-enrol-dialog[data-access-mode="owner"]:has(#owner-panel:not([hidden])){width:min(680px,calc(100% - 28px));padding-top:42px}
+#access-enrol-dialog[data-closing="true"]{pointer-events:none}
+#access-enrol-dialog[open]::backdrop{animation:bes-access-shade var(--bes-enter) var(--bes-ease) both}
+#access-enrol-dialog[data-closing="true"]::backdrop{animation:bes-access-shade var(--bes-exit) var(--bes-ease) reverse both}
+@keyframes bes-access-shade{from{background:transparent}to{background:#28252255}}
+.access-demo-notice{font:500 12px/1.4 AccessApfel,Arial,sans-serif;color:var(--access-muted);letter-spacing:.025em;border-left:2px solid var(--bes-ochre);padding:5px 10px;margin:0 0 16px!important;text-align:left}
+.access-shell[data-access-preview="true"] #access-link-hint,.access-shell[data-access-preview="true"] #recovery-toggle{display:none!important}
+#access-enrol-dialog[data-access-mode="owner"] .owner-links .access-quiet{align-self:auto}
+#access-enrol-dialog[data-access-mode="owner"] .owner-row{align-items:flex-start}
+@media(max-width:480px){#access-enrol-dialog[data-access-mode="owner"] .owner-row{flex-wrap:wrap}#access-enrol-dialog[data-access-mode="owner"] .owner-row-actions{width:100%}}
+@media(prefers-reduced-motion:reduce){#access-enrol-dialog[data-access-mode="owner"]{transition:none}#access-enrol-dialog[open]::backdrop{animation:none}}

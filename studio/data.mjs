@@ -1,5 +1,5 @@
 import {emptyState,unionCatalog,publicCatalog,roomProjection,eventsFor,visibleEvents,idOf} from './catalog-core.mjs';
-const DB="besuden-studio-design-202612", STORE="catalog", KEY="state";
+const DB=document.documentElement.dataset.studioPreview==="true"?"besuden-studio-preview-202612":"besuden-studio-design-202612", STORE="catalog", KEY="state";
 let opening,basePromise,roomPromise;
 const urls=new Map();
 function database(){
