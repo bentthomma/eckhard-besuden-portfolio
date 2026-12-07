@@ -69,3 +69,27 @@ The integrator polls branch heads only when actively working, compares against l
 
 ## Live coordination
 At each continuation, read [V44-WORK-QUEUE.md](V44-WORK-QUEUE.md) from the current integration branch, not the frozen foundation copy. It records latest imported checkpoints, concrete review feedback and remaining work. This is the shared coordination channel; it does not automatically execute chats. The hierarchy and file ownership remain binding.
+
+## User decision — 07.12.2026: artwork-first visitor experience
+
+Latest user direction overrides the earlier audio and public Genesis-skip requirements. The gallery is silent; Genesis finishes naturally, without a skip button. Keep reduced motion and internal context-loss cleanup. Reduce desktop mouse gain and bound accumulated angular lead; retain touch and keyboard input, collisions and manual release. At stable, near, visible artwork viewpoints show title/category/year/technique/dimensions automatically in a compact edge panel; do not force a modal or capture focus. Use previous/next to browse the current exhibition as full artworks, with a continuous cycle, and a direct Details action. Keep original artwork pixels, a dismissible panel, and the established gallery routes. Verify actual desktop and mobile placement, no movement during details, no unwanted focus panel while walking or in menus, and safe next/previous/close. These are explicit product acceptance changes, not discretionary scope expansion. Full combined browser/visual QA still required.
+
+
+## Verbindlicher UX-Auftrag — 07.12.2026, nach Live-Feedback (UX-CHROME-P03)
+
+Priorität: Zuerst die nicht-grafische Besucheroberfläche vollständig konsolidieren und prüfen. 3D-Geometrie, Materialien, Beleuchtung, Wasser und Vegetation in dieser Runde unverändert lassen; deren fotorealistische Verbesserung bleibt das nächste eigenständige Qualitätsziel. Die Galerie ist eine ruhige räumliche Kunsterfahrung, keine Spieloberfläche.
+
+- Genesis/Loading: reines Schwarz, grosser mittiger Text „Simulation startet“, kein Künstlerlogo, keine Stimme, kein Skip, keine sichtbare technische Statusleiste. Sanfte Überleitung zur gerenderten Galerie, Reduced Motion und interner Fallback bleiben.
+- Erster Besuch: kurze hochwertige Willkommensansicht mit Empfehlung und freiwilligem Vollbild per Benutzeraktion. Normal betreten, Browser-Fallback und Vollbild im Menü. Vier ausführliche Bedienkapitel bleiben unter Hilfe erreichbar.
+- Header: kein Logo links oben; freien Raum dem vorhandenen Kompass geben, nur notwendige Hilfe behalten. Kein finaler Kompassumbau vor vollständig ausgebauter Galerie. Alte Logo-Abnahme in ES-08 entsprechend überholt; Künstlername und Herkunft im Archiv/Info erhalten.
+- Navigation: Menü nach Entdecken/Verweilen/Ausstellung/Ansicht gliedern. Alle Werke als begrenztes, milchig hinterlegtes Popup mit sanftem Öffnen/Schliessen, Such- und Kategoriefiltern, Originalbildern, Scrollen/Nachladen; Galerie sichtbar, Bewegung pausiert. Werkdetails und zyklischer Wechsel bleiben bildorientiert.
+- Laufsteuerung: Anhalten während automatischem Laufweg, ruhig neben statt über dem Werk, klare Bremsrückmeldung und Escape. WASD loslassen stoppt manuell; keine unerreichbare Schaltfläche bei Pointer Lock.
+- Qualität: gleiche V3-Domain, gebündelte manuelle Live-Zwischenstände, keine Auto-Deployment-Kette. Desktop, 320/390/412px und Querformat; Browserprüfung Vollbild/Fallback, Fokus, Escape, Archiv öffnen/schliessen/filtern, Originalbildwechsel, Halt und Kollisionsfreiheit. Keine unbelegte Fotorealismus- oder Release-Abnahme. Bereits bestehende Arbeitscommits erhalten und gemeinsam integrieren.
+
+
+### UX-CHROME-P04 — 07.12.2026, erneutes Live-Feedback
+
+Verbindlich: Cinematische, ruhige Simulations-Reveal-Choreografie (Animus-artige Stimmung, eigenständige Gestaltung). Kein Flackern, keine abrupten UI-Sprünge, keine Logos, kein Ton. Schwarz und zentrierter Starttext, kohärente weiche Rekonstruktion des tatsächlichen Raums, dann Kompass, anschliessend Navigation. Einleitung mit Vollbild-Empfehlung erscheint nach JEDEM vollständigen Reload, unabhängig von Session/Local Storage. Kein unbeabsichtigtes Durchklicken der Begrüssung. Untere Pille bei Begrüssung/Detail/Archiv/Info sanft ausblenden und absenken, bei Abschluss weich zurückkehren; keine unsichtbaren klickbaren Flächen, Escape/Fokus/Reduced Motion sicher. Animationsdauer der Menüfläche mit tatsächlichem DOM-Abbau synchronisieren. Keine Änderung von Architektur, Material, Beleuchtung, Originalkunst oder Routing. Nachweis: echte Reloads derselben Session, sichtbare Startzustände, schrittweise UI, Archiv öffnen/schliessen, Desktop/Mobil und Reduced Motion. Die vollständige Galerie und ihr Fotorealismus bleiben nächstes eigenständiges Arbeitsziel; Kompass-Finaldesign danach.
+
+
+**Shared handoff:** UX-CHROME-P04 source `ed690940abce7d46620e63ff2a5f6f9d9342ddc2`, current verified interim deployment `095f62938f858d374d3385a2fa64a1e9ceca1705` (19/19 targeted, 758/758 archive). Reconcile existing claims and full combined browser/visual acceptance; final release is not approved.

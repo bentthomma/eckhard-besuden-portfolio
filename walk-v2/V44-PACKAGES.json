@@ -17,10 +17,10 @@
     "qaReport": null,
     "blockers": [
       "AR-P04 visual water/crowns",
-      "ID-P04 identity refinement/provenance",
       "Independent combined visual review of final exact SHA",
       "Repeated editorial route/gaze settlement timeout under variable Chromium rendering load (NAV-ARRIVAL-P02 / CI-ARR-P01)",
-      "Explicit new user release approval and verified Standard/fixed build machine, On-Demand disabled, Git deployment safety and cost preflight (COST-CONTROL.md V1.0)"
+      "Explicit new user release approval and verified Standard/fixed build machine, On-Demand disabled, Git deployment safety and cost preflight (COST-CONTROL.md V1.0)",
+      "UX-CHROME-P04 cumulative live interim source requires exact shared integration and full visual/browser acceptance"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -42,7 +42,7 @@
         "SW-P01"
       ],
       "definitionOfDone": [
-        "Material visual issues AR-P04 and ID-P04 resolved to agreed finite acceptance; residual LI-P06 seam either fixed or explicitly independently accepted as nonblocking with evidence.",
+        "Material architecture/water/crown issues resolved to agreed acceptance, and updated user-directed UX criteria verified; no obsolete startup/header logo or audio requirement.",
         "Resolve reproducible regressions found by current packages; close, integrate or explicitly defer other packages with evidence. No expanding scope to perfect every detail.",
         "Freeze final integration SHA; verify exact full unit/build/Chromium/WebGL and required visual artifacts; independent QA report on that SHA with explicit release approval.",
         "Any peer claims release via ledger CAS; non-forced fast-forward website-v3 from current production to approved integration SHA; verify actual public Vercel alias serves that same Git commit and deployment READY.",
@@ -51,12 +51,14 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
-        "deployment": "dpl_6Mv3RQAFZdZ8GKyDQuZZPZGggggp",
+        "sha": "095f62938f858d374d3385a2fa64a1e9ceca1705",
+        "deployment": "dpl_i19v5xSRnBisQtVZa2p9AgXc5qgD",
         "target": "production",
-        "state": "READY"
+        "state": "READY",
+        "kind": "USER_AUTHORIZED_INTERIM",
+        "sourceSha": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2"
       },
-      "scopeNote": "Release policy is a bounded project-management decision to converge on the user-requested equality; not a production promotion or bypass of existing QA.",
+      "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
       "executionPolicyRef": "executionPolicy"
     }
@@ -104,7 +106,7 @@
     },
     {
       "id": "ID-P04",
-      "status": "CLAIMED",
+      "status": "CANCELLED",
       "owner": "qa/v44-identity",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -135,7 +137,12 @@
         "Before/after actual black Genesis, light/dark header, 320/375/412/430/1100px and short landscape captures.",
         "No compass overlap, readable optical joins, scoped commit and combined CI."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "disposition": "Explicit user scope change: remove logo from startup and header; preserve historical work and evidence. Do not implement superseded logo refinement.",
+      "releasedPaths": [
+        "walk-v2/identity-v44.css",
+        "walk-v2/identity-assets/**"
+      ]
     },
     {
       "id": "LI-P06",
@@ -2576,6 +2583,84 @@
           "observation": "Exact integration push rerun failed original editorial arrival at 45s although physical position reached and idle; gaze settling still true. Candidate push of same prior SHA passed earlier. This is a fifth documented failure, distinct from four walking poses; diagnostic must track gaze completion and module visibility separately. Candidate e54f86a passes exact combined acceptance; navigation flakiness remains unresolved."
         }
       }
+    },
+    {
+      "id": "UX-CHROME-P04",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "9ec720c592cfa3b05b426f9f449e2da21499c8fd",
+      "allowedPaths": [
+        "walk-v2/gallery-intro.mjs",
+        "walk-v2/index.html",
+        "walk-v2/walk.mjs",
+        "walk-v2/gallery-nav.mjs",
+        "walk-v2/visitor-ui-v44.css",
+        "walk-v2/visitor-ui-v44.mjs",
+        "walk-v2/visitor-ui-v44.test.mjs",
+        "walk-v2/visitor-experience-v44.mjs",
+        "walk-v2/visitor-experience-v44.test.mjs",
+        "walk-v2/guide-v44.html",
+        "walk-v2/guide-v44.mjs",
+        "walk-v2/browser-smoke.mjs",
+        "walk-v2/build.mjs"
+      ],
+      "scope": "Reconcile the user-authorized cumulative detached UX/live checkpoint with shared integration; preserve all existing peer deltas and active reservations. Do not recreate superseded UI or audio. No architecture/material/light/water changes in this UX package.",
+      "problem": "Live intermediate checkpoints contain voice removal, existing peer improvements, artwork focus, calm mouse, minimal header/start, fullscreen welcome, frosted archive and coherent reveal not yet in shared integration.",
+      "goal": "Integrate cumulative source on latest shared base with full tests, actual browser captures, and no lost concurrent work.",
+      "interfaces": "Preserve original artwork, 3D geometry/materials/collision, all existing core routes and accessible fallback. Reconcile index/browser harness with META-P01/PERF-P01 owners before writes.",
+      "acceptance": [
+        "Calmer mouse look, bounded input gain, reachable dock-independent stop while auto-walking, Escape to stop, no accidental movement on popup or menu.",
+        "Keep compass usable; remove competing header logo; defer final compass design until the actual gallery environment is complete.",
+        "No artist logo or wordmark in Genesis or top header. Large centered plain startup text on pure black; retain accurate artist attribution and provenance in archive/information.",
+        "Welcome and fullscreen recommendation after EVERY successful full reload, independent of session/local storage. Optional fullscreen or normal entry, detailed help reachable; no accidental dismissal. Group menu items and show archive as a milky animated popup.",
+        "One coherent simulation reveal timeline: black origin, softly reconstruct actual framebuffer, reveal compass after reconstruction, dock after welcome choice. Dock fades/translates down behind all popups and returns smoothly. Respect reduced motion.",
+        "Pure-black startup without logo, speech, skip button or visible technical bar; soft actual framebuffer reconstruction, optional reduced-motion path and accessible failure cleanup; welcome after every full successful reload.",
+        "Silent gallery: no speech, generated voice assets, tones, audio playback, sound switches or audio generation workflow; retain accessible status text.",
+        "At stationary near visible work, automatic compact metadata; avoid artwork obstruction. Original artwork detail and continuous previous/next cycle. Archive modal with frosted background, preserved original images and filtering.",
+        "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix.",
+        "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation.",
+        "Current public release text V4.4; retain accurate artist details and provenance, no startup/header logo."
+      ],
+      "requiredTests": [
+        "Full exact combined Node/build/Chromium/WebGL acceptance, repeat full reloads in same session, welcome dismissal, fullscreen fallback, modal/pill transitions, artwork browsing and actual viewport captures."
+      ],
+      "definitionOfDone": "Exact combined green CI and independent visual review; integrate via existing non-forced CAS, no auto-deployment. Final release remains separate.",
+      "endScopeIds": [
+        "ES-06",
+        "ES-07",
+        "ES-08",
+        "ES-09",
+        "ES-10",
+        "ES-11",
+        "ES-12",
+        "ES-13",
+        "ES-15",
+        "ES-16",
+        "ES-22"
+      ],
+      "dependencies": [],
+      "workHead": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
+      "observedWorkerHead": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
+      "candidate": null,
+      "evidence": {
+        "liveSha": "095f62938f858d374d3385a2fa64a1e9ceca1705",
+        "deployment": "dpl_i19v5xSRnBisQtVZa2p9AgXc5qgD",
+        "domain": "eckhard-besuden-v3.vercel.app",
+        "state": "READY",
+        "focusedTests": "19/19",
+        "archive": "758/758",
+        "limitations": "Targeted Node and static build only. Full browser, WebGL and visual acceptance not established. Source SHA is detached checkpoint; shared integration ref not updated.",
+        "priorSources": [
+          "cee26579751c3bb199ba3feed0f8f2fcbbbecb97",
+          "b8a0b416101cac8b9bb491a681890034d5e2b2b0",
+          "2619073675ad32136d0d226e4c701d4a4588e808",
+          "e3c94b94ff92e01aa4aade796e48d7d1bb273a2f",
+          "44423f5de05630f380f1e98f4357744eef7526e1",
+          "571808cb5cc611a7905e743187f304704613c12a"
+        ]
+      }
     }
   ],
   "endScope": {
@@ -2730,7 +2815,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
-          "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
+          "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used.",
+          "Calmer mouse look, bounded input gain, reachable dock-independent stop while auto-walking, Escape to stop, no accidental movement on popup or menu."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2738,15 +2824,21 @@
           "artifact": 16016804068,
           "checks": "Existing unit and actual browser manual motion, compass selection, pointer-lock fallback, touch and collision pass. Independent QA notes not all six destinations physically exercised."
         },
-        "remaining": "Bounded actual route coverage for non-search destinations; existing SW-P01 covers selected Search Wall. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
+        "remaining": "Exact full candidate route and input regression. Bounded actual route coverage for non-search destinations; existing SW-P01 covers selected Search Wall. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
         "packageIds": [
           "NAV-P01",
           "SW-P01",
           "QA-FINAL-P01",
           "INPUT-P02",
           "NAV-ARRIVAL-P02",
-          "CI-ARR-P01"
-        ]
+          "CI-ARR-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
+          "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-07",
@@ -2755,7 +2847,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
-          "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected."
+          "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected.",
+          "Keep compass usable; remove competing header logo; defer final compass design until the actual gallery environment is complete."
         ],
         "evidence": {
           "sha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
@@ -2765,22 +2858,27 @@
           "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
           "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
         },
-        "remaining": "Remaining real destination-arrival coverage NAV-P01 and independent final visual revalidation.",
+        "remaining": "Final full-space compass review after graphics expansion. Remaining real destination-arrival coverage NAV-P01 and independent final visual revalidation.",
         "packageIds": [
           "CO-P05",
           "NAV-P01",
           "QA-FINAL-P01",
-          "SW-P02"
-        ]
+          "SW-P02",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
+          "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-08",
         "area": "Typography and identity",
-        "status": "OPEN",
+        "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "Distinctive reference-derived wordmark legible on black Genesis and light/dark small header at 320/375/412/430/1100 px plus landscape; optical joins, spacing and background-free appearance; no HUD collision.",
-          "Verified font/mark provenance, honest provisional designation; independent approval of design direction and explicit disclosure of unverified artist approval. Do not claim recovered Type 03."
+          "No artist logo or wordmark in Genesis or top header. Large centered plain startup text on pure black; retain accurate artist attribution and provenance in archive/information."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2790,11 +2888,17 @@
           "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
           "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
         },
-        "remaining": "ID-P04 before/after; explicit user acceptance of provisional identity if artist approval unavailable.",
+        "remaining": "Visual proof across portrait, landscape and desktop; no obsolete logo refinement. ",
         "packageIds": [
           "ID-P04",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Distinctive reference-derived wordmark legible on black Genesis and light/dark small header at 320/375/412/430/1100 px plus landscape; optical joins, spacing and background-free appearance; no HUD collision.",
+          "Verified font/mark provenance, honest provisional designation; independent approval of design direction and explicit disclosure of unverified artist approval. Do not claim recovered Type 03."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-09",
@@ -2802,7 +2906,7 @@
         "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
+          "Welcome and fullscreen recommendation after EVERY successful full reload, independent of session/local storage. Optional fullscreen or normal entry, detailed help reachable; no accidental dismissal. Group menu items and show archive as a milky animated popup.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
         "evidence": {
@@ -2817,15 +2921,21 @@
             "checks": "139/139, full Chromium; 56 chapter checks, legibility and required viewport no clipping. Independently reviewed and integrated."
           }
         },
-        "remaining": "A11Y-P01 and ART-P01 shared navigation/detail review; physical-device limitation and final independent QA. UX-P05 integrated. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
+        "remaining": "Validate actual repeat reloads, fullscreen fallback, keyboard/touch, popup and archive. A11Y-P01 and ART-P01 shared navigation/detail review; physical-device limitation and final independent QA. UX-P05 integrated. Resolve reproduced editorial arrival failure NAV-ARRIVAL-P02 with measured evidence.",
         "packageIds": [
           "UX-P05",
           "A11Y-P01",
           "ART-P01",
           "QA-FINAL-P01",
           "NAV-LAYOUT-P02",
-          "NAV-ARRIVAL-P02"
-        ]
+          "NAV-ARRIVAL-P02",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
+          "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-10",
@@ -2834,7 +2944,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
-          "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
+          "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay.",
+          "One coherent simulation reveal timeline: black origin, softly reconstruct actual framebuffer, reveal compass after reconstruction, dock after welcome choice. Dock fades/translates down behind all popups and returns smoothly. Respect reduced motion."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2842,14 +2953,20 @@
           "artifact": 16016804068,
           "checks": "Existing guide lifecycle, selector interruption and Genesis reduced-motion tests pass; art decode/close race not specifically exercised."
         },
-        "remaining": "ART-P01, GEN-P01, and evidence correction EV-P01.",
+        "remaining": "Inspect real sequential frames and interrupted modal/navigation transitions; no flash or invisible interactive region. ART-P01, GEN-P01, and evidence correction EV-P01.",
         "packageIds": [
           "ART-P01",
           "GEN-P01",
           "UX-P05",
           "EV-P01",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
+          "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-11",
@@ -2857,7 +2974,7 @@
         "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "Black origin each full reload; actual framebuffer reconstruction on supported WebGL, accessible fallback; intentional skip only, incidental input does not skip; reduced-motion and pause/resume preserve timeline and release temporary resources."
+          "Pure-black startup without logo, speech, skip button or visible technical bar; soft actual framebuffer reconstruction, optional reduced-motion path and accessible failure cleanup; welcome after every full successful reload."
         ],
         "evidence": {
           "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
@@ -2865,13 +2982,18 @@
           "artifact": 16018263941,
           "checks": "Integrated GEN-P01 adds 3 deterministic pause/resume/cleanup regressions and full combined browser pass. Actual physical tab visibility/audio remains unverified."
         },
-        "remaining": "ERR-P01 startup recovery and COMPAT-P01 actual platform/visibility disposition; independent final review.",
+        "remaining": "Exact candidate WebGL/shader captures, repeat reloads and fallback/visibility tests. ",
         "packageIds": [
           "GEN-P01",
           "ERR-P01",
           "COMPAT-P01",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Black origin each full reload; actual framebuffer reconstruction on supported WebGL, accessible fallback; intentional skip only, incidental input does not skip; reduced-motion and pause/resume preserve timeline and release temporary resources."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-12",
@@ -2879,8 +3001,7 @@
         "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "Original bundled voice files decode, consent/enable and mute work; audio is nonessential, failure does not block navigation, paused document does not emit new voice/tones; no forced third-party audio.",
-          "Actual listening check for intelligibility, acceptable levels and mute on an available supported device; document unavailable hardware."
+          "Silent gallery: no speech, generated voice assets, tones, audio playback, sound switches or audio generation workflow; retain accessible status text."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2890,13 +3011,19 @@
           "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
           "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
         },
-        "remaining": "AUDIO-P01 deterministic lifecycle/failure evidence plus listening in compatibility review.",
+        "remaining": "Source/build and browser verify no audio requests or controls. ",
         "packageIds": [
           "AUDIO-P01",
           "GEN-P01",
           "COMPAT-P01",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Original bundled voice files decode, consent/enable and mute work; audio is nonessential, failure does not block navigation, paused document does not emit new voice/tones; no forced third-party audio.",
+          "Actual listening check for intelligibility, acceptable levels and mute on an available supported device; document unavailable hardware."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-13",
@@ -2905,7 +3032,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
-          "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
+          "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions.",
+          "At stationary near visible work, automatic compact metadata; avoid artwork obstruction. Original artwork detail and continuous previous/next cycle. Archive modal with frosted background, preserved original images and filtering."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2913,7 +3041,7 @@
           "artifact": 16016804068,
           "checks": "Build validates 758 works, 24 displayed; existing base/stream/swap and scene captures pass. Detail retry, aspect and rapid paging coverage incomplete."
         },
-        "remaining": "ART-P01 direct detail tests and final actual captures.",
+        "remaining": "Actual detail and archive lifecycle/cycle and viewport placement QA. ART-P01 direct detail tests and final actual captures.",
         "packageIds": [
           "ART-P01",
           "CA-P06",
@@ -2923,8 +3051,14 @@
           "STREAM-P02",
           "SIGN-P01",
           "SW-P02",
-          "ASSET-EV-P01"
-        ]
+          "ASSET-EV-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
+          "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-14",
@@ -2957,7 +3091,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
-          "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
+          "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence.",
+          "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -2965,14 +3100,20 @@
           "artifact": 16017973071,
           "checks": "Current desktop and mobile emulation plus integrated guide revision verified; physical device matrix remains unverified."
         },
-        "remaining": "COMPAT-P01 and NAV-LAYOUT-P02; revalidate final combined candidate.",
+        "remaining": "Full combined candidate and independent viewport/device evidence. COMPAT-P01 and NAV-LAYOUT-P02; revalidate final combined candidate.",
         "packageIds": [
           "UX-P05",
           "COMPAT-P01",
           "QA-FINAL-P01",
           "NAV-LAYOUT-P02",
-          "SW-P02"
-        ]
+          "SW-P02",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
+          "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-16",
@@ -2981,7 +3122,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
-          "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
+          "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim.",
+          "Welcome cannot be accidentally passed through; keyboard focus and inert state restored on dismissal, Escape and reduced-motion respected; no invisible clickable navigation."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -2989,7 +3131,7 @@
           "artifact": 16016804068,
           "checks": "Guide keyboard/forced colors/reduced-motion and compass tests pass; independent complete keyboard/DOM focus traversal of archive/menu/dialogs not yet documented."
         },
-        "remaining": "A11Y-P01 independent keyboard/accessibility regression, ERR-P01 fallback and compatibility check.",
+        "remaining": "Browser keyboard and screen reader semantics check. A11Y-P01 independent keyboard/accessibility regression, ERR-P01 fallback and compatibility check.",
         "packageIds": [
           "A11Y-P01",
           "UX-P05",
@@ -2997,8 +3139,14 @@
           "COMPAT-P01",
           "QA-FINAL-P01",
           "NAV-LAYOUT-P02",
-          "SIGN-P01"
-        ]
+          "SIGN-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
+          "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       },
       {
         "id": "ES-17",
@@ -3133,10 +3281,11 @@
       {
         "id": "ES-22",
         "area": "Version and public information consistency",
-        "status": "OPEN",
+        "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "Visible release labels and retained info/metadata identify V4.4 accurately; artist/font provenance stays honest; existing verified contact and content are preserved; no new unsupported claims."
+          "Visible release labels and retained info/metadata identify V4.4 accurately; artist/font provenance stays honest; existing verified contact and content are preserved; no new unsupported claims.",
+          "Current public release text V4.4; retain accurate artist details and provenance, no startup/header logo."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3144,10 +3293,15 @@
           "artifact": 16016804068,
           "checks": "Exact index.html contains stale VIRTUELLE AUSSTELLUNG / V3.7 in retained information dialog; package version is 4.4.0."
         },
-        "remaining": "META-P01 verify reachability/metadata and correct only the stale release designation.",
+        "remaining": "Reconcile META-P01 existing claim and verified candidate. META-P01 verify reachability/metadata and correct only the stale release designation.",
         "packageIds": [
-          "META-P01"
-        ]
+          "META-P01",
+          "UX-CHROME-P04"
+        ],
+        "previousAcceptanceBeforeUserFeedback": [
+          "Visible release labels and retained info/metadata identify V4.4 accurately; artist/font provenance stays honest; existing verified contact and content are preserved; no new unsupported claims."
+        ],
+        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
       }
     ],
     "verifiedSubcriteria": [
@@ -3247,7 +3401,7 @@
           "artifact": 16016804068,
           "checks": "Actual black fraction .911 -> .001; same camera, temporary pass released; reload/ordinary input/explicit skip PASS."
         },
-        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete. Historical baseline only; superseded by user removal of skip/audio. Not current acceptance."
       },
       {
         "id": "ES-12a",
@@ -3261,7 +3415,7 @@
           "artifact": 16016804068,
           "checks": "Original bundled voice files decoded, sound activated, persistent sound control and mute PASS. Actual listening and failure/visibility lifecycle not established."
         },
-        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete. Historical baseline only; superseded by user removal of skip/audio. Not current acceptance."
       },
       {
         "id": "ES-13a",
@@ -3372,6 +3526,12 @@
         "run": 47726900024,
         "artifact": 16019194775,
         "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
+      },
+      "priorityHandoff": {
+        "id": "UX-CHROME-P04",
+        "sourceSha": "ed690940abce7d46620e63ff2a5f6f9d9342ddc2",
+        "liveSha": "095f62938f858d374d3385a2fa64a1e9ceca1705",
+        "rule": "Consolidate already completed user-authorized live changes before new optional work; coordinate existing path claims and retain all earlier work. Graphics expansion is next independent objective after UX consolidation. Final compass design follows full gallery expansion."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
