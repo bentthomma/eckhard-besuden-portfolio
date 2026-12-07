@@ -199,7 +199,7 @@
     },
     {
       "id": "CO-P05",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-compass",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -220,12 +220,17 @@
       "workHead": "a2343fb2ba2ecf1c3aadeba7aa5505c7ea3e0a78",
       "candidate": null,
       "evidence": {
-        "phase": "work verification",
+        "phase": "accepted work",
         "run": 47720459967,
         "changedPaths": [
           "walk-v2/compass-v44.css",
           "walk-v2/compass-v44.test.mjs"
-        ]
+        ],
+        "job": 146306706469,
+        "tests": "139/139 + complete Chromium/WebGL",
+        "artifact": 16018095095,
+        "visual": "Actual RANDOM, SEATED, SEARCH_WALL, original art desktop and 320px fixture inspected. Captions above rail, no wall title/painted surface overlap in tested captures. 1100px text bounds y18–37; 320/412px selection bounds y133–177, >=44px controls. 864 motion frames, max pin error .035898px, min mark gap 9.4375px. Mobile layout unchanged.",
+        "limitations": "Chromium emulation, not physical devices; arbitrary-view art occlusion not asserted."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "workBranch": "qa/v44-task-co-p05-compass01"
