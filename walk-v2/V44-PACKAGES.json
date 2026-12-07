@@ -948,7 +948,7 @@
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
       "allowedPaths": [
         "walk-v2/context-loss-v44.test.mjs"
       ],
@@ -968,10 +968,16 @@
       "endScopeIds": [
         "ES-18"
       ],
-      "workHead": null,
+      "workHead": "ec8721024d61cd8074a853c90ab7a01c9b45d779",
       "candidate": null,
       "evidence": {
-        "reviewState": "actual context-loss lifecycle, existing bounded release prerequisite; no production edits"
+        "reviewState": "actual context-loss lifecycle, existing bounded release prerequisite; no production edits",
+        "workRun": 47724332660,
+        "changedPaths": [
+          "walk-v2/context-loss-v44.test.mjs"
+        ],
+        "workStatus": "pending full CI",
+        "method": "Native WEBGL_lose_context while actual WASD moves; trusted loss event/default prevented; no canvas, pointer released and frozen diagnostics; actual original archive detail; reload through fallback and repeat movement; explicit extension-unavailable skip, no GPU memory overclaim."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "workBranch": "qa/v44-task-err-p02-quality-78e86ac4"
