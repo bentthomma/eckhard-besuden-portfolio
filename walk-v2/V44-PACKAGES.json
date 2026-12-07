@@ -1648,11 +1648,11 @@
     },
     {
       "id": "INPUT-P02",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-coordination",
       "kind": "product",
       "priority": "P1",
-      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "referenceCombined": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
       "observedWorkerHead": null,
@@ -1678,7 +1678,12 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": {
+        "phase": "Claimed after ASSET-EV-P01 blocked by shared smoke; no file overlap",
+        "method": "Controlled browser blur during real held WASD with pointer look; actual repeated keyboard events and fresh key recovery. Explicitly not physical OS focus proof."
+      },
+      "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
+      "taskBranch": "qa/v44-task-input-p02-coordination-a99fbdee"
     },
     {
       "id": "ARCHIVE-P02",
@@ -1976,7 +1981,7 @@
     },
     {
       "id": "ASSET-EV-P01",
-      "status": "CLAIMED",
+      "status": "BLOCKED",
       "owner": "qa/v44-coordination",
       "kind": "product",
       "priority": "P1",
@@ -2016,10 +2021,10 @@
       "workHead": "d874e8a6027be7fdbed9706561a0a143f08ca014",
       "candidate": null,
       "evidence": {
-        "phase": "Work committed; Validate and build passed, full smoke pending",
+        "phase": "Post-build audit PASS; shared browser smoke FAIL",
         "sourceSha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
         "run": 47724853195,
-        "ciStatus": "in_progress",
+        "ciStatus": "failure",
         "changedPaths": [
           ".github/workflows/v3-browser.yml",
           "walk-v2/artwork-integrity-v44.mjs"
@@ -2030,10 +2035,51 @@
           "verifiedAt": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
         },
         "scopeCheck": "GitHub compare: one commit, two reserved files only. Existing Validate and build command appended with read-only verifier; all existing browser/permissions unchanged. No extra build, runtime changes or dependency additions.",
-        "limitations": "Exact post-build verifier ran successfully as part of Validate and build (workflow command includes verifier). Detailed audit counts and full browser outcome not yet available; independent review required.",
+        "limitations": "Full exact browser CI failed. Do not mark READY or integrate. Independent review pending.",
         "buildStep": "success",
-        "job": 146320627138
-      }
+        "job": 146320627138,
+        "tests": "146/146, 0 failures, 0 skipped in Validate and build",
+        "audit": {
+          "sha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
+          "archiveRecords": 758,
+          "archiveOriginals": 758,
+          "sourceMetadataPreserved": true,
+          "totalOriginals": 760,
+          "originalBytes": 34876950,
+          "sha256Mismatches": 0,
+          "exhibited": 24,
+          "variants": 45,
+          "atlasRects": 24,
+          "atlasDimensions": [
+            1280,
+            1280
+          ],
+          "atlasOverlap": 0,
+          "enlargement": 0
+        },
+        "browserFailure": {
+          "job": 146320627138,
+          "source": "walk-v2/browser-smoke.mjs:103:185",
+          "timeoutMs": 45000,
+          "pose": {
+            "x": 1.2585,
+            "z": 2.3933,
+            "speed": 1.45,
+            "arrivalModule": "philosophy",
+            "arrived": false,
+            "renderScale": 0.77,
+            "frameMeanMs": 54.8,
+            "motion": "walking",
+            "maxBlank": 0
+          },
+          "followUp": "CI-ARR-P01"
+        }
+      },
+      "blocker": "Exact work run passed post-build integrity audit and 146/146 tests, but failed shared normal-motion philosophy arrival at 45s (same failure as PERF/AUDIO). Retain only its two existing files for later exact combined CI; no production or test weakening. May retry on latest tested baseline once shared harness issue is resolved.",
+      "retainedReservations": [
+        "walk-v2/artwork-integrity-v44.mjs",
+        ".github/workflows/v3-browser.yml"
+      ]
     },
     {
       "id": "NAV-ARRIVAL-P02",
@@ -2125,7 +2171,7 @@
       "allowedPaths": [
         "walk-v2/browser-smoke.mjs"
       ],
-      "problem": "Repeated exact shared philosophy-arrival timeout in distinct PERF and AUDIO work runs blocks unrelated integration.",
+      "problem": "Repeated exact shared philosophy-arrival timeout in three distinct PERF, AUDIO and ASSET-EV work runs blocks unrelated integration.",
       "scope": "Finite shared acceptance harness investigation of duplicated normal-motion arrival timeout, after existing PERF path claim; no runtime change.",
       "goal": "Reliable normal-motion module arrival evidence without sacrificing real product behavior coverage.",
       "interfaces": "Preserve actual movement, existing 45-second wait and all assertions; no product timing or resource adjustments; coordinate with PERF-P01 and EV-P01.",
@@ -2185,9 +2231,27 @@
               "arrived": false,
               "motion": "walking"
             }
+          },
+          {
+            "package": "ASSET-EV-P01",
+            "sha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
+            "run": 47724853195,
+            "job": 146320627138,
+            "tests": "146/146",
+            "pose": {
+              "x": 1.2585,
+              "z": 2.3933,
+              "speed": 1.45,
+              "arrivalModule": "philosophy",
+              "arrived": false,
+              "renderScale": 0.77,
+              "frameMeanMs": 54.8,
+              "motion": "walking",
+              "maxBlank": 0
+            }
           }
         ],
-        "observation": "Two unrelated work branches pass all node tests then fail shared browser-smoke.mjs philosophy module arrival at 45000ms, still walking with no blank art. Both have an open mobile WebGL context when desktop normal-motion route starts; capped simulation dt and renderer contention are hypotheses, not proof. frameMeanMs is a sampled renderer diagnostic, not actual device FPS. ERR-P02 and the combined integration pass the same shared check."
+        "observation": "Two unrelated work branches pass all node tests then fail shared browser-smoke.mjs philosophy module arrival at 45000ms, still walking with no blank art. Both have an open mobile WebGL context when desktop normal-motion route starts; capped simulation dt and renderer contention are hypotheses, not proof. frameMeanMs is a sampled renderer diagnostic, not actual device FPS. ERR-P02 and the combined integration pass the same shared check. Third independent identical failure on ASSET-EV-P01, including successful audit before smoke."
       }
     }
   ],
@@ -3085,6 +3149,24 @@
               "arrivalModule": "philosophy",
               "arrived": false,
               "motion": "walking"
+            }
+          },
+          {
+            "package": "ASSET-EV-P01",
+            "sha": "d874e8a6027be7fdbed9706561a0a143f08ca014",
+            "run": 47724853195,
+            "job": 146320627138,
+            "tests": "146/146",
+            "pose": {
+              "x": 1.2585,
+              "z": 2.3933,
+              "speed": 1.45,
+              "arrivalModule": "philosophy",
+              "arrived": false,
+              "renderScale": 0.77,
+              "frameMeanMs": 54.8,
+              "motion": "walking",
+              "maxBlank": 0
             }
           }
         ],
