@@ -20,7 +20,8 @@
       "Independent combined visual review of final exact SHA",
       "Repeated editorial route/gaze settlement timeout under variable Chromium rendering load (NAV-ARRIVAL-P02 / CI-ARR-P01)",
       "Explicit new user release approval and verified Standard/fixed build machine, On-Demand disabled, Git deployment safety and cost preflight (COST-CONTROL.md V1.0)",
-      "UX-CHROME-P04 cumulative live interim source requires exact shared integration and full visual/browser acceptance"
+      "UX-CHROME-P04 cumulative live interim source requires exact shared integration and full visual/browser acceptance",
+      "GFX-QUALITY-P01 actual WebGL/visual/performance acceptance and reconciliation with AR-P04"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -51,12 +52,12 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0",
-        "deployment": "dpl_HsQUbFApEgcwg7ek6qv66KXD7hL2",
+        "sha": "3dc5a1a380b820cf515495cab3289cf8f0292d03",
+        "deployment": "dpl_J6n9ipGnCiLVkFx9Bs8U5NNZkMWd",
         "target": "production",
         "state": "READY",
         "kind": "USER_AUTHORIZED_INTERIM",
-        "sourceSha": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5"
+        "sourceSha": "328c4147d007259fcac4b924061c311c97959619"
       },
       "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
@@ -2698,6 +2699,74 @@
           "eadb05fd8781f11067a0cd3b2fe24463f34eb79b"
         ]
       }
+    },
+    {
+      "id": "GFX-QUALITY-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "9ec720c592cfa3b05b426f9f449e2da21499c8fd",
+      "allowedPaths": [
+        "walk-v2/atrium.mjs",
+        "walk-v2/museum-light.mjs",
+        "walk-v2/museum-materials.mjs",
+        "walk-v2/bake-museum.mjs",
+        "walk-v2/museum-shell-v45.mjs",
+        "walk-v2/graphics-v45.test.mjs",
+        "walk-v2/walk.mjs",
+        "walk-v2/build.mjs",
+        "walk-v2/V44-PARALLEL-PLAN.md"
+      ],
+      "problem": "User requests high-quality realism and performance now. Independent historical screenshots show discontinuous water streaks, sparse foliage and flat surfaces. Current live includes first graphics checkpoint but shared integration is not yet reconciled.",
+      "scope": "Integrate first graphics checkpoint and refine against actual visual evidence, not speculative heavy effects. Coordinate AR-P04 claimed paths; preserve existing worker source and evidence. Keep current UX/mobile and existing peer deltas.",
+      "goal": "Common high-quality physical scene with efficient runtime for all devices; qualify improvements with matched captures and frame diagnostics.",
+      "interfaces": "Do not overwrite AR-P04 worker branch or other claims. Reconcile latest cumulative UX source and existing worker deltas; preserve collision, art, all asset contracts, compact atlas and existing shader QA.",
+      "dependencies": [],
+      "acceptance": [
+        "Same physical scene on desktop/mobile. Static shell material batching must preserve world geometry, UVs, original picks, floorplan and collision; inspect all actual room/seat views.",
+        "Shared honed limestone and mineral plaster with bounded seamless albedo/relief/roughness, real-scale artwork contact shadows and no modification of original image pixels. Actual same-pose visual review required.",
+        "Preserve compact neutral baked indirect light and existing energy/gradient bounds; improved aperture-clipped analytic reflections and normal response without additional reflection or dynamic shadow passes.",
+        "Fuller natural instanced crowns within existing footprint; coherent downward water film and filtered pool ripples at actual aperture reflection. Actual matched temporal frames and static geometry verification.",
+        "Preserve original artwork, metadata and all 758 archive records. Fixed physical penumbra may alter architecture shadows only, not artwork texture.",
+        "Shared materials, scene, lighting and geometry across desktop, native landscape and rotated mobile. Minor adaptive render resolution allowed; no arbitrary separate low-quality mobile model.",
+        "Best feasible visual performance: retain packed maps and compact baked atlas; use static opaque shell batching, parallel loading and existing adaptive pixel ratio. Measure actual renderer calls/triangles and median/p95 frame intervals, do not claim physical FPS or total VRAM from geometry counts. Batch-on/off actual WebGL pixel and pick equivalence, real mobile device thermal/frame pacing."
+      ],
+      "requiredTests": [
+        "Exact combined full Node/build/Chromium/WebGL suite and independent visual review. New graphics-v45.test.mjs real WebGL fixture; same camera/pixel comparison batch on/off, call counts, water temporal captures, all room/seat views and actual desktop/mobile tests."
+      ],
+      "definitionOfDone": "Actual combined source accepted visually, tested exact commit and independent review, no lost worker changes. Full final release gate remains.",
+      "endScopeIds": [
+        "ES-01",
+        "ES-02",
+        "ES-03",
+        "ES-04",
+        "ES-13",
+        "ES-15",
+        "ES-17"
+      ],
+      "workHead": "328c4147d007259fcac4b924061c311c97959619",
+      "observedWorkerHead": "328c4147d007259fcac4b924061c311c97959619",
+      "candidate": null,
+      "evidence": {
+        "liveSha": "3dc5a1a380b820cf515495cab3289cf8f0292d03",
+        "deployment": "dpl_J6n9ipGnCiLVkFx9Bs8U5NNZkMWd",
+        "domain": "eckhard-besuden-v3.vercel.app",
+        "state": "READY",
+        "focusedTests": "36 passed, 1 actual Chromium/WebGL fixture skipped",
+        "archive": "758/758",
+        "buildMachine": "Standard, 4 cores / 8 GB; reported build 10 s",
+        "limitations": "Targeted Node/static build verified. Browser shader compilation, before/after actual new graphics, device performance and full integration acceptance are NOT verified.",
+        "historicalBaseline": {
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md",
+          "run": 47718580248
+        },
+        "priorSources": [
+          "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
+          "91ab66495e595bfa3e6673c9f17292ff536008a6"
+        ]
+      }
     }
   ],
   "endScope": {
@@ -2737,7 +2806,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Three existing rooms and atrium preserve floorplan, safe walkable/obstacle boundaries, exhibit positions and grounded seating.",
-          "Matched entrance, New Creations, Random, both rear rooms, waterfall and seat captures show coherent scale and no floating fixtures, holes or distracting seams."
+          "Matched entrance, New Creations, Random, both rear rooms, waterfall and seat captures show coherent scale and no floating fixtures, holes or distracting seams.",
+          "Same physical scene on desktop/mobile. Static shell material batching must preserve world geometry, UVs, original picks, floorplan and collision; inspect all actual room/seat views."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2752,8 +2822,10 @@
           "AR-P04",
           "LI-P06",
           "QA-FINAL-P01",
-          "SIGN-P01"
-        ]
+          "SIGN-P01",
+          "GFX-QUALITY-P01"
+        ],
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-02",
@@ -2762,7 +2834,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Stone, plaster, wood, water and foliage respond coherently to available light; no obvious tiling, severe aliasing or distracting surface discontinuities at normal viewing distance.",
-          "Baked and legacy materials render without shader errors; original art is not recolored or synthetically replaced."
+          "Baked and legacy materials render without shader errors; original art is not recolored or synthetically replaced.",
+          "Shared honed limestone and mineral plaster with bounded seamless albedo/relief/roughness, real-scale artwork contact shadows and no modification of original image pixels. Actual same-pose visual review required."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2776,8 +2849,10 @@
         "packageIds": [
           "AR-P04",
           "LI-P06",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "GFX-QUALITY-P01"
+        ],
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-03",
@@ -2786,7 +2861,8 @@
         "requiredForRelease": true,
         "acceptance": [
           "Matched baked/legacy and mobile 412x824 aperture views show credible recessed skylight, light distribution, soft contact and no materially distracting stripe/leak.",
-          "Retain neutral exhibit illumination, compact 1584x600 atlas contract, existing gradient and decoded-memory assertions; no calibrated-lux or physically exact GI claim."
+          "Retain neutral exhibit illumination, compact 1584x600 atlas contract, existing gradient and decoded-memory assertions; no calibrated-lux or physically exact GI claim.",
+          "Preserve compact neutral baked indirect light and existing energy/gradient bounds; improved aperture-clipped analytic reflections and normal response without additional reflection or dynamic shadow passes."
         ],
         "evidence": {
           "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
@@ -2797,17 +2873,20 @@
         "remaining": "Independent final full-resolution revalidation of corrected lighting and remaining material quality; no speculative new ceiling redesign.",
         "packageIds": [
           "LI-P06",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "GFX-QUALITY-P01"
+        ],
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-04",
         "area": "Water and vegetation",
-        "status": "OPEN",
+        "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
           "At identical camera pose, at least two normal-motion captures demonstrate locally changing coherent downward water, restrained impact/pool response, unchanged static geometry; reduced motion disables unnecessary animation.",
-          "Fuller believable natural crowns and coherent bench/installation details remain within existing collision extents and resource bounds."
+          "Fuller believable natural crowns and coherent bench/installation details remain within existing collision extents and resource bounds.",
+          "Fuller natural instanced crowns within existing footprint; coherent downward water film and filtered pool ripples at actual aperture reflection. Actual matched temporal frames and static geometry verification."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2820,8 +2899,10 @@
         "remaining": "AR-P04 matched visual refinement, temporal samples and resource checks.",
         "packageIds": [
           "AR-P04",
-          "QA-FINAL-P01"
-        ]
+          "QA-FINAL-P01",
+          "GFX-QUALITY-P01"
+        ],
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-05",
@@ -3079,7 +3160,8 @@
         "acceptance": [
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
           "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions.",
-          "At stationary near visible work, automatic compact metadata; avoid artwork obstruction. Original artwork detail and continuous previous/next cycle. Archive modal with frosted background, preserved original images and filtering."
+          "At stationary near visible work, automatic compact metadata; avoid artwork obstruction. Original artwork detail and continuous previous/next cycle. Archive modal with frosted background, preserved original images and filtering.",
+          "Preserve original artwork, metadata and all 758 archive records. Fixed physical penumbra may alter architecture shadows only, not artwork texture."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3098,13 +3180,14 @@
           "SIGN-P01",
           "SW-P02",
           "ASSET-EV-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "GFX-QUALITY-P01"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
           "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-14",
@@ -3141,7 +3224,8 @@
           "Verify startup and repeat welcome, fullscreen fallback, silent operation, dock transition, archive modal, details, touch and orientation on supported browser/device matrix.",
           "Verify fullscreen API and fallback on desktop/mobile; actual device rendering and frame pacing.",
           "Verify mobile landscape and dual-thumb controls on actual iOS Safari and Android Chrome; emulated dual-touch and cancellation regression required.",
-          "Verify actual iOS and Android landscape, rotated touch mapping, modal layout, menu reachability and native denial without blocking entry."
+          "Verify actual iOS and Android landscape, rotated touch mapping, modal layout, menu reachability and native denial without blocking entry.",
+          "Shared materials, scene, lighting and geometry across desktop, native landscape and rotated mobile. Minor adaptive render resolution allowed; no arbitrary separate low-quality mobile model."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3156,13 +3240,14 @@
           "QA-FINAL-P01",
           "NAV-LAYOUT-P02",
           "SW-P02",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "GFX-QUALITY-P01"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-16",
@@ -3209,7 +3294,8 @@
           "Preserve existing estimated artwork budget 41943040 bytes desktop / 25165824 bytes mobile, no blank base or visible art, predictive streaming and native/legacy feature disposal; compact atlas decoded dimensions/bytes kept distinct from transfer size.",
           "Fixed entrance and moving scenario measure median/p95 browser rAF interval and renderer mode, no misleading physical FPS claim; assess actual device responsiveness when available and investigate material regressions, not arbitrary thresholds.",
           "Investigate reported tearing on real device using frame-time and render-scale telemetry; throttle mouse-triggered texture work, adaptive DPR under sustained load, avoid redundant framebuffer allocation. Do not declare fixed without actual browser/device evidence.",
-          "Measure mobile dual-input frame pacing and GPU load; do not assert hardware performance from Node tests."
+          "Measure mobile dual-input frame pacing and GPU load; do not assert hardware performance from Node tests.",
+          "Best feasible visual performance: retain packed maps and compact baked atlas; use static opaque shell batching, parallel loading and existing adaptive pixel ratio. Measure actual renderer calls/triangles and median/p95 frame intervals, do not claim physical FPS or total VRAM from geometry counts. Batch-on/off actual WebGL pixel and pick equivalence, real mobile device thermal/frame pacing."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3230,9 +3316,10 @@
           "RES-P02",
           "NAV-ARRIVAL-P02",
           "CI-ARR-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "GFX-QUALITY-P01"
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P06"
+        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
       },
       {
         "id": "ES-18",
@@ -3584,10 +3671,10 @@
         "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
       },
       "priorityHandoff": {
-        "id": "UX-CHROME-P04",
-        "sourceSha": "4d03fb52cd6df7ee5398a4a2685a80dacca6ecb5",
-        "liveSha": "0bb97d862c27a3b810f3b1f8bdfbdff00788a5a0",
-        "rule": "Consolidate cumulative live UX/mobile/compass changes and peer checkpoints. Latest no-popup mobile direction supersedes prior rotation gate. Physical device and full browser verification outstanding."
+        "id": "GFX-QUALITY-P01",
+        "sourceSha": "328c4147d007259fcac4b924061c311c97959619",
+        "liveSha": "3dc5a1a380b820cf515495cab3289cf8f0292d03",
+        "rule": "Latest user authorizes graphics focus now. Source includes all cumulative live UX/mobile/compass changes. Reconcile existing peer changes including AR-P04 without overwriting; full actual graphics/browser/device acceptance pending."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
