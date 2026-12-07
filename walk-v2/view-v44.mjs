@@ -33,9 +33,14 @@ export function projectComposition(point,slot,vertices,fov,aspect,eye=EYE_HEIGHT
  }
  return {minX,maxX,minY,maxY,width:maxX-minX,height:maxY-minY};
 }
+// Artwork holder coordinates locate the mount, not the painted surface.
+// walk.mjs makeArt places the actual plane 0.040 m forward in holder-local z.
+// Project its four corners, including that depth: it matters at the FOV cap
+// and when the requested HUD margin is tight. No camera/seat movement here.
 export function artworkCorners(slot,size){
  const tx=Math.cos(slot.rot),tz=-Math.sin(slot.rot);
- return [-1,1].flatMap(a=>[-1,1].map(b=>({x:slot.x+a*tx*size.w/2,y:slot.y+b*size.h/2,z:slot.z+a*tz*size.w/2})));
+ const cx=slot.x+.040*Math.sin(slot.rot),cz=slot.z+.040*Math.cos(slot.rot);
+ return [-1,1].flatMap(a=>[-1,1].map(b=>({x:cx+a*tx*size.w/2,y:slot.y+b*size.h/2,z:cz+a*tz*size.w/2})));
 }
 const fitError=(b,h=.91,v=.72)=>b?Math.max(0,-h-b.minX,b.maxX-h)+Math.max(0,-v-b.minY,b.maxY-v):100;
 
