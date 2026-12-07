@@ -404,10 +404,14 @@ test('LI-P06 R4 mobile ceiling seam diagnostic: isolate MSAA, atlas and shared g
     const bases=cells.map(c=>add(c.w,.14,c.d,c.x,H+.07,c.z,backing));
     const surfaces=cells.map(c=>museum.surface(sc,room,'ceiling',{x:c.x,y:H-.0015,z:c.z,w:c.w,h:c.d,rotationX:Math.PI/2}));
     const native=surfaces[0].material;
+    const bias={factor:native.polygonOffsetFactor,units:native.polygonOffsetUnits};
+    if(!native.polygonOffset||bias.factor>=0||bias.units>=0)throw Error('Ceiling depth bias missing');
     const joined=new T.Mesh(merged(layout),native);joined.visible=false;sc.add(joined);
     for(const [x,z,w,d] of lightPanels(room))add(w,.022,d,x,H-LIGHT_Y+.011,z,emitter);
     for(const c of ceilingRevealBoxes(room))add(c.w,c.h,c.d,c.x,c.y,c.z,museum.revealMaterial(room));
-    for(const [name,useFlat,useJoined,useBacking] of [['native-split',false,false,true],['flat-split',true,false,true],['flat-joined',true,true,true],['native-joined',false,true,true],['flat-no-backing',true,false,false]]){
+    for(const [name,useFlat,useJoined,useBacking] of [['native-split',false,false,true],['flat-split',true,false,true],['flat-joined',true,true,true],['native-joined',false,true,true],['flat-no-backing',true,false,false],['flat-fixed',true,false,true],['native-fixed',false,false,true]]){
+     const fixed=name.endsWith('-fixed');
+     for(const mat of [flat,native]){mat.polygonOffset=fixed;mat.polygonOffsetFactor=bias.factor;mat.polygonOffsetUnits=bias.units;}
      for(const b of bases){b.material=useFlat?marker:backing;b.visible=useBacking}
      for(const m of surfaces){m.visible=!useJoined;m.material=useFlat?flat:native}
      joined.visible=useJoined;joined.material=useFlat?flat:native;
@@ -426,11 +430,21 @@ test('LI-P06 R4 mobile ceiling seam diagnostic: isolate MSAA, atlas and shared g
   assert(result.roi>20);
   assert(result.shots['aa-native-split'].samples>0,'AA control must have real multisampling');
   assert.equal(result.shots['noaa-native-split'].samples,0);
+  // The marker distinguishes a depth-coverage defect from atlas/UV shading.
+  // On the pinned software renderer the reference leak must reproduce, and
+  // the corrected material must suppress it without disabling MSAA.
+  const before=result.shots['aa-flat-split'],after=result.shots['aa-flat-fixed'];
+  assert(before.markerPixels>0,'reference seam did not reproduce');
+  assert.equal(result.shots['noaa-flat-split'].markerPixels,0);
+  assert.equal(result.shots['aa-flat-no-backing'].markerPixels,0);
+  assert.equal(after.markerPixels,0,'ceiling depth bias must remove the exposed backing');
+  assert.equal(after.samples,before.samples);
+  assert.equal(after.renderCalls,before.renderCalls);
   const summaries={};for(const [key,{png,...metrics}] of Object.entries(result.shots)){
    const bytes=Buffer.from(png,'base64');assert(bytes.length>1000);
    await writeFile('v44-li-p06-'+key+'.png',bytes);
    summaries[key]=metrics;
-   if(['aa-native-split','aa-native-joined','aa-flat-split','aa-flat-joined','noaa-flat-split'].includes(key))console.log('VISUAL_LI_P06_'+key.toUpperCase().replaceAll('-','_')+':'+png);
+   if(['aa-native-split','aa-native-joined','aa-flat-split','aa-flat-joined','noaa-flat-split','aa-flat-fixed','aa-native-fixed'].includes(key))console.log('VISUAL_LI_P06_'+key.toUpperCase().replaceAll('-','_')+':'+png);
   }
   console.log('LI-P06 seam diagnostic: '+JSON.stringify({pose:result.pose,roi:result.roi,shots:summaries}));
  }finally{await browser?.close();await rm(dir,{recursive:true,force:true})}
