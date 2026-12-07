@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
-    "run": 47724221339,
-    "tests": "147/147",
-    "artifact": 16018602544
+    "sha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850",
+    "run": 47725626181,
+    "tests": "157/157",
+    "artifact": 16019407761
   },
   "release": {
     "status": "BLOCKED",
@@ -1145,7 +1145,7 @@
     },
     {
       "id": "AUDIO-P01",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-onboarding",
       "kind": "product",
       "priority": "P1",
@@ -1254,10 +1254,17 @@
         "workJob": 146320913100,
         "workArtifact": 16019631422,
         "workTests": "156/156",
-        "workReview": "Exact work CI all steps green; 156/156, voice decode and activation, persistent mute, Genesis and philosophy wall arrival pass; logged Genesis seed/final JPEG previews reviewed, full-resolution artifact published. No audible or physical-device proof."
+        "workReview": "Exact work CI all steps green; 156/156, voice decode and activation, persistent mute, Genesis and philosophy wall arrival pass; logged Genesis seed/final JPEG previews reviewed, full-resolution artifact published. No audible or physical-device proof.",
+        "combinedRun": 47725626181,
+        "combinedJob": 146323116574,
+        "combinedTests": "157/157",
+        "combinedArtifact": 16019407761,
+        "combinedCi": "success",
+        "independentReview": "Independent candidate review by qa/v44-coordination: exact one-commit diff contains only the two reserved audio paths; both candidate blob SHAs match accepted immutable source. All 10 audio cases, actual bundled voice decoding/activation, mute and full normal-motion philosophy arrival pass. 157/157, 0 failures/skips, no uncaught browser or shader errors. Actual Genesis seed/resolve/final JPEG previews inspected, no new visual regression attributable to audio. Full-resolution PNG artifact published; not independently opened here. Audible/physical-device evidence remains unverified."
       },
       "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
-      "workBranch": "qa/v44-task-audio-p01-78e86ac4-onboarding"
+      "workBranch": "qa/v44-task-audio-p01-78e86ac4-onboarding",
+      "integratedSha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850"
     },
     {
       "id": "NAV-P01",
@@ -3219,7 +3226,18 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": {
+      "activeBatch": null,
+      "batchRules": [
+        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
+        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
+        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
+        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
+        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
+        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
+      ],
+      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
+      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
+      "lastBatch": {
         "id": "BATCH-AUDIO-P01-a99fbdee",
         "owner": "qa/v44-coordination",
         "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
@@ -3238,37 +3256,8 @@
         "run": 47725626181,
         "ciStatus": "success",
         "review": "Independent candidate review by qa/v44-coordination: exact one-commit diff contains only the two reserved audio paths; both candidate blob SHAs match accepted immutable source. All 10 audio cases, actual bundled voice decoding/activation, mute and full normal-motion philosophy arrival pass. 157/157, 0 failures/skips, no uncaught browser or shader errors. Actual Genesis seed/resolve/final JPEG previews inspected, no new visual regression attributable to audio. Full-resolution PNG artifact published; not independently opened here. Audible/physical-device evidence remains unverified.",
-        "artifact": 16019407761
-      },
-      "batchRules": [
-        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
-        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
-        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
-        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
-        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
-        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
-      ],
-      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
-      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
-      "lastBatch": {
-        "id": "BATCH-ERR-P01-78e86ac4",
-        "owner": "qa/v44-compass",
-        "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
-        "sha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
-        "branch": "qa/v44-candidate-err-p01-78e86ac4-fd9e46df",
-        "packages": [
-          "ERR-P01"
-        ],
-        "sources": {
-          "ERR-P01": "fd9e46df246e9266f9df7fb56ce6e0adef467258"
-        },
-        "changedPaths": [
-          "walk-v2/startup-recovery-v44.test.mjs"
-        ],
-        "run": 47724221339,
-        "ciStatus": "success",
-        "review": "Exact source single added test; absent at current base. Work CI 140/140 full browser; real startup and archive recovery evidence inspected. No runtime change.",
-        "integratedSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72"
+        "artifact": 16019407761,
+        "integratedSha": "caa72c04eb3a81f8ae315b38559ae3a0a7a45850"
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
