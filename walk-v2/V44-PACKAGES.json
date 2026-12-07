@@ -1715,12 +1715,13 @@
         "branch": "qa/v44-candidate-sw-input-caa72c04",
         "batchId": "BATCH-SW-INPUT-caa72c04",
         "integratingPeer": "qa/v44-coordination",
-        "ciStatus": "pending_branch",
+        "ciStatus": "in_progress",
         "reviewedPaths": [
           "walk-v2/input-interruption-v44.test.mjs"
         ],
         "baseBlobMatch": true,
-        "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion."
+        "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion.",
+        "run": 47726900024
       },
       "evidence": {
         "phase": "Exact source CI complete, READY for latest-base combined candidate",
@@ -1990,7 +1991,7 @@
         "branch": "qa/v44-candidate-sw-input-caa72c04",
         "batchId": "BATCH-SW-INPUT-caa72c04",
         "integratingPeer": "qa/v44-coordination",
-        "ciStatus": "pending_branch",
+        "ciStatus": "in_progress",
         "reviewedPaths": [
           "walk-v2/view-v44.mjs",
           "walk-v2/view-v44.test.mjs",
@@ -1998,7 +1999,8 @@
           "walk-v2/search-wall-v44.test.mjs"
         ],
         "baseBlobMatch": true,
-        "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion."
+        "independentReview": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion.",
+        "run": 47726900024
       },
       "evidence": {
         "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
@@ -3276,8 +3278,9 @@
           "walk-v2/walk.mjs",
           "walk-v2/input-interruption-v44.test.mjs"
         ],
-        "ciStatus": "pending_branch",
-        "review": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion."
+        "ciStatus": "in_progress",
+        "review": "Exact immutable base/source blob checks: all four SW-P02 original blobs match current caa72c0 base; INPUT-P02 adds only absent new test; no overlapping reservation or changes outside five paths. SW source 147/147 full CI, actual 412x824 artwork clear, 320x568 repeated approach logs also clear, 25 independent geometry cases, no weaker assertions. Existing physical wall heading still competes with compass, assigned SIGN-P01. INPUT source 148/148 full CI, two trusted held-key interruption cycles, zero drift. Full-resolution source artifacts published; reviewed log JPEG and measurements, not physical devices. Exact combined run and captures required before promotion.",
+        "run": 47726900024
       },
       "batchRules": [
         "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
