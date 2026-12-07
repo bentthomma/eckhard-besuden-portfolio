@@ -133,9 +133,25 @@
         "Independent corner projection at 320x568, 412x824, 1100x760 and short landscape.",
         "Bounded FOV, safety and explicit impossible framing; additional tests/evidence commit."
       ],
-      "workHead": null,
+      "workHead": "2de628406f1fe70e526f6652e24999664e1b6628",
       "candidate": null,
-      "evidence": null,
+      "evidence": {
+        "directChecks": {
+          "priorPureTests": "12/12",
+          "standingCases": 540,
+          "seatedCases": 36,
+          "unexpectedFailures": 0,
+          "maxStandingNdcExtent": 0.8562428308095112,
+          "actualClippedCases": [
+            "320x800 central square",
+            "320x800 central wide",
+            "360x800 central wide"
+          ],
+          "note": "Direct numeric tests; independent Three.js fixtures and whole-gallery captures require CI."
+        },
+        "workRun": 47720464803,
+        "workCi": "IN_PROGRESS"
+      },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "taskBranch": "qa/v44-task-ca-p06-camera-f35224f4",
       "implementationNote": "Independent rendered-plane projection; proven 0.040 m canvas plane offset can make seated visibility diagnostics optimistic. Minimal owned correction and actual Three.js plane fixtures."
