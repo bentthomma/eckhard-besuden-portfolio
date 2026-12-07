@@ -119,7 +119,10 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "taskBranch": "qa/v44-task-ca-p06-camera-f35224f4",
+      "implementationNote": "Independent rendered-plane projection; proven 0.040 m canvas plane offset can make seated visibility diagnostics optimistic. Minimal owned correction and actual Three.js plane fixtures."
     },
     {
       "id": "CO-P05",
