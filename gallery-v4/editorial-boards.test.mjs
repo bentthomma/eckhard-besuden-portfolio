@@ -5,3 +5,9 @@ test('verified historical source is a past event, never labelled upcoming on Dec
 test('public events prioritize active then next and never select cancelled dates',()=>{const a={...ARCHIVE_EVENT,id:'a',startDate:'2026-12-07',endDate:'2026-12-08'},b={...a,id:'b',startDate:'2027-01-01',endDate:'2027-01-03'},c={...a,id:'c',cancelled:true};assert.equal(selectEvent([b,c,a],'2026-12-07').event.id,'a');assert.equal(selectEvent([b,c],'2026-12-07').event.id,'b');assert.equal(selectEvent([c],'2026-12-07').status,'empty');assert.equal(eventGroups([c],'2026-12-07').cancelled.length,1);assert.ok(eventDateParts({...b,startDate:'2026-12-31'},'en').extended);});
 test('boards have independent editorial identities and only archived image sources',()=>{assert.equal(Object.keys(BOARD_ASSETS).length,3);assert.match(modules,/Gemälde · Bildmotiv/);assert.match(modules,/@eckhardbesuden/);assert.match(modules,/https:\/\/www\.instagram\.com\/eckhardbesuden\//);assert.match(css,/\.world-partner\.editorial-board\{background:#202a38/);assert.match(css,/\.world-exhibitions \.board-days/);assert.match(css,/container-type:size/);assert.match(css,/@container\(max-width:340px\)/);});
 test('same-origin Studio calendar is the only live event source and failure is explicitly historical',()=>{assert.match(calendar,/fetch\('\/api\/studio-access\?op=events'/);assert.match(calendar,/Live-Termine derzeit nicht verfügbar/);assert.match(calendar,/snapshot=null;failed=true/);assert.match(calendar,/status:'past'/);assert.match(js,/location.hash==='#termine'/);assert.match(html,/id="public-exhibitions"/);assert.match(js,/startPublicEvents\(\);route/);});
+
+test('compact landscape boards keep an accessible action and disambiguate cross-month dates',()=>{
+ assert.match(css,/@container\(max-height:185px\)/);
+ assert.match(css,/\.editorial-board a\.board-link\{min-height:48px;margin-top:auto/);
+ assert.match(css,/\.board-date\[data-extended=true\] \.board-days\{display:none\}/);
+});

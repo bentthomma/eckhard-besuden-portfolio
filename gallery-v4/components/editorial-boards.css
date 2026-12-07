@@ -63,3 +63,26 @@
 .public-event-archive summary{font:16px/1.5 var(--sans);cursor:pointer;padding:12px 0}
 .editorial-calendar .calendar-note,.editorial-calendar .calendar-source{font:14px/1.5 var(--sans);color:#625e58}
 @media(max-width:600px){.public-event-row{grid-template-columns:1fr;gap:7px}.public-event-row .public-event-date{grid-row:auto}}
+
+/* Compact boards retain the date, venue and a 48px action target. */
+@container(max-width:340px){
+ .world-exhibitions .board-date{flex-direction:row;align-items:baseline;gap:5px}
+ .world-exhibitions .board-period{max-width:100%;overflow-wrap:normal}
+ .world-exhibitions .board-days{flex:none}
+ .world-exhibitions .board-date[data-extended=true]{flex-direction:column}
+ .world-partner h2.board-handle{font-size:clamp(12px,5cqw,19px);letter-spacing:-.025em}
+}
+.world-exhibitions .board-date[data-extended=true] .board-days{display:none}
+.world-exhibitions .board-date[data-extended=true] .board-period{font-size:clamp(12px,6cqh,22px);font-weight:500}
+@container(max-height:185px){
+ .editorial-board .board-copy{padding:6px 8px;gap:2px;justify-content:flex-start}
+ .world-exhibitions .board-event-title,.world-partner .board-small,.world-about .board-small{display:none}
+ .editorial-board a.board-link{min-height:48px;margin-top:auto;font-size:11px;flex-shrink:0}
+ .world-exhibitions .board-days{font-size:clamp(22px,17cqh,32px)}
+ .world-exhibitions .board-period{font-size:10px;line-height:1.1}
+ .world-exhibitions .board-date[data-extended=true] .board-period{font-size:11px}
+ .world-exhibitions h2.board-venue,.world-about h2.board-quote{font-size:clamp(14px,8.4cqh,20px);line-height:1.05}
+ .world-about .board-kicker{font-size:9px;letter-spacing:.04em}
+ .world-contact .board-copy{justify-content:center}
+ .world-contact a.board-link{margin-top:0}
+}
