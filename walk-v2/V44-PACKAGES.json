@@ -415,7 +415,7 @@
     },
     {
       "id": "GEN-P01",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-general-peer",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -433,7 +433,18 @@
         "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
       ],
       "workHead": "9ba4718860e616c0826384f56a22e548a34a3372",
-      "candidate": null,
+      "candidate": {
+        "sha": "cb0ae32a4650988e4c7cddeb28533e063149d071",
+        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+        "workSha": "9ba4718860e616c0826384f56a22e548a34a3372",
+        "branch": "qa/v44-candidate-sw-p01-gen-p01-f35224f4-17915467",
+        "run": null,
+        "packages": [
+          "SW-P01",
+          "GEN-P01"
+        ],
+        "integratingPeer": "qa/v44-quality"
+      },
       "evidence": {
         "scopeVerified": true,
         "run": 47720365640,
@@ -447,7 +458,7 @@
     },
     {
       "id": "SW-P01",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-quality",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -466,7 +477,18 @@
         "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
       ],
       "workHead": "17915467c5fafda9cbc8da5f73d8f018105716d5",
-      "candidate": null,
+      "candidate": {
+        "sha": "cb0ae32a4650988e4c7cddeb28533e063149d071",
+        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+        "workSha": "17915467c5fafda9cbc8da5f73d8f018105716d5",
+        "branch": "qa/v44-candidate-sw-p01-gen-p01-f35224f4-17915467",
+        "run": null,
+        "packages": [
+          "SW-P01",
+          "GEN-P01"
+        ],
+        "integratingPeer": "qa/v44-quality"
+      },
       "evidence": {
         "workRun": 47720567464,
         "workJob": 146307123618,
