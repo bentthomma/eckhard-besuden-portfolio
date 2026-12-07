@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "project": "bentthomma/eckhard-besuden-portfolio",
+  "policyRef": "qa/living-gallery-v44-integration:walk-v2/V44-PARALLEL-PLAN.md",
+  "integrationRef": "qa/living-gallery-v44-integration",
+  "productionRef": "website-v3",
+  "lastKnownGreen": {
+    "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+    "run": 47718580248,
+    "tests": "139/139",
+    "artifact": 16016771153
+  },
+  "release": {
+    "status": "BLOCKED",
+    "owner": null,
+    "approvedSha": null,
+    "qaReport": null,
+    "blockers": [
+      "AR-P04 visual water/crowns",
+      "ID-P04 identity refinement/provenance",
+      "LI-P06 residual ceiling seam disposition",
+      "Independent combined visual review of final exact SHA"
+    ],
+    "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39"
+  },
+  "packages": [
+    {
+      "id": "AR-P04",
+      "status": "CLAIMED",
+      "owner": "qa/v44-architecture",
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-architecture",
+      "lastIntegratedWorkerSha": "2bbf6bd92e6ee53bafc8fdc1a305618c2b6a8c42",
+      "observedWorkerHead": "2bbf6bd92e6ee53bafc8fdc1a305618c2b6a8c42",
+      "allowedPaths": [
+        "walk-v2/atrium.mjs",
+        "walk-v2/architecture-v44.test.mjs"
+      ],
+      "scope": "Continuous coherent downward water film, restrained impact/pool response and fuller natural crowns within current footprint; no structural redesign.",
+      "interfaces": "Preserve exported feature interface, IDs, existing collision extents, artwork and lighting contract.",
+      "acceptance": [
+        "Matched entrance, full waterfall and Random captures against R4.",
+        "At least two temporal water samples at identical pose, reduced-motion and resource lifecycle evidence.",
+        "No collision/artwork-budget regression; scoped commit and combined CI."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "ID-P04",
+      "status": "CLAIMED",
+      "owner": "qa/v44-identity",
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-identity",
+      "lastIntegratedWorkerSha": "95db02881fedfea2288d472fcaf2a6d70550bcbd",
+      "observedWorkerHead": "95db02881fedfea2288d472fcaf2a6d70550bcbd",
+      "allowedPaths": [
+        "walk-v2/identity-v44.css",
+        "walk-v2/identity-assets/**"
+      ],
+      "scope": "Refine optical joins and spacing of distinctive provisional vector; no wholesale identity replacement.",
+      "interfaces": "Preserve markup/selectors and background-free header; Type 03 recovery/artist approval not established.",
+      "acceptance": [
+        "Before/after actual black Genesis, light/dark header, 320/375/412/430/1100px and short landscape captures.",
+        "No compass overlap, readable optical joins, scoped commit and combined CI."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "LI-P06",
+      "status": "CLAIMED",
+      "owner": "qa/v44-lighting",
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-lighting",
+      "lastIntegratedWorkerSha": "6d5f7173ee48e184e9aa8d5d157bd652eca21fa9",
+      "observedWorkerHead": "6d5f7173ee48e184e9aa8d5d157bd652eca21fa9",
+      "allowedPaths": [
+        "walk-v2/museum-light.mjs",
+        "walk-v2/museum-materials.mjs",
+        "walk-v2/bake-museum.mjs",
+        "walk-v2/museum-light.test.mjs",
+        "walk-v2/lighting-v44.test.mjs"
+      ],
+      "scope": "Diagnose two remaining fine diagonal ceiling-cell lines in R4; minimal owned fix only if cause demonstrated. Open a separate shared-runtime package if needed.",
+      "interfaces": "Retain compact atlas, legacy path, geometry and UV contract, neutral artwork, memory bounds; no speculative lighting redesign.",
+      "acceptance": [
+        "Matched full-resolution R4 mobile pose and A/B fixture distinguishing AA/UV/material/geometry.",
+        "Reproducible cause or precisely scoped follow-up, preserved light and shader tests, final commit."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "CA-P06",
+      "status": "CLAIMED",
+      "owner": "qa/v44-camera",
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-camera",
+      "lastIntegratedWorkerSha": "0017481a3424c98254efe261fcfddf8a3af8baa5",
+      "observedWorkerHead": "0017481a3424c98254efe261fcfddf8a3af8baa5",
+      "allowedPaths": [
+        "walk-v2/view-v44.test.mjs",
+        "walk-v2/camera-v44-notes.md",
+        "walk-v2/view-v44.mjs"
+      ],
+      "scope": "Independent projection verification of seated and individual artworks with wide/square/tall formats and varied viewports. Change production camera module only for proven owned defect.",
+      "interfaces": "Preserve pure exports, physical seat anchor, FOV cap, safeRoute, lineOfSight and manual gaze.",
+      "acceptance": [
+        "Independent corner projection at 320x568, 412x824, 1100x760 and short landscape.",
+        "Bounded FOV, safety and explicit impossible framing; additional tests/evidence commit."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "CO-P05",
+      "status": "CLAIMED",
+      "owner": "qa/v44-compass",
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-compass",
+      "lastIntegratedWorkerSha": "4aa0d1393b21623c602839e05e69126941360654",
+      "observedWorkerHead": "4aa0d1393b21623c602839e05e69126941360654",
+      "allowedPaths": [
+        "walk-v2/compass-v44.css",
+        "walk-v2/simulation-compass.mjs",
+        "walk-v2/compass-v44.test.mjs"
+      ],
+      "scope": "Improve arrival-caption separation from physical gallery titles in R4 seated, Random and Search Wall; minimal change.",
+      "interfaces": "Preserve actual integrated shared destination/viewFOV/Search Wall adapter, six targets, route truth, keyboard/touch and forced-colors.",
+      "acceptance": [
+        "Matched 1100x760 views or faithful fixtures, 320/412px clearance, no overlap with painted surface.",
+        "Six-target stress and existing checks; if shared projection input needed, create separate bounded package."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "UX-P05",
+      "status": "CLAIMED",
+      "owner": "qa/v44-onboarding",
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-onboarding",
+      "lastIntegratedWorkerSha": "9fe4579c105e248ca39d526ce8ce1ffa35c8c7e4",
+      "observedWorkerHead": "9fe4579c105e248ca39d526ce8ce1ffa35c8c7e4",
+      "allowedPaths": [
+        "walk-v2/guide-v44.css",
+        "walk-v2/guide-v44.html",
+        "walk-v2/guide-v44.mjs",
+        "walk-v2/guide-v44.test.mjs"
+      ],
+      "scope": "Improve legibility of supporting instructions/secondary controls without adding text; retain four chapters.",
+      "interfaces": "Preserve actual WASD automatic look/release, optional M, touch/fallback/focus/animation teardown and R4 full-resolution guide-test adaptation.",
+      "acceptance": [
+        "Actual before/after desktop/portrait/short-landscape captures at 320x568,390x844,1100x760,844x390.",
+        "No clipped controls/overflow; keyboard and reduced motion tests. If no change necessary, focused test/evidence commit."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "QA-P06",
+      "status": "CLAIMED",
+      "owner": "qa/v44-quality",
+      "kind": "review",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": "qa/v44-quality",
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": "731fbd4ff89e76e8eb386805b0817a0e0a290644",
+      "allowedPaths": [
+        "walk-v2/qa-v44/**"
+      ],
+      "scope": "Independent review of exact R4 baseline; compare R3/R4 seams and water, seat/search, guide, Genesis, identity, compass and budget.",
+      "interfaces": "Reports only; no product code changes or self-approval. Independent QA report remains on reviewer branch.",
+      "acceptance": [
+        "Exact SHA 7df1c5f3, run 47718580248 and artifact 16016771153.",
+        "PASS/FAIL/NOT VERIFIED for each gate; specific reproducible issues and limitations; report commit.",
+        "No product release sign-off while material visual gates remain."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "PERF-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/browser-smoke.mjs"
+      ],
+      "scope": "Add repeatable non-invasive diagnostic timing for a fixed entrance and moving-gallery scenario in existing Chromium harness; no production performance tuning.",
+      "interfaces": "Keep all existing assertions and screenshots, no runtime changes, distinguish software-rendering timing from real-device FPS.",
+      "acceptance": [
+        "Fixed camera/viewport and renderer recorded; bounded sample duration; report median and p95 frame intervals and renderer mode.",
+        "No weaker tests, no artificial benchmark thresholds, no new dependencies; exact full CI and evidence."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    }
+  ]
+}
