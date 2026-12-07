@@ -69,3 +69,6 @@ Modules communicate via `window.*` globals: `HomeCarousel`, `Gallery`, `BidSyste
 - [Style Guide](docs/STYLE-GUIDE.md)
 - [Script Load Order](docs/SCRIPT-LOAD-ORDER.md)
 - [Internationalization](docs/I18N.md)
+
+## Verbindliche Kostenkontrolle
+Vor Entwicklung, CI und Git-Push [COST-CONTROL.md](COST-CONTROL.md) und [AGENTS.md](AGENTS.md) lesen. Keine automatische Veröffentlichung oder kostenpflichtige Builds. Bestehende Live-Version bleibt unverändert; lokale Entwicklung und vollständige Abnahme laufen weiter.

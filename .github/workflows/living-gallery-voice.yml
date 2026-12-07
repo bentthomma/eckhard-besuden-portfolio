@@ -1,16 +1,11 @@
 name: Generate Besuden original system voice
 on:
-  push:
-    branches:
-      - qa/living-gallery-signal
-    paths:
-      - 'walk-v2/build-voice.sh'
-      - '.github/workflows/living-gallery-voice.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   generate:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

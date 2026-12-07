@@ -2,29 +2,20 @@ name: V3 browser acceptance
 on:
   push:
     branches:
-      - website-v3
-      - qa/v3-2-motion
-      - qa/v3-3-gallery
-      - qa/v3-4-identity
-      - qa/v3-5-streaming
-      - qa/v3-6-graphics
-      - qa/v3-7-walls
-      - qa/v3-8-architecture
-      - qa/v3-9-genesis
-      - qa/v3-10-architecture
-      - qa/living-gallery-atrium
-      - qa/living-gallery-materials
-      - qa/living-gallery-simulation
-      - qa/living-gallery-signal
-      - qa/living-gallery-v44-integration
-      - 'qa/v44-packet-integration-r*'
-      - qa/v44-identity
-      - qa/v44-compass
-      - qa/v44-architecture
-      - qa/v44-lighting
-      - qa/v44-camera
-      - qa/v44-onboarding
+      - 'qa/v44-candidate-*'
+    paths:
+      - 'walk-v2/**'
+      - '!walk-v2/**/*.md'
+      - '!walk-v2/V44-PACKAGES.json'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
+    inputs:
+      free_artifact_storage_verified:
+        description: 'Free artifact storage verified before this run'
+        required: false
+        type: boolean
+        default: false
 # Keep different specialist branches independent; supersede obsolete runs only on the same branch.
 concurrency:
   group: browser-acceptance-${{ github.ref }}
@@ -33,6 +24,7 @@ permissions:
   contents: read
 jobs:
   browser:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -48,7 +40,7 @@ jobs:
       - name: Browser smoke tests
         run: node walk-v2/browser-smoke.mjs
       - name: Publish full-resolution visual evidence
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.free_artifact_storage_verified }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: v44-browser-${{ github.sha }}

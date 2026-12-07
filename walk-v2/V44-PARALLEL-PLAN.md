@@ -1,3 +1,5 @@
+**VERBINDLICH 07.12.2026 — [KOSTENKONTROLLE V1.0](../COST-CONTROL.md).** Alle älteren automatischen Veröffentlichungs- und CI-Trigger-Regeln sind der Kostenrichtlinie nachgeordnet. Kein automatischer Vercel-Build; externe CI nur nach Kostenprüfung, keine doppelten Prüfungen; visuelle Nachweise bleiben Pflicht. Veröffentlichung nur mit neuer ausdrücklicher Nutzerfreigabe. Reservierungen und fachlicher Endscope unverändert.
+
 # V4.4 Living Gallery — parallel development contract
 Owner: central integration chat. Project: bentthomma/eckhard-besuden-portfolio. Runtime: walk-v2; production branch website-v3; public domain https://eckhard-besuden-v3.vercel.app.
 Source baseline: V4.3 Signal commit 2398c97183ae3709aa58e49171e3e6ebc029b75b. Foundation branch: qa/living-gallery-v44-integration. V4.3 acceptance is a prerequisite for the release, not assumed complete.

@@ -19,7 +19,8 @@
       "AR-P04 visual water/crowns",
       "ID-P04 identity refinement/provenance",
       "Independent combined visual review of final exact SHA",
-      "Repeated editorial route/gaze settlement timeout under variable Chromium rendering load (NAV-ARRIVAL-P02 / CI-ARR-P01)"
+      "Repeated editorial route/gaze settlement timeout under variable Chromium rendering load (NAV-ARRIVAL-P02 / CI-ARR-P01)",
+      "Explicit new user release approval and verified Standard/fixed build machine, On-Demand disabled, Git deployment safety and cost preflight (COST-CONTROL.md V1.0)"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -3512,6 +3513,20 @@
         "reviewer": "qa/v44-coordination",
         "disposition": "Independent code/log and actual fallback/recovered log previews inspected. Native trusted WebGL loss observed, pointer release, idle and no disposed motion, archive detail decoded and reload restores 24 base textures plus working movement. Archive detail preview decode unavailable to this reviewer; assertions pass, physical GPU/VRAM not verified. No change to active owner's status; exact combined CI remains mandatory."
       }
-    }
+    },
+    "ci": "Local checks first. Public standard GitHub-hosted runner only, after cost preflight; prefer a single exact candidate CI, no duplicated integration/production run. Artifact upload requires verified free storage. No paid external CI. Existing full browser/visual/QA gates unchanged.",
+    "production": "COST-CONTROL.md V1.0 has priority: automatic deployment off, explicit fresh user approval before any publication or additional cost. Independent exact-SHA QA and live SHA equality remain mandatory at authorized release."
+  },
+  "costControl": {
+    "version": "1.0",
+    "mandatory": true,
+    "authority": "User 07.12.2026 global cost control directive; supersedes older auto-deploy/release authority",
+    "policyRef": "qa/v44-dispatch:COST-CONTROL.md",
+    "externalCostDefault": "DENY_IF_UNKNOWN",
+    "vercelBuilds": "DISABLED_NO_USER_APPROVAL",
+    "autoDeployment": false,
+    "releaseRequiresExplicitUserApproval": true,
+    "ci": "Public standard runners only; one necessary exact candidate; artifact storage must be confirmed before upload; no paid services.",
+    "verification": "Project PATCH accepted/observed but preview/ignore readback unavailable. Machine/concurrency PATCH denied. Do not launch verification deployments."
   }
 }
