@@ -4,3 +4,21 @@
 #access-enrol-dialog{z-index:1000}
 
 .gallery-dock #dock-menu #navigation #pilot-studio-link:is([data-access-state="sign-in"],[data-access-state="artist-unlock"]){min-height:44px;font:500 14px/1.35 var(--sans);letter-spacing:.015em;color:var(--muted)}
+
+/* Integrated editing is contextual. The public navigation and art remain unchanged. */
+#navigation .inline-menu-action[hidden],#inline-work-editor[hidden],#inline-edit-form[hidden],#inline-edit-open[hidden],#pilot-studio-link[hidden]{display:none!important}
+.gallery-dock #dock-menu #navigation .inline-menu-action{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;background:none;border:0;border-top:1px solid var(--dock-edge,#ded9d1);color:var(--ink);font:500 14px/1.35 var(--sans);padding:9px 0;text-align:left;cursor:pointer}
+#navigation .inline-menu-action[aria-pressed=true]::after{content:'•';color:#4c5841;font-size:22px}
+#pilot-sign-out{color:var(--muted)!important}
+#detail #inline-work-editor{margin:16px 0 4px;border-top:1px solid #ded9d1;padding-top:12px;font:14px/1.4 var(--sans);text-align:left}
+#inline-edit-open,#inline-edit-form button{min-height:44px;border:1px solid #ded9d1;border-radius:12px;background:#f9f8f5;color:var(--ink);padding:9px 14px;font:inherit;cursor:pointer}
+#inline-edit-form{display:grid;gap:8px}
+#inline-edit-form label{font-size:12px;color:var(--muted)}
+#inline-edit-form input,#inline-edit-form textarea{font:16px/1.35 var(--sans);border:1px solid #ded9d1;border-radius:9px;padding:9px;width:100%;min-width:0;background:#fdfcf9;color:var(--ink)}
+#inline-edit-form textarea{resize:vertical}
+.inline-edit-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#inline-edit-save{background:#4c5841!important;color:white!important;border-color:#4c5841!important}
+.inline-edit-note,#inline-edit-status{font-size:12px;color:var(--muted);margin:4px 0}
+.inline-edit-error{color:#96372e;font-size:13px;margin:0}
+.inline-edit-error:empty,#inline-edit-status:empty{display:none}
+@media(prefers-reduced-motion:reduce){#inline-work-editor *{animation:none!important;transition:none!important}}

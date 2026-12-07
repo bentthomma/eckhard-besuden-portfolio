@@ -18,3 +18,15 @@ Concurrent focus, pageshow and hash checks share a pending session request. Post
 - [ ] Visual motion acceptance: open/close/reverse, no flash, maintain gallery position and focus, reduced motion, 320/390/768/1440 px.
 - [ ] Real owner and artist credentialed acceptance; production release only after review.
 Decision: test PIN is a design fixture, not a production credential. Example mutations are local to browser session storage; they do not change real permissions. Preview links are visibly demo links.
+
+## One product — integrated gallery editing (user direction)
+The old "switch to Studio" concept is superseded. Preserve one gallery shell, one identity, one dock, current artwork, camera position, filter, language and scroll. Administration is a contextual authenticated mode of this site, not a second app, iframe or proxy. Existing /atelier and preview/studio routes remain legacy compatibility while capabilities migrate; they are not linked from the new preview navigation.
+- [x] Preview authentication activates editing in place; owner access opens in the same dialog; sign out and editing toggle live in the gallery menu. No jump to Studio.
+- [x] Existing artwork metadata can be edited directly from its detail panel. Same local catalogue transaction model, stable artwork ID and geometry, preserved drafts/placements; local preview only.
+- [ ] Migrate new work intake, image replacement, category changes, hide/restore, publication history and bulk workflows into contextual gallery tools.
+- [ ] Integrate the exhibition calendar and editing actions into the public exhibition section.
+- [ ] Integrate Instagram and publication controls directly into work detail; no duplicate surface.
+- [ ] Refine access management: grouped people/devices, clear status, compact sheets, live updates, consistent confirmations.
+- [ ] Unified motion/design acceptance on desktop and mobile; no re-reveal, navigation jump or loss of focus/state.
+- [ ] Server-authorized production persistence, full credentialed E2E and production rollout after integrated functionality is complete.
+Acceptance for this slice: preview-only enablement, local metadata edits retain source assets, geometry, ordering and drafts, menu no longer routes to Studio, logout removes editor controls; public build retains existing protected route until migration is complete.

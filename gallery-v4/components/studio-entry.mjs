@@ -4,7 +4,10 @@ const link=document.getElementById('pilot-studio-link'),modal=document.getElemen
 let session=null,controller=null,opening=false;
 const cleanShell=modal?.querySelector('.access-shell')?.cloneNode(true);
 const preview=document.documentElement.dataset.accessPreview==='true';
-let demoPromise=null,closing=false;
+let demoPromise=null,closing=false,editing=false;
+const editToggle=document.getElementById('pilot-edit-toggle'),signOut=document.getElementById('pilot-sign-out');
+function verified(s){return s?.authenticated===true&&['owner','artist'].includes(s.role)}
+function setEditing(value){editing=Boolean(preview&&verified(session)&&value);document.documentElement.dataset.editMode=String(editing);renderEntry();document.dispatchEvent(new CustomEvent('besuden:edit-mode',{detail:{editing}}))}
 function getDemo(){
  if(!demoPromise)demoPromise=import('/preview/access/core.mjs').then(({createPreviewAccess})=>createPreviewAccess({storage:sessionStorage})).catch(error=>{demoPromise=null;throw error});
  return demoPromise;
@@ -20,13 +23,14 @@ function renderEntry(){
  if(!link)return;
  const state=studioEntryState(session);link.dataset.accessState=state.kind;
  link.dataset.de=state.de;link.dataset.en=state.en;
- link.textContent=document.documentElement.lang==='en'?state.en:state.de;link.href=preview?(state.kind==='admin'?'/preview/studio/':'/preview/access/'):state.href;
+ link.textContent=document.documentElement.lang==='en'?state.en:state.de;link.href=state.href;
+ if(preview){const en=document.documentElement.lang==='en',authenticated=verified(session);link.hidden=authenticated&&session.role!=='owner';link.href='/preview/access/';if(authenticated&&session.role==='owner'){link.dataset.de='Zugänge';link.dataset.en='Access';link.textContent=en?'Access':'Zugänge'}if(editToggle){editToggle.hidden=!authenticated;editToggle.textContent=editing?(en?'Finish editing':'Bearbeiten beenden'):(en?'Edit gallery':'Galerie bearbeiten');editToggle.setAttribute('aria-pressed',String(editing))}if(signOut){signOut.hidden=!authenticated;signOut.textContent=en?'Sign out':'Abmelden'}}
 }
 const {refresh,afterChange}=createSessionRefresh(async()=>{
  if(preview)return (await getDemo()).session();
  const r=await fetch('/api/studio-access?op=session',{credentials:'same-origin',cache:'no-store'});
  return r.ok?await r.json():null;
-},data=>{session=data;renderEntry()});
+},data=>{const was=verified(session);session=data;if(preview&&was!==verified(session))setEditing(verified(session));else renderEntry()});
 async function openOwner(){
  if(opening||closing||modal?.open)return;
  const template=document.getElementById('owner-access-template');
@@ -36,10 +40,10 @@ async function openOwner(){
   const shell=template.content.firstElementChild.cloneNode(true);
   modal.querySelector('.access-shell').replaceWith(shell);modal.dataset.accessMode='owner';modal.setAttribute('aria-label','Studio anmelden');
   shell.querySelector('.owner-links a[href="/"]')?.addEventListener('click',e=>{e.preventDefault();closeAccess()});
-  modal.showModal();
+  modal.showModal();document.dispatchEvent(new Event('besuden:access-opening'));
   const [{mountAccess},transport]=await Promise.all([import('/studio/access-ui.mjs'),preview?getDemo():null]);
   if(!modal.open||closing||!shell.isConnected)return;
-  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,invitationHref:key=>location.origin+'/preview/access/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:afterChange});
+  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,invitationHref:key=>location.origin+'/preview/access/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:async reason=>{const ok=await afterChange();if(preview&&ok&&reason==='login'&&verified(session)){setEditing(true);closeAccess()}else if(preview&&reason==='logout'){setEditing(false);closeAccess()}}});
  }catch{if(modal.open)modal.close();location.assign(preview?'/preview/access/':'/zugang/')}
  finally{opening=false}
 }
@@ -73,7 +77,11 @@ link?.addEventListener('click',e=>{
  const kind=studioEntryState(session).kind;
  if(kind==='artist-unlock'){e.preventDefault();openEnrollment('',true)}
  else if(kind==='sign-in'){e.preventDefault();openOwner()}
+ else if(preview&&kind==='admin'){e.preventDefault();openOwner()}
 });
+editToggle?.addEventListener('click',()=>{setEditing(!editing);document.dispatchEvent(new Event('besuden:access-opening'))});
+signOut?.addEventListener('click',async()=>{if(!preview||!verified(session))return;signOut.disabled=true;try{const transport=await getDemo();await transport.request('logout');await afterChange();setEditing(false);document.dispatchEvent(new Event('besuden:access-opening'))}finally{signOut.disabled=false}});
+new MutationObserver(renderEntry).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 modal?.querySelector('.access-modal-close')?.addEventListener('click',closeAccess);
 modal?.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
 modal?.addEventListener('close',()=>{

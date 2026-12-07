@@ -43,7 +43,7 @@ await write('dist/preview/v1/gallery-core.mjs',core);
 await write('dist/preview/v1/gallery.css',await read('gallery-v2/gallery.css'));
 
 
-for(const f of ['catalog-core.mjs','data.mjs','app.mjs','style.css','pill-v9.mjs','motion.mjs','calendar-ui.mjs','design-tokens.css','design-motion.mjs','access.css','access-ui.mjs','access-nav.mjs','events-client.mjs','local-preview-notice.mjs'])await cp('studio/'+f,'dist/studio/'+f);
+for(const f of ['catalog-core.mjs','inline-work-core.mjs','data.mjs','app.mjs','style.css','pill-v9.mjs','motion.mjs','calendar-ui.mjs','design-tokens.css','design-motion.mjs','access.css','access-ui.mjs','access-nav.mjs','events-client.mjs','local-preview-notice.mjs'])await cp('studio/'+f,'dist/studio/'+f);
 await cp('node_modules/fullcalendar/index.global.min.js','dist/studio/vendor/fullcalendar.js');
 await cp('node_modules/@fullcalendar/core/locales/de.global.min.js','dist/studio/vendor/fullcalendar-de.js');
 for(const [dir,file] of [['einladung','access-invite.html'],['zugang','access-owner.html']]){await mkdir('dist/'+dir,{recursive:true});await cp('studio/'+file,'dist/'+dir+'/index.html')}
