@@ -1659,6 +1659,176 @@
           "META-P01"
         ]
       }
+    ],
+    "verifiedSubcriteria": [
+      {
+        "id": "ES-01a",
+        "parent": "ES-01",
+        "title": "Existing three-room layout/structural and collision baseline",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Build: 24 exhibited works, 5 editorial islands, 3 rooms, 758 archive works; existing collision tests green. Does not approve remaining water/crown design."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-03a",
+        "parent": "ES-03",
+        "title": "Compact atlas, inset aperture geometry and baked/legacy shader path",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Exact log: 3668 diffuse-light patches; inset reveal geometry passes baked and legacy; 24354 compact gradient samples. Residual seams still OPEN."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-05a",
+        "parent": "ES-05",
+        "title": "Physical central seat and bounded lens on tested desktop/portrait",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Actual physical seat, bounded seated lens, portrait composition, resize preserves gaze, standing lens restored PASS."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-06a",
+        "parent": "ES-06",
+        "title": "Core desktop and touch motion contract",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Actual native/relative WASD auto look/release, Escape, Shift, right drag, simultaneous walk/look, text isolation, double-click, trackpad, emulated touch and multitouch PASS."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-07a",
+        "parent": "ES-07",
+        "title": "Six-target selection and tested compass safe route",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "All six selectable off-screen, tested safe route PASS; not proof all six actually reached or final caption separation."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-09a",
+        "parent": "ES-09",
+        "title": "Integrated UX-P04 guide lifecycle",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Actual first WASD key enables look, last release restores pointer; real gallery guide desktop/keyboard and touch/landscape PASS; UX-P05 legibility separately pending integration."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-11a",
+        "parent": "ES-11",
+        "title": "Genesis baseline reconstruction and explicit skip",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Actual black fraction .911 -> .001; same camera, temporary pass released; reload/ordinary input/explicit skip PASS."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-12a",
+        "parent": "ES-12",
+        "title": "Bundled voice activation and mute",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Original bundled voice files decoded, sound activated, persistent sound control and mute PASS. Actual listening and failure/visibility lifecycle not established."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-13a",
+        "parent": "ES-13",
+        "title": "Archive/exhibit counts and prepared artwork rotation",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Build validates 758/24; cold atlas/rapid turns, prepared Random swap and Collection sequential cycling without blank textures PASS."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-14a",
+        "parent": "ES-14",
+        "title": "Selected Search Wall actual viewpoint for tested work",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Personal Search Wall and compass share actual artwork viewpoint; no artwork popup PASS. Different formats/session isolation still separately required."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-17a",
+        "parent": "ES-17",
+        "title": "Estimated artwork budget under baseline stress",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "Actual log: predicted requests 2, upgrades 4, estimated peak 9602056 / 41943040 bytes; no blank texture regression in tested paths. Not total VRAM or FPS."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      },
+      {
+        "id": "ES-20a",
+        "parent": "ES-20",
+        "title": "Exact baseline functional CI",
+        "status": "COMPLETED",
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "job": 146304895400,
+          "artifact": 16016804068,
+          "checks": "139/139, full Validate/build/Chromium, no uncaught browser or WebGL shader errors; full-resolution artifact published. Final candidate still needs exact independent release review."
+        },
+        "qualification": "Completed for the exact tested baseline and bounded case only; final combined acceptance remains required. Does not mark parent criterion complete."
+      }
     ]
   },
   "executionPolicy": {
