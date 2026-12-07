@@ -5,10 +5,10 @@
   "integrationRef": "qa/living-gallery-v44-integration",
   "productionRef": "website-v3",
   "lastKnownGreen": {
-    "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
-    "run": 47722194390,
-    "tests": "139/139",
-    "artifact": 16017973071
+    "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+    "run": 47723246518,
+    "tests": "146/146",
+    "artifact": 16018263941
   },
   "release": {
     "status": "BLOCKED",
@@ -139,7 +139,7 @@
     },
     {
       "id": "LI-P06",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-lighting",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -167,7 +167,8 @@
         "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
         "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47723246518
+        "run": 47723246518,
+        "ciStatus": "success"
       },
       "evidence": {
         "referenceRun": 47718580248,
@@ -215,7 +216,13 @@
         "changedPaths": [
           "walk-v2/museum-materials.mjs",
           "walk-v2/lighting-v44.test.mjs"
-        ]
+        ],
+        "combinedRun": 47723246518,
+        "combinedJob": 146315527649,
+        "combinedTests": "146/146",
+        "combinedArtifact": 16018263941,
+        "combinedCi": "success",
+        "independentReview": "Exact candidate diff and base/source blob matches verified. Actual Random, seat, Search Wall and tall mobile search reviewed; no new regression from scoped changes. Known tall-mobile HUD overlap remains SW-P02; diagnostic strip remains EV-P01. LI seam fixture zero backing marker after fix."
       },
       "taskBranch": "qa/v44-task-li-p06-lighting-01",
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -249,11 +256,12 @@
           "tests": "140/140",
           "artifact": 16017978527
         }
-      ]
+      ],
+      "integratedSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
     },
     {
       "id": "CA-P06",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-camera",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -279,7 +287,8 @@
         "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
         "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47723246518
+        "run": 47723246518,
+        "ciStatus": "success"
       },
       "evidence": {
         "directChecks": {
@@ -301,7 +310,13 @@
         "workJob": 146306788458,
         "artifact": 16017037375,
         "visualReview": "Actual SEATED, SEATED_PORTRAIT, MOBILE and SEARCH_WALL log captures reviewed. Seated 68.5927/85.7224 deg, eye 1.120, complete displayed work. Desktop diagnostic overlay remains an evidence-capture limitation; prior code does not own it.",
-        "acceptance": "All independent Three.js world-plane tests and existing full browser checks passed. Extreme portrait cap limitations documented. No production promotion."
+        "acceptance": "All independent Three.js world-plane tests and existing full browser checks passed. Extreme portrait cap limitations documented. No production promotion.",
+        "combinedRun": 47723246518,
+        "combinedJob": 146315527649,
+        "combinedTests": "146/146",
+        "combinedArtifact": 16018263941,
+        "combinedCi": "success",
+        "independentReview": "Exact candidate diff and base/source blob matches verified. Actual Random, seat, Search Wall and tall mobile search reviewed; no new regression from scoped changes. Known tall-mobile HUD overlap remains SW-P02; diagnostic strip remains EV-P01. LI seam fixture zero backing marker after fix."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "taskBranch": "qa/v44-task-ca-p06-camera-f35224f4",
@@ -350,7 +365,8 @@
           "tests": "145/145",
           "artifact": 16017254795
         }
-      ]
+      ],
+      "integratedSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
     },
     {
       "id": "CO-P05",
@@ -642,7 +658,7 @@
     },
     {
       "id": "GEN-P01",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-general-peer",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -667,7 +683,8 @@
         "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
         "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47723246518
+        "run": 47723246518,
+        "ciStatus": "success"
       },
       "evidence": {
         "scopeVerified": true,
@@ -677,7 +694,13 @@
         "limitations": "Controlled document/clock/audio spy; not physical tab switching or actual playback.",
         "job": 146306380137,
         "acceptance": "Exact work SHA passed full Validate/build and browser; publish artifacts passed. Three added deterministic controller tests. Not a physical tab or audible playback test. Eligible for combined candidate integration; no new product features.",
-        "releaseStabilization": "Work CI green; two test-only files retained, ready for next current-base combined candidate. Prefer batch with already-ready product changes rather than repeated stale CI cycles; no new functionality or release delay for optional test-only churn."
+        "releaseStabilization": "Work CI green; two test-only files retained, ready for next current-base combined candidate. Prefer batch with already-ready product changes rather than repeated stale CI cycles; no new functionality or release delay for optional test-only churn.",
+        "combinedRun": 47723246518,
+        "combinedJob": 146315527649,
+        "combinedTests": "146/146",
+        "combinedArtifact": 16018263941,
+        "combinedCi": "success",
+        "independentReview": "Exact candidate diff and base/source blob matches verified. Actual Random, seat, Search Wall and tall mobile search reviewed; no new regression from scoped changes. Known tall-mobile HUD overlap remains SW-P02; diagnostic strip remains EV-P01. LI seam fixture zero backing marker after fix."
       },
       "workBranch": "qa/v44-task-gen-p01-general",
       "endScopeIds": [
@@ -729,11 +752,12 @@
           "tests": "145/145",
           "artifact": 16017254795
         }
-      ]
+      ],
+      "integratedSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
     },
     {
       "id": "SW-P01",
-      "status": "CANDIDATE",
+      "status": "INTEGRATED",
       "owner": "qa/v44-quality",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -759,7 +783,8 @@
         "branch": "qa/v44-candidate-ca-gen-sw-li-513d7e30-78e86ac4",
         "batchId": "BATCH-CA-GEN-SW-LI-513d7e30",
         "integratingPeer": "qa/v44-camera",
-        "run": 47723246518
+        "run": 47723246518,
+        "ciStatus": "success"
       },
       "evidence": {
         "workRun": 47720567464,
@@ -772,7 +797,13 @@
           "walk-v2/search-wall-v44.test.mjs"
         ],
         "observations": "Four real browser images inspected. Wide desktop and tall mobile entire artwork visible; repeated compass goal identical, distance 0; isolated contexts, replacement 25 base textures and bounded art budget. Mobile tall-work compass caption/arrows touch upper painted edge: verify existing CO-P05 combined scope. Reduced-motion arrival is not continuous collision verification.",
-        "releaseStabilization": "Work CI green; two test-only files retained, ready for next current-base combined candidate. Prefer batch with already-ready product changes rather than repeated stale CI cycles; no new functionality or release delay for optional test-only churn."
+        "releaseStabilization": "Work CI green; two test-only files retained, ready for next current-base combined candidate. Prefer batch with already-ready product changes rather than repeated stale CI cycles; no new functionality or release delay for optional test-only churn.",
+        "combinedRun": 47723246518,
+        "combinedJob": 146315527649,
+        "combinedTests": "146/146",
+        "combinedArtifact": 16018263941,
+        "combinedCi": "success",
+        "independentReview": "Exact candidate diff and base/source blob matches verified. Actual Random, seat, Search Wall and tall mobile search reviewed; no new regression from scoped changes. Known tall-mobile HUD overlap remains SW-P02; diagnostic strip remains EV-P01. LI seam fixture zero backing marker after fix."
       },
       "endScopeIds": [
         "ES-06",
@@ -823,11 +854,12 @@
           "tests": "145/145",
           "artifact": 16017254795
         }
-      ]
+      ],
+      "integratedSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
     },
     {
       "id": "ERR-P01",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-compass",
       "kind": "product",
       "priority": "P1",
@@ -859,13 +891,42 @@
       "workHead": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
       "candidate": null,
       "evidence": {
-        "phase": "work verification",
+        "phase": "accepted work",
         "run": 47722840758,
         "sourceSha": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
         "changedPaths": [
           "walk-v2/startup-recovery-v44.test.mjs"
         ],
-        "staticChecks": "JS syntax parsed; real built product, 3 independent contexts, controlled failures of rooms.json, base atlas, WebGL getContext and works.json; real archive/detail/filter and reload actions. Exact CI pending."
+        "staticChecks": "JS syntax parsed; real built product, 3 independent contexts, controlled failures of rooms.json, base atlas, WebGL getContext and works.json; real archive/detail/filter and reload actions. Exact CI pending.",
+        "ciConclusion": "success",
+        "job": 146314246583,
+        "tests": "140/140 + full Chromium/WebGL",
+        "artifact": 16018650878,
+        "results": {
+          "rooms": {
+            "failure503": 1,
+            "recovered": true
+          },
+          "atlas": {
+            "failure503": 1,
+            "recovered": true
+          },
+          "webgl": {
+            "contextDenied": true,
+            "archiveUsable": true
+          },
+          "archive": {
+            "failure503": 1,
+            "requests": 2,
+            "reopenSuccess": true
+          },
+          "originalImage": {
+            "width": 500,
+            "height": 310
+          }
+        },
+        "visual": "Actual room and no-WebGL fallback, archive failure, reopened real archive, recovered atlas scene inspected. No broken canvas, usable reload/archive controls, real detail decode and filter, no page errors. Persistent no-WebGL is a controlled fault, not proof of hardware.",
+        "limitations": "Transient 503 and WebGL getContext rejection; physical device failure and in-session context loss not tested (ERR-P02)."
       },
       "baseSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
       "workBranch": "qa/v44-task-err-p01-compass-d86e2aea"
@@ -2373,7 +2434,18 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": {
+      "activeBatch": null,
+      "batchRules": [
+        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
+        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
+        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
+        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
+        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
+        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
+      ],
+      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
+      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate.",
+      "lastBatch": {
         "id": "BATCH-CA-GEN-SW-LI-513d7e30",
         "owner": "qa/v44-camera",
         "baseSha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -2401,25 +2473,16 @@
           "walk-v2/museum-materials.mjs"
         ],
         "run": 47723246518,
-        "ciStatus": "IN_PROGRESS",
+        "ciStatus": "success",
         "supersedes": {
           "id": "BATCH-CA-GEN-SW-d86e2aea",
           "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
           "run": 47722740255,
           "reason": "UX-P05 integrated; old base stale."
         },
-        "review": "Exact source delta and current-base blob checks for all seven files. Previous CA/GEN/SW evidence preserved. LI-P06 combined 140/140 full browser run 47722392762, artifact 16017978527; independently inspected actual mobile and desktop capture, confirmed MSAA marker 46→0 and unchanged draw calls. Ceiling-only depth bias. Preserve CO/UX. No overlapping reservations."
-      },
-      "batchRules": [
-        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
-        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
-        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
-        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
-        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
-        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
-      ],
-      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
-      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate."
+        "review": "Exact source delta and current-base blob checks for all seven files. Previous CA/GEN/SW evidence preserved. LI-P06 combined 140/140 full browser run 47722392762, artifact 16017978527; independently inspected actual mobile and desktop capture, confirmed MSAA marker 46→0 and unchanged draw calls. Ceiling-only depth bias. Preserve CO/UX. No overlapping reservations.",
+        "integratedSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07"
+      }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
     "queueReplenishment": {
