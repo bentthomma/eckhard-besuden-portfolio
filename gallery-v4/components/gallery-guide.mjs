@@ -1,7 +1,7 @@
 import {MOTION} from '../gallery-core.mjs';
 import {gallerySource} from './image-loader.mjs';
 export const GUIDE_STEPS=Object.freeze(['move','zoom','open']);
-export const GUIDE_STEP_MS=Object.freeze({move:3600,zoom:4400,open:3500});
+export const GUIDE_STEP_MS=Object.freeze({move:5600,zoom:4400,open:3500});
 // Justify each band from actual source ratios. No empty square frames,
 // cropping, invented art or distortion in the miniature wall.
 export function guideWallLayout(works){
@@ -30,7 +30,7 @@ export function mountGalleryGuide({dialog,reduced,canOpen,onOpen,onClose,getLang
  // Keep the once-only state across visual refinements: don't force another
  // modal onto people who have already dismissed the previous guide.
  const seenKey='besuden-gallery-guide-v2';let works=[],focusWork=null,timer=0,shown=false,closing=false,animation=null,disposed=false,lastIntent=-Infinity,manualOpen=false;
- const labels={move:{de:['Ziehen oder scrollen.','Mit einem Finger wischen.'],en:['Drag or scroll.','Swipe with one finger.']},zoom:{de:['Oben links Zoom wählen. Mausrad drehen.','Zwei Finger zusammen- oder auseinanderziehen.'],en:['Select Zoom at the top left. Use the wheel.','Pinch or spread two fingers.']},open:{de:['Ein Gemälde anklicken.','Ein Gemälde antippen.'],en:['Click a painting.','Tap a painting.']}};
+ const labels={move:{de:['Ziehen, scrollen oder WASD / Pfeiltasten.','Mit einem Finger wischen.'],en:['Drag, scroll or use WASD / arrow keys.','Swipe with one finger.']},zoom:{de:['Oben links Zoom wählen. Mausrad drehen.','Zwei Finger zusammen- oder auseinanderziehen.'],en:['Select Zoom at the top left. Use the wheel.','Pinch or spread two fingers.']},open:{de:['Ein Gemälde anklicken.','Ein Gemälde antippen.'],en:['Click a painting.','Tap a painting.']}};
  function seen(){if(shown)return true;try{return localStorage.getItem(seenKey)==='1';}catch{return false;}}
  function remember(){shown=true;try{localStorage.setItem(seenKey,'1');}catch{}}
  function syncCopy(){const lang=getLanguage()==='en'?'en':'de';instruction.textContent=labels[sequence.getStep()][lang][touch.matches?1:0];if(focusWork){detail.querySelector('strong').textContent=(lang==='en'&&focusWork.title_en)||focusWork.title_de||'';detail.querySelector('span').textContent=focusWork.year||'';}dialog.querySelector('.guide-demo').setAttribute('aria-label',lang==='en'?'Animated control example':'Animiertes Bedienungsbeispiel');dialog.querySelector('.guide-instructions').setAttribute('aria-label',lang==='en'?'Controls':'Bedienung');}
