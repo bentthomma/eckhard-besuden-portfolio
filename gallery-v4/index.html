@@ -41,6 +41,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
 <link rel="stylesheet" href="/components/damico-pill.css">
 
 <link rel="stylesheet" href="/components/canvas-preview.css">
+<link rel="stylesheet" href="/components/viewing-mode.css">
 <script type="module" src="/gallery.js"></script>
 </head>
 <body>
@@ -71,9 +72,10 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
     <button id="space-reset" type="button" class="quiet-button" hidden aria-label="Galerie zur Mitte zurücksetzen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><circle cx="12" cy="12" r="2"/></svg><span data-de="Mitte" data-en="Reset">Mitte</span></button>
    </div>
   </div>
+  <p id="viewing-mode-hint" class="sr-only" data-de="Nach 30 Sekunden blendet sich die Steuerung aus. Doppelklick, Doppeltippen, Escape oder Tab zeigen sie wieder." data-en="Controls hide after 30 seconds. Double-click, double-tap, Escape or Tab restores them.">Nach 30 Sekunden blendet sich die Steuerung aus. Doppelklick, Doppeltippen, Escape oder Tab zeigen sie wieder.</p>
   <p id="space-hint" class="sr-only" data-de="Ziehen oder scrollen · Werk antippen" data-en="Drag or scroll · Tap a painting">Ziehen oder scrollen · Werk antippen</p>
   <div id="spatial-view" hidden>
-   <div id="spatial-stage" class="spatial-stage" tabindex="0" aria-label="Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen." aria-describedby="space-hint">
+   <div id="spatial-stage" class="spatial-stage" tabindex="0" aria-label="Interaktive Bilderwand. Mit den Pfeiltasten bewegen, mit Tab ein Werk wählen." aria-describedby="space-hint viewing-mode-hint">
     <div id="spatial-plane" class="spatial-plane"></div><div class="edge-strip left" aria-hidden="true"></div><div class="edge-strip right" aria-hidden="true"></div><div class="edge-strip top" aria-hidden="true"></div><div class="edge-strip bottom" aria-hidden="true"></div>
     <p id="space-empty" class="space-empty" hidden data-de="Keine Werke gefunden." data-en="No works found.">Keine Werke gefunden.</p>
    </div>
@@ -158,7 +160,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
    </div>
   </div>
   <p id="guide-instruction" class="guide-instruction" aria-live="off"></p>
-  <footer class="guide-footer"><div class="guide-playback"><button id="guide-play" type="button" aria-pressed="false" aria-label="Beispiel pausieren"><svg class="guide-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="guide-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg></button><span id="guide-position" aria-hidden="true">01 / 03</span></div><button id="guide-dismiss" type="button"><span data-de="Entdecken" data-en="Start exploring">Entdecken</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></footer>
+  <footer class="guide-footer"><div class="guide-playback"><button id="guide-play" type="button" aria-pressed="false" aria-label="Beispiel pausieren"><svg class="guide-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="guide-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg></button><span id="guide-position" aria-hidden="true">01 / 03</span></div><span class="guide-viewing-note"><span class="guide-mouse" data-de="Steuerung zurück: Doppelklick" data-en="Show controls: double-click">Steuerung zurück: Doppelklick</span><span class="guide-touch" data-de="Steuerung zurück: Doppeltippen" data-en="Show controls: double-tap">Steuerung zurück: Doppeltippen</span></span><button id="guide-dismiss" type="button"><span data-de="Entdecken" data-en="Start exploring">Entdecken</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></footer>
  </div>
 </dialog>
 <div id="site-journey-veil" class="site-journey-veil" aria-hidden="true"></div>

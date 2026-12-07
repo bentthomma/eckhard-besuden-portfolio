@@ -435,3 +435,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 
 /* A very narrow mouse viewport still keeps its two top-corner capsules clear. */
 @media(max-width:400px) and (hover:hover){.gallery-controls{top:max(76px,calc(env(safe-area-inset-top) + 62px))}}
+
+/* A short quiet-mode hint, not another onboarding step. */
+#gallery-guide .guide-viewing-note{min-width:0;font:11px/1.35 var(--sans);color:var(--muted);text-align:center}
+@media(max-width:650px),(max-height:480px) and (orientation:landscape){
+ #gallery-guide .guide-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
+ #gallery-guide .guide-viewing-note{grid-row:2;grid-column:1/-1}
+}

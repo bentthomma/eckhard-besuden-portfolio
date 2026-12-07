@@ -1,0 +1,19 @@
+/* Quiet viewing affects only UI chrome, never the camera or artwork. */
+html[data-gallery-chrome=shown] #gallery-dock,
+html[data-gallery-chrome=shown] #gallery-controls,
+html[data-gallery-chrome=shown] #language.language-switch{
+ transition:opacity 740ms var(--motion-ease),translate 740ms var(--motion-ease),visibility 0ms;
+}
+html[data-gallery-chrome=hidden] #gallery-dock,
+html[data-gallery-chrome=hidden] #gallery-controls,
+html[data-gallery-chrome=hidden] #language.language-switch{
+ opacity:0!important;visibility:hidden;pointer-events:none!important;
+ transition:opacity 920ms var(--motion-ease),translate 920ms var(--motion-ease),visibility 0ms linear 920ms;
+}
+html[data-gallery-chrome=hidden] #gallery-dock{translate:0 10px}
+html[data-gallery-chrome=hidden] #gallery-controls,
+html[data-gallery-chrome=hidden] #language.language-switch{translate:0 -8px}
+html[data-gallery-chrome=hidden] :is(#gallery-dock,#gallery-controls,#language) *{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){
+ html[data-gallery-chrome] :is(#gallery-dock,#gallery-controls,#language.language-switch){transition:none!important;translate:0 0}
+}
