@@ -153,7 +153,7 @@
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
       "legacyBranch": "qa/v44-onboarding",
       "lastIntegratedWorkerSha": "9fe4579c105e248ca39d526ce8ce1ffa35c8c7e4",
-      "observedWorkerHead": "9fe4579c105e248ca39d526ce8ce1ffa35c8c7e4",
+      "observedWorkerHead": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "allowedPaths": [
         "walk-v2/guide-v44.css",
         "walk-v2/guide-v44.html",
@@ -168,7 +168,9 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "workBranch": "qa/v44-task-ux-p05-onboarding"
     },
     {
       "id": "QA-P06",
