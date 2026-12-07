@@ -1264,11 +1264,11 @@
     },
     {
       "id": "META-P01",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-general-peer",
       "kind": "product",
       "priority": "P3",
-      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "referenceCombined": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
       "observedWorkerHead": null,
@@ -1604,7 +1604,9 @@
       "scope": "One restrained museum signage quality package: inspect close viewing distances and improve workLabel() text layout/readability only when actual projected/Canvas evidence confirms the gap. Check existing wallMark/room label hierarchy visually, but only modify them if required to resolve a demonstrated signage mismatch without altering room composition.",
       "goal": "Legible, consistent artwork plaques at realistic near-viewing distance, without intrusive overview HUD or competition with paintings.",
       "interfaces": "Only edit the three named label functions and minimal direct label call arguments if necessary in walk.mjs; no camera, navigation, motion, lighting, asset, archive, metadata, collision, other runtime or identity edits. Keep existing canvas texture disposal, aspect-safe placement, authentic title/year/technique, and original artwork detail dialog as full-text access. Preserve any concurrent runtime modifications by three-way reconciliation.",
-      "dependencies": [],
+      "dependencies": [
+        "SW-P02"
+      ],
       "acceptance": [
         "Use actual short, long unbroken and multiline archived artwork titles and techniques; verify Canvas text fits the measured plaque bounds, wraps or clearly indicates intentional abbreviation, never silently loses metadata; full original title remains available in existing detail UI.",
         "Review matched near-view and overview browser images at desktop 1100x760 and portrait 412x824, including seated/Random or representative wall. Improve near-view readability without oversizing labels in overview, covering any artwork, moving artwork, or changing camera/navigation. Record actual distances and any physical readability limitation.",
@@ -1774,14 +1776,12 @@
           "Retain neutral exhibit illumination, compact 1584x600 atlas contract, existing gradient and decoded-memory assertions; no calibrated-lux or physically exact GI claim."
         ],
         "evidence": {
-          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
-          "run": 47718580248,
-          "artifact": 16016771153,
-          "checks": "R4 dominant aperture stripe substantially repaired; 24354 gradient samples, compact MAE .00016268 vs legacy .00239029; residual fine diagonal lines need diagnosis.",
-          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
-          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+          "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+          "run": 47723246518,
+          "artifact": 16018263941,
+          "checks": "LI-P06 integrated; exact MSAA fixture 46→0 marker pixels (14 draws, 4x MSAA unchanged), matched mobile preview confirms eliminated diagonal lines. Independent final review remains."
         },
-        "remaining": "LI-P06 A/B cause and fix or explicit independent nonblocking disposition.",
+        "remaining": "Independent final full-resolution revalidation of corrected lighting and remaining material quality; no speculative new ceiling redesign.",
         "packageIds": [
           "LI-P06",
           "QA-FINAL-P01"
@@ -1966,12 +1966,12 @@
           "Black origin each full reload; actual framebuffer reconstruction on supported WebGL, accessible fallback; intentional skip only, incidental input does not skip; reduced-motion and pause/resume preserve timeline and release temporary resources."
         ],
         "evidence": {
-          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-          "run": 47719905641,
-          "artifact": 16016804068,
-          "checks": "Actual black-to-scene, skip, reload, resource and reduced-motion checks pass; GEN-P01 deterministic visibility tests READY, not yet integrated."
+          "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+          "run": 47723246518,
+          "artifact": 16018263941,
+          "checks": "Integrated GEN-P01 adds 3 deterministic pause/resume/cleanup regressions and full combined browser pass. Actual physical tab visibility/audio remains unverified."
         },
-        "remaining": "Integrate GEN-P01 and test startup failure route via ERR-P01; physical visibility check in COMPAT-P01.",
+        "remaining": "ERR-P01 startup recovery and COMPAT-P01 actual platform/visibility disposition; independent final review.",
         "packageIds": [
           "GEN-P01",
           "ERR-P01",
@@ -2041,12 +2041,12 @@
           "Archive filters, detail/seat/menu actions return to correct scene; no stale asynchronous search result or blank work."
         ],
         "evidence": {
-          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-          "run": 47719905641,
-          "artifact": 16016804068,
-          "checks": "Dynamic Search Wall actual single-sample arrival/compass and search input tests passed. Wide/tall replacement and session isolation SW-P01 claimed."
+          "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+          "run": 47723246518,
+          "artifact": 16018263941,
+          "checks": "Exact integrated SW-P01: original wide/tall selection, replacement, repeat approach and session separation pass. Tall mobile overlap reproduced at unchanged actual pose and bounds on old and current candidate (412x824); SW-P02 remains blocking."
         },
-        "remaining": "Finish SW-P01 and ART-P01; any reproducible defect gets a separate bounded fix.",
+        "remaining": "Complete SW-P02, ART-P01 and ARCHIVE-P02; independent final review.",
         "packageIds": [
           "SW-P01",
           "ART-P01",
@@ -2536,7 +2536,14 @@
           "disposition": "EV-P01 P1: exact UX candidate seat capture contains debug strip over artwork; correct evidence only after existing PERF reservation resolves."
         }
       ],
-      "stopRule": "Keep the original 22 criteria; close material blockers and demonstrated gaps, not every subjective aesthetic preference. No additional optional feature backlog, no duplicate QA."
+      "stopRule": "Keep the original 22 criteria; close material blockers and demonstrated gaps, not every subjective aesthetic preference. No additional optional feature backlog, no duplicate QA.",
+      "nextBatch": {
+        "sha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+        "run": 47723246518,
+        "tests": "146/146",
+        "artifact": 16018263941,
+        "observed": "Matched actual prior and new mobile Search Wall tall captures have identical reported painted rectangle and identical HUD overlap. Not introduced by the seven-file batch; SW-P02 required. Ceiling diagonal fix visible; seated debug strip still evidence-only defect EV-P01."
+      }
     }
   }
 }
