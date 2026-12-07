@@ -18,6 +18,8 @@ on:
       - qa/living-gallery-signal
       - qa/living-gallery-v44-integration
       - 'qa/v44-packet-integration-r*'
+      - 'qa/v44-task-*'
+      - 'qa/v44-candidate-*'
       - qa/v44-identity
       - qa/v44-compass
       - qa/v44-architecture
