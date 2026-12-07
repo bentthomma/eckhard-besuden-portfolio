@@ -76,8 +76,9 @@ export function mountSplashReveal(el,g,{elapsed,start,duration}){
  const canvas=document.createElement('canvas');canvas.className='paint-splat-cover';canvas.setAttribute('aria-hidden','true');const size=surfaceSize(g.w,g.h,window.devicePixelRatio||1);canvas.width=size.width;canvas.height=size.height;
  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return null;
  const sprites=new Map(),base=splatPlan(g.w,g.h);const drops=[...base,...inkExtensions(base)].map(d=>{const seed=d.seed%12;if(!sprites.has(seed))sprites.set(seed,createStamp(seed));return {...d,stamp:sprites.get(seed)};});
+ const wallColor=getComputedStyle(document.documentElement).getPropertyValue('--wall-color').trim()||'#fff';
  const w=canvas.width,h=canvas.height;let frame=0,timer=0,stopped=false,last=-Infinity;
- function draw(t){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.globalAlpha=paperOpacity(t);ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-out';
+ function draw(t){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.fillStyle=wallColor;ctx.globalAlpha=paperOpacity(t);ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-out';
   for(const d of drops){const s=splatGrowth(d,t);if(s<=.001)continue;const a=d.rx*w*s*2.56,b=d.ry*h*s*2.56;ctx.drawImage(d.stamp,d.x*w-a/2,d.y*h-b/2,a,b);}
   ctx.globalCompositeOperation='source-over';
  }

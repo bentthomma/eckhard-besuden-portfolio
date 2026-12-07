@@ -13,6 +13,7 @@ import {mountGalleryGuide} from './components/gallery-guide.mjs';
 import {createViewingMode,createQuietTapRouter,revealsChrome} from './components/viewing-mode.mjs';
 import {startPublicEvents} from './components/exhibitions-live.mjs';
 import {EDITORIAL_JOURNEY,animateEditorialArrival} from './components/editorial-journey.mjs';
+import {mountTheme} from './components/theme.mjs';
 'use strict';
 for(const [name,value] of Object.entries(motionProperties()))document.documentElement.style.setProperty(name,value);
 const $=s=>document.querySelector(s);
@@ -112,7 +113,7 @@ function syncDockSurface(){
 }
 function staggerDockItems(el,id){
  for(const a of dockItemAnimations.get(el)||[])a.cancel();
- const items=id==='menu'?[...el.querySelectorAll('#navigation a')]:[el.querySelector('.category-picker'),el.querySelector('#search'),el.querySelector('#space-reset')];
+ const items=id==='menu'?[...el.querySelectorAll('#navigation a'),el.querySelector('#theme-settings')]:[el.querySelector('.category-picker'),el.querySelector('#search'),el.querySelector('#space-reset')];
  const animations=items.filter(Boolean).map((node,i)=>node.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:500,delay:220+i*65,easing:MOTION.ease,fill:'backwards'}));dockItemAnimations.set(el,animations);
 }
 function setDockPanel(next,{focus=false}={}){
@@ -138,7 +139,7 @@ function setDockPanel(next,{focus=false}={}){
  if(focus){if(target){const first=next==='menu'?(nav.querySelector('[aria-current=page]')||nav.querySelector('a')):search;first?.focus({preventScroll:true});}else if(previous==='menu')focusDockButton(dockMore);else if(previous==='filter')focusDockButton(dockSearch);}
 }
 function setupDock(){
- dockMenu.append(nav);
+ dockMenu.append(nav);dockMenu.append($('#theme-settings'));
  dockFilter.append($('.tools'));categoryPicker=mountCategoryPicker(category,reduced);
  syncPreviewElement(dock);dock.hidden=false;dock.classList.add('continuous-dock');document.documentElement.classList.add('dock-ready');updateDockPage();syncDockSurface();if('ResizeObserver' in window){const surfaceObserver=new ResizeObserver(syncDockSurface);surfaceObserver.observe(dockMenu);surfaceObserver.observe(dockFilter);surfaceObserver.observe(dock.querySelector('.dock-pill'));}window.addEventListener('resize',syncDockSurface,{passive:true});
  if(new URLSearchParams(location.search).get('pill')==='damico'){
@@ -346,6 +347,7 @@ window.addEventListener('resize',queueLayout,{passive:true});
 if('ResizeObserver' in window){resize=new ResizeObserver(queueLayout);resize.observe(nav);resize.observe(zoom);}
 document.fonts?.ready.then(()=>{markerPosition();if(dialog.open)fitArtworkTitle($('#detail-title'));});document.fonts?.addEventListener?.('loadingdone',()=>{if(dialog.open)queueLayout();});
 async function init(){
+ mountTheme({reduced});
  installMotionPreview({onFinish:()=>{spatial.finishIntro();maybeGuide();syncViewing();},reduced});document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();guide.setWorks(all);byKey=new Map(all.map(w=>[workKey(w),w]));view=all;wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;
  gallery.querySelectorAll('.art').forEach(b=>tileMap.set(b.dataset.key,b));if(wallA){resize?.observe(wallA);layoutWall(wallA);}updateCategories();
