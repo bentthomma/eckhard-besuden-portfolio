@@ -778,9 +778,17 @@
         "ES-16",
         "ES-18"
       ],
-      "workHead": null,
+      "workHead": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
       "candidate": null,
-      "evidence": null,
+      "evidence": {
+        "phase": "work verification",
+        "run": 47722840758,
+        "sourceSha": "fd9e46df246e9266f9df7fb56ce6e0adef467258",
+        "changedPaths": [
+          "walk-v2/startup-recovery-v44.test.mjs"
+        ],
+        "staticChecks": "JS syntax parsed; real built product, 3 independent contexts, controlled failures of rooms.json, base atlas, WebGL getContext and works.json; real archive/detail/filter and reload actions. Exact CI pending."
+      },
       "baseSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
       "workBranch": "qa/v44-task-err-p01-compass-d86e2aea"
     },
