@@ -138,7 +138,7 @@
     },
     {
       "id": "LI-P06",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-lighting",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -192,9 +192,21 @@
           "msaaSamples": 4
         },
         "fixRun": 47721646224,
-        "fixStatus": "Validate and build success; full browser/evidence pending",
+        "fixStatus": "SUCCESS",
         "fixJob": 146310431232,
-        "fixtureAcceptance": "Zero marker pixels with MSAA enabled and unchanged draw calls asserted by passing Validate and build; detailed log and actual gallery PNG still pending."
+        "fixtureAcceptance": "Zero marker pixels with MSAA enabled and unchanged draw calls asserted by passing Validate and build; detailed log and actual gallery PNG still pending.",
+        "fixArtifact": 16017713163,
+        "tests": "140/140 + full Chromium/WebGL; artifact published",
+        "markerPixelsBefore": 46,
+        "markerPixelsAfter": 0,
+        "msaaSamples": 4,
+        "drawCallsBefore": 14,
+        "drawCallsAfter": 14,
+        "visual": "Original 412x824 matched R4 and corrected mobile PNG inspected: both diagonal ceiling-cell seams eliminated; artwork and aperture retained. Isolated native shader fixture changed 474 pixels >3 RGB, mean absolute RGB difference 0.01194. Small vertical wall junction not part of this defect; independent combined QA required.",
+        "changedPaths": [
+          "walk-v2/museum-materials.mjs",
+          "walk-v2/lighting-v44.test.mjs"
+        ]
       },
       "taskBranch": "qa/v44-task-li-p06-lighting-01",
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
