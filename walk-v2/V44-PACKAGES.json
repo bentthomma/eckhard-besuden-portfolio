@@ -351,7 +351,7 @@
     },
     {
       "id": "UX-P05",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-onboarding",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -373,14 +373,34 @@
       "workHead": "2ace46941d5dcbcb373984e7ff0a2cd1201dfdf8",
       "candidate": null,
       "evidence": {
-        "state": "work-in-progress; not READY",
+        "state": "READY",
         "run": 47720816848,
         "previousBaseline": {
           "sha": "6ade26243b78b6831adf7b784ac2349b41bb1946",
           "run": 47720380908,
           "fixture": "Before captures at all required dimensions; note 10–11 px, secondary 13 px, trackpad 12 px; desktop 568x320 chapter scroll 30 px. Full run failed on diagnostic visibility assertion; replacement hides diagnostic DOM only during capture and restores it."
         },
-        "changes": "Typography/contrast, stable chapter, measured secondary sizes and control bounds; no copy or behavior change. Final CI and visual comparison pending."
+        "changes": "Typography/contrast, stable chapter, measured secondary sizes and control bounds; no copy or behavior change. Final CI and visual comparison pending.",
+        "job": 146307898061,
+        "workSha": "2ace46941d5dcbcb373984e7ff0a2cd1201dfdf8",
+        "tests": "139/139; full Chromium/WebGL and artifacts successful",
+        "artifact": 16017182453,
+        "changedPaths": [
+          "walk-v2/guide-v44.css",
+          "walk-v2/guide-v44.test.mjs"
+        ],
+        "visual": "Actual before/after Chromium fixtures at 320x568,390x844,1100x760,844x390 inspected; final actual WebGL at required dimensions also inspected. Secondary copy/controls legible; final guide screenshots clean; no required viewport scroll, no control clipping. Before actual WebGL run was interrupted by diagnostic visibility assertion; before fixtures and R4 actual captures retained.",
+        "metrics": {
+          "inputViewportCombinations": 14,
+          "chapterChecks": 56,
+          "desktopNote": "11 -> 13px",
+          "landscapeNote": "10 -> 12px",
+          "mobileNote": "11 -> 12px",
+          "desktopTrackpad": "12 -> 14px",
+          "requiredViewportsChapterScroll": 0,
+          "minTextContrast": "assert >=4.5:1"
+        },
+        "limitations": "568x320 desktop internal chapter scroll 35px (outside four required non-scroll viewports); touch 568x320 2px. Entry and close controls reachable; no physical-device claim."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "workBranch": "qa/v44-task-ux-p05-onboarding",
