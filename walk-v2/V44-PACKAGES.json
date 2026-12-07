@@ -1668,7 +1668,7 @@
     },
     {
       "id": "INPUT-P02",
-      "status": "CLAIMED",
+      "status": "READY",
       "owner": "qa/v44-coordination",
       "kind": "product",
       "priority": "P1",
@@ -1699,15 +1699,15 @@
       "workHead": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
       "candidate": null,
       "evidence": {
-        "phase": "Focused Chromium regression and Validate/build passed; complete shared browser smoke in progress",
+        "phase": "Exact source CI complete, READY for latest-base combined candidate",
         "sourceSha": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
         "run": 47725810393,
-        "ciStatus": "in_progress",
+        "ciStatus": "success",
         "changedPaths": [
           "walk-v2/input-interruption-v44.test.mjs"
         ],
         "method": "Two controlled injected window blur/focus cycles in real built gallery with real normal-motion trusted Chromium keyboard events and actual pointer look. Verify zero residual motion, no pointer lock, stale auto-repeat ignored; deliberately new opposite-direction and recovery inputs work. No synthetic movement or runtime override.",
-        "limitations": "Controlled DOM blur/focus with real trusted Chromium keys and real pointer lock; not physical OS focus transition. Complete exact shared browser smoke and candidate still pending. No runtime modifications.",
+        "limitations": "Controlled DOM blur/focus, actual trusted Chromium keyboard and pointer lock, not physical OS focus; full PNG artifact available but not independently inspected by this reviewer. No runtime modifications.",
         "job": 146323709627,
         "tests": "148/148",
         "failed": 0,
@@ -1755,7 +1755,10 @@
           "finalSpeed": 0,
           "finalPointerLocked": false,
           "baseCount": 24
-        }
+        },
+        "artifact": 16019806859,
+        "fullBrowser": "PASS: original editorial normal-motion arrival and inline module, no uncaught browser or WebGL shader errors, complete original suite",
+        "acceptance": "Two real trusted key-repeat interruption cycles, exact zero reported pose drift and zero speed; fresh movement recovery passed; full Validate/build, shared Chromium/WebGL and artifact published. Source changes only new test. Exact latest-base candidate must still pass."
       },
       "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
       "taskBranch": "qa/v44-task-input-p02-coordination-a99fbdee"
