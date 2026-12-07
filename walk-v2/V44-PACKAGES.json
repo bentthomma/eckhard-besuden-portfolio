@@ -1655,7 +1655,7 @@
       "referenceCombined": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": null,
+      "observedWorkerHead": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
       "allowedPaths": [
         "walk-v2/input-interruption-v44.test.mjs"
       ],
@@ -1676,11 +1676,18 @@
         "ES-06",
         "ES-18"
       ],
-      "workHead": null,
+      "workHead": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
       "candidate": null,
       "evidence": {
-        "phase": "Claimed after ASSET-EV-P01 blocked by shared smoke; no file overlap",
-        "method": "Controlled browser blur during real held WASD with pointer look; actual repeated keyboard events and fresh key recovery. Explicitly not physical OS focus proof."
+        "phase": "Committed; exact CI pending",
+        "sourceSha": "7970ed3688655ab7003a3bf9c71386dd916b31c8",
+        "run": 47725810393,
+        "ciStatus": "in_progress",
+        "changedPaths": [
+          "walk-v2/input-interruption-v44.test.mjs"
+        ],
+        "method": "Two controlled injected window blur/focus cycles in real built gallery with real normal-motion trusted Chromium keyboard events and actual pointer look. Verify zero residual motion, no pointer lock, stale auto-repeat ignored; deliberately new opposite-direction and recovery inputs work. No synthetic movement or runtime override.",
+        "limitations": "Not physical OS focus switching; no actual browser PASS until exact CI. No runtime changes. New test adds isolated build and Chromium context."
       },
       "baseSha": "a99fbdeead8cd4a9c92bd89550ced4aee1e79e72",
       "taskBranch": "qa/v44-task-input-p02-coordination-a99fbdee"
