@@ -22,3 +22,36 @@
 .inline-edit-error{color:#96372e;font-size:13px;margin:0}
 .inline-edit-error:empty,#inline-edit-status:empty{display:none}
 @media(prefers-reduced-motion:reduce){#inline-work-editor *{animation:none!important;transition:none!important}}
+
+/* Same paper surface, motion and interaction hierarchy as the PIN sheet. */
+#intake-dialog{box-sizing:border-box;width:min(540px,calc(100% - 28px));max-height:calc(100dvh - 32px);padding:24px 26px;border:1px solid var(--bes-line);border-radius:var(--bes-radius-panel);background:var(--bes-paper);color:var(--bes-ink);margin:auto;overflow:auto;overscroll-behavior:contain;box-shadow:0 14px 46px #211e1921}
+#intake-dialog[open]{animation:bes-access-in var(--bes-enter) var(--bes-ease) both}
+#intake-dialog[data-closing="true"]{animation:none;pointer-events:none}
+#intake-dialog::backdrop{background:#28252255}
+#intake-dialog[open]::backdrop{animation:bes-access-shade var(--bes-enter) var(--bes-ease) both}
+#intake-dialog[data-closing="true"]::backdrop{animation:bes-access-shade var(--bes-exit) var(--bes-ease) reverse both}
+#intake-dialog .access-shell{width:100%;margin:0}
+#intake-dialog .intake-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+#intake-dialog .intake-eyebrow{font-size:11px;color:var(--access-muted);letter-spacing:.09em;text-transform:uppercase;margin:0 0 6px}
+#intake-dialog #intake-close{min-width:44px;padding:8px}
+#intake-dialog .intake-picture{display:grid;place-items:center;min-height:170px;border:1px dashed var(--access-line);background:#fdfcf9;border-radius:14px;cursor:pointer;overflow:hidden;text-align:center}
+#intake-dialog .intake-picture:has(img:not([hidden])){min-height:0;border-style:solid}
+#intake-dialog .intake-picture img{display:block;max-width:100%;max-height:240px;width:auto;height:auto;object-fit:contain}
+#intake-dialog #intake-picture-copy{display:grid;justify-items:center;gap:8px;padding:20px}
+#intake-dialog #intake-picture-copy svg{width:28px;height:28px;color:var(--bes-blue)}
+#intake-dialog #intake-picture-copy strong{font-weight:500}
+#intake-dialog #intake-picture-copy small,#intake-dialog .intake-footer p{font-size:12px;color:var(--access-muted)}
+#intake-dialog .intake-picture:has(+input:focus-visible){outline:2px solid var(--bes-blue);outline-offset:3px}
+#intake-dialog #intake-fields{padding-top:16px;display:grid;gap:12px}
+#intake-dialog .intake-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#intake-dialog .intake-fields-grid label:first-child{grid-column:1/-1}
+#intake-dialog #intake-fields label{display:grid;gap:6px;font-size:12px;color:var(--access-muted);min-width:0}
+#intake-dialog :is(input:not([type=file]),textarea,select){box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--access-line);border-radius:10px;padding:9px 10px;background:#fdfcf9;color:var(--access-ink);font:16px/1.35 AccessApfel,Arial,sans-serif}
+#intake-dialog .intake-footer{display:grid;gap:10px;margin-top:18px}
+#intake-dialog .access-primary{max-width:none;border-radius:12px}
+#intake-dialog #intake-pending{color:var(--access-muted);font-size:13px;margin-top:8px}
+#intake-dialog #intake-error:not(:empty){margin-top:12px}
+#intake-dialog #intake-success{display:grid;justify-items:center;gap:14px;padding:14px 0;text-align:center}
+#intake-dialog .intake-check{font-size:26px;color:var(--bes-olive)}
+@media(max-width:480px){#intake-dialog{padding:20px 16px}#intake-dialog .intake-fields-grid{grid-template-columns:1fr 1fr;gap:9px}}
+@media(prefers-reduced-motion:reduce){#intake-dialog[open],#intake-dialog[open]::backdrop{animation:none!important}}

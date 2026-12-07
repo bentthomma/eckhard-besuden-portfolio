@@ -43,3 +43,11 @@ Login handoff: successful preview authentication closes the login sheet before l
 One task per sheet. The authentication popup opens over the existing gallery; use one readable heading, one PIN input with four visual slots, one obvious primary action, clear inline errors, loading feedback, keyboard focus, and an unobtrusive recovery path. No unnecessary text or jump to Studio; successful preview sign-in closes the sheet and enables contextual editing. The background gallery remains mounted and stops moving while the sheet is open. Preserve camera, filter, language and scroll. Closing returns focus to the persistent navigation, starts from the current rendered animation state, and respects reduced motion. New-work intake uses the same sheet language. Do not simplify away authorization in production.
 - [x] Login typography and PIN slot feedback, prewarmed access module, direct preview session boot, interrupted-animation close, gallery freeze/resume and accessible focus return.
 - [ ] Real-browser visual checks: fast open/close, keyboard and mobile keyboard, incorrect PIN, recovery, latency, large and small screens; confirm no flicker or overlapping dialog.
+
+### Integrated work intake (preview)
+- [x] Contextual Werk hinzufügen action only in edit mode, same native sheet and motion as sign-in.
+- [x] Image selection, decoded preview, supported signature/type/size and pixel bounds, metadata and category validation; original image bytes retained.
+- [x] Atomic local creation in the existing catalogue, stable UUID, no overwrite of base artwork, no central writes, no room-slot mutation.
+- [x] Restores local additions from IndexedDB; adds them to gallery ordering and search; explicit Werk ansehen action; no automatic jump to a separate Studio.
+- [ ] Browser visual and functional acceptance, especially large image decode, keyboard, mobile, filter retention and actual reload. Production publication remains a distinct future package.
+Design defaults: 15 MiB / 40 megapixel guard, JPEG/PNG/WebP; title and category required; other metadata optional. No AI-invented artwork metadata or image transforms.

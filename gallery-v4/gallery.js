@@ -153,9 +153,10 @@ function renderMore(){
  wall.append(fragment);layoutWall(wall);if(shown===view.length&&category.value==='all'&&!search.value.trim()&&!gallery.querySelector('.partner'))installBanner();updateCount();checkMore();
 }
 function checkMore(){if(loadQueued||mode!=='wall'||page!=='works'||shown>=view.length||!all.length||!('IntersectionObserver' in window))return;loadQueued=true;requestAnimationFrame(()=>{loadQueued=false;if(mode==='wall'&&page==='works'&&shown<view.length&&rect(sentinel).top<innerHeight+400)renderMore();});}
+function matchesFilter(w){const q=search.value.trim().toLocaleLowerCase();return (category.value==='all'||w.category===category.value)&&(!q||[w.title_de,w.title_en,w.year,w.category_de,w.category_en].join(' ').toLocaleLowerCase().includes(q))}
 function filter(){
  clearTimeout(filterTimer);filterTimer=0;categoryPicker?.sync();wallScroll=0;
- const q=search.value.trim().toLocaleLowerCase();view=all.filter(w=>(category.value==='all'||w.category===category.value)&&(!q||[w.title_de,w.title_en,w.year,w.category_de,w.category_en].join(' ').toLocaleLowerCase().includes(q)));
+ view=all.filter(matchesFilter);
  spatial.setWorks(view,category.value==='all'&&!search.value.trim());if(wallA)resize?.unobserve(wallA);if(wallB)resize?.unobserve(wallB);gallery.replaceChildren();wallA=wallB=null;tileMap=new Map();shown=0;if(mode==='wall')renderMore();updateCount();if(!view.length){const p=document.createElement('p');p.className='empty';text(p,t('Keine Werke gefunden.','No works found.'));gallery.append(p);}
 }
 function frameGeometry(){const f={width:zoom.clientWidth,height:zoom.clientHeight};return {frame:f,image:contain(f.width,f.height,Number(zoom.style.getPropertyValue('--ratio'))||1)};}
@@ -304,10 +305,23 @@ document.fonts?.ready.then(markerPosition);
 document.addEventListener('besuden:access-opening',()=>{setDockPanel(null);if($('#access-enrol-dialog')?.open)spatial.freeze()});
 document.addEventListener('besuden:access-closed',()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}});
 let inlineEditor=null;
+function appendLocalWork(work){
+ if(byKey.has(workKey(work)))return;
+ all=[...all,work];byKey.set(workKey(work),work);guide.setWorks(all);updateCategories();
+ if(matchesFilter(work)){view=[...view,work];spatial.setWorks(view,category.value==='all'&&!search.value.trim(),{preserveCamera:true});
+  gallery.querySelector('.empty')?.remove();const banner=gallery.querySelector('.partner');if(banner&&shown<view.length)banner.remove();updateCount();checkMore();
+ }
+}
+function showAddedWork(work){
+ if(!matchesFilter(work)){search.value='';category.value='all';filter()}
+ const index=view.findIndex(w=>workKey(w)===workKey(work));if(index<0)return;
+ pageJourney.cancel();currentDestination='works';switchPage('works');openDetail(index,spatial.findTile(workKey(work))||tileMap.get(workKey(work))||null);
+}
 async function setupInlineEditing(){
  if(document.documentElement.dataset.accessPreview!=='true')return;
- const [{mountInlineEditor},{applyLocalMetadata},storage]=await Promise.all([import('./components/inline-work-editor.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/data.mjs')]);
- applyLocalMetadata(all,await storage.readState());
+ const [{mountInlineEditor},{applyLocalMetadata,localIntakeWorks},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
+ const state=await storage.readState();applyLocalMetadata(all,state);all=[...all,...localIntakeWorks(state).map(storage.projectImage)];
+ mountWorkIntake({dialog:$('#intake-dialog'),trigger:$('#pilot-add-work'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}},onAdded:appendLocalWork,onView:showAddedWork});
  inlineEditor=mountInlineEditor({root:$('#inline-work-editor'),getLanguage:()=>lang,onSaved:(work,patch)=>{
   Object.assign(work,patch);const key=workKey(work),tile=tileMap.get(key);
   if(tile){tile.setAttribute('aria-label',title(work));tile.querySelector('img').alt=title(work);text(tile.querySelector('.art-label'),title(work))}

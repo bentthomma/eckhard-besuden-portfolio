@@ -118,13 +118,13 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   while(leaving.size>LIMITS.maxNodes){const [el,n]=leaving.entries().next().value;leaving.delete(el);n.exit?.cancel();el.remove();}
   render();
  }
- function setWorks(list,withModules=true){
+ function setWorks(list,withModules=true,{preserveCamera=false}={}){
   const same=showModules===withModules&&works.length===list.length&&works.every((w,i)=>workKey(w)===workKey(list[i]));if(same)return;
   stop();const animate=active&&!paused&&!reduced.matches&&introDone&&nodes.size>0;
   const stageRect=animate?stage.getBoundingClientRect():null;const sizes=new Map();if(animate&&!withModules){for(const n of nodes.values())if(n.im&&!sizes.has(workKey(n.cell.work)))sizes.set(workKey(n.cell.work),{width:n.box.width,height:n.box.height});}
   stage.classList.toggle('exploring-art',!withModules);works=list;showModules=withModules;cat=catalogue(works,withModules);
   packed=active&&showModules&&works.length?packWorld(works,g,{identity}):null;finite=active&&!showModules?searchLayout(works,g,{sizes}):null;
-  camera=constrain({x:0,y:0});target={...camera};empty.hidden=!!works.length;
+  camera=constrain(preserveCamera?camera:{x:0,y:0});target={...camera};empty.hidden=!!works.length;
   if(animate){const margin=low?LIMITS.lowMargin:LIMITS.margin,limit=low?LIMITS.lowMaxNodes:LIMITS.maxNodes;reflow(windowItems(margin,limit),stageRect);}
   else{clear();if(active){apply();render();}}
  }
