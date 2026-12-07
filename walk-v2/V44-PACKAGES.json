@@ -191,7 +191,9 @@
           "msaaSamples": 4
         },
         "fixRun": 47721646224,
-        "fixStatus": "pending"
+        "fixStatus": "Validate and build success; full browser/evidence pending",
+        "fixJob": 146310431232,
+        "fixtureAcceptance": "Zero marker pixels with MSAA enabled and unchanged draw calls asserted by passing Validate and build; detailed log and actual gallery PNG still pending."
       },
       "taskBranch": "qa/v44-task-li-p06-lighting-01",
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
