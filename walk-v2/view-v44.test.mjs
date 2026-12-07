@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {PerspectiveCamera,Vector3} from 'three';
+import {PerspectiveCamera,Vector3,Object3D} from 'three';
 import {cameraFov,entranceView,exhibitionView,roomView,seatView} from './view-v44.mjs';
 import {ATRIUM,ENTRANCE,walkable,safeRoute,segmentClear,dist} from './walk-core.mjs';
 test('camera presets retain safe reachable destinations at representative display aspects',()=>{for(const [w,h] of [[320,568],[412,824],[1100,760],[1920,1080],[2560,1080]]){const fov=cameraFov(w,h),aspect=w/h;assert(Number.isFinite(fov)&&fov>=35&&fov<=100);const e=entranceView(fov,aspect);assert(Number.isFinite(e.yaw)&&Number.isFinite(e.pitch));const views=[e,...['new','random','water'].map(k=>exhibitionView(k,fov,aspect)),...[0,1,2].map(i=>roomView(i,fov,aspect)),...ATRIUM.benches.map(b=>seatView(b,fov,aspect))];for(const v of views){assert(walkable(v.point));if(v.slot)assert(Number.isFinite(v.slot.x+v.slot.y+v.slot.z));const route=safeRoute(ENTRANCE,v.point);assert(route.length);let p=ENTRANCE;for(const q of route){assert(segmentClear(p,q));p=q}assert(dist(p,v.point)<.01)}}});
@@ -207,6 +207,75 @@ test('analytic framing agrees with the actual Three.js YXZ camera at standing an
     const target={x:v.eye.x+Math.sin(v.yaw)*d,z:v.eye.z-Math.cos(v.yaw)*d,y:v.eye.y+Math.tan(v.pitch)*d};
     verify(v.eye,target,artworkCorners(v.subject,{w:v.subject.maxW,h:v.subject.maxH}),v.fov,a,v.eye.y);
    }
+  }
+ }
+});
+
+
+// CA-P06 independent rendered-plane oracle. Recreate makeArt's holder and
+// plane transform rather than using artworkCorners() or projectComposition()
+// to produce the expected result. The 0.040 m depth is an actual runtime
+// contract, not the center of the wall mount. Changes in that contract need
+// corresponding independent test updates.
+const renderedPlaneCorners=(slot,size)=>{
+ const holder=new Object3D(),plane=new Object3D();
+ holder.position.set(slot.x,slot.y,slot.z);holder.rotation.y=slot.rot;
+ plane.position.z=.040;plane.scale.set(size.w,size.h,1);
+ holder.add(plane);holder.updateMatrixWorld(true);
+ return [-.5,.5].flatMap(x=>[-.5,.5].map(y=>new Vector3(x,y,0).applyMatrix4(plane.matrixWorld)));
+};
+const projectionBox=points=>({
+ minX:Math.min(...points.map(q=>q.x)),maxX:Math.max(...points.map(q=>q.x)),
+ minY:Math.min(...points.map(q=>q.y)),maxY:Math.max(...points.map(q=>q.y))
+});
+const packageDisplays=[[320,568],[412,824],[1100,760],[844,390],[320,800],[360,800]];
+const packageFormats=[.6,1,2.3];
+const seatFrame={x:.90,top:.64,bottom:.57};
+const packageSize=(s,ar)=>{const h=Math.min(s.maxH,s.maxW/ar);return {w:h*ar,h}};
+const assertProjectionDepth=(points,context)=>assert(points.every(p=>Number.isFinite(p.x+p.y+p.z)&&p.z>=-1&&p.z<=1),context);
+test('CA-P06: independent actual artwork planes fit 540 standing views, including short landscape',()=>{
+ for(const [w,h] of packageDisplays)for(let room=0;room<3;room++)for(let j=0;j<10;j++)for(const ar of packageFormats){
+  const a=w/h,f=cameraFov(w,h),s=exhibitSlot(room,j),size=packageSize(s,ar),start=center((room+1)%3);
+  const v=artworkView(start,s,size,f,a),label=w+'x'+h+' room '+room+' slot '+j+' ratio '+ar;
+  assert(v&&walkable(v.point),label);
+  let p=start;for(const q of v.route){assert(segmentClear(p,q),label);p=q}assert(dist(p,v.point)<.01,label);
+  const corners=renderedPlaneCorners(s,size);
+  assert(corners.every(q=>lineOfSight(v.point,q)),label);
+  const cam=new PerspectiveCamera(f,a,.07,42);
+  cam.position.set(v.point.x,EYE_HEIGHT,v.point.z);cam.lookAt(s.x,s.y,s.z);cam.updateMatrixWorld(true);
+  const points=corners.map(q=>q.clone().project(cam));
+  assertProjectionDepth(points,label);assert(inside(projectionBox(points),1+1e-8,1+1e-8),label);
+  // Verify the actual world-space corner transform as well as the projection.
+  const predicted=artworkCorners(s,size);
+  for(let k=0;k<4;k++)assert(corners[k].distanceTo(new Vector3(predicted[k].x,predicted[k].y,predicted[k].z))<1e-8,label);
+ }
+});
+test('CA-P06: actual seated corners verify fit and impossibility for wide, square and tall works',()=>{
+ for(const [w,h] of packageDisplays)for(const bench of ATRIUM.benches)for(const ar of packageFormats){
+  const a=w/h,base=cameraFov(w,h),s=exhibitSlot(bench.room,bench.room===0?3:8),size=packageSize(s,ar);
+  const options={maxFov:SEATED_FOV_MAX,frame:seatFrame};
+  const v=seatedComposition(bench,base,a,size,options),arrival=seatView(bench,base,a,size,options);
+  const label=w+'x'+h+' '+bench.id+' ratio '+ar;
+  assert.deepEqual(v.eye,{x:bench.x,z:bench.z,y:EYE_HEIGHT-.50});
+  assert.deepEqual(arrival.point,benchApproach(bench));assert(walkable(arrival.point));
+  assert(v.fov>=base&&v.fov<=SEATED_FOV_MAX,label);
+  const cam=new PerspectiveCamera(v.fov,a,.07,42);
+  cam.position.set(v.eye.x,v.eye.y,v.eye.z);cam.rotation.set(v.pitch,-v.yaw,0,'YXZ');cam.updateMatrixWorld(true);
+  const points=renderedPlaneCorners(s,size).map(q=>q.project(cam)),actual=projectionBox(points);
+  assertProjectionDepth(points,label);
+  for(const key of Object.keys(actual))assert(Math.abs(actual[key]-v.bounds[key])<1e-8,label+' '+key);
+  const screenExtent=Math.max(-actual.minX,actual.maxX,-actual.minY,actual.maxY);
+  const miss=Math.max(0,-seatFrame.x-actual.minX,actual.maxX-seatFrame.x)+Math.max(0,actual.maxY-seatFrame.top,-seatFrame.bottom-actual.minY);
+  assert.equal(v.fullyVisible,screenExtent<=1,label);
+  assert.equal(v.fits,miss<1e-7,label);
+  if(w===1100||w===844||ar===.6)assert(v.fits,label);
+  if(bench.id==='central'&&w===320&&h===800&&ar===1){
+   assert.equal(v.fov,96);assert.equal(v.fullyVisible,false);
+   assert(screenExtent>1.001,label+' square work must report actual edge crop, not nominal mount visibility');
+  }
+  if(bench.id==='central'&&w===360&&h===800&&ar===2.3){
+   assert.equal(v.fov,96);assert.equal(v.fullyVisible,false);
+   assert(screenExtent>1,label+' wide work crosses physical viewport at the cap');
   }
  }
 });
