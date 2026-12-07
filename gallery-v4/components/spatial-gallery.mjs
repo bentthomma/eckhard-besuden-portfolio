@@ -6,7 +6,7 @@ import {packWorld,packedWindow,packedAnchor,rebasePacked,packedId} from './packe
 import {imageQueue,gallerySource,zoomGallerySource} from './image-loader.mjs';
 import {syncPreviewElement,preparePreviewIdentity,alignWordmark,alignArtworkFront,previewEnabled} from './intro-motion.mjs';
 import {GALLERY_ZOOM,clampGalleryZoom,zoomViewport,cameraAtZoom,zoomSearchBounds,zoomNodeBudget,scaleRect,touchPair,recordDragSample,releaseDragPan} from './gallery-camera.mjs';
-export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,reduced,onScale=()=>{},onTap=()=>false,onGesture=()=>{}}){
+export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,reduced,onScale=()=>{},onExplore=()=>{},onTap=()=>false,onGesture=()=>{}}){
  const low=Boolean((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||new URLSearchParams(location.search).get('effects')==='lite');
  const queue=imageQueue(low?LIMITS.lowPreload:LIMITS.preload),nodes=new Map();
  const artFront=document.createElement('div'),artOrigin=document.createElement('div');artFront.className='art-front';artOrigin.className='art-origin';artFront.append(artOrigin);plane.append(artFront);
@@ -70,12 +70,13 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   syncWorld();if(pendingCoast){const delta=pendingCoast;pendingCoast=null;target=constrain({x:camera.x+delta.x/cameraZoom,y:camera.y+delta.y/cameraZoom},cameraZoom);}if(camera.x!==target.x||camera.y!==target.y||cameraZoom!==targetZoom)schedule();else{last=0;zoomAnchor=null;stage.classList.remove('moving');plane.style.willChange='';improveResolution();}
  }
  function schedule(){if(frame||!active||paused||document.hidden)return;stage.classList.add('moving');plane.style.willChange='transform';frame=requestAnimationFrame(tick);}
- function move(dx,dy,{direct=false}={}){if(!active||paused||!works.length)return;if(journeyAnimation)cancelJourney();stage.classList.add('exploring-art');finishIntro();zoomAnchor=null;const next={x:target.x+dx/targetZoom,y:target.y+dy/targetZoom};target=constrain(next,targetZoom);if(direct){directInput=true;schedule();return;}if(reduced.matches){cameraZoom=targetZoom;camera={...target};syncWorld();}else schedule();}
+ function move(dx,dy,{direct=false}={}){if(!active||paused||!works.length)return;if(journeyAnimation)cancelJourney();stage.classList.add('exploring-art');finishIntro();zoomAnchor=null;const next={x:target.x+dx/targetZoom,y:target.y+dy/targetZoom};const previous=target;target=constrain(next,targetZoom);onExplore({distance:Math.hypot(target.x-previous.x,target.y-previous.y)*targetZoom});if(direct){directInput=true;schedule();return;}if(reduced.matches){cameraZoom=targetZoom;camera={...target};syncWorld();}else schedule();}
  function measureStageOrigin(){const r=stage.getBoundingClientRect();stageOrigin={x:r.left,y:r.top};}
  function localPoint(x,y){return {x:x-stageOrigin.x-g.w/2,y:y-stageOrigin.y-g.h/2};}
  function setZoom(value,offset={x:0,y:0},{direct=false,to=offset}={}){
   if(!active||paused||!works.length)return false;
   const next=clampGalleryZoom(value);if(Math.abs(next-targetZoom)<1e-6&&!direct)return false;
+  onExplore({zoomRatio:next/targetZoom});
   finishIntro();if(journeyAnimation)cancelJourney();
   if(direct){zoomAnchor=null;target=constrain(cameraAtZoom(target,targetZoom,next,offset,to),next);targetZoom=next;directInput=true;schedule();return true;}
   if(reduced.matches){const dest=cameraAtZoom(camera,cameraZoom,next,offset,to);stop();cameraZoom=targetZoom=next;camera=constrain(dest,next);target={...camera};syncWorld();return true;}
