@@ -223,6 +223,29 @@
       "workHead": null,
       "candidate": null,
       "evidence": null
+    },
+    {
+      "id": "GEN-P01",
+      "status": "CLAIMED",
+      "owner": "qa/v44-general-peer",
+      "kind": "product",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/genesis-visibility.test.mjs"
+      ],
+      "scope": "Add deterministic regression coverage of the Genesis timeline visibility pause/resume and cleanup at completion; no product changes or actual physical tab/audio claim.",
+      "interfaces": "Use existing galleryIntro and genesisState exports with controlled document/clock and audio spy; preserve existing behavior, tests, reduced motion and skip semantics.",
+      "acceptance": [
+        "Verify hidden elapsed time is excluded from timeline after visible resume in normal and reduced motion.",
+        "Verify pause/resume calls, inert state while active and restoration, listener cleanup and finish once; distinguish mocked visibility and audio from physical browser evidence.",
+        "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
     }
   ]
 }
