@@ -56,7 +56,8 @@
         "state": "READY"
       },
       "scopeNote": "Release policy is a bounded project-management decision to converge on the user-requested equality; not a production promotion or bypass of existing QA.",
-      "endScopeRef": "endScope"
+      "endScopeRef": "endScope",
+      "executionPolicyRef": "executionPolicy"
     }
   },
   "packages": [
@@ -1642,5 +1643,33 @@
         ]
       }
     ]
+  },
+  "executionPolicy": {
+    "version": "V44-flow-2",
+    "authority": "User clarified: the user must not personally coordinate integration; at least one useful commit per at most three productive agent work rounds. This current dispatch policy supersedes older per-package candidate scheduling and idle-wait instructions; all existing quality/release gates remain binding.",
+    "runDefinition": "One active agent working round (one continuation/chat turn), NOT a CI workflow run or a mandatory number of commits during idle time.",
+    "checkpoint": {
+      "maxProductiveRoundsWithoutCommit": 3,
+      "preferred": "Commit earlier when a coherent increment is ready. Iterate within scope for 1–3 rounds, not one commit for every micro-change.",
+      "pendingTests": "An implementation checkpoint on the reserved work branch may have pending CI or documented known failure; it is not READY or integrated until applicable checks pass.",
+      "noFiller": "No empty commits, cosmetic churn, repeated identical status-only runs or fabricated progress. If no real code change is justified, commit a concrete reproducible test/evidence report within the reserved scope, or explicitly document the genuine blocker and move to a different eligible task."
+    },
+    "execution": "Every continuation starts from current ledger and integration. Resume assigned work, inspect current exact CI, finish and commit meaningful increments, integrate suitable work without user coordination. While CI runs, independently review evidence, derive additional endScope-backed packages, prepare non-overlapping work or resolve another package's prerequisite; don't stop just to announce a pending run. Keep reservations and one active implementation claim per peer; preparation/review may proceed without writing overlapping files.",
+    "integration": {
+      "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
+      "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
+      "activeBatch": null,
+      "batchRules": [
+        "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
+        "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
+        "Register exact base, immutable source SHAs, reserved changed paths, scope/visual review evidence and candidate SHA in activeBatch and corresponding package records. Use one candidate and one full combined CI for the batch. Preserve any concurrent integration adaptations.",
+        "If a completed work commit already has the latest integration HEAD as sole parent, exactly the reserved accepted delta, and exact full combined CI plus relevant visual review, reuse that immutable commit as candidate; no duplicate identical test run. Register and verify it as a candidate first. Existing candidate branches and evidence remain intact.",
+        "After exact candidate checks and relevant visual evidence are green, any peer may execute the non-forced expected-SHA fast-forward without asking the user. If HEAD advanced, reconcile on latest base and test a new combined SHA; never force or silently lose concurrent work.",
+        "After promotion verify actual HEAD/ancestry and close included packages atomically in the ledger; clear the active batch slot. If failed, inspect cause and isolate only the failing delta, keep other tested work and release/replan the batch. No user-facing integration approval loop."
+      ],
+      "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
+      "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate."
+    },
+    "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task."
   }
 }
