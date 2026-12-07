@@ -15,7 +15,9 @@ const bands=[['search',-145,-75],['about',-75,-41],['exhibitions',-41,0],['partn
 const DEAD=15,RETURN=9,HYST=5,HOLD=320,STABLE=40,HAPTIC_GAP=75;
 const defaults=Object.freeze({enter:220,stagger:45,exit:200,ring:260,magnet:27,return:18,damping:.83,bend:12,touch:7,detent:10,confirm:16,tab:200});
 const tune={...defaults},EXIT_STAGGER=22,FEEDBACK=70,TRACE=550,OUTLINE_FADE=170;
-const C={surface:'#f9f8f5',outline:'#ded9d1',cream:'#292724',white:'#292724',ink:'#f9f8f5',muted:'#5d5850'};
+const palette={light:{surface:'#f9f8f5',outline:'#ded9d1',cream:'#292724',white:'#292724',ink:'#f9f8f5',muted:'#5d5850',baseRGB:[41,39,36],selectedRGB:[249,248,245]},dark:{surface:'#10151c',outline:'#303b49',cream:'#e6edf6',white:'#9bc5ff',ink:'#0b1017',muted:'#aab3bf',baseRGB:[230,237,246],selectedRGB:[11,16,23]}};
+let C=palette[document.documentElement.dataset.theme==='dark'?'dark':'light'];
+const selectedInk=fill=>fill>=.999?C.ink:'rgb('+C.baseRGB.map((v,i)=>Math.round(mix(v,C.selectedRGB[i],fill))).join(',')+')';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const options=new URLSearchParams(location.search),outlineEnabled=options.get('outline')!=='0',hapticEnabled=options.get('haptic')==='1';
@@ -301,10 +303,10 @@ function draw(now=performance.now()){
     const alpha=clamp(1-fill,0,1),p=ringProgress(now);
     if(alpha>.005&&p>.001&&Math.hypot(x-width/2,y-166)>4){const len=2*(w+h-4*r)+2*Math.PI*r;ctx.save();ctx.strokeStyle=C.white;ctx.lineWidth=1.55;ctx.globalAlpha=alpha;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*len,len+2]);ctx.stroke(selection);ctx.restore();}
     if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.cream;ctx.beginPath();ctx.arc(width/2,166,hs,0,2*Math.PI);ctx.fill();ctx.restore();
-      const ink=fill>=.999?C.ink:'rgb('+Math.round(mix(41,249,fill))+','+Math.round(mix(39,248,fill))+','+Math.round(mix(36,245,fill))+')';paintGlyph(items.home,true,true,false,ink);}
+      const ink=selectedInk(fill);paintGlyph(items.home,true,true,false,ink);}
   }else{
     if(fill>.001){ctx.save();ctx.globalAlpha=fill;ctx.fillStyle=C.cream;ctx.fill(selection);ctx.restore();
-      const ink=fill>=.999?C.ink:'rgb('+Math.round(mix(41,249,fill))+','+Math.round(mix(39,248,fill))+','+Math.round(mix(36,245,fill))+')';
+      const ink=selectedInk(fill);
       ctx.save();ctx.clip(selection);for(const item of visible){const half=item.size/2+3,iconHit=intersects(item.x,item.y,half,half,l,t,right,bottom),labelHit=!!item.label&&intersects(item.x,item.labelY,item.halfLabel,item.labelPad,l,t,right,bottom);if(iconHit||labelHit){if(item.secondary){ctx.save();ctx.clip(satelliteClip,'evenodd');paintGlyph(item,true,iconHit,labelHit,ink);ctx.restore();}else paintGlyph(item,true,iconHit,labelHit,ink)}}ctx.restore();}
     if(fill<.999){const p=ringProgress(now),length=2*(w+h-4*r)+2*Math.PI*r;if(p>.001){ctx.save();ctx.strokeStyle=C.white;ctx.lineWidth=1.55;ctx.globalAlpha=1-fill;ctx.lineCap='round';if(p<.999)ctx.setLineDash([p*length,length+2]);ctx.stroke(selection);ctx.restore();}}
   }
@@ -471,7 +473,8 @@ for(const b of buttons){
   listen(b,'pointerleave',e=>{if(e.pointerType==='mouse'&&hovered===name&&!press&&!directPress){hovered=null;setTarget('home')}});
   listen(b,'click',e=>{if(e.detail!==0&&lastDirect?.b===b&&performance.now()-lastDirect.time<800)return;if(!press&&!directPress&&(!extra.includes(name)||opened))emit(name)});
 }
-listen(document,'pointerdown',e=>{if(opened&&!press&&!root.contains(e.target))close()});
+listen(document,'gallery:theme',e=>{C=palette[e.detail==='dark'?'dark':'light'];draw();});
+listen(document,'pointerdown',e=>{if(opened&&!press&&!root.contains(e.target)&&!e.target?.closest?.('[data-theme-toggle],[data-gallery-theme]'))close()});
 listen(document,'keydown',e=>{if(e.key==='Escape'&&opened&&!e.defaultPrevented&&!document.querySelector('dialog[open]')){e.preventDefault();close();home.focus({preventScroll:true})}});
 listen(window,'resize',resized);listen(window,'pagehide',suspend);listen(window,'pageshow',resume);
 listen(document,'visibilitychange',()=>{if(document.hidden)suspend();else resume()});
