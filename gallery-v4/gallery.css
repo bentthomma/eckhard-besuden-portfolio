@@ -362,9 +362,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 @media(hover:hover){#gallery-guide .guide-step:not([aria-pressed=true]):hover,#gallery-guide .guide-close:hover,#guide-play:not(:disabled):hover{background:#f1eee8}}
 /* Each scene has its own animation name and finite length. The controller
    advances the selected explanation with the same clock, not unrelated loops. */
-#gallery-guide[open][data-step=move] .guide-demo-art{animation:guide-move-wall 3600ms var(--motion-ease) both}
-#gallery-guide[open][data-step=move] .guide-demo-cursor{animation:guide-move-pointer 3600ms var(--motion-ease) both}
-#gallery-guide[open][data-step=move] .guide-demo-touch i:first-child{animation:guide-move-finger 3600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=move] .guide-demo-art{animation:guide-move-wall 5600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=move] .guide-demo-cursor{animation:guide-move-pointer 5600ms var(--motion-ease) both}
+#gallery-guide[open][data-step=move] .guide-demo-touch i:first-child{animation:guide-move-finger 5600ms var(--motion-ease) both}
 #gallery-guide[open][data-step=zoom] .guide-demo-art{animation:guide-zoom-wall 4400ms var(--motion-ease) both}
 #gallery-guide[open][data-step=zoom] .guide-demo-cursor{animation:guide-zoom-pointer 4400ms var(--motion-ease) both}
 #gallery-guide[open][data-step=zoom] .guide-demo-touch i{animation:guide-pinch-a 4400ms var(--motion-ease) both}
@@ -442,3 +442,20 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
  #gallery-guide .guide-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
  #gallery-guide .guide-viewing-note{grid-row:2;grid-column:1/-1}
 }
+
+/* Desktop move lesson: mouse first, then the same camera motion by WASD.
+   Touch retains the one-finger lesson and never shows keyboard decoration. */
+#gallery-guide .guide-demo-keys{position:absolute;right:9px;bottom:9px;display:grid;grid-template-columns:repeat(3,21px);gap:3px;padding:5px;background:var(--theme-chrome,#f9f8f5);border:1px solid var(--theme-edge,#dedbd4);border-radius:9px;z-index:5;pointer-events:none;color:var(--ink)}
+#gallery-guide .guide-demo-keys kbd{display:grid;place-items:center;width:21px;height:21px;border-radius:4px;border:1px solid var(--theme-edge,#dedbd4);font:500 10px/1 var(--sans);background:var(--theme-panel,#fbfaf7);color:var(--ink)}
+#gallery-guide .guide-demo-keys kbd:first-child{grid-column:2}
+#gallery-guide .guide-demo-keys kbd:nth-child(2){grid-column:1}
+#gallery-guide:not([data-step=move]) .guide-demo-keys{display:none}
+#gallery-guide[open][data-device=mouse][data-step=move] .guide-demo-art{animation:guide-mouse-keyboard-wall 5600ms var(--motion-ease) both}
+#gallery-guide[open][data-device=mouse][data-step=move] .guide-demo-cursor{animation:guide-mouse-keyboard-cursor 5600ms var(--motion-ease) both}
+#gallery-guide[open][data-device=mouse][data-step=move] .guide-demo-keys :is(kbd:first-child,kbd:last-child){animation:guide-key-hold 5600ms linear both}
+@keyframes guide-mouse-keyboard-wall{0%,7%,48%,54%,100%{transform:translate(-50%,-50%)}23%,33%{transform:translate(-60%,-43%)}73%,87%{transform:translate(-60%,-43%)}}
+@keyframes guide-mouse-keyboard-cursor{0%,7%{opacity:1;transform:translate(0,0)}23%,33%{opacity:1;transform:translate(-42px,24px)}46%{opacity:0;transform:translate(0,0)}48%,100%{opacity:0}}
+@keyframes guide-key-hold{0%,53%,93%,100%{background:var(--theme-panel);color:var(--ink)}56%,89%{background:var(--theme-action);color:var(--theme-action-text)}}
+#gallery-guide[data-playing=false] .guide-demo-keys kbd{animation-play-state:paused!important}
+#gallery-guide[data-static-preview=true] .guide-demo-keys kbd{animation:none!important}
+@media(prefers-reduced-motion:reduce){#gallery-guide[open][data-device=mouse][data-step=move] :is(.guide-demo-art,.guide-demo-cursor,.guide-demo-keys kbd){animation:none!important}}
