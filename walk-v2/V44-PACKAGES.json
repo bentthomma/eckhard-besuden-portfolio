@@ -971,7 +971,7 @@
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "observedWorkerHead": "071b18b05ee3eba8c2d32a11b8b935b23123f87a",
       "allowedPaths": [
         "walk-v2/simulation-audio-v44.test.mjs",
         "walk-v2/simulation-audio.mjs"
@@ -993,7 +993,7 @@
       "endScopeIds": [
         "ES-12"
       ],
-      "workHead": null,
+      "workHead": "071b18b05ee3eba8c2d32a11b8b935b23123f87a",
       "candidate": null,
       "evidence": {
         "finding": {
@@ -1003,7 +1003,24 @@
           "reproduction": "Exact module hash verified; Node v22.16.0 deterministic EventTarget DOM + running AudioContext counters + fetch returns ok:false for all three clips. Begin, enable, flush microtasks: unavailable, aria-pressed=false, oscillator starts=3. setPhase('construct'): starts=6. Click unavailable toggle, finish(): starts=8, suspends=0, enabled=true. Assertion of no new oscillator starts after unavailable fails 8!==3. Controller call-count evidence, not audible playback.",
           "cause": "warm failure sets failed and stop; setPhase still calls cue/enqueue, cue/tone do not check failed; toggle returns early; resume can resume failed context.",
           "expected": "Stop all output and prevent future cues/voice/resume on unavailable; preserve successful enable/mute, original voice files and Genesis timeline."
-        }
+        },
+        "localTests": {
+          "runtime": "Node v22.16.0",
+          "baseline": "3/7 pass; 4 fail on exact pre-fix module",
+          "fixed": "7/7 pass; node --check passes",
+          "baselineBlob": "7286c997df20ae0a8995bab1418da6da30367ce0",
+          "fixedBlob": "ae90433df126d728fac4948c1f50149bccfb891e",
+          "testBlob": "70d3c2d9b4aa792dacd24d94bd8c2bd3c1861987",
+          "oscillatorStartsAfterUnavailable": "before: 5 additional starts; after: 0",
+          "details": "fetch/decode rejection; delayed resume after failure; delayed failure after mute; ordinary consent, phase deduplication, mute, visibility and abort. Exact GitHub blobs verified against locally tested files."
+        },
+        "workRun": 47723437300,
+        "workCi": "in_progress",
+        "changedPaths": [
+          "walk-v2/simulation-audio-v44.test.mjs",
+          "walk-v2/simulation-audio.mjs"
+        ],
+        "limitations": "Deterministic Web Audio stubs, not actual audible playback or device test. Existing real browser audio/Genesis acceptance unchanged; pending full CI and fresh combined candidate."
       },
       "baseSha": "513d7e30b05b514a3df10a178252f83ed7466333",
       "workBranch": "qa/v44-task-audio-p01-onboarding"
@@ -1761,9 +1778,15 @@
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
           "run": 47722194390,
           "artifact": 16017973071,
-          "checks": "Integrated guide legibility change; exact 139/139 plus full browser, actual desktop HOLD and mobile FIND capture inspected. Text hierarchy clearer; no new broad guide redesign justified."
+          "checks": "Integrated guide legibility change; exact 139/139 plus full browser, actual desktop HOLD and mobile FIND capture inspected. Text hierarchy clearer; no new broad guide redesign justified.",
+          "uxP05": {
+            "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
+            "run": 47722194390,
+            "artifact": 16017973071,
+            "checks": "139/139, full Chromium; 56 chapter checks, legibility and required viewport no clipping. Independently reviewed and integrated."
+          }
         },
-        "remaining": "Remaining A11Y-P01, ART-P01 and NAV-LAYOUT-P02, final visual acceptance.",
+        "remaining": "A11Y-P01 and ART-P01 shared navigation/detail review; physical-device limitation and final independent QA. UX-P05 integrated.",
         "packageIds": [
           "UX-P05",
           "A11Y-P01",
