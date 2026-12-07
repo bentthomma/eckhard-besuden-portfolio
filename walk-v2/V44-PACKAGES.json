@@ -1163,7 +1163,13 @@
         "SEC-P01",
         "COMPAT-P01",
         "EV-P01",
-        "META-P01"
+        "META-P01",
+        "ASSET-P01",
+        "STREAM-P02",
+        "INPUT-P02",
+        "ARCHIVE-P02",
+        "NAV-LAYOUT-P02",
+        "RES-P02"
       ],
       "acceptance": [
         "Each mandatory endscope criterion has explicit PASS/FAIL/NOT VERIFIED and exact SHA/run/artifact or authorized limitation decision; material outstanding defects block approval.",
@@ -1197,6 +1203,213 @@
         "ES-20",
         "ES-21",
         "ES-22"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "ASSET-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "review",
+      "priority": "P1",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/qa-v44/ASSET-P01.md"
+      ],
+      "problem": "Build checks selected rooms and atlas count, but no independent all-archive original-file integrity reconciliation.",
+      "scope": "Audit actual built archive against source artwork, generated variants and atlas references; report only.",
+      "goal": "All archive paths resolve, verify actual count (baseline 758), uniqueness and original-file hash equality against source.",
+      "interfaces": "Preserve source bytes, paths, metadata and artwork proportions.",
+      "dependencies": [],
+      "acceptance": [
+        "All archive paths resolve, verify actual count (baseline 758), uniqueness and original-file hash equality against source.",
+        "Verify 24 exhibited artwork slots, generated variant dimensions without enlargement, atlas rectangles nonoverlapping and within bounds; report exact build SHA and any unavailable evidence.",
+        "No deletion based on title similarity; report any concrete mismatch for a separate correction."
+      ],
+      "requiredTests": [
+        "Exact-source build evidence and independently inspectable report."
+      ],
+      "definitionOfDone": "Finite acceptance evidence and scoped immutable commit. Report demonstrated product defects as separate minimal fixes. No optional expansion.",
+      "endScopeIds": [
+        "ES-13",
+        "ES-19"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "STREAM-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/texture-recovery-v44.test.mjs"
+      ],
+      "problem": "Existing smoke holds detail requests, but does not directly exercise failed detail texture delivery followed by a real retry.",
+      "scope": "One bounded scene-browser failure/retry regression for high-resolution detail streaming, distinct from image detail dialog tests.",
+      "goal": "Fail actual detail-only texture request, base stays visible, maxBlank=0 and controls usable.",
+      "interfaces": "Actual artwork URLs and existing retry/stat contracts; no changes to art, shader, cache or timeout.",
+      "dependencies": [],
+      "acceptance": [
+        "Fail actual detail-only texture request, base stays visible, maxBlank=0 and controls usable.",
+        "Permit subsequent real retry, verify upgrade, no uncaught error, stale request or memory budget regression. Exact CI and asset evidence."
+      ],
+      "requiredTests": [
+        "Focused browser regression, existing full exact candidate CI and relevant captures."
+      ],
+      "definitionOfDone": "Finite acceptance evidence and scoped immutable commit. Report demonstrated product defects as separate minimal fixes. No optional expansion.",
+      "endScopeIds": [
+        "ES-13",
+        "ES-17",
+        "ES-18"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "INPUT-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/input-interruption-v44.test.mjs"
+      ],
+      "problem": "Runtime explicitly resets manual input on blur/visibility loss; smoke tests normal release and Escape, not interrupted held keys and focus return.",
+      "scope": "Verify held movement interrupted by focus loss and fresh deliberate movement after focus returns.",
+      "goal": "While WASD/mouse look active, trigger supported focus loss: release, idle speed, no residual movement on return.",
+      "interfaces": "Preserve real input and collision semantics; distinguish simulated browser events from physical OS focus.",
+      "dependencies": [],
+      "acceptance": [
+        "While WASD/mouse look active, trigger supported focus loss: release, idle speed, no residual movement on return.",
+        "New deliberate key moves and releases normally; repeat without trapped controls, collision or stale route."
+      ],
+      "requiredTests": [
+        "Focused browser regression, existing full exact candidate CI and relevant captures."
+      ],
+      "definitionOfDone": "Finite acceptance evidence and scoped immutable commit. Report demonstrated product defects as separate minimal fixes. No optional expansion.",
+      "endScopeIds": [
+        "ES-06",
+        "ES-18"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "ARCHIVE-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/archive-retry-v44.test.mjs"
+      ],
+      "problem": "loadArchive resets rejected shared promise; failure of works.json after successful 3D startup is separate from startup and detail image failures.",
+      "scope": "Verify runtime archive manifest failure and subsequent recovery, through actual search/archive UI.",
+      "goal": "After ready scene, fail first works.json request; actionable archive/search error, 3D still usable.",
+      "interfaces": "Use real works.json response, existing error messages, preserve private Search Wall and text-input isolation.",
+      "dependencies": [],
+      "acceptance": [
+        "After ready scene, fail first works.json request; actionable archive/search error, 3D still usable.",
+        "Permit real subsequent response; reopen/retry, actual records appear, no permanently rejected promise or unexpected scene motion. Record requests and UI evidence."
+      ],
+      "requiredTests": [
+        "Focused browser regression, existing full exact candidate CI and relevant captures."
+      ],
+      "definitionOfDone": "Finite acceptance evidence and scoped immutable commit. Report demonstrated product defects as separate minimal fixes. No optional expansion.",
+      "endScopeIds": [
+        "ES-14",
+        "ES-18"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "NAV-LAYOUT-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P2",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/nav-viewport-v44.test.mjs"
+      ],
+      "problem": "gallery-nav uses visualViewport height and resize events; guide viewport and keyboard tests do not directly cover shortened viewport with focused search.",
+      "scope": "Check responsive navigation/search panels under keyboard-height emulation, orientation change and panel switching.",
+      "goal": "At 390px portrait and 844x390 landscape shorten viewport with search focused; essential panel actions remain reachable by scrolling, no horizontal overflow.",
+      "interfaces": "Keep nav IDs, scrollable panels, focus, reduced motion and scene pose; no broad UI redesign.",
+      "dependencies": [],
+      "acceptance": [
+        "At 390px portrait and 844x390 landscape shorten viewport with search focused; essential panel actions remain reachable by scrolling, no horizontal overflow.",
+        "Restore viewport and switch panels rapidly; active panel visible, inactive controls hidden/inert, no stale overlay or movement. Capture stable views, label emulation limitations."
+      ],
+      "requiredTests": [
+        "Focused browser regression, existing full exact candidate CI and relevant captures."
+      ],
+      "definitionOfDone": "Finite acceptance evidence and scoped immutable commit. Report demonstrated product defects as separate minimal fixes. No optional expansion.",
+      "endScopeIds": [
+        "ES-09",
+        "ES-15",
+        "ES-16"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "RES-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P2",
+      "referenceCombined": "513d7e30b05b514a3df10a178252f83ed7466333",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/resource-cycle-v44.test.mjs"
+      ],
+      "problem": "Existing smoke checks initial budgets and two collection swaps, not a repeated finite navigation/rotation session.",
+      "scope": "Three bounded repeated gallery cycles, checking registered artwork and feature resource stability, not a new FPS benchmark.",
+      "goal": "Record baseCount, artBytes/artPeak/artBudget, room groups and feature counts through three repeated cycles at matching reference poses.",
+      "interfaces": "Existing diagnostic fields, real artworks, existing test interval flags; no new runtime instrumentation without separate claim.",
+      "dependencies": [],
+      "acceptance": [
+        "Record baseCount, artBytes/artPeak/artBudget, room groups and feature counts through three repeated cycles at matching reference poses.",
+        "Keep maxBlank=0 and existing artwork budgets at every sample; investigate unexpected monotonic accumulation. No uncaught errors; do not infer physical VRAM/heap or indefinite stability."
+      ],
+      "requiredTests": [
+        "Focused browser regression, existing full exact candidate CI and relevant captures."
+      ],
+      "definitionOfDone": "Finite acceptance evidence and scoped immutable commit. Report demonstrated product defects as separate minimal fixes. No optional expansion.",
+      "endScopeIds": [
+        "ES-17",
+        "ES-18"
       ],
       "workHead": null,
       "candidate": null,
@@ -1367,7 +1580,8 @@
         "packageIds": [
           "NAV-P01",
           "SW-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "INPUT-P02"
         ]
       },
       {
@@ -1437,7 +1651,8 @@
           "UX-P05",
           "A11Y-P01",
           "ART-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "NAV-LAYOUT-P02"
         ]
       },
       {
@@ -1531,7 +1746,9 @@
           "ART-P01",
           "CA-P06",
           "CO-P05",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "ASSET-P01",
+          "STREAM-P02"
         ]
       },
       {
@@ -1553,7 +1770,8 @@
         "packageIds": [
           "SW-P01",
           "ART-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "ARCHIVE-P02"
         ]
       },
       {
@@ -1575,7 +1793,8 @@
         "packageIds": [
           "UX-P05",
           "COMPAT-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "NAV-LAYOUT-P02"
         ]
       },
       {
@@ -1599,7 +1818,8 @@
           "UX-P05",
           "ERR-P01",
           "COMPAT-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "NAV-LAYOUT-P02"
         ]
       },
       {
@@ -1625,7 +1845,9 @@
           "AR-P04",
           "LI-P06",
           "COMPAT-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "STREAM-P02",
+          "RES-P02"
         ]
       },
       {
@@ -1648,7 +1870,11 @@
           "ERR-P01",
           "ERR-P02",
           "ART-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "STREAM-P02",
+          "INPUT-P02",
+          "ARCHIVE-P02",
+          "RES-P02"
         ]
       },
       {
@@ -1670,7 +1896,8 @@
         "packageIds": [
           "SEC-P01",
           "SW-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "ASSET-P01"
         ]
       },
       {
@@ -1960,6 +2187,23 @@
       "ci": "GitHub Actions performs tests automatically. Peers handle commit, evidence review, batch building, conflict resolution and integration in active turns. Automatic ref promotion by CI is not yet implemented; never claim it is. User is not required to inspect CI, approve ordinary integration, or repeat role-specific prompts.",
       "production": "Unchanged: independent exact-SHA release QA, verified full combined CI, approved Vercel live SHA equals production and integration; never bypass the release gate."
     },
-    "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task."
+    "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
+    "queueReplenishment": {
+      "goal": "Useful independent work available until the fixed V4.4 endscope is fulfilled.",
+      "minIndependentReadyTasks": 4,
+      "targetIndependentReadyTasks": 6,
+      "rule": "On every active continuation reconcile real refs, CI, dependencies and reservations. Count claimable OPEN tasks rather than all OPEN tasks. Replenish evidence-backed gaps when reserve runs low; never invent filler, duplicate scopes or expand the 22 criteria. Prioritize material release blockers over diagnostics. When every criterion passes and live SHA equality is verified, stop V4.4.",
+      "lastReplenishment": {
+        "base": "513d7e30b05b514a3df10a178252f83ed7466333",
+        "added": [
+          "ASSET-P01",
+          "STREAM-P02",
+          "INPUT-P02",
+          "ARCHIVE-P02",
+          "NAV-LAYOUT-P02",
+          "RES-P02"
+        ]
+      }
+    }
   }
 }
