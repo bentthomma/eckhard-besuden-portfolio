@@ -19,7 +19,8 @@
       "AR-P04 visual water/crowns",
       "ID-P04 identity refinement/provenance",
       "LI-P06 residual ceiling seam disposition",
-      "Independent combined visual review of final exact SHA"
+      "Independent combined visual review of final exact SHA",
+      "SW-P02 reproduced tall mobile Search Wall HUD overlap"
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -343,7 +344,11 @@
           "run": 47722740255,
           "status": "STALE",
           "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
-          "reason": "UX-P05 integrated; re-batch reviewed deltas."
+          "reason": "UX-P05 integrated; re-batch reviewed deltas.",
+          "ciStatus": "completed",
+          "ciConclusion": "success",
+          "tests": "145/145",
+          "artifact": 16017254795
         }
       ]
     },
@@ -718,7 +723,11 @@
           "run": 47722740255,
           "status": "STALE",
           "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
-          "reason": "UX-P05 integrated; re-batch reviewed deltas."
+          "reason": "UX-P05 integrated; re-batch reviewed deltas.",
+          "ciStatus": "completed",
+          "ciConclusion": "success",
+          "tests": "145/145",
+          "artifact": 16017254795
         }
       ]
     },
@@ -808,7 +817,11 @@
           "run": 47722740255,
           "status": "STALE",
           "supersededBy": "513d7e30b05b514a3df10a178252f83ed7466333",
-          "reason": "UX-P05 integrated; re-batch reviewed deltas."
+          "reason": "UX-P05 integrated; re-batch reviewed deltas.",
+          "ciStatus": "completed",
+          "ciConclusion": "success",
+          "tests": "145/145",
+          "artifact": 16017254795
         }
       ]
     },
@@ -1265,7 +1278,8 @@
         "ARCHIVE-P02",
         "NAV-LAYOUT-P02",
         "RES-P02",
-        "SIGN-P01"
+        "SIGN-P01",
+        "SW-P02"
       ],
       "acceptance": [
         "Each mandatory endscope criterion has explicit PASS/FAIL/NOT VERIFIED and exact SHA/run/artifact or authorized limitation decision; material outstanding defects block approval.",
@@ -1547,6 +1561,67 @@
       "workHead": null,
       "candidate": null,
       "evidence": null
+    },
+    {
+      "id": "SW-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+      "allowedPaths": [
+        "walk-v2/view-v44.mjs",
+        "walk-v2/view-v44.test.mjs",
+        "walk-v2/walk.mjs",
+        "walk-v2/search-wall-v44.test.mjs"
+      ],
+      "problem": "Actual 412x824 tall selected Search Wall work overlaps mobile compass target/arrows despite passing viewport-framing tests.",
+      "scope": "Correct reproduced painted-surface overlap at deliberate private Search Wall arrival only; use existing optical and actual available HUD constraints, no global camera or compass redesign.",
+      "goal": "Selected tall artwork clears painted compass content and bottom controls on the mandatory tested mobile viewports while keeping safe shared repeat viewpoint and truthful distance.",
+      "interfaces": "Keep existing camera exports backwards-compatible, standing FOV, physical camera/collision extents, artwork dimensions/original pixels, manual gaze, compass adapter, cached Search Wall goal and no retarget mid-walk. Reserve shared runtime only if needed; no changes outside these paths.",
+      "dependencies": [
+        "CA-P06",
+        "SW-P01",
+        "CO-P05"
+      ],
+      "acceptance": [
+        "First reproduce on latest integrated batch or close without edits if exact actual evidence proves fixed. Compare real 412x824 tall-work capture and actual DOM control rectangles against projected painted bounds, not just viewport.",
+        "At 320x568 and 412x824 required tall Search Wall arrival, all painted corners remain inside the usable viewport and do not intersect visible compass caption/arrows or bottom controls; for geometrically impossible cases report reproducible limitation instead of stretching or moving collision geometry.",
+        "Preserve existing desktop wide/tall arrival, physical safe route, repeated compass goal/distance, private session isolation, manual gaze and artwork budget; full exact combined unit/build/Chromium/WebGL and actual screenshots."
+      ],
+      "requiredTests": [
+        "Extend existing Search Wall fixture with HUD clearance assertion, tall mobile cases and actual before/after captures; preserve all existing assertions. Independent geometry regression for any new optical option."
+      ],
+      "definitionOfDone": "Verified no painted-surface overlap at reproduced required viewport, no route/interaction regression; exact scoped work and combined CI; independent visual review remains required.",
+      "endScopeIds": [
+        "ES-05",
+        "ES-07",
+        "ES-13",
+        "ES-14",
+        "ES-15"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": {
+        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+        "run": 47722740255,
+        "job": 146313922598,
+        "artifact": 16017254795,
+        "capture": "VISUAL_SEARCH_WALL_TALL_MOBILE / v44-search-tall_mobile.png",
+        "viewport": {
+          "width": 412,
+          "height": 824
+        },
+        "artwork": "assets/bilder/blumen/2023-blumenwerkstattallensbach.jpg",
+        "sourceAspect": 0.6375,
+        "artRect": {
+          "left": 36.943517140865964,
+          "top": 151.87867598176024,
+          "width": 338.1129657182679,
+          "height": 525.0929074293197
+        },
+        "observed": "Actual capture shows Search Wall selection caption and arrows painted across the top artwork edge. All four corners are within viewport and current 145/145 tests pass; viewport-only assertion misses HUD overlap. On desktop the wide/tall artwork remains fully visible. Exact new batch must be rechecked before editing."
+      }
     }
   ],
   "endScope": {
@@ -1692,7 +1767,8 @@
         "remaining": "Complete CA-P06, investigate documented clipping cases within physical limits.",
         "packageIds": [
           "CA-P06",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "SW-P02"
         ]
       },
       {
@@ -1739,7 +1815,8 @@
         "packageIds": [
           "CO-P05",
           "NAV-P01",
-          "QA-FINAL-P01"
+          "QA-FINAL-P01",
+          "SW-P02"
         ]
       },
       {
@@ -1889,7 +1966,8 @@
           "QA-FINAL-P01",
           "ASSET-P01",
           "STREAM-P02",
-          "SIGN-P01"
+          "SIGN-P01",
+          "SW-P02"
         ]
       },
       {
@@ -1912,7 +1990,8 @@
           "SW-P01",
           "ART-P01",
           "QA-FINAL-P01",
-          "ARCHIVE-P02"
+          "ARCHIVE-P02",
+          "SW-P02"
         ]
       },
       {
@@ -1935,7 +2014,8 @@
           "UX-P05",
           "COMPAT-P01",
           "QA-FINAL-P01",
-          "NAV-LAYOUT-P02"
+          "NAV-LAYOUT-P02",
+          "SW-P02"
         ]
       },
       {
