@@ -1057,7 +1057,7 @@
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
-      "observedWorkerHead": "071b18b05ee3eba8c2d32a11b8b935b23123f87a",
+      "observedWorkerHead": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
       "allowedPaths": [
         "walk-v2/simulation-audio-v44.test.mjs",
         "walk-v2/simulation-audio.mjs"
@@ -1079,7 +1079,7 @@
       "endScopeIds": [
         "ES-12"
       ],
-      "workHead": "071b18b05ee3eba8c2d32a11b8b935b23123f87a",
+      "workHead": "95f84172f2997f86c9e8f4bd8a38bd39d64da093",
       "candidate": null,
       "evidence": {
         "finding": {
@@ -1100,16 +1100,32 @@
           "oscillatorStartsAfterUnavailable": "before: 5 additional starts; after: 0",
           "details": "fetch/decode rejection; delayed resume after failure; delayed failure after mute; ordinary consent, phase deduplication, mute, visibility and abort. Exact GitHub blobs verified against locally tested files."
         },
-        "workRun": 47723437300,
+        "workRun": 47724313126,
         "workCi": "in_progress",
         "changedPaths": [
           "walk-v2/simulation-audio-v44.test.mjs",
           "walk-v2/simulation-audio.mjs"
         ],
-        "limitations": "Deterministic Web Audio stubs, not actual audible playback or device test. Existing real browser audio/Genesis acceptance unchanged; pending full CI and fresh combined candidate."
+        "limitations": "Controlled Node Web Audio fixture; no audible/physical-device claim. New exact CI includes current integrated CA/GEN/SW/LI changes; full acceptance required.",
+        "previousAttempt": {
+          "sha": "071b18b05ee3eba8c2d32a11b8b935b23123f87a",
+          "run": 47723437300,
+          "job": 146316231907,
+          "tests": "146/146, 7/7 new audio tests, build PASS, actual voice decoding and mute/Genesis PASS; full smoke FAILED later at philosophy-wall arrival 45s timeout",
+          "artifact": 16018676801,
+          "disposition": "Retain failure; do not weaken test or mark full acceptance."
+        },
+        "latestLocal": {
+          "tests": "8/8",
+          "priorFix": "7/8; deterministic pending-resume visibility test fails with running instead of suspended",
+          "sourceBlob": "7b3ab5b3142a8fae1964c93bd085cdfc09f281f6",
+          "testBlob": "35d0e5b58d68d7758893fcb23bce88131d6c52c4",
+          "regression": "Delayed activation after document becomes hidden cannot restart context; all earlier failure, mute, queue and consent assertions retained."
+        },
+        "workSha": "95f84172f2997f86c9e8f4bd8a38bd39d64da093"
       },
-      "baseSha": "513d7e30b05b514a3df10a178252f83ed7466333",
-      "workBranch": "qa/v44-task-audio-p01-onboarding"
+      "baseSha": "78e86ac4c894b0bac98f1772b98e00c576d64b07",
+      "workBranch": "qa/v44-task-audio-p01-78e86ac4-onboarding"
     },
     {
       "id": "NAV-P01",
