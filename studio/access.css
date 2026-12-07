@@ -163,3 +163,27 @@
 .access-shell[data-embedded="true"][data-access-preview="true"] #owner-panel .owner-links{display:none}
 @media(max-width:480px){#owner-panel .owner-person-body{padding-left:0}#owner-panel .owner-person-summary{grid-template-columns:34px minmax(0,1fr) 14px;gap:10px}#owner-panel .owner-avatar{width:34px;height:34px}#owner-panel .owner-device-list .owner-row{flex-wrap:wrap}#owner-panel .owner-overview>div{padding-left:12px}}
 @media(prefers-reduced-motion:reduce){#owner-panel .owner-chevron{transition:none}}
+
+/* Login: one clear task, a single four-digit input and a stable, quiet sheet. */
+#access-enrol-dialog[data-access-mode="owner"]:not(:has(#owner-panel:not([hidden]))){width:min(408px,calc(100% - 28px));padding:36px 28px 26px}
+#access-enrol-dialog[data-access-mode="owner"] .access-shell[data-access-stage="access-login"]{min-height:310px;justify-content:center}
+#access-enrol-dialog[data-access-mode="owner"] #access-loading{min-height:310px;justify-content:center;color:var(--access-muted)}
+#access-enrol-dialog[data-access-mode="owner"] #access-login{gap:12px}
+#access-enrol-dialog[data-access-mode="owner"] #owner-login-title{font-size:34px;line-height:1.1;letter-spacing:-.045em}
+#access-enrol-dialog[data-access-mode="owner"] #access-login .access-symbol{width:40px;height:40px;border:1px solid var(--access-line);border-radius:50%;color:var(--bes-blue);margin-bottom:4px}
+#access-enrol-dialog[data-access-mode="owner"] #access-login .access-symbol svg{width:21px;height:21px}
+#access-login .pin-control:not([data-recovery="true"]){width:100%;max-width:none;margin:8px 0 6px;min-height:58px}
+#access-login .pin-slots{gap:10px}
+#access-login .pin-slots span{height:58px;border:1px solid var(--access-line);border-radius:12px;background:#fdfcf9}
+#access-login .pin-control:focus-within .pin-slots span[data-active="true"]{border:1.5px solid var(--bes-blue);box-shadow:0 0 0 2px #526f8016;background:#fff}
+#access-login .pin-slots span[data-filled="true"]{border-color:#a7a59c}
+#access-login .pin-control:has(input[aria-invalid="true"]) .pin-slots span{border-color:var(--bes-danger)}
+#access-login .access-primary{min-height:52px;border-radius:12px;width:100%;max-width:none;margin-top:2px}
+#access-login .access-primary:disabled{opacity:.5}
+#access-login #access-error:not(:empty){padding:8px 10px;border-left:2px solid var(--bes-danger);text-align:left;line-height:1.4}
+#access-login #access-link-hint{font-size:12px;line-height:1.5}
+#access-login #recovery-toggle{min-height:44px;margin:0;align-self:center}
+#access-login.access-pending .access-submit-label{opacity:.82}
+#access-enrol-dialog[data-closing="true"]{animation:none}
+#access-enrol-dialog[data-closing="true"]::backdrop{animation-duration:220ms}
+@media(max-width:480px){#access-enrol-dialog[data-access-mode="owner"]:not(:has(#owner-panel:not([hidden]))){padding:30px 20px 20px}#access-enrol-dialog[data-access-mode="owner"] #owner-login-title{font-size:30px}#access-login .pin-slots{gap:8px}}

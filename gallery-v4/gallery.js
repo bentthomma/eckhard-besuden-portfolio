@@ -29,7 +29,7 @@ const detailCache=createDetailCache(),caption=dialog.querySelector('.detail-capt
 history.scrollRestoration='manual';
 const t=(de,en)=>lang==='en'?en:de;
 const guideDialog=$('#gallery-guide'),galleryControls=$('#gallery-controls');
-const guide=mountGalleryGuide({dialog:guideDialog,reduced,getLanguage:()=>lang,canOpen:()=>Boolean(all.length&&page==='works'&&currentDestination==='works'&&!pageJourney.pending()&&!dockPanel&&!dialog.open),onOpen:()=>{spatial.freeze();guideDialog.append($('#language'));},onClose:()=>{document.body.append($('#language'));spatial.resume();$('#guide-help')?.focus({preventScroll:true});}});
+const guide=mountGalleryGuide({dialog:guideDialog,reduced,getLanguage:()=>lang,canOpen:()=>Boolean(all.length&&page==='works'&&currentDestination==='works'&&!pageJourney.pending()&&!dockPanel&&!document.querySelector('dialog[open]')),onOpen:()=>{spatial.freeze();guideDialog.append($('#language'));},onClose:()=>{document.body.append($('#language'));spatial.resume();$('#guide-help')?.focus({preventScroll:true});}});
 function updateGalleryScale(value=1){const percent=Math.round(value*100);$('#gallery-scale-reset').textContent=percent+'%';$('#gallery-minus').disabled=value<=GALLERY_ZOOM.min+.002;$('#gallery-plus').disabled=value>=GALLERY_ZOOM.max-.002;}
 function updateGalleryControls(){galleryControls.hidden=!(page==='works'&&mode==='space'&&currentDestination==='works');}
 function setWheelMode(mode){const value=spatial.setWheelMode(mode);$('#wheel-scroll').setAttribute('aria-pressed',String(value==='scroll'));$('#wheel-zoom').setAttribute('aria-pressed',String(value==='zoom'));}
@@ -301,7 +301,8 @@ window.addEventListener('popstate',route);window.addEventListener('hashchange',r
 window.addEventListener('resize',queueLayout,{passive:true});
 if('ResizeObserver' in window){resize=new ResizeObserver(queueLayout);resize.observe(nav);resize.observe(zoom);}
 document.fonts?.ready.then(markerPosition);
-document.addEventListener('besuden:access-opening',()=>{setDockPanel(null)});
+document.addEventListener('besuden:access-opening',()=>{setDockPanel(null);if($('#access-enrol-dialog')?.open)spatial.freeze()});
+document.addEventListener('besuden:access-closed',()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}});
 let inlineEditor=null;
 async function setupInlineEditing(){
  if(document.documentElement.dataset.accessPreview!=='true')return;

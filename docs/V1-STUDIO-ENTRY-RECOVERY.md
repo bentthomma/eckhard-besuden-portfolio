@@ -38,3 +38,8 @@ Login handoff: successful preview authentication closes the login sheet before l
 - [x] Native person disclosures, grouped device rows, contextual invitation actions; live refresh preserves disclosure state and focuses surviving controls.
 - [x] In-dialog confirmation for device removal; legacy and individual-device permissions remain server controlled. Same popup and no Studio navigation in the preview.
 - [ ] Actual visual acceptance on desktop/mobile and refinement of login typography/motion.
+
+### Simplicity and motion — binding interaction direction
+One task per sheet. The authentication popup opens over the existing gallery; use one readable heading, one PIN input with four visual slots, one obvious primary action, clear inline errors, loading feedback, keyboard focus, and an unobtrusive recovery path. No unnecessary text or jump to Studio; successful preview sign-in closes the sheet and enables contextual editing. The background gallery remains mounted and stops moving while the sheet is open. Preserve camera, filter, language and scroll. Closing returns focus to the persistent navigation, starts from the current rendered animation state, and respects reduced motion. New-work intake uses the same sheet language. Do not simplify away authorization in production.
+- [x] Login typography and PIN slot feedback, prewarmed access module, direct preview session boot, interrupted-animation close, gallery freeze/resume and accessible focus return.
+- [ ] Real-browser visual checks: fast open/close, keyboard and mobile keyboard, incorrect PIN, recovery, latency, large and small screens; confirm no flicker or overlapping dialog.

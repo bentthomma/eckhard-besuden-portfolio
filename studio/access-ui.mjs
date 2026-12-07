@@ -2,6 +2,9 @@ import {timing} from './design-motion.mjs';
 const PIN=/^[0-9]{4}$/,KEY=/^[a-f0-9]{64}$/;
 const V1='https://eckhard-besuden-v1.vercel.app';
 const roles=['artist','owner'];
+export function normalizePin(value){return String(value??'').replace(/[^0-9]/g,'').slice(0,4)}
+export function pinSlots(value){const n=normalizePin(value).length;return Array.from({length:4},(_,i)=>({filled:i<n,active:i===n&&n<4}))}
+
 // An explicit invitation is never satisfied by an unrelated existing session.
 export function artistStage(state,invitation=''){
  if(invitation)return KEY.test(invitation)?'access-login':'access-missing';
@@ -25,7 +28,7 @@ export function accessOverview(owner={}){
  return {people:invitations.map(invite=>{const devices=byInvite.get(invite.id);return {invite,devices,status:invitationStatus(invite),registered:devices.filter(d=>d.active).length}}),other,legacy,registered:[...all,...legacy].filter(d=>d.active).length};
 }
 
-export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=false,onConnected,onClose,unlock=false,request=accessRequest,preview=false,invitationHref=key=>V1+'/#einladung='+key,onSessionChange}={}){
+export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=false,onConnected,onClose,unlock=false,request=accessRequest,preview=false,invitationHref=key=>V1+'/#einladung='+key,onSessionChange,initialPreviewState=null}={}){
  if(!roles.includes(role))throw Error('Invalid access role');
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
@@ -37,17 +40,17 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(preview){root.dataset.accessPreview='true';const notice=document.createElement('p');notice.className='access-demo-notice';notice.textContent='Design-Test · keine echten Zugänge';root.prepend(notice);if($('recovery-toggle'))$('recovery-toggle').hidden=true;const studio=root.querySelector('.owner-links a[href="/atelier/"]');if(studio)studio.remove();const back=root.querySelector('.owner-links a[href="/"]');if(back)back.textContent='Fertig';}
  const controls=[...root.querySelectorAll('[data-pin-control]')];
  const fields=controls.map(n=>n.querySelector('input'));
- function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')];slots.forEach((s,i)=>{s.dataset.filled=String(i<input.value.length);s.dataset.active=String(i===Math.min(3,input.value.length))})}
+ function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')],visual=pinSlots(input.value);slots.forEach((s,i)=>{s.dataset.filled=String(visual[i].filled);s.dataset.active=String(visual[i].active)})}
  function updateButtons(){
   if($('access-submit'))$('access-submit').disabled=busy||!(recovery?KEY.test($('access-code').value.toLowerCase()):PIN.test($('access-code').value))||(role==='artist'&&!key);
   if($('device-submit'))$('device-submit').disabled=busy||!PIN.test($('device-pin').value)||(devicePhase==='repeat'&&!PIN.test($('device-confirm').value));
   if($('unlock-submit'))$('unlock-submit').disabled=busy||!PIN.test($('unlock-pin').value)
  }
- function clearFields(){for(const field of fields)field.value='';for(const n of controls)paint(n);updateButtons()}
- for(const n of controls){const field=n.querySelector('input');field.addEventListener('input',()=>{if(!(role==='owner'&&recovery&&field.id==='access-code'))field.value=field.value.replace(/\D/g,'').slice(0,4);paint(n);updateButtons()});paint(n)}
+ function clearFields(){for(const field of fields){field.value='';field.removeAttribute('aria-invalid')}for(const n of controls)paint(n);updateButtons()}
+ for(const n of controls){const field=n.querySelector('input');field.addEventListener('input',()=>{if(!(role==='owner'&&recovery&&field.id==='access-code'))field.value=normalizePin(field.value);field.removeAttribute('aria-invalid');const form=field.closest('form');if(form){const message=form.querySelector('.access-error');if(message)message.textContent=''}paint(n);updateButtons()});paint(n)}
  const views=['access-loading','access-missing','access-login','device-setup','device-unlock','access-connected','owner-panel'];
  function show(id,{focus=true}={}){
-  if(disposed||stage===id)return;animation?.cancel();stage=id;if(role==='owner'&&id!=='owner-panel'){stopOwnerRefresh();ownerSignature=''}for(const v of views)if($(v))$(v).hidden=v!==id;
+  if(disposed||stage===id)return;animation?.cancel();stage=id;root.dataset.accessStage=id;if(role==='owner'&&id!=='owner-panel'){stopOwnerRefresh();ownerSignature=''}for(const v of views)if($(v))$(v).hidden=v!==id;
   clearFields();if(id==='device-setup')setDevicePhase('choose',{motion:false});
   const node=$(id);if(node?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animation=node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:timing.sheetContent,easing:timing.ease});
   if(focus&&matchMedia('(pointer:fine)').matches)node?.querySelector('input:not([readonly])')?.focus({preventScroll:true})
@@ -63,7 +66,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   busy=true;if(role==='owner'){ownerEpoch++;stopOwnerRefresh()}updateButtons();updateOwnerButtons();error(id,null);
   const active=$(stage);active?.setAttribute('aria-busy','true');clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>active?.classList.add('access-pending'),timing.pending);
   if(id==='owner-error')status();
-  try{await fn()}catch(e){if(!disposed)error(id,e)}
+  try{await fn()}catch(e){if(!disposed){error(id,e);if(['access-error','unlock-error','device-error'].includes(id)){const field=$(stage)?.querySelector('input:not([hidden]):not([readonly])');if(field&&e.status===401){field.setAttribute('aria-invalid','true');field.value='';paint(field.closest('[data-pin-control]'));if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true})}}}}
   finally{clearTimeout(pendingTimer);active?.classList.remove('access-pending');active?.removeAttribute('aria-busy');busy=false;if(!disposed){updateButtons();updateOwnerButtons();scheduleOwnerRefresh()}}
  }
  function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
@@ -79,11 +82,11 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   if(motion)$(repeat?'device-confirm':'device-pin').focus({preventScroll:true})
  }
  function recoveryMode(){
-  const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Dein Zugang');text('owner-login-copy',recovery?'Der ursprüngliche 64-stellige Wiederherstellungscode.':preview?'Entwicklungs-PIN 1234.':'Deine vierstellige Verwaltungs-PIN.');text('recovery-toggle',recovery?'Zurück zur PIN':'Mit Wiederherstellungscode anmelden');$('access-link-hint').hidden=Boolean(preview||key||recovery||ownerRemembered);clearFields()
+  const field=$('access-code'),n=field.closest('[data-pin-control]');n.dataset.recovery=String(recovery);field.maxLength=field.minLength=recovery?64:4;field.inputMode=recovery?'text':'numeric';field.pattern=recovery?'[a-fA-F0-9]{64}':'[0-9]{4}';field.setAttribute('aria-label',recovery?'Bisheriger Verwaltungscode':'Verwaltungs-PIN');text('owner-login-title',recovery?'Zugang wiederherstellen':'Anmelden');text('owner-login-copy',recovery?'Gib deinen ursprünglichen Wiederherstellungscode ein.':preview?'Zum Testen: PIN 1234.':'Gib deine vierstellige PIN ein.');text('recovery-toggle',recovery?'Zurück zur PIN':'Mit Wiederherstellungscode anmelden');$('access-link-hint').hidden=Boolean(preview||key||recovery||ownerRemembered);clearFields()
  }
  $('access-login').addEventListener('submit',e=>{e.preventDefault();run('access-error',async()=>{
   const code=$('access-code').value;
-  if(role==='owner'){if(!recovery&&!key&&!ownerRemembered)throw Error('Öffne deinen persönlichen Verwaltungslink. Die vierstellige PIN allein reicht auf einem neuen Browser nicht.');const result=await request('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});ownerRemembered=result.ownerRemembered===true;clearLink();recovery=false;if(!await onSessionChange?.('login'))await loadOwner()}
+  if(role==='owner'){if(!recovery&&!key&&!ownerRemembered)throw Error('Öffne deinen persönlichen Verwaltungslink. Die vierstellige PIN allein reicht auf einem neuen Browser nicht.');const result=await request('login',{role:'owner',code:code.toLowerCase(),linkKey:key,recovery});if(disposed)return;ownerRemembered=result.ownerRemembered===true;clearLink();recovery=false;if(!await onSessionChange?.('login'))await loadOwner()}
   else{await request('enrol-start',{linkKey:key,pin:code});if(disposed)return;clearLink();show('device-setup')}
  })});
  if(role==='artist'){
@@ -316,7 +319,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('owner-logout').onclick=()=>run('owner-error',async()=>{await request('logout',{role:'owner'});closeInviteEditor();closeDeviceConfirmation({restore:false});$('issued-link').value='';$('issued-pin').value='';$('issued-invite').hidden=true;$('existing-link').value='';$('existing-link-box').hidden=true;owner=null;recovery=false;show('access-login');recoveryMode();onSessionChange?.('logout')});
  }
  async function boot(){
-  try{state=await request(role==='owner'?'owner-session':'session');if(disposed)return;
+  try{state=preview&&initialPreviewState?initialPreviewState:await request(role==='owner'?'owner-session':'session');if(disposed)return;
    if(role==='owner'){ownerRemembered=state.ownerRemembered===true;if(state.authenticated&&state.role==='owner'&&(!key||ownerRemembered))await loadOwner();else{show('access-login');recoveryMode()}return}
    const next=artistStage(state,linkKey);
    if(next==='access-connected'){connected();return}
