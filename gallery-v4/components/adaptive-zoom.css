@@ -16,3 +16,4 @@
 @media(max-width:400px) and (pointer:coarse){.gallery-controls[data-zoom-state]{top:max(76px,calc(env(safe-area-inset-top) + 62px))}}
 @media(max-width:390px) and (hover:hover){.gallery-controls[data-zoom-state] .zoom-pill-items{gap:0}.gallery-controls[data-zoom-state] button{min-width:34px;padding:0 4px}.gallery-controls[data-zoom-state] #zoom-pill-open{width:42px;padding:0}.gallery-controls[data-zoom-state=compact] #zoom-pill-open{width:90px}.gallery-controls[data-zoom-state] #gallery-scale-reset{min-width:42px}}
 @media(prefers-reduced-motion:reduce){.gallery-controls[data-zoom-state] :is(.zoom-pill-track,#zoom-pill-open,#zoom-pill-percent){transition:none!important}}
+@media(hover:none) and (pointer:coarse){.gallery-controls[data-zoom-state] button{min-width:48px;padding:0 6px}.gallery-controls[data-zoom-state] #gallery-scale-reset{min-width:48px}.gallery-controls[data-zoom-state] #zoom-pill-open{padding:0}}
