@@ -22,7 +22,8 @@
       "Explicit new user release approval and verified Standard/fixed build machine, On-Demand disabled, Git deployment safety and cost preflight (COST-CONTROL.md V1.0)",
       "UX-CHROME-P04 cumulative live interim source requires exact shared integration and full visual/browser acceptance",
       "GFX-QUALITY-P01 actual WebGL/visual/performance acceptance and reconciliation with AR-P04",
-      "GFX-MATERIAL-P02 and UX-MOUSE-P08 require exact combined full browser/visual acceptance; preserve all peer work"
+      "GFX-MATERIAL-P02 and UX-MOUSE-P08 require exact combined full browser/visual acceptance; preserve all peer work",
+      "DESIGN-BRIDGE-P03 requires full visual/WebGL/browser acceptance and reconciliation with existing peer work."
     ],
     "productionAtInitialization": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
     "cycle": {
@@ -53,12 +54,12 @@
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
-        "sha": "06ca2e32e74f69fa2464ed17dde1fc0f4b623978",
-        "deployment": "dpl_8TxDgtVBcmc6MAVRYaZ9SWwGcwG6",
+        "sha": "299acb2237c328143603704bde12da10f2477bac",
+        "deployment": "dpl_TGKoazD1SVYicFQZJ49xKY8kg6mu",
         "target": "production",
         "state": "READY",
         "kind": "USER_AUTHORIZED_INTERIM",
-        "sourceSha": "02a46f98d7fa56c7b99ff401b413ec43f28906d4"
+        "sourceSha": "82bc237fab7135129838fafef31753a8413d9ba5"
       },
       "scopeNote": "User explicitly requested manual live interim iterations. They are not final release acceptance. Current live source must be reconciled with shared integration and final release gates.",
       "endScopeRef": "endScope",
@@ -2924,6 +2925,78 @@
           "5826ec65a65552502f72fe0a14321c357bece4f8"
         ]
       }
+    },
+    {
+      "id": "DESIGN-BRIDGE-P03",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "9ec720c592cfa3b05b426f9f449e2da21499c8fd",
+      "allowedPaths": [
+        "walk-v2/index.html",
+        "walk-v2/gallery-nav.mjs",
+        "walk-v2/walk.mjs",
+        "walk-v2/museum-materials.mjs",
+        "walk-v2/museum-v1-dock.css",
+        "walk-v2/v1-theme.mjs",
+        "walk-v2/v1-theme.css",
+        "walk-v2/wall-signage-v46.mjs",
+        "walk-v2/design-bridge-v46.test.mjs",
+        "walk-v2/exhibit-signage-v44.test.mjs",
+        "walk-v2/visitor-ui-v44.test.mjs",
+        "walk-v2/nav-focus-v44.test.mjs",
+        "walk-v2/browser-smoke.mjs",
+        "walk-v2/build.mjs"
+      ],
+      "scope": "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key. Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance. Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass. Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required.",
+      "goal": "Consolidate V1 design and 3D signage without loss of current gallery UX or worker changes.",
+      "interfaces": "Preserve original art and all geometry/collision contracts; reconcile active peer files. Earlier single-Esc pill is superseded by user instruction; keyboard Escape remains.",
+      "acceptance": [
+        "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+        "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+        "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+        "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
+      ],
+      "requiredTests": [
+        "Exact combined full Chromium/WebGL/browser suite; before/after actual scene views, dynamic work-label placement, V1 light/dark transitions and persistence, desktop/mobile and pointer lock."
+      ],
+      "definitionOfDone": "Full integrated exact candidate and independent visual acceptance. Interim live does not satisfy final release.",
+      "endScopeIds": [
+        "ES-01",
+        "ES-06",
+        "ES-08",
+        "ES-09",
+        "ES-10",
+        "ES-13",
+        "ES-15",
+        "ES-16",
+        "ES-17"
+      ],
+      "dependencies": [],
+      "workHead": "82bc237fab7135129838fafef31753a8413d9ba5",
+      "observedWorkerHead": "82bc237fab7135129838fafef31753a8413d9ba5",
+      "candidate": null,
+      "evidence": {
+        "liveSha": "299acb2237c328143603704bde12da10f2477bac",
+        "deployment": "dpl_TGKoazD1SVYicFQZJ49xKY8kg6mu",
+        "state": "READY",
+        "domain": "eckhard-besuden-v3.vercel.app",
+        "v1Reference": "82ccac94b61cad190b8ddd5d603d86049d12b6e7",
+        "focusedTests": "36 passed, 2 Chromium fixtures skipped",
+        "geometryCases": 270,
+        "sideCases": 270,
+        "maxProportionalScaleLoss": 0.12155963302752293,
+        "minSampleWidthMeters": 0.44833333333333336,
+        "archive": "758/758",
+        "limitations": "Actual full WebGL appearance, label legibility and V1 pixel match not yet verified. Separate deployment origins retain separate preference storage until merge.",
+        "priorSources": [
+          "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
+          "9f2efbfd3d126cd3bef23d692a40f888c3b93001",
+          "189bbd1b0de111d280019d447212599bc6d0cd40",
+          "b427745cd4d3bd8dd662e933d897b4b67d88aa96"
+        ]
+      }
     }
   ],
   "endScope": {
@@ -2964,7 +3037,11 @@
         "acceptance": [
           "Three existing rooms and atrium preserve floorplan, safe walkable/obstacle boundaries, exhibit positions and grounded seating.",
           "Matched entrance, New Creations, Random, both rear rooms, waterfall and seat captures show coherent scale and no floating fixtures, holes or distracting seams.",
-          "Same physical scene on desktop/mobile. Static shell material batching must preserve world geometry, UVs, original picks, floorplan and collision; inspect all actual room/seat views."
+          "Same physical scene on desktop/mobile. Static shell material batching must preserve world geometry, UVs, original picks, floorplan and collision; inspect all actual room/seat views.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -2980,9 +3057,10 @@
           "LI-P06",
           "QA-FINAL-P01",
           "SIGN-P01",
-          "GFX-QUALITY-P01"
+          "GFX-QUALITY-P01",
+          "DESIGN-BRIDGE-P03"
         ],
-        "latestUserDirection": "07.12.2026 GFX-QUALITY-P01 — shared high fidelity scene, performance-first"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-02",
@@ -3105,7 +3183,11 @@
           "No mobile entry or rotation gate. Automatic logical landscape, inverse-mapped touch coordinates, independent thumbs, safe cancel/release during rotation. Preserve collision and desktop control.",
           "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
           "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
-          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3122,13 +3204,14 @@
           "NAV-ARRIVAL-P02",
           "CI-ARR-P01",
           "UX-CHROME-P04",
-          "UX-MOUSE-P08"
+          "UX-MOUSE-P08",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
           "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-07",
@@ -3169,7 +3252,11 @@
         "status": "PARTIAL",
         "requiredForRelease": true,
         "acceptance": [
-          "No artist logo or wordmark in Genesis or top header. Large centered plain startup text on pure black; retain accurate artist attribution and provenance in archive/information."
+          "No artist logo or wordmark in Genesis or top header. Large centered plain startup text on pure black; retain accurate artist attribution and provenance in archive/information.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3183,13 +3270,14 @@
         "packageIds": [
           "ID-P04",
           "QA-FINAL-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Distinctive reference-derived wordmark legible on black Genesis and light/dark small header at 320/375/412/430/1100 px plus landscape; optical joins, spacing and background-free appearance; no HUD collision.",
           "Verified font/mark provenance, honest provisional designation; independent approval of design direction and explicit disclosure of unverified artist approval. Do not claim recovered Type 03."
         ],
-        "latestUserDirection": "07.12.2026; supersedes incompatible old requirements."
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-09",
@@ -3204,7 +3292,11 @@
           "Latest user direction supersedes mobile fullscreen/rotation popup: start directly after Genesis, attempt native fullscreen only on genuine activation, use rotated landscape when native orientation is unavailable. Single larger 106x50 Esc bottom lip; click/tap and keyboard menu function required.",
           "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
           "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
-          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3227,13 +3319,14 @@
           "NAV-LAYOUT-P02",
           "NAV-ARRIVAL-P02",
           "UX-CHROME-P04",
-          "UX-MOUSE-P08"
+          "UX-MOUSE-P08",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
           "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-10",
@@ -3245,7 +3338,11 @@
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay.",
           "One coherent simulation reveal timeline: black origin, softly reconstruct actual framebuffer, reveal compass after reconstruction, dock after welcome choice. Dock fades/translates down behind all popups and returns smoothly. Respect reduced motion.",
           "Smooth open/close of single Esc menu and popups; no interactive hidden elements.",
-          "Smooth orientation transition, no mobile question or popup, no fake native fullscreen."
+          "Smooth orientation transition, no mobile question or popup, no fake native fullscreen.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3260,13 +3357,14 @@
           "UX-P05",
           "EV-P01",
           "QA-FINAL-P01",
-          "UX-CHROME-P04"
+          "UX-CHROME-P04",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
           "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOBILE-P07 / CO-P06 (supersedes earlier mobile entry gate)"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-11",
@@ -3337,7 +3435,11 @@
           "Preserve original artwork, metadata and all 758 archive records. Fixed physical penumbra may alter architecture shadows only, not artwork texture.",
           "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
           "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
-          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3358,13 +3460,14 @@
           "ASSET-EV-P01",
           "UX-CHROME-P04",
           "GFX-QUALITY-P01",
-          "GFX-MATERIAL-P02"
+          "GFX-MATERIAL-P02",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
           "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
         ],
-        "latestUserDirection": "07.12.2026 GFX-MATERIAL-P02"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-14",
@@ -3408,7 +3511,11 @@
           "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance.",
           "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
           "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
-          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "513d7e30b05b514a3df10a178252f83ed7466333",
@@ -3426,13 +3533,14 @@
           "UX-CHROME-P04",
           "GFX-QUALITY-P01",
           "GFX-MATERIAL-P02",
-          "UX-MOUSE-P08"
+          "UX-MOUSE-P08",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
           "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-16",
@@ -3448,7 +3556,11 @@
           "Preserve real fullscreen status, actual Esc focus and activation, touch target and dialog semantics.",
           "Either canvas mouse button activates persistent free look, standing or walking. A click must not trigger floor movement or select art. Explicit capture survives WASD release; WASD-only capture may still release.",
           "Esc releases and stops motion; next Esc opens menu. Stable artwork metadata and E shortcut remain available; mobile unchanged.",
-          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass."
+          "Actual pointer-lock loss, denied permission, menu/modal/focus interruption, full gallery browser navigation and no accidental clicks must pass.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -3466,13 +3578,14 @@
           "NAV-LAYOUT-P02",
           "SIGN-P01",
           "UX-CHROME-P04",
-          "UX-MOUSE-P08"
+          "UX-MOUSE-P08",
+          "DESIGN-BRIDGE-P03"
         ],
         "previousAcceptanceBeforeUserFeedback": [
           "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
           "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
         ],
-        "latestUserDirection": "07.12.2026 UX-MOUSE-P08"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-17",
@@ -3487,7 +3600,11 @@
           "Best feasible visual performance: retain packed maps and compact baked atlas; use static opaque shell batching, parallel loading and existing adaptive pixel ratio. Measure actual renderer calls/triangles and median/p95 frame intervals, do not claim physical FPS or total VRAM from geometry counts. Batch-on/off actual WebGL pixel and pick equivalence, real mobile device thermal/frame pacing.",
           "Use pinned CC0 actual architectural maps with checked hashes, neutral calibrated albedo, bounded normal/roughness and physical UV scale; no alteration of original art.",
           "Same 7 runtime textures and scene on desktop/mobile; actual transfer 1717412 bytes and estimated RGBA8 mip bytes 21670571 for these materials only. No external runtime requests or additional rendering passes.",
-          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance."
+          "Obtain actual full WebGL matched-pose screenshots and compare appearance, texture repetition, seams, shader correctness, and measured frame intervals before final acceptance.",
+          "V1 shared continuous four-action capsule (Werke, Simulation, Entdecken, Menü), original icons, 272×66 geometry, 840 ms surface morph, 560 ms selector and exact theme preference/1480 ms wave. Preserve all simulation functions and actual Escape behavior; future same-origin merge uses common preference key.",
+          "Physical large side plaques in reserved wall cells, 620 mm height, nominal title 65 mm, metadata 34 mm, no cropping and minimal proportional artwork adjustment only as necessary. Actual label readability, dynamic replacements, image positions and collision verified in full browser before final acceptance.",
+          "Editorial threshold floor lettering and paired corner room typography independent of artwork; no extra render pass.",
+          "Dark theme applies to actual room materials, UI and text; original artwork colors preserved. Desktop/mobile visual and actual native theme transition evidence required."
         ],
         "evidence": {
           "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -3510,9 +3627,10 @@
           "CI-ARR-P01",
           "UX-CHROME-P04",
           "GFX-QUALITY-P01",
-          "GFX-MATERIAL-P02"
+          "GFX-MATERIAL-P02",
+          "DESIGN-BRIDGE-P03"
         ],
-        "latestUserDirection": "07.12.2026 GFX-MATERIAL-P02"
+        "latestUserDirection": "07.12.2026 DESIGN-BRIDGE-P03; V1 capsule supersedes single-Esc lip."
       },
       {
         "id": "ES-18",
@@ -3864,10 +3982,10 @@
         "integratedSha": "e54f86a2f45939af34937f1d23c38c5c72047043"
       },
       "priorityHandoff": {
-        "id": "GFX-MATERIAL-P02",
-        "sourceSha": "02a46f98d7fa56c7b99ff401b413ec43f28906d4",
-        "liveSha": "06ca2e32e74f69fa2464ed17dde1fc0f4b623978",
-        "rule": "Consolidate cumulative live source including persistent two-button free look and actual material maps. Reconcile AR-P04 and other active claims without overwriting. Final full WebGL/device QA remains pending."
+        "id": "DESIGN-BRIDGE-P03",
+        "sourceSha": "82bc237fab7135129838fafef31753a8413d9ba5",
+        "liveSha": "299acb2237c328143603704bde12da10f2477bac",
+        "rule": "Integrate cumulative latest live source with all prior graphics, mobile and mouse changes; V1 capsule supersedes single-Esc lip. Preserve peer changes and require exact combined visual and browser acceptance."
       }
     },
     "reporting": "Report outcomes concisely (what changed, commit, verification, remaining substantive blocker). Pending CI is routine, not a reason to ask the user to manage integration. Do not report every intermediate pipeline step as a user task.",
