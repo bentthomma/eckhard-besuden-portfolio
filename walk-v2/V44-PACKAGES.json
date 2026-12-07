@@ -195,10 +195,10 @@
     },
     {
       "id": "PERF-P01",
-      "status": "OPEN",
-      "owner": null,
+      "status": "CLAIMED",
+      "owner": "qa/v44-performance-diagnostics",
       "kind": "product",
-      "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "legacyBranch": null,
       "lastIntegratedWorkerSha": null,
       "observedWorkerHead": null,
