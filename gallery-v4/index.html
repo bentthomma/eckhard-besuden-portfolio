@@ -25,7 +25,7 @@ html.intro-boot #language{visibility:hidden}
 const galleryParams=new URLSearchParams(location.search),galleryRoot=document.documentElement;
 // Resolve the chosen room before the first stylesheet or frame.
 let initialTheme=galleryParams.get("theme");if(initialTheme!=="dark"&&initialTheme!=="light"){try{initialTheme=localStorage.getItem("besuden-gallery-theme")}catch{}}galleryRoot.dataset.theme=initialTheme==="dark"?"dark":"light";
-document.querySelector('meta[name="theme-color"]')?.setAttribute("content",galleryRoot.dataset.theme==="dark"?"#191917":"#f9f8f5");
+document.querySelector('meta[name="theme-color"]')?.setAttribute("content",galleryRoot.dataset.theme==="dark"?"#080a0e":"#f9f8f5");
 if(galleryParams.get("motion")==="canvas"||(!galleryParams.has("motion")&&!galleryParams.has("lab")&&(!location.hash||location.hash==="#works")))galleryRoot.classList.add("canvas-preview");
 if(galleryRoot.classList.contains("canvas-preview")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)galleryRoot.classList.add("intro-boot");
 if(galleryParams.get("wordmark")==="reference")galleryRoot.classList.add("reference-wordmark");
@@ -145,6 +145,7 @@ setTimeout(()=>{if(galleryRoot.classList.contains("canvas-preview")&&!galleryRoo
   <button type="button" id="gallery-scale-reset" aria-label="Originalgrösse" title="Originalgrösse">100%</button>
   <button type="button" id="gallery-plus" aria-label="Hineinzoomen" title="Hineinzoomen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg></button>
  </div>
+ <button id="zoom-theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Dunkelmodus / Dark mode" title="Dunkelmodus / Dark mode"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A8.8 8.8 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button>
  <button id="guide-help" type="button" class="guide-help" aria-label="Anleitung zur Bilderwand" title="Anleitung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2.1c-1 .7-1.7 1.4-1.7 2.9m0 3h.01"/></svg></button>
  </div></div>
 </div>
