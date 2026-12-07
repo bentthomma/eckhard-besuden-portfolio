@@ -156,7 +156,7 @@
     },
     {
       "id": "CA-P06",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-camera",
       "kind": "product",
       "referenceCombined": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
@@ -175,7 +175,14 @@
         "Bounded FOV, safety and explicit impossible framing; additional tests/evidence commit."
       ],
       "workHead": "2de628406f1fe70e526f6652e24999664e1b6628",
-      "candidate": null,
+      "candidate": {
+        "sha": "d7f88988bd6de0b85d5ce5ebaec395764b1e7ed9",
+        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+        "workSha": "2de628406f1fe70e526f6652e24999664e1b6628",
+        "branch": "qa/v44-candidate-ca-p06-f35224f4-2de62840",
+        "owner": "qa/v44-camera",
+        "run": null
+      },
       "evidence": {
         "directChecks": {
           "priorPureTests": "12/12",
