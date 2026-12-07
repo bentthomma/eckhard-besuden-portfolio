@@ -255,13 +255,13 @@
       ],
       "workHead": "2de628406f1fe70e526f6652e24999664e1b6628",
       "candidate": {
-        "sha": "d7f88988bd6de0b85d5ce5ebaec395764b1e7ed9",
-        "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
         "workSha": "2de628406f1fe70e526f6652e24999664e1b6628",
-        "branch": "qa/v44-candidate-ca-p06-f35224f4-2de62840",
-        "owner": "qa/v44-camera",
-        "run": 47721715884,
-        "ciStatus": "IN_PROGRESS"
+        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+        "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+        "integratingPeer": "qa/v44-camera",
+        "run": null
       },
       "evidence": {
         "directChecks": {
@@ -300,7 +300,23 @@
         "Independent corner projection at 320x568, 412x824, 1100x760 and short landscape.",
         "Bounded FOV, safety and explicit impossible framing; additional tests/evidence commit."
       ],
-      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated.",
+      "previousCandidates": [
+        {
+          "sha": "d7f88988bd6de0b85d5ce5ebaec395764b1e7ed9",
+          "base": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "workSha": "2de628406f1fe70e526f6652e24999664e1b6628",
+          "branch": "qa/v44-candidate-ca-p06-f35224f4-2de62840",
+          "owner": "qa/v44-camera",
+          "run": 47721715884,
+          "ciStatus": "completed",
+          "status": "STALE",
+          "ciConclusion": "success",
+          "tests": "141/141",
+          "artifact": 16016799528,
+          "supersededBy": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a"
+        }
+      ]
     },
     {
       "id": "CO-P05",
@@ -580,7 +596,7 @@
     },
     {
       "id": "GEN-P01",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-general-peer",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -598,7 +614,15 @@
         "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
       ],
       "workHead": "9ba4718860e616c0826384f56a22e548a34a3372",
-      "candidate": null,
+      "candidate": {
+        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "workSha": "9ba4718860e616c0826384f56a22e548a34a3372",
+        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+        "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+        "integratingPeer": "qa/v44-camera",
+        "run": null
+      },
       "evidence": {
         "scopeVerified": true,
         "run": 47720365640,
@@ -647,7 +671,7 @@
     },
     {
       "id": "SW-P01",
-      "status": "READY",
+      "status": "CANDIDATE",
       "owner": "qa/v44-quality",
       "kind": "product",
       "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
@@ -666,7 +690,15 @@
         "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
       ],
       "workHead": "17915467c5fafda9cbc8da5f73d8f018105716d5",
-      "candidate": null,
+      "candidate": {
+        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+        "base": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "workSha": "17915467c5fafda9cbc8da5f73d8f018105716d5",
+        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+        "batchId": "BATCH-CA-GEN-SW-d86e2aea",
+        "integratingPeer": "qa/v44-camera",
+        "run": null
+      },
       "evidence": {
         "workRun": 47720567464,
         "workJob": 146307123618,
@@ -1866,7 +1898,33 @@
     "integration": {
       "strategy": "Batch compatible READY changes against one fresh integration HEAD instead of repeating a separate combined candidate and CI for every small package.",
       "coordinator": "Any peer may atomically claim the transient batch slot using the existing dispatch CAS; this is not a permanent integrator role. If another batch is in progress, supply verified READY evidence and work independently; never launch a rival combined batch from the same base.",
-      "activeBatch": null,
+      "activeBatch": {
+        "id": "BATCH-CA-GEN-SW-d86e2aea",
+        "owner": "qa/v44-camera",
+        "baseSha": "d86e2aea6f292ab4db6a42520b53b4e8eea69b0a",
+        "sha": "d537726361c6f46a70b972c3495d5bddc352dc00",
+        "branch": "qa/v44-candidate-ca-gen-sw-d86e2aea-2de62840",
+        "packages": [
+          "CA-P06",
+          "GEN-P01",
+          "SW-P01"
+        ],
+        "sources": {
+          "CA-P06": "2de628406f1fe70e526f6652e24999664e1b6628",
+          "GEN-P01": "9ba4718860e616c0826384f56a22e548a34a3372",
+          "SW-P01": "17915467c5fafda9cbc8da5f73d8f018105716d5"
+        },
+        "changedPaths": [
+          "walk-v2/camera-v44-notes.md",
+          "walk-v2/view-v44.mjs",
+          "walk-v2/view-v44.test.mjs",
+          "walk-v2/genesis-visibility.test.mjs",
+          "walk-v2/search-wall-v44.test.mjs"
+        ],
+        "run": null,
+        "ciStatus": "BRANCH_CREATION_PENDING",
+        "review": "CA exact old-base combined 141/141 and seat/search captures; GEN/SW source tests and isolated full CI verified; current camera blobs match base, two new files absent, no reservation collision. CO-P05 preserved; combined search/compass interactions must pass exact CI."
+      },
       "batchRules": [
         "Before opening a batch, reconcile actual integration HEAD, current candidates and exact CI. Existing successful already-integrated candidates are marked INTEGRATED; stale candidates retain their evidence and can be rebatched without redoing isolated work.",
         "Include all currently eligible compatible READY deltas that can be safely three-way reconciled, normally up to 3–5 small packages; exclude unresolved dependencies or unverified visual changes. Do not wait for every specialist or artificially batch unrelated risky changes.",
