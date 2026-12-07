@@ -25,7 +25,7 @@
     "cycle": {
       "version": "4.4",
       "mode": "RELEASE_STABILIZATION",
-      "decision": "Finish V4.4 and achieve exact development = production branch = public deployed source. Decentralized execution remains binding. No optional new feature or enhancement packages before V4.4 is live. Finish and integrate useful already-started packages; defer nonessential experimental/test-only work if it delays the release, without deleting work or branches. New packages only for a demonstrated blocking defect or prerequisite of the final combined release.",
+      "decision": "Finish the finite V4.4 release. RELEASE_STABILIZATION does not stop work: peers continuously create, claim, test and integrate narrowly scoped packages derived from unmet mandatory endScope criteria, demonstrated regressions or release prerequisites; no optional next-version feature expansion. Preserve existing claims and evidence; close only with verified completion or explicit authorized non-material limitation disposition.",
       "entryIntegrationSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "entryProductionSha": "edb07ea325a564933c4a5b17df9cd3ff4de59b39",
       "initialPackageIds": [
@@ -45,7 +45,8 @@
         "Resolve reproducible regressions found by current packages; close, integrate or explicitly defer other packages with evidence. No expanding scope to perfect every detail.",
         "Freeze final integration SHA; verify exact full unit/build/Chromium/WebGL and required visual artifacts; independent QA report on that SHA with explicit release approval.",
         "Any peer claims release via ledger CAS; non-forced fast-forward website-v3 from current production to approved integration SHA; verify actual public Vercel alias serves that same Git commit and deployment READY.",
-        "Confirm equality of integration HEAD, website-v3 HEAD, and live deployment git SHA at completion. Then close V4.4 cycle; optional enhancements move to next release, not this one."
+        "Confirm equality of integration HEAD, website-v3 HEAD, and live deployment git SHA at completion. Then close V4.4 cycle; optional enhancements move to next release, not this one.",
+        "Every mandatory endScope criterion has exact evidence of completion or explicitly authorized non-material limitation disposition; independent final review and final live SHA equality are mandatory."
       ],
       "publicDomain": "eckhard-besuden-v3.vercel.app",
       "currentLiveVerified": {
@@ -54,7 +55,8 @@
         "target": "production",
         "state": "READY"
       },
-      "scopeNote": "Release policy is a bounded project-management decision to converge on the user-requested equality; not a production promotion or bypass of existing QA."
+      "scopeNote": "Release policy is a bounded project-management decision to converge on the user-requested equality; not a production promotion or bypass of existing QA.",
+      "endScopeRef": "endScope"
     }
   },
   "packages": [
@@ -80,7 +82,23 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "endScopeIds": [
+        "ES-01",
+        "ES-02",
+        "ES-04",
+        "ES-17"
+      ],
+      "priority": "P1",
+      "problem": "Actual R4 water reads as disconnected bright streaks and crowns sparse; QA-P06 temporal samples confirm animation, not desired appearance.",
+      "goal": "Continuous coherent downward water film, restrained impact/pool response and fuller natural crowns within current footprint; no structural redesign.",
+      "dependencies": [],
+      "requiredTests": [
+        "Matched entrance, full waterfall and Random captures against R4.",
+        "At least two temporal water samples at identical pose, reduced-motion and resource lifecycle evidence.",
+        "No collision/artwork-budget regression; scoped commit and combined CI."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "ID-P04",
@@ -103,7 +121,19 @@
       ],
       "workHead": null,
       "candidate": null,
-      "evidence": null
+      "evidence": null,
+      "endScopeIds": [
+        "ES-08"
+      ],
+      "priority": "P1",
+      "problem": "Current provisional vector needs small-size optical joins and contrast refinement; no recovered original font.",
+      "goal": "Refine optical joins and spacing of distinctive provisional vector; no wholesale identity replacement.",
+      "dependencies": [],
+      "requiredTests": [
+        "Before/after actual black Genesis, light/dark header, 320/375/412/430/1100px and short landscape captures.",
+        "No compass overlap, readable optical joins, scoped commit and combined CI."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "LI-P06",
@@ -164,7 +194,22 @@
         "fixStatus": "pending"
       },
       "taskBranch": "qa/v44-task-li-p06-lighting-01",
-      "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859"
+      "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "endScopeIds": [
+        "ES-01",
+        "ES-02",
+        "ES-03",
+        "ES-17"
+      ],
+      "priority": "P1",
+      "problem": "Residual dotted diagonal ceiling lines at matched mobile pose after dominant stripe repair; cause not yet established.",
+      "goal": "Diagnose two remaining fine diagonal ceiling-cell lines in R4; minimal owned fix only if cause demonstrated. Open a separate shared-runtime package if needed.",
+      "dependencies": [],
+      "requiredTests": [
+        "Matched full-resolution R4 mobile pose and A/B fixture distinguishing AA/UV/material/geometry.",
+        "Reproducible cause or precisely scoped follow-up, preserved light and shader tests, final commit."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "CA-P06",
@@ -220,7 +265,20 @@
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
       "taskBranch": "qa/v44-task-ca-p06-camera-f35224f4",
-      "implementationNote": "Independent rendered-plane projection; proven 0.040 m canvas plane offset can make seated visibility diagnostics optimistic. Minimal owned correction and actual Three.js plane fixtures."
+      "implementationNote": "Independent rendered-plane projection; proven 0.040 m canvas plane offset can make seated visibility diagnostics optimistic. Minimal owned correction and actual Three.js plane fixtures.",
+      "endScopeIds": [
+        "ES-05",
+        "ES-13"
+      ],
+      "priority": "P2",
+      "problem": "Current seat acceptance covers limited art shapes and viewport; broader independent projection verification needed.",
+      "goal": "Independent projection verification of seated and individual artworks with wide/square/tall formats and varied viewports. Change production camera module only for proven owned defect.",
+      "dependencies": [],
+      "requiredTests": [
+        "Independent corner projection at 320x568, 412x824, 1100x760 and short landscape.",
+        "Bounded FOV, safety and explicit impossible framing; additional tests/evidence commit."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "CO-P05",
@@ -264,7 +322,20 @@
         "limitations": "Chromium emulation, not physical devices; arbitrary-view art occlusion not asserted."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-      "workBranch": "qa/v44-task-co-p05-compass01"
+      "workBranch": "qa/v44-task-co-p05-compass01",
+      "endScopeIds": [
+        "ES-07",
+        "ES-13"
+      ],
+      "priority": "P2",
+      "problem": "Actual seated arrival caption competes with physical wall title, not the artwork surface.",
+      "goal": "Improve arrival-caption separation from physical gallery titles in R4 seated, Random and Search Wall; minimal change.",
+      "dependencies": [],
+      "requiredTests": [
+        "Matched 1100x760 views or faithful fixtures, 320/412px clearance, no overlap with painted surface.",
+        "Six-target stress and existing checks; if shared projection input needed, create separate bounded package."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "UX-P05",
@@ -300,7 +371,22 @@
         "changes": "Typography/contrast, stable chapter, measured secondary sizes and control bounds; no copy or behavior change. Final CI and visual comparison pending."
       },
       "baseSha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
-      "workBranch": "qa/v44-task-ux-p05-onboarding"
+      "workBranch": "qa/v44-task-ux-p05-onboarding",
+      "endScopeIds": [
+        "ES-09",
+        "ES-10",
+        "ES-15",
+        "ES-16"
+      ],
+      "priority": "P2",
+      "problem": "Small supporting copy/secondary labels and short landscape clipping in earlier actual guide captures.",
+      "goal": "Improve legibility of supporting instructions/secondary controls without adding text; retain four chapters.",
+      "dependencies": [],
+      "requiredTests": [
+        "Actual before/after desktop/portrait/short-landscape captures at 320x568,390x844,1100x760,844x390.",
+        "No clipped controls/overflow; keyboard and reduced motion tests. If no change necessary, focused test/evidence commit."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "QA-P06",
@@ -411,7 +497,20 @@
             "conclusion": null
           }
         ]
-      }
+      },
+      "endScopeIds": [
+        "ES-17",
+        "ES-20"
+      ],
+      "priority": "P2",
+      "problem": "Current art memory estimate does not establish frame timing; need bounded repeatable diagnostic evidence.",
+      "goal": "Add repeatable non-invasive diagnostic timing for a fixed entrance and moving-gallery scenario in existing Chromium harness; no production performance tuning.",
+      "dependencies": [],
+      "requiredTests": [
+        "Fixed camera/viewport and renderer recorded; bounded sample duration; report median and p95 frame intervals and renderer mode.",
+        "No weaker tests, no artificial benchmark thresholds, no new dependencies; exact full CI and evidence."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "GEN-P01",
@@ -454,7 +553,22 @@
         "job": 146306380137,
         "acceptance": "Exact work SHA passed full Validate/build and browser; publish artifacts passed. Three added deterministic controller tests. Not a physical tab or audible playback test. Eligible for combined candidate integration; no new product features."
       },
-      "workBranch": "qa/v44-task-gen-p01-general"
+      "workBranch": "qa/v44-task-gen-p01-general",
+      "endScopeIds": [
+        "ES-10",
+        "ES-11",
+        "ES-12"
+      ],
+      "priority": "P2",
+      "problem": "Actual Genesis visibility controller pause/resume and listener teardown lacked deterministic regression coverage.",
+      "goal": "Add deterministic regression coverage of the Genesis timeline visibility pause/resume and cleanup at completion; no product changes or actual physical tab/audio claim.",
+      "dependencies": [],
+      "requiredTests": [
+        "Verify hidden elapsed time is excluded from timeline after visible resume in normal and reduced motion.",
+        "Verify pause/resume calls, inert state while active and restoration, listener cleanup and finish once; distinguish mocked visibility and audio from physical browser evidence.",
+        "Only one new standalone regression file; exact full combined CI with unchanged existing tests."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
     },
     {
       "id": "SW-P01",
@@ -501,7 +615,986 @@
         ],
         "observations": "Four real browser images inspected. Wide desktop and tall mobile entire artwork visible; repeated compass goal identical, distance 0; isolated contexts, replacement 25 base textures and bounded art budget. Mobile tall-work compass caption/arrows touch upper painted edge: verify existing CO-P05 combined scope. Reduced-motion arrival is not continuous collision verification.",
         "releaseStabilization": "Existing bounded regression package complete; no optional expansion."
-      }
+      },
+      "endScopeIds": [
+        "ES-06",
+        "ES-14",
+        "ES-19"
+      ],
+      "priority": "P1",
+      "problem": "Single selected Search Wall test does not cover different artwork aspects/replacement/private sessions.",
+      "goal": "Add bounded real-browser regression for private Search Wall with differently shaped original archive works, replacement, repeat compass approach and separate browser sessions; close documented QA-P05/P06 coverage gap, test only.",
+      "dependencies": [],
+      "requiredTests": [
+        "Select two different archive works of wide/tall source aspect via real search; confirm selected path, arrival matches cached dynamic goal, compass distance <0.45 m, no popup, no extra base art after replacement and artwork budget remains bounded.",
+        "Move to entrance and reapproach selected work via actual compass; verify same target. Fresh isolated browser context has no selected private work; independently select different work and verify first context unchanged.",
+        "Actual Chromium/WebGL CI fixture with screenshots, mandatory in GitHub Actions. No changes to other reserved files. Exact combined candidate must pass existing and new tests before fast-forward."
+      ],
+      "definitionOfDone": "All existing package acceptance conditions met; exact work SHA and combined CI/visual evidence recorded, then safely integrated."
+    },
+    {
+      "id": "ERR-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/startup-recovery-v44.test.mjs"
+      ],
+      "problem": "Existing startup fallback is in source, but no exact browser fault-injection evidence for blocked startup/WebGL and archive retry.",
+      "scope": "Add one focused startup recovery browser regression; production code only in a separate reserved correction if failure is demonstrated.",
+      "goal": "Recovery paths reproduce and pass; report exact failure if any and create scoped fix; no claims based on mock alone.",
+      "interfaces": "Use current fallback-reload/fallback-archive/loading IDs; preserve no-WebGL archive and Genesis behavior.",
+      "dependencies": [],
+      "acceptance": [
+        "Force failed rooms.json or base atlas and unavailable WebGL in isolated contexts; visible reload/archive action rather than stalled loading.",
+        "Open usable real archive on failed 3D startup; test failed archive request followed by successful retry/reopen; no unexpected page errors."
+      ],
+      "requiredTests": [
+        "Node test with local built gallery and Playwright Chromium; actual screenshots with failure message and archive; exact combined CI."
+      ],
+      "definitionOfDone": "Recovery paths reproduce and pass; report exact failure if any and create scoped fix; no claims based on mock alone.",
+      "endScopeIds": [
+        "ES-11",
+        "ES-16",
+        "ES-18"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "ERR-P02",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/context-loss-v44.test.mjs"
+      ],
+      "problem": "Context-loss handler disposes resources and exposes fallback, but actual interrupted gallery recovery has no dedicated acceptance.",
+      "scope": "Exercise real WEBGL_lose_context where supported, including movement interruption and archive/reload fallback.",
+      "goal": "Verified context-loss recovery or isolated reproducible owned fix package with evidence.",
+      "interfaces": "Do not edit walk.mjs or resource owners in this test package; preserve current context-loss contract.",
+      "dependencies": [],
+      "acceptance": [
+        "Trigger supported loss while gallery is ready/moving; pointer releases, stage canvas removed, movement/animation stop, actionable fallback visible.",
+        "Archive remains available and reload recovers on restored/new context. If extension unavailable, record precise environment limitation, not PASS."
+      ],
+      "requiredTests": [
+        "Actual Chromium/WebGL loss injection, finite timeout, state and browser error checks, screenshots; exact combined CI."
+      ],
+      "definitionOfDone": "Verified context-loss recovery or isolated reproducible owned fix package with evidence.",
+      "endScopeIds": [
+        "ES-18"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "ART-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/art-detail-v44.test.mjs"
+      ],
+      "problem": "Existing archive/detail smoke checks opening and freeze; full image ratio, rapid paging/close and retry are not exercised.",
+      "scope": "Add bounded actual archive/detail regression using original works of different aspect ratios, not new design.",
+      "goal": "All defined detail flows verified; concrete failures spawn separate minimal fix; no optional feature work.",
+      "interfaces": "Preserve actual artwork metadata/paths, native dialogs, paging/zoom/retry IDs, motion freeze; no artwork modifications.",
+      "dependencies": [],
+      "acceptance": [
+        "Wide/tall original images display without aspect distortion at desktop/portrait; detail title and alt follow current item; zoom/restore and page boundaries correct.",
+        "Block one actual image request then retry succeeds; rapidly page/close/reopen without old decode overwriting current artwork; focus and frozen scene recover.",
+        "Capture stable before/after detail states, including mobile; preserve original pixels."
+      ],
+      "requiredTests": [
+        "Local built-gallery Chromium desktop/touch; original asset ratio checks and network failure injection; full combined CI."
+      ],
+      "definitionOfDone": "All defined detail flows verified; concrete failures spawn separate minimal fix; no optional feature work.",
+      "endScopeIds": [
+        "ES-10",
+        "ES-13",
+        "ES-14",
+        "ES-18"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "A11Y-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P1",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/accessibility-v44.test.mjs"
+      ],
+      "problem": "Guide and compass keyboard paths have evidence, but shared menu, archive and artwork dialog focus/semantics need systematic verification.",
+      "scope": "Verify essential keyboard-only and assistive DOM pathways through shared existing UI.",
+      "goal": "All essential paths pass or specific accessibility defects recorded with reproduction and separate reserved fix.",
+      "interfaces": "No new accessibility dependencies; preserve existing dialog/inert/nav IDs; tests only, separate fix if required.",
+      "dependencies": [],
+      "acceptance": [
+        "Keyboard can open and close help, menu, search, archive and detail, use relevant actions and recover focus; hidden/inert controls not tab stops; no keyboard trap.",
+        "Enabled named buttons/inputs/dialogs have accessible names; visible focus; test representative forced-colors and reduced-motion states. No claim of full WCAG certification.",
+        "Non-WebGL archive alternative checked by ERR-P01, not duplicated."
+      ],
+      "requiredTests": [
+        "Actual browser keyboard traversal and DOM accessibility assertions at 1100x760 and narrow viewport; screenshots; full CI."
+      ],
+      "definitionOfDone": "All essential paths pass or specific accessibility defects recorded with reproduction and separate reserved fix.",
+      "endScopeIds": [
+        "ES-09",
+        "ES-16"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "AUDIO-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P2",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/simulation-audio-v44.test.mjs"
+      ],
+      "problem": "Activation and mute pass browser smoke, but controller failure/visibility lifecycle and queue cleanup not independently exercised.",
+      "scope": "Add focused deterministic simulation-audio controller tests using controlled Web Audio/fetch/document stubs and real local clip metadata; actual listening belongs to compatibility review.",
+      "goal": "Audio controller lifecycle and failure contract measured; any real defect separated from test package.",
+      "interfaces": "Preserve createSimulationAudio exports and opt-in, original clips and no external audio; no duplicate Genesis-clock tests.",
+      "dependencies": [],
+      "acceptance": [
+        "Default muted; consent resumes/loads, phase cues queue without duplicates; hidden/paused suppress new playback; mute/abort releases queued/playing sources; resume only if enabled.",
+        "Missing clip/decode rejection or unavailable audio produces usable unavailable state without unhandled rejection; test scope labelled simulated, not audible proof."
+      ],
+      "requiredTests": [
+        "Node deterministic audio fixture; existing browser real decode/mute regression retained; full CI."
+      ],
+      "definitionOfDone": "Audio controller lifecycle and failure contract measured; any real defect separated from test package.",
+      "endScopeIds": [
+        "ES-12"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "NAV-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P2",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/destination-arrival-v44.test.mjs"
+      ],
+      "problem": "Six compass selection stress is green; independent QA states not all six are physically visited in actual browser. Search actual selected target has separate SW-P01.",
+      "scope": "Exercise remaining real destination arrivals and route correctness, reusing actual compass and camera contracts after their current packages.",
+      "goal": "Remaining destination coverage passes; SW-P01 separately proves selected Search Wall.",
+      "interfaces": "No duplicate selected Search Wall test; preserve six target adapter, safe route, current view/standing FOV, actual motion and reduced-motion semantics.",
+      "dependencies": [
+        "CA-P06",
+        "CO-P05"
+      ],
+      "acceptance": [
+        "Reach entrance/atrium, New Creations, Random, waterfall and collection with bounded actual normal-motion routes (or clearly specified supported reduced-motion arrival checks supplemented by normal motion).",
+        "Verify destination/pose against actual route-to-viewpoint, idle stop, no collision/stuck motion, truthful readout; no test-only teleport in normal-motion assertion."
+      ],
+      "requiredTests": [
+        "Actual Chromium/WebGL route tests, finite durations, logs of target and reached pose; existing smoke and combined CI."
+      ],
+      "definitionOfDone": "Remaining destination coverage passes; SW-P01 separately proves selected Search Wall.",
+      "endScopeIds": [
+        "ES-06",
+        "ES-07"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "SEC-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "review",
+      "priority": "P1",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/qa-v44/SEC-P01.md"
+      ],
+      "problem": "No complete release security/advisory or privacy review is recorded; direct version pins are not transitive dependency audit.",
+      "scope": "Review exact candidate trust boundaries, static build, deployment headers/configuration and applicable dependency advisories without modifying product or exposing secrets.",
+      "goal": "Immutable review with PASS/FAIL/NOT VERIFIED, concrete risk and remediation tasks only for demonstrated issues.",
+      "interfaces": "Read-only product review; no secret values in report; no new dependencies or unauthorized network access; no active exploit testing against public users.",
+      "dependencies": [],
+      "acceptance": [
+        "Record exact reviewed SHA; check local asset/data handling, metadata/search escaping, external link rel, absence of private configuration in built dist, third-party requests and session isolation.",
+        "Check direct/transitive installed dependency resolution and applicable advisories using authorized environment; document missing lockfile/reproducibility and any unavailable advisory access. Distinguish a finding from evidence gap.",
+        "Review Vercel headers/build branch guard and workflow pin/permissions. No demonstrated material exploitable issue may remain; scope any correction as separate package."
+      ],
+      "requiredTests": [
+        "Static source/build review; controlled local browser inspection; read-only dependency audit where available; independently review exact final SHA delta."
+      ],
+      "definitionOfDone": "Immutable review with PASS/FAIL/NOT VERIFIED, concrete risk and remediation tasks only for demonstrated issues.",
+      "endScopeIds": [
+        "ES-19"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "COMPAT-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "review",
+      "priority": "P2",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/qa-v44/COMPAT-P01.md"
+      ],
+      "problem": "Chromium emulation covers responsive layouts; actual Safari/iOS/Android and audible experience are not independently verified.",
+      "scope": "Finite supported-platform acceptance matrix, actual accessible devices/browser engines when available, no unsupported claim.",
+      "goal": "All available device evidence recorded, material compatibility failures assigned bounded fixes, unresolved equipment limitation explicitly accepted or remains open.",
+      "interfaces": "Read-only review; use approved local/QA test environment or already authorized physical devices; no production promotion or additional dependency installation without approval.",
+      "dependencies": [
+        "UX-P05",
+        "CA-P06"
+      ],
+      "acceptance": [
+        "Record exact candidate, platform/browser/device, viewport and input. Test startup, orientation, WASD/mouse or touch, help, archive/detail/search and reduced motion; listen to original audio and mute on an available device.",
+        "At minimum report desktop Chromium and available physical desktop/mobile tests; iOS Safari and Android Chrome unavailable cases explicitly NOT VERIFIED, require explicit release decision on remaining limitation. No fabricated physical evidence."
+      ],
+      "requiredTests": [
+        "Manual browser/device checklist plus existing automated Chromium matrix; screenshots and specific reproduction notes."
+      ],
+      "definitionOfDone": "All available device evidence recorded, material compatibility failures assigned bounded fixes, unresolved equipment limitation explicitly accepted or remains open.",
+      "endScopeIds": [
+        "ES-11",
+        "ES-12",
+        "ES-15",
+        "ES-16",
+        "ES-17"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "EV-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P2",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/browser-smoke.mjs"
+      ],
+      "problem": "QA-P06 found intermittent visible debug statistics in actual full-resolution shared smoke captures; UX-P05 addresses guide captures only.",
+      "scope": "Make shared smoke acceptance screenshots reliably exclude only diagnostic overlay and capture stable frames, preserving all metrics, names and full-resolution artifact behavior.",
+      "goal": "Reliable clean visual evidence for final independent review, no weakening or product modification.",
+      "interfaces": "Wait for PERF-P01 path reservation release; preserve timing sample, all existing assertions, VISUAL_* markers and camera poses; no runtime UI change.",
+      "dependencies": [
+        "PERF-P01"
+      ],
+      "acceptance": [
+        "Actual rendered stats element has zero bounds for each acceptance shot and previous state restored in finally; no diagnostic strip in relevant actual PNGs.",
+        "Existing temporal water and matched pose captures remain, performance diagnostics still collected, all assertions retained. If already fixed by PERF-P01 close with exact evidence."
+      ],
+      "requiredTests": [
+        "Compare actual before/after full-resolution desktop/mobile/seat images; exact combined CI/artifact."
+      ],
+      "definitionOfDone": "Reliable clean visual evidence for final independent review, no weakening or product modification.",
+      "endScopeIds": [
+        "ES-10",
+        "ES-20"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "META-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "product",
+      "priority": "P3",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/index.html",
+        "walk-v2/release-meta-v44.test.mjs"
+      ],
+      "problem": "Exact V4.4 index.html retains a V3.7 label in the information dialog.",
+      "scope": "Correct stale retained release version designation only; verify current metadata and preserve actual artist/contact/font credits.",
+      "goal": "Minimal scoped version consistency fix verified; do not add new screens or optional content.",
+      "interfaces": "Preserve every existing ID, aria relation, canonical link, asset path, build marker and provisional identity provenance.",
+      "dependencies": [],
+      "acceptance": [
+        "Retained information dialog no longer advertises V3.7; package version and current public-facing release label agree; no factual artist/contact changes.",
+        "Static test checks version and unchanged essential markup contract, no new external resources."
+      ],
+      "requiredTests": [
+        "Node metadata regression, build and existing full Chromium acceptance."
+      ],
+      "definitionOfDone": "Minimal scoped version consistency fix verified; do not add new screens or optional content.",
+      "endScopeIds": [
+        "ES-22"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
+    },
+    {
+      "id": "QA-FINAL-P01",
+      "status": "OPEN",
+      "owner": null,
+      "kind": "review",
+      "priority": "P0",
+      "referenceCombined": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "legacyBranch": null,
+      "lastIntegratedWorkerSha": null,
+      "observedWorkerHead": null,
+      "allowedPaths": [
+        "walk-v2/qa-v44/QA-FINAL-V44.md"
+      ],
+      "problem": "Functional green alone is not product release acceptance; previous independent review is NO-GO and predates final fixes.",
+      "scope": "Independent immutable final endscope acceptance review and release recommendation on the actual frozen integration SHA.",
+      "goal": "Immutable independent GO or NO-GO; GO is prerequisite of separate release CAS operation, not production deployment itself.",
+      "interfaces": "Reviewer must not author product changes being certified; no product edits; review all required criteria and exact CI/artifacts. Use new immutable report if candidate changes.",
+      "dependencies": [
+        "AR-P04",
+        "ID-P04",
+        "LI-P06",
+        "CA-P06",
+        "CO-P05",
+        "UX-P05",
+        "PERF-P01",
+        "GEN-P01",
+        "SW-P01",
+        "ERR-P01",
+        "ERR-P02",
+        "ART-P01",
+        "A11Y-P01",
+        "AUDIO-P01",
+        "NAV-P01",
+        "SEC-P01",
+        "COMPAT-P01",
+        "EV-P01",
+        "META-P01"
+      ],
+      "acceptance": [
+        "Each mandatory endscope criterion has explicit PASS/FAIL/NOT VERIFIED and exact SHA/run/artifact or authorized limitation decision; material outstanding defects block approval.",
+        "Full exact final CI passes, all relevant actual PNGs reviewed (entrance/walls/water temporal/Genesis/identity/guide/seat/search/mobile); security, accessibility, failure and resource evidence reconciled.",
+        "No pending release-blocking package, no stale review; approve exact SHA only when all required criteria fulfilled."
+      ],
+      "requiredTests": [
+        "Independent source/ref/CI/visual verification, all prior acceptance evidence and final regression suite."
+      ],
+      "definitionOfDone": "Immutable independent GO or NO-GO; GO is prerequisite of separate release CAS operation, not production deployment itself.",
+      "endScopeIds": [
+        "ES-01",
+        "ES-02",
+        "ES-03",
+        "ES-04",
+        "ES-05",
+        "ES-06",
+        "ES-07",
+        "ES-08",
+        "ES-09",
+        "ES-10",
+        "ES-11",
+        "ES-12",
+        "ES-13",
+        "ES-14",
+        "ES-15",
+        "ES-16",
+        "ES-17",
+        "ES-18",
+        "ES-19",
+        "ES-20",
+        "ES-21",
+        "ES-22"
+      ],
+      "workHead": null,
+      "candidate": null,
+      "evidence": null
     }
-  ]
+  ],
+  "endScope": {
+    "version": "4.4.1-release-criteria",
+    "appliesToRelease": "4.4",
+    "authority": "User-directed finite endscope; supplements existing decentralized protocol and release stabilization. No optional next-version feature expansion.",
+    "baseline": {
+      "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+      "run": 47719905641,
+      "tests": "139/139",
+      "artifact": 16016804068,
+      "independentVisualReference": {
+        "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+        "run": 47718580248,
+        "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9"
+      }
+    },
+    "statusDefinitions": {
+      "COMPLETED": "Criterion demonstrated on exact relevant accepted source; final candidate must revalidate.",
+      "PARTIAL": "Some checks passed, remaining evidence or material refinement open.",
+      "UNVERIFIED": "Criterion not yet adequately exercised; no failure inferred.",
+      "OPEN": "Known missing target, concrete issue or incomplete release operation."
+    },
+    "rules": {
+      "newWork": "Only a concrete unmet criterion, prerequisite or reproducible regression. Derive narrowly scoped packages; no speculative UI/architecture overhaul. Use same peer CAS claim and current base. OPEN packages may have dependent reserved paths but cannot be claimed before prerequisites terminal and paths free.",
+      "dependencies": "A required dependency must be INTEGRATED, REVIEWED or CLOSED with evidence as appropriate. CANCELLED/deferred cannot satisfy a mandatory criterion unless an explicit authorized release limitation decision resolves it. Final QA also waits for any new material prerequisite, not just the initial list.",
+      "verification": "Mark COMPLETED only with exact SHA, run/test/capture or independent manual evidence; re-open when material regression appears or relevant source changes. A green isolated package is not combined acceptance. Do not treat missing proof as PASS or numerical visual thresholds as sole aesthetic approval.",
+      "limitations": "Document hardware, listening, artist approval, total GPU/heap/FPS and advisory access honestly. A non-material limitation may be closed only with explicit documented user/independent release disposition; never waive material safety/security or functional defects silently.",
+      "release": "Keep release BLOCKED until all mandatory criteria other than the final promotion operation are evidenced and independent QA approves exact immutable candidate. Claim release lock using existing release object CAS, non-forced fast-forward, verify public Vercel deployment READY and exact source SHA, then close ES-21. No production promotion by package acceptance.",
+      "cadence": "Every active continuation reconciles GitHub refs, CI and ledger. Add new bounded packages only when concrete gap or failure appears; agents first resume claims, then help READY integration or claim independent OPEN work. No execution between turns assumed."
+    },
+    "criteria": [
+      {
+        "id": "ES-01",
+        "area": "Architecture and spatial design",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Three existing rooms and atrium preserve floorplan, safe walkable/obstacle boundaries, exhibit positions and grounded seating.",
+          "Matched entrance, New Creations, Random, both rear rooms, waterfall and seat captures show coherent scale and no floating fixtures, holes or distracting seams."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "Existing architecture/collision tests and matched room/seat captures passed; QA confirms remaining atrium visual refinement.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "Complete AR-P04, assess ceiling joints with LI-P06 and independently review final views.",
+        "packageIds": [
+          "AR-P04",
+          "LI-P06",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-02",
+        "area": "Materials and surfaces",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Stone, plaster, wood, water and foliage respond coherently to available light; no obvious tiling, severe aliasing or distracting surface discontinuities at normal viewing distance.",
+          "Baked and legacy materials render without shader errors; original art is not recolored or synthetically replaced."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "Compact atlas, legacy and feature material fixture pass; QA sees residual fine ceiling traces and weak water/crowns.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "Resolve or independently accept documented residual seams; verify AR material result.",
+        "packageIds": [
+          "AR-P04",
+          "LI-P06",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-03",
+        "area": "Lighting and shadows",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Matched baked/legacy and mobile 412x824 aperture views show credible recessed skylight, light distribution, soft contact and no materially distracting stripe/leak.",
+          "Retain neutral exhibit illumination, compact 1584x600 atlas contract, existing gradient and decoded-memory assertions; no calibrated-lux or physically exact GI claim."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "R4 dominant aperture stripe substantially repaired; 24354 gradient samples, compact MAE .00016268 vs legacy .00239029; residual fine diagonal lines need diagnosis.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "LI-P06 A/B cause and fix or explicit independent nonblocking disposition.",
+        "packageIds": [
+          "LI-P06",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-04",
+        "area": "Water and vegetation",
+        "status": "OPEN",
+        "requiredForRelease": true,
+        "acceptance": [
+          "At identical camera pose, at least two normal-motion captures demonstrate locally changing coherent downward water, restrained impact/pool response, unchanged static geometry; reduced motion disables unnecessary animation.",
+          "Fuller believable natural crowns and coherent bench/installation details remain within existing collision extents and resource bounds."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "QA-P06 confirms water/pool animation but disconnected bright streaks and sparse crowns; static-wall ROI unchanged.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "AR-P04 matched visual refinement, temporal samples and resource checks.",
+        "packageIds": [
+          "AR-P04",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-05",
+        "area": "Camera and perspective",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Central artwork, required wall overviews and seated artwork are fully framed where physically possible at 320x568, 412x824, 1100x760 and short landscape; document physically impossible cases, do not distort art or move seat.",
+          "Safe route and line of sight; physical seat eye/anchor retained; bounded seat FOV <=96 degrees; resize preserves manual gaze; standing FOV restored."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Existing seat tests and actual 1100x760/412x824 captures pass; broader independent aspect/corner projection CA-P06 pending."
+        },
+        "remaining": "Complete CA-P06, investigate documented clipping cases within physical limits.",
+        "packageIds": [
+          "CA-P06",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-06",
+        "area": "Movement and navigation",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Desktop WASD automatic relative/native look, last key releases pointer, Shift faster, optional M/right drag/Escape; touch drag/tap/double tap, multitouch cancellation; no text-input movement.",
+          "Collision and route safety preserved, safe stop/arrival; every enabled destination reachable; no spontaneous walk or look when UI controls are used."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Existing unit and actual browser manual motion, compass selection, pointer-lock fallback, touch and collision pass. Independent QA notes not all six destinations physically exercised."
+        },
+        "remaining": "Bounded actual route coverage for non-search destinations; existing SW-P01 covers selected Search Wall.",
+        "packageIds": [
+          "NAV-P01",
+          "SW-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-07",
+        "area": "Compass and orientation",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Six reachable destinations with truthful route-to-viewpoint distance and stable bearings, keyboard/touch and forced colors, no overlap with painted surface or competing physical title at normal seated/arrival views.",
+          "Transparent rail, no boxed HUD, current FOV and selected Search Wall viewpoint respected."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "Combined compass stress and six selection pass; R4 seated title proximity remains CO-P05 task.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "CO-P05 matched arrival/seat and narrow screen checks.",
+        "packageIds": [
+          "CO-P05",
+          "NAV-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-08",
+        "area": "Typography and identity",
+        "status": "OPEN",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Distinctive reference-derived wordmark legible on black Genesis and light/dark small header at 320/375/412/430/1100 px plus landscape; optical joins, spacing and background-free appearance; no HUD collision.",
+          "Verified font/mark provenance, honest provisional designation; independent approval of design direction and explicit disclosure of unverified artist approval. Do not claim recovered Type 03."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "Provisional vector integrated; QA identifies small optical joins and contrast refinement still open.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "ID-P04 before/after; explicit user acceptance of provisional identity if artist approval unavailable.",
+        "packageIds": [
+          "ID-P04",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-09",
+        "area": "UI and UX",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Four concise guide chapters, current control copy, direct skip/enter, help reopen, reachable settings; no clutter or unintended canvas interaction.",
+          "Supporting instruction and enabled secondary text contrast >=4.5:1, text >=12 CSS px, main control height >=48px; no clipped controls, no chapter scroll at 320x568/390x844/1100x760/844x390. Shorter viewport may have accessible internal scroll."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Exact integrated UX-P04 guide and desktop/touch lifecycle pass; UX-P05 larger text and required viewport measurements passed on isolated work 2ace4694, not yet integrated."
+        },
+        "remaining": "Promote verified UX-P05; examine navigation/archive/detail accessibility and layout, retain short-format scroll limitation.",
+        "packageIds": [
+          "UX-P05",
+          "A11Y-P01",
+          "ART-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-10",
+        "area": "Animation and transitions",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Guide chapter and replay, navigation selector, art opening/paging, camera and Genesis have coherent interrupted transitions; reduced-motion path remains operable; no lingering demo animation or stale image update after close.",
+          "Actual normal and reduced-motion captures with no transient screenshot ambiguity; no mandatory decorative delay."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Existing guide lifecycle, selector interruption and Genesis reduced-motion tests pass; art decode/close race not specifically exercised."
+        },
+        "remaining": "ART-P01, GEN-P01, and evidence correction EV-P01.",
+        "packageIds": [
+          "ART-P01",
+          "GEN-P01",
+          "UX-P05",
+          "EV-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-11",
+        "area": "Genesis",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Black origin each full reload; actual framebuffer reconstruction on supported WebGL, accessible fallback; intentional skip only, incidental input does not skip; reduced-motion and pause/resume preserve timeline and release temporary resources."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Actual black-to-scene, skip, reload, resource and reduced-motion checks pass; GEN-P01 deterministic visibility tests READY, not yet integrated."
+        },
+        "remaining": "Integrate GEN-P01 and test startup failure route via ERR-P01; physical visibility check in COMPAT-P01.",
+        "packageIds": [
+          "GEN-P01",
+          "ERR-P01",
+          "COMPAT-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-12",
+        "area": "Audio",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Original bundled voice files decode, consent/enable and mute work; audio is nonessential, failure does not block navigation, paused document does not emit new voice/tones; no forced third-party audio.",
+          "Actual listening check for intelligibility, acceptable levels and mute on an available supported device; document unavailable hardware."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "Existing browser activation/decode and mute pass; QA explicitly has not listened or independently exercised full audio lifecycle.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "AUDIO-P01 deterministic lifecycle/failure evidence plus listening in compatibility review.",
+        "packageIds": [
+          "AUDIO-P01",
+          "GEN-P01",
+          "COMPAT-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-13",
+        "area": "Art presentation",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "All 758 archive records and 24 displayed slots preserve original source artwork/metadata, no upscaling or replacement; New Creations fixed, Random/Collection swap only prepared images; no blank art.",
+          "Original detail image proportions, paging, zoom, retry and close remain usable; no art-obscuring controls in required gallery compositions."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Build validates 758 works, 24 displayed; existing base/stream/swap and scene captures pass. Detail retry, aspect and rapid paging coverage incomplete."
+        },
+        "remaining": "ART-P01 direct detail tests and final actual captures.",
+        "packageIds": [
+          "ART-P01",
+          "CA-P06",
+          "CO-P05",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-14",
+        "area": "Search and interactions",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Search accepts title/year/category and isolates text from movement; selected original work appears in private Search Wall and repeat compass navigation uses same actual viewpoint; sessions isolated.",
+          "Archive filters, detail/seat/menu actions return to correct scene; no stale asynchronous search result or blank work."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Dynamic Search Wall actual single-sample arrival/compass and search input tests passed. Wide/tall replacement and session isolation SW-P01 claimed."
+        },
+        "remaining": "Finish SW-P01 and ART-P01; any reproducible defect gets a separate bounded fix.",
+        "packageIds": [
+          "SW-P01",
+          "ART-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-15",
+        "area": "Desktop and mobile compatibility",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Chromium desktop and touch emulation at 320–430 px portrait, 568x320/844x390 landscape and 1100x760 desktop preserve critical controls and art bounds; no horizontal overflow, unusable keyboard or touch interaction.",
+          "Check real supported desktop browser plus iOS Safari and Android Chrome when devices are available; verify startup, movement, touch, help, search, detail, audio and orientation changes. Explicitly record unavailable hardware and release decision; emulation is not hardware evidence."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Combined browser desktop/412x824 touch passes; UX-P05 14 input/viewport combinations, full-resolution 320/390/844 guide images isolated; physical device status unverified."
+        },
+        "remaining": "Integrate UX-P05; COMPAT-P01 actual platform matrix and documented gaps.",
+        "packageIds": [
+          "UX-P05",
+          "COMPAT-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-16",
+        "area": "Accessibility",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "All essential non-3D navigation/archive/help/search/detail actions keyboard accessible with meaningful names, visible focus, no trap and correct modal/inert return; a non-3D archive remains usable without WebGL.",
+          "Text contrast >=4.5:1 for normal essential text, focus and meaningful controls distinguishable in forced colors; reduced-motion and screen-reader semantics verified for tested scope; no unsupported conformance claim."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Guide keyboard/forced colors/reduced-motion and compass tests pass; independent complete keyboard/DOM focus traversal of archive/menu/dialogs not yet documented."
+        },
+        "remaining": "A11Y-P01 independent keyboard/accessibility regression, ERR-P01 fallback and compatibility check.",
+        "packageIds": [
+          "A11Y-P01",
+          "UX-P05",
+          "ERR-P01",
+          "COMPAT-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-17",
+        "area": "Performance and resources",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Preserve existing estimated artwork budget 41943040 bytes desktop / 25165824 bytes mobile, no blank base or visible art, predictive streaming and native/legacy feature disposal; compact atlas decoded dimensions/bytes kept distinct from transfer size.",
+          "Fixed entrance and moving scenario measure median/p95 browser rAF interval and renderer mode, no misleading physical FPS claim; assess actual device responsiveness when available and investigate material regressions, not arbitrary thresholds."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "QA-P06 estimated artwork budgets passed; compact atlas base-level RGBA8 estimate 3801600 vs 8053248 bytes; total VRAM, heap, FPS not measured.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "PERF-P01 and AR resource tests; physical device limitations in COMPAT-P01.",
+        "packageIds": [
+          "PERF-P01",
+          "AR-P04",
+          "LI-P06",
+          "COMPAT-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-18",
+        "area": "Stability and failure recovery",
+        "status": "UNVERIFIED",
+        "requiredForRelease": true,
+        "acceptance": [
+          "With normal CI no uncaught browser or shader errors. For failed rooms/base atlas or unavailable WebGL, show actionable reload/archive fallback; archive remains accessible and retry can succeed.",
+          "Forced WebGL context loss stops controls, resources and ongoing work and offers usable recovery; failed detail image can retry without stale UI. No silent hang."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Normal successful browser run; source includes fallback(), contextlost cleanup and art retry, but independent failure-injection evidence absent."
+        },
+        "remaining": "ERR-P01, ERR-P02 and ART-P01 actual browser failure/recovery tests.",
+        "packageIds": [
+          "ERR-P01",
+          "ERR-P02",
+          "ART-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-19",
+        "area": "Security and privacy",
+        "status": "UNVERIFIED",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Review actual production build output and runtime trust boundaries: no credentials or private configuration included; user/search/metadata text not interpreted as executable markup; no unexpected third-party network or persistent cross-session search state; safe external links.",
+          "Review pinned dependencies/workflow actions, applicable advisories and production headers; no unresolved material exploitable findings; noindex is not authentication; document static public gallery threat model and actual limitations."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Source inspection finds local asset fetches, textContent in detail and pinned direct dependencies/actions; no lockfile in baseline tree, Vercel nosniff/referrer/noindex. No complete security/advisory review or proof of vulnerability."
+        },
+        "remaining": "SEC-P01 scoped review; create a minimal fix only for demonstrated relevant issues; SW-P01 isolation.",
+        "packageIds": [
+          "SEC-P01",
+          "SW-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-20",
+        "area": "Automated tests and evidence",
+        "status": "PARTIAL",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Exact final SHA: all existing and required new node/build/Chromium/WebGL gates pass with zero failures, no weakened assertions. Actual full-resolution artifact tied to SHA/run, matched pose and stable UI capture, no diagnostic strip in acceptance images.",
+          "All product packages scope-checked and combined on latest base; no stale candidate promotion. Independent visual review required in addition to green tests."
+        ],
+        "evidence": {
+          "sha": "7df1c5f3067aab2a56a733159ff6d4abf13d2681",
+          "run": 47718580248,
+          "artifact": 16016771153,
+          "checks": "139/139 and full browser baseline passed. QA-P06 notes inconsistent debug strip in shared browser evidence; UX work separately fixed its guide captures.",
+          "reportSha": "f44e02fdfd260e695b04baa2a3d33c0057205cc9",
+          "reportPath": "walk-v2/qa-v44/QA-P06-7df1c5f.md"
+        },
+        "remaining": "EV-P01 after PERF-P01, integrate eligible packages and final independent QA.",
+        "packageIds": [
+          "EV-P01",
+          "PERF-P01",
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-21",
+        "area": "Integration and production deployment",
+        "status": "OPEN",
+        "requiredForRelease": true,
+        "acceptance": [
+          "All mandatory release packages integrated, reviewed or explicitly closed with reason/evidence; no unresolved material defects or required gates; freeze exact current SHA and complete independent final report.",
+          "Non-forced verified promotion with release CAS lock; integration HEAD == website-v3 HEAD == READY production alias deployed git SHA at eckhard-besuden-v3.vercel.app. Keep rollback evidence and no cross-project changes."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Integration is functionally green; recorded production remains V4.2 edb07ea3; release deliberately blocked by AR/ID/LI and final independent acceptance."
+        },
+        "remaining": "Complete all criteria and QA-FINAL-P01; use existing release.lock/CAS protocol, verify actual live alias; no production action now.",
+        "packageIds": [
+          "QA-FINAL-P01"
+        ]
+      },
+      {
+        "id": "ES-22",
+        "area": "Version and public information consistency",
+        "status": "OPEN",
+        "requiredForRelease": true,
+        "acceptance": [
+          "Visible release labels and retained info/metadata identify V4.4 accurately; artist/font provenance stays honest; existing verified contact and content are preserved; no new unsupported claims."
+        ],
+        "evidence": {
+          "sha": "f35224f4fba68ff5d170b56dc7f98df97483e859",
+          "run": 47719905641,
+          "artifact": 16016804068,
+          "checks": "Exact index.html contains stale VIRTUELLE AUSSTELLUNG / V3.7 in retained information dialog; package version is 4.4.0."
+        },
+        "remaining": "META-P01 verify reachability/metadata and correct only the stale release designation.",
+        "packageIds": [
+          "META-P01"
+        ]
+      }
+    ]
+  }
 }
