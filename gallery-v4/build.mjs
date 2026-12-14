@@ -74,9 +74,10 @@ for(const w of ordered){const entry=variants[w.path];if(!entry)continue;if(entry
  if(v.sha256!==await digest(v.path))throw Error('Derivative checksum mismatch '+v.path);approved.push(v);}
  w.variants=approved;
 }
-if(Object.keys(variants).length)await cp('assets/derived',path.join(out,'assets/derived'),{recursive:true});
+// Original and derivative image bytes are deliberately not copied to dist.
+ // The allowlisted /api/image function is the only public image delivery path.
 console.log('Reviewed AI detail variants: '+ordered.filter(w=>w.variants?.some(v=>v.kind==='approved-detail')).length);
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
 await cp('gallery-v4/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v4/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v4/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v4/components',path.join(out,'components'),{recursive:true});await cp('gallery-v4/lab',path.join(out,'lab'),{recursive:true});await cp('docs/references/wordmark-selected.png',path.join(out,'lab/wordmark-selected.png'));
-await cp('assets/bilder',path.join(out,'assets/bilder'),{recursive:true,filter:p=>!excludedNotices.has(path.relative(root,path.resolve(p)).split(path.sep).join('/'))});await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
+// Source images remain in the function bundle only; do not publish /assets/bilder statically.await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
 console.log('Gallery built: '+ordered.length+' / '+source.length+' artwork records; '+errors.length+' missing or invalid images.');
