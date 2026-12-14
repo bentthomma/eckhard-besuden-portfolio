@@ -19,3 +19,6 @@ export function toEvent(r,privateView=false){
 
 // Shared exhibition writes remain owner-only until explicit gallery capabilities exist.
 export function mayWriteSharedExhibition(session){return session?.role==='owner'}
+
+// Private exhibition metadata is restricted to the platform owner.
+export function mayReadPrivateExhibitions(session){return session?.role==='owner'}
