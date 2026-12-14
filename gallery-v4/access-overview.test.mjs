@@ -42,3 +42,12 @@ test('owner invite form offers only rank 5 and rank 6 and retains rank on reissu
  assert.match(device,/SELECT \$7,'artist',gallery_id,rank/);
  assert.match(access,/SELECT id,role,rank,gallery_id,expires_at/);
 });
+
+test('private exhibition endpoint is owner-only while public events stay separate',()=>{
+ const api=readFileSync('server/access-service.mjs','utf8'),core=readFileSync('server/event-core.mjs','utf8');
+ assert.match(api,/browserSession\(req,res,sql,info,op==='manage'\|\|op==='owner-session'\|\|op==='events-admin'\)/);
+ assert.match(api,/if\(op==='events-admin'\)\{if\(!row\)return error\(res,401/);
+ assert.match(api,/if\(!mayReadPrivateExhibitions\(row\)\)return error\(res,403/);
+ assert.match(core,/export function mayReadPrivateExhibitions\(session\)\{return session\?\.role==='owner'\}/);
+ assert.match(api,/if\(op==='events'\)return reply\(res,200,\{events:await readExhibitions\(sql,false\)\}\)/);
+});
