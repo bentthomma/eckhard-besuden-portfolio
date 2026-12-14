@@ -16,3 +16,19 @@ Canonical site https://eckhard-besuden.vercel.app/. Ben opens /zugang/ on this s
 - Existing owner sessions are assigned platform rank 1 and remain outside gallery membership. Existing artist sessions without a device binding remain explicitly unscoped legacy sessions; they are not silently upgraded.
 - Rank 5 does **not** yet grant delegated administration. The current owner-only server checks remain in place until each artist operation has a server-side gallery-membership and capability check. Rank 6 must remain limited to own-work capabilities when those routes are implemented.
 - The schema migration and new invite flow are candidate source only. Do not treat the gallery schema as deployed until the additive SQL migration has been applied and verified in the authorized database.
+
+
+## Independently selectable expiry windows
+- The owner chooses an invitation-link lifetime of 1, 3 or 7 days and a separate device lifetime of 30, 90, 180 or 365 days. Defaults are 7 and 90 days.
+- Both selections are validated server-side against fixed allowlists and persisted on the invitation. Reissue can set a new pair only after the previous active device is revoked.
+- A successful enrolment calculates the device expiry from the stored device lifetime. The browser device cookie and issued session are capped at that device expiry; unlocking the device does not extend the grant.
+- The one-time receipt shows the invitation's absolute expiry and the device grant duration. The owner overview shows both configured durations.
+
+## API-only public image delivery
+- Public artwork images and approved derivative variants are indexed by deterministic opaque asset IDs. The browser sends only `/api/image?id=<opaque-id>`; raw file paths are not accepted by the HTTP route.
+- The API index is built from the trusted artwork catalogue and reviewed derivative manifest. Three explicitly excluded placeholders remain unavailable. The profile portrait is a separate fixed key, `profile.eckhard.portrait`, not a synthetic artwork record.
+- The static gallery build does not copy artwork originals or derivatives into `dist`; they are bundled for the image function. Fonts remain in the static output.
+- The handler validates opaque IDs, resolves paths only from the trusted index, checks the real filesystem path and approved derivative hashes, enforces a 4 MiB per-image limit, and returns ETag/cache headers.
+- Public images are intentionally unauthenticated because the current catalogue is the public portfolio. Private drafts/uploads must not be added to this public index; they require session/device, gallery and capability checks before publication.
+
+These changes are candidate source only. The deployment build, Vercel bundle-size acceptance, image requests, selected expiry flows, SQL migration and browser tests remain to be executed before release.
