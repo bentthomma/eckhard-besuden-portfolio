@@ -17,6 +17,8 @@ Arbeitsbranch: `qa/v1-studio-entry-recovery`
 - [x] Kompakte Zoom-Pille 90×52px (bei ≤370px 88px breit), mit aktuellem Prozentwert auch im zugänglichen Namen.
 - [x] Idle-Zeit wird in ausgeblendeten Nicht-Kamerakontexten pausiert und beim Zurückkehren fortgesetzt; Modalzeit lässt die Pille nicht sofort nachträglich einklappen.
 - [x] Idle-Zeit wird auch bei geöffnetem Hauptmenü/Filter pausiert; beim Schliessen wird die Blockierdauer abgezogen, sodass die Pille nicht sofort nachträglich einklappt.
+- [x] Kontext-, Modal-, Menü-/Filter-, Pointer-, Fokus-, Hover- und Tab-Pausen werden über gemeinsame Pausenreferenzen verwaltet, ohne überlappende Pausenzeiten doppelt zu zählen.
+- [x] Wird eine Pause während `collapsing` ausgelöst, kehrt die Oberfläche reversibel in den erweiterten Zustand zurück; auch bewusster Hover kann während des Übergangs noch öffnen.
 - [x] Compact→Expanded nutzt 500ms, Expanded→Compact 780ms; Reduced Motion entfernt nur die Transition, nicht die Funktion.
 
 ## Offen / QA
