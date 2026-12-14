@@ -393,7 +393,7 @@ async function setupInlineEditing(){
  renderHidden();
 }
 async function init(){
- installMotionPreview({onFinish:()=>{spatial.finishIntro();adaptiveZoomPill?.introFinished();updateGalleryControls();maybeGuide();},reduced});document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
+ installMotionPreview({onFinish:({skipGuide=false}={})=>{spatial.finishIntro();adaptiveZoomPill?.introFinished();updateGalleryControls();if(!skipGuide)maybeGuide();},reduced});document.documentElement.classList.add('js-ready');switchPage('works',{restore:false});
  try{const r=await fetch('/works.json');if(!r.ok)throw Error('Gallery unavailable');all=await r.json();try{await setupInlineEditing()}catch(e){console.warn('Local editing unavailable',e)}guide.setWorks(all);byKey=new Map(all.map(w=>[workKey(w),w]));view=all.filter(matchesFilter);wallA=gallery.querySelector('.wall');shown=gallery.querySelectorAll('.art').length;
  gallery.querySelectorAll('.art').forEach(b=>tileMap.set(b.dataset.key,b));if(wallA){resize?.observe(wallA);layoutWall(wallA);}updateCategories();
  if(shown&&shown===view.length)installBanner();updateCount();spatial.setWorks(view);setupDock();setMode('space');document.getElementById('initial-identity')?.remove();if(reduced.matches)spatial.finishIntro();if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))checkMore();},{rootMargin:'400px'});observer.observe(sentinel);}
