@@ -15,6 +15,7 @@ Arbeitsbranch: `qa/v1-studio-entry-recovery`
 - [x] Mobile Demo-Reihenfolge, 16:9-Demo, 48px-Close, 44px-Pause und 52px-CTA an den Pixelvertrag angenähert; weiche Vignette entfernt.
 - [x] Die automatische Öffnung ist an das natürliche Ende der gemeinsamen Intro-Uhr gebunden: Sprachwahl erscheint ab 17,7s und ist bei 18,48s vollständig; Guide folgt nach 600ms Ruhe.
 - [x] Wird das Intro durch Nutzerinteraktion oder Tabwechsel übersprungen, wird die Sprache sofort sichtbar und kein automatisches Guide-Popup nachgeschoben.
+- [x] Hilfe kann in allen aktiven räumlichen Zielen geöffnet werden: Werke, Ausstellungen, Über und Instagram; Detail-, Kontakt-, Simulations- und Modal-Kontexte bleiben ausgeschlossen.
 
 ## Offen / QA
 - [ ] Separater QA-Agent: 320/390/768/1440px, kurze Viewports, DE/EN, Fokusreihenfolge, Escape/Backdrop, Tastatur und Touch prüfen.
