@@ -79,5 +79,6 @@ for(const w of ordered){const entry=variants[w.path];if(!entry)continue;if(entry
 console.log('Reviewed AI detail variants: '+ordered.filter(w=>w.variants?.some(v=>v.kind==='approved-detail')).length);
 await writeFile(path.join(out,'works.json'),JSON.stringify(ordered));
 await cp('gallery-v4/gallery.css',path.join(out,'gallery.css'));await cp('gallery-v4/gallery.js',path.join(out,'gallery.js'));await cp('gallery-v4/gallery-core.mjs',path.join(out,'gallery-core.mjs'));await cp('gallery-v4/components',path.join(out,'components'),{recursive:true});await cp('gallery-v4/lab',path.join(out,'lab'),{recursive:true});await cp('docs/references/wordmark-selected.png',path.join(out,'lab/wordmark-selected.png'));
-// Source images remain in the function bundle only; do not publish /assets/bilder statically.await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
+ // Original and derivative artwork images are served only by /api/image; do not copy them into dist.
+ await cp('assets/fonts',path.join(out,'assets/fonts'),{recursive:true,filter:s=>!s.endsWith('.ttf')});
 console.log('Gallery built: '+ordered.length+' / '+source.length+' artwork records; '+errors.length+' missing or invalid images.');
