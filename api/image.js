@@ -39,7 +39,9 @@ module.exports = async function imageApi(req, res) {
   }
 
   try {
-    const requested = req.query?.path;
+    const requested = typeof req.query?.id === 'string'
+      ? 'id:' + req.query.id
+      : req.query?.path;
     const { resolveImageAsset } = await import('../server/image-api-core.mjs');
     const asset = resolveImageAsset(await imageIndex(), requested);
     if (!asset) return reply(res, 404, 'Image not found');
