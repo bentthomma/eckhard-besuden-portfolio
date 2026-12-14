@@ -16,7 +16,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  const journeyVeil=document.createElement('div');journeyVeil.className='gallery-journey-veil';journeyVeil.setAttribute('aria-hidden','true');stage.append(journeyVeil);
  let requestSerial=0,packed=null,finite=null,showModules=true;const leaving=new Map();
  const identity=new URLSearchParams(location.search).get('identity')!=='off';
- let works=[],cat=catalogue([],true),g=geometry(1,1),camera={x:0,y:0},target={x:0,y:0},active=false,paused=false,frame=0,last=0,drag=null,first=true,lastW=0,lastH=0,introDone=false;
+ let works=[],cat=catalogue([],true),g=geometry(1,1),camera={x:0,y:0},target={x:0,y:0},active=false,paused=false,frame=0,last=0,drag=null,first=true,lastW=0,lastH=0,introDone=false,stageOrigin={left:0,top:0};
  stage.classList.toggle('lite-effects',low||reduced.matches);
  function clear(){for(const n of [...nodes.values(),...leaving.values()]){queue.remove(n.request);n.el.getAnimations?.().forEach(a=>a.cancel());n.el.remove();}nodes.clear();leaving.clear();}
  function cancelJourney(){++journeyToken;journeyAnimation?.cancel();journeyAnimation=null;journeyVeil.style.opacity='0';stage.classList.remove('navigating');}
@@ -64,14 +64,15 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   else{
    cameraZoom=easeToward(cameraZoom,targetZoom,dt,drag?24:104);if(Math.abs(cameraZoom-targetZoom)<.001)cameraZoom=targetZoom;
    if(zoomAnchor)camera=constrain({x:zoomAnchor.world.x-zoomAnchor.offset.x/cameraZoom,y:zoomAnchor.world.y-zoomAnchor.offset.y/cameraZoom});
-   else{camera.x=easeToward(camera.x,target.x,dt,drag?22:108);camera.y=easeToward(camera.y,target.y,dt,drag?22:108);camera=constrain(camera);}
+   else if(drag?.moved){camera=constrain({...target});}
+    else{camera.x=easeToward(camera.x,target.x,dt,108);camera.y=easeToward(camera.y,target.y,dt,108);camera=constrain(camera);}
    if(cameraZoom===targetZoom){if(Math.abs(camera.x-target.x)<.4)camera.x=target.x;if(Math.abs(camera.y-target.y)<.4)camera.y=target.y;}
   }
   syncWorld();if(camera.x!==target.x||camera.y!==target.y||cameraZoom!==targetZoom)schedule();else{last=0;zoomAnchor=null;stage.classList.remove('moving');plane.style.willChange='';improveResolution();}
  }
  function schedule(){if(frame||!active||paused||document.hidden)return;stage.classList.add('moving');plane.style.willChange='transform';frame=requestAnimationFrame(tick);}
  function move(dx,dy){if(!active||paused||!works.length)return;if(journeyAnimation)cancelJourney();stage.classList.add('exploring-art');finishIntro();zoomAnchor=null;const next={x:target.x+dx/targetZoom,y:target.y+dy/targetZoom};target=constrain(next,targetZoom);onInteraction({kind:'pan',dx,dy,zoom:targetZoom});if(reduced.matches){cameraZoom=targetZoom;camera={...target};syncWorld();}else schedule();}
- function localPoint(x,y){const r=stage.getBoundingClientRect();return {x:x-r.left-g.w/2,y:y-r.top-g.h/2};}
+ function localPoint(x,y){return {x:x-stageOrigin.left-g.w/2,y:y-stageOrigin.top-g.h/2};}
  function setZoom(value,offset={x:0,y:0},{direct=false,to=offset}={}){
   if(!active||paused||!works.length)return false;
   const next=clampGalleryZoom(value);if(Math.abs(next-targetZoom)<1e-6&&!direct)return false;const previous=targetZoom;if(Math.abs(next-previous)>1e-6)onInteraction({kind:'zoom',from:previous,to:next});
@@ -84,7 +85,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  }
  function zoomBy(factor,offset){return setZoom(targetZoom*factor,offset);}
  function setWheelMode(value){wheelMode=value==='zoom'?'zoom':'scroll';return wheelMode;}
- function resize(){if(!active||paused||!stage.clientWidth||!stage.clientHeight)return;const w=stage.clientWidth,h=stage.clientHeight;if(w===lastW&&h===lastH&&!first)return;stop();const old=g,oldPacked=packed;g=geometry(w,h);Object.assign(artFront.style,{left:-w/2+'px',top:-h/2+'px',width:w+'px',height:h+'px'});alignArtworkFront(artFront,g);lastW=w;lastH=h;packed=showModules&&works.length?packWorld(works,g,{identity}):null;finite=!showModules?searchLayout(works,g):null;camera=oldPacked&&packed?{x:camera.x/oldPacked.periodX*packed.periodX,y:camera.y/oldPacked.periodY*packed.periodY}:{x:camera.x/old.cw*g.cw,y:camera.y/old.ch*g.ch};camera=constrain(camera);target={...camera};clear();apply();render();first=false;}
+ function resize(){if(!active||paused)return;const bounds=stage.getBoundingClientRect();stageOrigin={left:bounds.left,top:bounds.top};if(!stage.clientWidth||!stage.clientHeight)return;const w=stage.clientWidth,h=stage.clientHeight;if(w===lastW&&h===lastH&&!first)return;stop();const old=g,oldPacked=packed;g=geometry(w,h);Object.assign(artFront.style,{left:-w/2+'px',top:-h/2+'px',width:w+'px',height:h+'px'});alignArtworkFront(artFront,g);lastW=w;lastH=h;packed=showModules&&works.length?packWorld(works,g,{identity}):null;finite=!showModules?searchLayout(works,g):null;camera=oldPacked&&packed?{x:camera.x/oldPacked.periodX*packed.periodX,y:camera.y/oldPacked.periodY*packed.periodY}:{x:camera.x/old.cw*g.cw,y:camera.y/old.ch*g.ch};camera=constrain(camera);target={...camera};clear();apply();render();first=false;}
  // FLIP reconciliation: measure once, reuse matching artwork DOM nodes,
  // update their final layout, then translate without morphing artwork dimensions.
  function reflow(nextItems,stageRect){
