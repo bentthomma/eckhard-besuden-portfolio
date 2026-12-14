@@ -28,7 +28,7 @@ export function moduleNode(id,lang='de'){
   const figure=document.createElement('figure');figure.className='world-instagram-feature';
   const image=document.createElement('img');image.alt='';image.loading='lazy';image.decoding='async';
   const caption=document.createElement('figcaption');caption.textContent=lang==='en'?'A work from the gallery':'Ein Werk aus der Galerie';
-  figure.append(image,caption);copy.append(figure);
+  figure.append(image,caption);image.addEventListener('error',()=>figure.remove(),{once:true});copy.append(figure);
   featuredWork().then(work=>{
    if(!image.isConnected)return;
    image.src=gallerySource(work,520);image.alt=work.title_de||'Werk von Eckhard Besuden';
