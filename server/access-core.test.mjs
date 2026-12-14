@@ -91,6 +91,5 @@ test('direct Studio host validation is exact and never trusts forwarded origin',
 });
 
 test('owner sessions expose platform rank without gallery membership',()=>{
- const {publicSession}=await import('./access-core.mjs');
  assert.deepEqual(publicSession({role:'owner',rank:1,gallery_id:null,expires_at:'later'}),{authenticated:true,role:'owner',rank:1,galleryId:null,expiresAt:'later'});
 });
