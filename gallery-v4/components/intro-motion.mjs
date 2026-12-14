@@ -63,7 +63,7 @@ export function finishPreview({settle=false,skipGuide=false}={}){
  const snapshots=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?parts.map(({node})=>{const style=getComputedStyle(node);return {node,opacity:Number(style.opacity),transform:style.transform==='none'?'translate3d(0,0,0)':style.transform};}):[];
  const animateSettle=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fallback=animateSettle&&!frontEffect&&frontTarget?.isConnected&&frontAnimation?{el:frontTarget,opacity:Number(getComputedStyle(frontTarget).opacity)}:null;
- finished=true;clearTimeout(endTimer);clearTimeout(languageTimer);languageTimer=0;languageAnimation?.cancel();languageAnimation=null;const language=document.getElementById('language');if(language)language.hidden=false;root.classList.add('canvas-complete');
+ finished=true;clearTimeout(endTimer);clearTimeout(languageTimer);languageTimer=0;languageAnimation?.cancel();languageAnimation=null;const language=document.getElementById('language');root.classList.add('language-revealed');if(language)language.hidden=false;root.classList.add('canvas-complete');
  for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();
  frontEffect?.dispose({settle:animateSettle});frontEffect=null;frontAnimation?.cancel();frontAnimation=null;
  if(fallback?.el.animate)fallback.el.animate([{opacity:fallback.opacity},{opacity:1}],{duration:MOTION.settle,easing:MOTION.ease});
@@ -87,7 +87,7 @@ export function installMotionPreview({onFinish,reduced}){
  if(language){
   language.hidden=true;
   const revealLanguage=()=>{
-   languageTimer=0;if(finished||!language.isConnected)return;language.hidden=false;
+   languageTimer=0;if(finished||!language.isConnected)return;root.classList.add('language-revealed');language.hidden=false;
    languageAnimation=language.animate([{opacity:0,transform:'translate3d(0,5px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{delay:INTRO.language.start,duration:INTRO.language.duration,easing:MOTION.ease,fill:'both'});
    languageAnimation.startTime=timelineStart;
   };
