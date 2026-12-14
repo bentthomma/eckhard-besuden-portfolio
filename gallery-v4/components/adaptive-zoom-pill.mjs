@@ -1,0 +1,67 @@
+const IDLE_MS=12_000,CONTROL_QUIET_MS=2_500,HOVER_MS=180,PAN_THRESHOLD=48,ZOOM_THRESHOLD=.10;
+export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getLanguage=()=>document.documentElement.lang}){
+ let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false;
+ let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,hoverTimer=0,hovered=false;
+ const now=()=>Date.now(),lang=()=>getLanguage()==='en'?'en':'de';
+ function words(de,en){return lang()==='en'?en:de}
+ function clear(){clearTimeout(timer);timer=0}
+ function render(){
+  root.dataset.zoomState=state;
+  root.hidden=!context||!introDone;
+  openButton.setAttribute('aria-expanded',String(state!=='compact'));
+  const expanded=state!=='compact';
+  openButton.hidden=expanded;
+  if(!expanded)openButton.setAttribute('aria-label',words('Zoomsteuerung öffnen','Open zoom controls'));
+ }
+ function canCollapse(){return introDone&&context&&!blocked&&!gestureActive&&!hovered&&!root.matches(':focus-within')&&state==='expanded-active'&&meaningful&&!document.hidden}
+ function schedule(){
+  clear();if(!canCollapse())return;
+  const deadline=Math.max(idleSince+IDLE_MS,lastControlIntent+CONTROL_QUIET_MS);
+  timer=setTimeout(()=>{timer=0;if(!canCollapse()){schedule();return}state='collapsing';render();const finish=()=>{if(state!=='collapsing')return;state='compact';render()};if(reduced.matches){finish();return}root.addEventListener('transitionend',e=>{if(e.target===root&&e.propertyName==='width')finish()},{once:true});setTimeout(finish,420)},Math.max(0,deadline-now()));
+ }
+ function markExplored(at=now()){
+  if(!introDone||!context)return;
+  if(!meaningful){meaningful=true;idleSince=at;state='expanded-active';render()}
+  schedule();
+ }
+ function controlIntent(){
+  if(!introDone||!context)return;
+  const at=now();lastControlIntent=at;
+  if(state==='compact'||state==='collapsing')state='expanded-active';
+  if(!meaningful){meaningful=true;idleSince=at;if(state==='expanded-intro')state='expanded-active'}
+  render();schedule();
+ }
+ function interaction(event){
+  if(!event||!context||!introDone)return;
+  if(event.kind==='pan'){
+   totalPan+=Math.abs(Number(event.dx)||0)+Math.abs(Number(event.dy)||0);
+   if(totalPan>=PAN_THRESHOLD)markExplored();
+  }else if(event.kind==='zoom'){
+   const to=Number(event.to);
+   if(Number.isFinite(to)&&Math.abs(to-1)>=ZOOM_THRESHOLD)markExplored();
+  }
+ }
+ function setContext(value){
+  context=Boolean(value);if(!context){clear();clearTimeout(hoverTimer);hovered=false}
+  render();if(context)schedule();
+ }
+ function setBlocked(value){blocked=Boolean(value);if(blocked)clear();else schedule()}
+ function setGestureActive(value){gestureActive=Boolean(value);if(gestureActive)clear();else schedule()}
+ function introFinished(){introDone=true;state='expanded-intro';render()}
+ function open(){
+  if(!context||!introDone)return;
+  controlIntent();openButton.blur();
+ }
+ openButton.addEventListener('click',open);
+ root.addEventListener('click',e=>{if(e.target.closest('button')&&e.target!==openButton)controlIntent()});
+ root.addEventListener('focusin',controlIntent);
+ root.addEventListener('focusout',()=>queueMicrotask(schedule));
+ root.addEventListener('pointerenter',e=>{
+  if(e.pointerType!=='mouse'||state!=='compact')return;
+  clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{hovered=true;controlIntent()},HOVER_MS);
+ });
+ root.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);hovered=false;schedule()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else schedule()});
+ render();
+ return {introFinished,setContext,setBlocked,setGestureActive,interaction,controlIntent,get state(){return state}};
+}
