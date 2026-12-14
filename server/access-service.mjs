@@ -109,10 +109,10 @@ export async function handle(req,res){
   if(req.method==='GET'){
    if(!['session','owner-session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
    if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
-   const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session');
+   const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session'||op==='events-admin');
    if(op==='owner-session')return reply(res,200,{...publicSession(row),ownerRemembered:await rememberedOwner(req,sql)});
    if(op==='session')return reply(res,200,{...publicSession(row),...(!row?{...await deviceState(req,sql),ownerRemembered:await rememberedOwner(req,sql)}:{}),enrolling:await enrollmentState(req,sql)});
-   if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
+   if(op==='events-admin'){if(!row)return error(res,401,'Bitte anmelden.');if(row.role!=='owner')return error(res,403,'Nur der Verwalter darf private Ausstellungstermine ansehen.');return reply(res,200,{events:await readExhibitions(sql,true)})}
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
     const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
