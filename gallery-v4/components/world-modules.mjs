@@ -13,8 +13,8 @@ function featuredWork(){
 }
 const DATA={
 intro:{de:['Malerei','Eckhard Besuden',['Abstrakte und konkrete Malerei.','Allensbach am Bodensee.']],en:['Painting','Eckhard Besuden',['Abstract and figurative painting.','Allensbach on Lake Constance.']]},
-about:{de:['Antideterminismus','Keine Regeln. Keine Tricks. Keine Geschichte.',['Das Wichtige an der Arbeit ist nur noch das Bild.']],en:['Antideterminism','No rules. No tricks. No story.',['What matters in the work is the painting itself.']]},
-exhibitions:{de:['Ausstellungen','Malerei begegnen.',['Weitere Termine im Ausstellungskalender.'],[['Ausstellungen ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]],en:['Exhibitions','Encounter painting.',['See the exhibition calendar for further dates.'],[['Exhibitions ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]]},
+about:{de:['Über','Antideterminismus',['Das Wichtige an der Arbeit ist nur noch das Bild.','Maler aus Allensbach am Bodensee.']],en:['About','Antideterminism',['What matters in the work is the painting itself.','Painter from Allensbach on Lake Constance.']]},
+exhibitions:{de:['Termine','Ausstellungen',[],[['Alle Termine ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]],en:['Dates','Exhibitions',[],[['All dates ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]]},
 partner:{de:['Instagram','@eckhardbesuden',['Ein Werk aus der Galerie.'],[['Auf Instagram ansehen ↗','https://www.instagram.com/eckhardbesuden/']]],en:['Instagram','@eckhardbesuden',['One artwork from the gallery.'],[['View on Instagram ↗','https://www.instagram.com/eckhardbesuden/']]]},
 contact:{de:['','Kontakt',[],[['Nachricht schreiben','#contact'],['Telefon','tel:+49753398779']]],en:['','Contact',[],[['Write a message','#contact'],['Phone','tel:+49753398779']]]}
 };
