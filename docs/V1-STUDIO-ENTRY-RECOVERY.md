@@ -55,3 +55,10 @@ One task per sheet. The authentication popup opens over the existing gallery; us
 Design defaults: 15 MiB / 40 megapixel guard, JPEG/PNG/WebP; title and category required; other metadata optional. No AI-invented artwork metadata or image transforms.
 
 Refinement: only image, title and category are required on the main path; year, medium, dimensions and description are disclosed on demand. Categories load before selecting the image. A completed database transaction remains successful even if its gallery projection fails, with explicit recovery copy. Existing spatial nodes are eligible for reuse while the intake sheet freezes the camera.
+
+### Isolated artist invitation preview
+- [x] Preview owner-generated invitation links point to a dedicated `/preview/invite/` route, separate from the owner access page.
+- [x] Preview accepts only the `demo-…` invitation-token format; production invitation-token validation remains the existing 64-hex server flow.
+- [x] Local preview transport validates invitation enabled state and invitation PIN, counts failed attempts, supports PIN reissue/reset, and records a local device only after matching device-PIN confirmation.
+- [x] Added regression coverage for wrong/correct invitation PIN, device-PIN mismatch, device registration, PIN rotation and the separate static artist route.
+- [ ] Run the complete repository test/build suite against the exact PR head and perform real-browser visual/functional checks. The preview transport is a design fixture only; it does not validate production invitation or server authorization behavior.
