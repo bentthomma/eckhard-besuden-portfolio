@@ -22,7 +22,7 @@ test('preview event list reads the local catalogue and does not call the product
  assert.match(gallery,/startPublicEvents\(\{preview:document\.documentElement\.dataset\.accessPreview==='true'\}\)/);
 });
 test('exhibition management is offered only in preview edit mode',()=>{
- const html=readFileSync('gallery-v4/index.html','utf8'),nav=readFileSync('gallery-v4/components/studio-entry.mjs','utf8'),build=readFileSync('gallery-v4/studio-build.mjs','utf8');
+ const html=readFileSync('gallery-v4/index.html','utf8'),nav=readFileSync('gallery-v4/components/studio-entry.mjs','utf8'),build=readFileSync('gallery-v4/build.mjs','utf8');
  assert.match(html,/id="pilot-manage-exhibitions"/);assert.match(html,/id="preview-events-dialog"/);
  assert.match(nav,/manageExhibitions\.hidden=!authenticated\|\|!editing/);
  assert.match(build,/gallery-v4\/components/);
