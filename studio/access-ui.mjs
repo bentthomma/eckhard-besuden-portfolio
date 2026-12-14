@@ -122,7 +122,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   const summary=document.createElement('summary');summary.className='owner-person-summary';
   const initial=document.createElement('span');initial.className='owner-avatar';initial.setAttribute('aria-hidden','true');initial.textContent=(invite.name||'?').trim().slice(0,1).toUpperCase()||'?';
   const copy=document.createElement('span');copy.className='owner-person-copy';const name=document.createElement('strong');name.textContent=invite.name;
-  const meta=document.createElement('small');meta.textContent=(invite.rank===5?'Künstler-Admin · Rang 5':'Künstler · Rang 6')+' · '+(invite.gallery_id||'eckhard-besuden')+' · '+registered+' '+(registered===1?'registriertes Gerät':'registrierte Geräte');
+  const meta=document.createElement('small');meta.textContent=(invite.rank===5?'Künstler-Admin · Rang 5':'Künstler · Rang 6')+' · '+(invite.gallery_id||'eckhard-besuden')+' · Link '+(invite.invite_duration_days??7)+' Tage · Gerät '+(invite.device_duration_days??90)+' Tage · '+registered+' '+(registered===1?'registriertes Gerät':'registrierte Geräte');
   copy.append(name,meta,stateChip(indicator));const chevron=document.createElement('span');chevron.className='owner-chevron';chevron.setAttribute('aria-hidden','true');
   summary.append(initial,copy,chevron);
   const body=document.createElement('div');body.className='owner-person-body';
@@ -239,7 +239,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('issued-link-fallback').hidden=true;
   $('issued-invite').hidden=false;$('invite-form').hidden=true;
   $('invite-name').value='';$('invite-pin').value='';
-  text('issued-status',result.enabled===false?'Einladung ist noch abgeschaltet.':'');
+  const receipt=[];if(result.enabled===false)receipt.push('Einladung ist noch abgeschaltet.');if(result.expiresAt)receipt.push('Link gültig bis '+new Date(result.expiresAt).toLocaleString('de-CH'));if(result.deviceDurationDays)receipt.push('Gerätezugang '+result.deviceDurationDays+' Tage ab Einlösung');text('issued-status',receipt.join(' · '));
   reissueId=null;$('invite-name').readOnly=false;
   const node=$('issued-invite');if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
  }
@@ -296,9 +296,10 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   reissueId=invitation?.id||null;
   $('invite-name').value=invitation?.name||'';$('invite-name').readOnly=Boolean(reissueId);
   $('invite-rank').value=String(invitation?.rank??6);$('invite-rank').disabled=Boolean(reissueId);
+  $('invite-lifetime').value=String(invitation?.invite_duration_days??7);$('device-lifetime').value=String(invitation?.device_duration_days??90);
   $('invite-pin').value='';
   text('invite-form-title',reissueId?'Link neu erstellen':'Neue Person');
-  text('invite-form-note',reissueId?'PIN erneut festlegen. Der alte Link wird ungültig; verbundene Geräte bleiben erhalten.':'Vier Ziffern für die Einladung vergeben.');
+  text('invite-form-note',reissueId?'PIN erneut festlegen. Der alte Link wird ungültig. Ein aktives Gerät muss zuvor widerrufen werden.':'Vier Ziffern für die Einladung vergeben.');
   text('invite-form-submit',reissueId?'Link erstellen':'Einladung erstellen');
   $('invite-form').hidden=false;$('existing-link-box').hidden=true;
   error('owner-error',null);status();
@@ -319,8 +320,8 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('cancel-invite-delete').onclick=()=>{$('invite-delete-confirmation').hidden=true;$('invite-edit-form').hidden=false;$('edit-invite-delete').focus({preventScroll:true})};
   $('confirm-invite-delete').onclick=()=>{if(editingInvite&&!busy)ownerRun('invite-delete',{id:editingInvite.id,confirm:true})};
   $('show-invite-form').onclick=()=>openInviteForm();
-  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true;reissueId=null;$('invite-name').readOnly=false;$('invite-rank').disabled=false;$('invite-rank').value='6'};
-  $('invite-form').onsubmit=e=>{e.preventDefault();if(reissueId)ownerRun('invite-reissue',{id:reissueId,pin:$('invite-pin').value});else ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value,rank:Number($('invite-rank').value)})};
+  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true;reissueId=null;$('invite-name').readOnly=false;$('invite-rank').disabled=false;$('invite-rank').value='6';$('invite-lifetime').value='7';$('device-lifetime').value='90'};
+  $('invite-form').onsubmit=e=>{e.preventDefault();const settings={inviteDurationDays:Number($('invite-lifetime').value),deviceDurationDays:Number($('device-lifetime').value)};if(reissueId)ownerRun('invite-reissue',{id:reissueId,pin:$('invite-pin').value,...settings});else ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value,rank:Number($('invite-rank').value),...settings})};
   $('existing-link-close').onclick=()=>{$('existing-link').value='';$('existing-link-box').hidden=true};
   $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
   $('close-issued').onclick=()=>{$('issued-link').value='';$('issued-pin').value='';$('issued-link-fallback').hidden=true;$('issued-invite').hidden=true;text('issued-status','');$('show-invite-form').focus({preventScroll:true})};
