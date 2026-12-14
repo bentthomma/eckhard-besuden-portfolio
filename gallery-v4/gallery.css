@@ -381,3 +381,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 @media(max-width:560px){.gallery-controls{width:min(190px,calc(100vw - 24px))}.gallery-controls[data-zoom-state="collapsing"],.gallery-controls[data-zoom-state="compact"]{width:90px}}
 @media(max-width:370px) and (hover:none) and (pointer:coarse){.gallery-controls[data-zoom-state="compact"]{width:88px}}
 @media(prefers-reduced-motion:reduce){.gallery-controls{transition:none!important}.gallery-controls .wheel-mode,.gallery-controls .gallery-scale,.gallery-controls .guide-help{transition:none!important}}
+
+/* Keep the language switch out of the tab order until its final intro phase. */
+.canvas-preview:not(.canvas-complete):not(.language-revealed) #language.language-switch{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px)}
