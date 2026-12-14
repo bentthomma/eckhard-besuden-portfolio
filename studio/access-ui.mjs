@@ -21,7 +21,13 @@ export async function accessRequest(op,body){
  if(!r.ok){const error=Error(d.error||'Zugang derzeit nicht verfügbar.');error.status=r.status;throw error}return d
 }
 // A valid registration is not evidence that a device is currently online.
-export function invitationStatus(i){return !i.enabled?{kind:'inactive',label:'Einladung deaktiviert'}:i.attempts>=5?{kind:'locked',label:'Einladung gesperrt'}:{kind:'active',label:'Einladung aktiv'}}
+export function invitationStatus(i,now=Date.now()){
+ if(!i.enabled)return {kind:'inactive',label:'Einladung deaktiviert'};
+ if(i.consumed_at)return {kind:'consumed',label:'Bereits eingelöst'};
+ if(i.expires_at&&Number.isFinite(Date.parse(i.expires_at))&&Date.parse(i.expires_at)<=now)return {kind:'expired',label:'Einladung abgelaufen'};
+ if(i.attempts>=5)return {kind:'locked',label:'Einladung gesperrt'};
+ return {kind:'active',label:'Einladung aktiv'};
+}
 export function registeredDeviceStatus(d){return !d.active?{kind:'inactive',label:'Nicht registriert'}:d.attempts>=5?{kind:'locked',label:'PIN gesperrt'}:{kind:'active',label:'Registriert'}}
 export function accessOverview(owner={}){
  const invitations=owner.invitations||[],all=owner.connected_devices||[],legacy=owner.devices||[],byInvite=new Map(invitations.map(i=>[i.id,[]])),other=[];
