@@ -46,7 +46,7 @@ async function openOwner(){
   modal.showModal();document.dispatchEvent(new Event('besuden:access-opening'));
   const [{mountAccess},transport]=await Promise.all([prepareAccess(),preview?getDemo():null]);
   if(!modal.open||closing||!shell.isConnected)return;
-  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,initialPreviewState:transport.session(),invitationHref:key=>location.origin+'/preview/access/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:async reason=>{const ok=await afterChange();if(!modal.open||closing||!shell.isConnected)return true;if(preview&&ok&&reason==='login'&&verified(session)){setEditing(true);closeAccess();return true}else if(preview&&reason==='logout'){setEditing(false);closeAccess()}return false}});
+  controller=mountAccess(shell,{role:'owner',linkKey:'',embedded:true,...(preview?{preview:true,request:transport.request,initialPreviewState:transport.session(),invitationHref:key=>location.origin+'/preview/invite/#demo-invite='+encodeURIComponent(key)}:{}),onSessionChange:async reason=>{const ok=await afterChange();if(!modal.open||closing||!shell.isConnected)return true;if(preview&&ok&&reason==='login'&&verified(session)){setEditing(true);closeAccess();return true}else if(preview&&reason==='logout'){setEditing(false);closeAccess()}return false}});
  }catch{if(!modal.open||closing)return;modal.close();location.assign(preview?'/preview/access/':'/zugang/')}
  finally{opening=false}
 }
