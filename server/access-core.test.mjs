@@ -94,13 +94,30 @@ test('owner sessions expose platform rank without gallery membership',()=>{
  assert.deepEqual(publicSession({role:'owner',rank:1,gallery_id:null,expires_at:'later'}),{authenticated:true,role:'owner',rank:1,galleryId:null,expiresAt:'later'});
 });
 
-test('owner invitation creation persists only explicit artist ranks in the fixed gallery',async()=>{
+test('owner invitation creation validates rank and independent invite/device durations',async()=>{
  const {ownerDeviceAction}=await import('./device-access.mjs');
  const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
- const queries=[],sql={query:async(q,params)=>{queries.push({q,params});return [{id:'00000000-0000-4000-8000-000000000001',name:'Artist',gallery_id:'eckhard-besuden',rank:5}]}};
- const invalid=await ownerDeviceAction(sql,'a'.repeat(64),"SELECT id FROM studio_access.sessions WHERE role='owner'",'invite-create',{name:'Artist',pin:'1234',rank:4},res);
- assert.equal(invalid.code,400);assert.equal(queries.length,0);
- const valid=await ownerDeviceAction(sql,'a'.repeat(64),"SELECT id FROM studio_access.sessions WHERE role='owner'",'invite-create',{name:'Artist',pin:'1234',rank:5},res);
- assert.equal(valid.code,200);assert.match(queries[0].q,/gallery_id,rank/);assert.match(queries[0].q,/studio_access\.gallery_memberships/);
- assert.deepEqual(queries[0].params.slice(-2),['eckhard-besuden',5]);
+ const queries=[],sql={query:async(q,params)=>{queries.push({q,params});return [{id:'00000000-0000-4000-8000-000000000001',name:'Artist',gallery_id:'eckhard-besuden',rank:5,invite_duration_days:3,device_duration_days:180}]}};
+ const actor="SELECT id FROM studio_access.sessions WHERE role='owner'";
+ const invalidRank=await ownerDeviceAction(sql,'a'.repeat(64),actor,'invite-create',{name:'Artist',pin:'1234',rank:4},res);
+ assert.equal(invalidRank.code,400);assert.equal(queries.length,0);
+ const invalidInviteDuration=await ownerDeviceAction(sql,'a'.repeat(64),actor,'invite-create',{name:'Artist',pin:'1234',rank:5,inviteDurationDays:2,deviceDurationDays:90},res);
+ assert.equal(invalidInviteDuration.code,400);assert.equal(queries.length,0);
+ const invalidDeviceDuration=await ownerDeviceAction(sql,'a'.repeat(64),actor,'invite-create',{name:'Artist',pin:'1234',rank:5,inviteDurationDays:3,deviceDurationDays:31},res);
+ assert.equal(invalidDeviceDuration.code,400);assert.equal(queries.length,0);
+ const valid=await ownerDeviceAction(sql,'a'.repeat(64),actor,'invite-create',{name:'Artist',pin:'1234',rank:5,inviteDurationDays:3,deviceDurationDays:180},res);
+ assert.equal(valid.code,200);assert.match(queries[0].q,/gallery_id,rank/);assert.match(queries[0].q,/studio_access\\.gallery_memberships/);
+ assert.match(queries[0].q,/now\\(\\)\\+\\(\\$8::int\\*interval '1 day'\\)/);
+ assert.match(queries[0].q,/device_duration_days/);
+ assert.deepEqual(queries[0].params.slice(-4),['eckhard-besuden',5,3,180]);
+ assert.equal(valid.body.inviteDurationDays,3);assert.equal(valid.body.deviceDurationDays,180);
+});
+
+test('device enrolment derives device expiry from the stored grant and bounds the session',()=>{
+ const access=require('node:fs').readFileSync('server/device-access.mjs','utf8');
+ assert.match(access,/now\(\)\+\(device_duration_days::bigint\*interval '1 day'\)/);
+ assert.match(access,/LEAST\(expires_at,now\(\)\+\(\$8::bigint\*interval '1 second'\)\)/);
+ assert.match(access,/inviteDurationDays===undefined\?7/);
+ assert.match(access,/deviceDurationDays===undefined\?90/);
+ assert.doesNotMatch(access,/deviceAge=365\*DAY/);
 });
