@@ -8,10 +8,10 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  function render(){
   root.dataset.zoomState=state;
   root.hidden=!context||!introDone;
-  openButton.setAttribute('aria-expanded',String(state!=='compact'));
-  const expanded=state!=='compact';
-  openButton.hidden=expanded;
-  if(!expanded)openButton.setAttribute('aria-label',words('Zoomsteuerung öffnen','Open zoom controls'));
+  const compactState=state==='compact'||state==='collapsing';
+  openButton.setAttribute('aria-expanded',String(!compactState));
+  openButton.hidden=!compactState;
+  if(compactState)openButton.setAttribute('aria-label',words('Zoomsteuerung öffnen','Open zoom controls'));
  }
  function canCollapse(){return introDone&&context&&!blocked&&!gestureActive&&!hovered&&!root.matches(':focus-within')&&state==='expanded-active'&&meaningful&&!document.hidden}
  function schedule(){
@@ -41,7 +41,7 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
   }
  }
  function setContext(value){
-  context=Boolean(value);if(!context){clear();clearTimeout(hoverTimer);hovered=false}
+  context=Boolean(value);if(!context){clear();clearTimeout(hoverTimer);hovered=false;if(state==='collapsing')state='compact'}
   render();if(context)schedule();
  }
  function setBlocked(value){blocked=Boolean(value);if(blocked)clear();else schedule()}
