@@ -5,7 +5,7 @@ import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,getOwnerToken,getOwnerKey,ownerCo
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,pinCandidates,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole,approvedOrigin} from './access-core.mjs';
-import {mayWriteSharedExhibition} from './event-core.mjs';
+import {mayReadPrivateExhibitions,mayWriteSharedExhibition} from './event-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
 const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
 const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END AND (device_id IS NULL OR EXISTS(SELECT 1 FROM studio_access.connected_devices d WHERE d.id=studio_access.sessions.device_id AND d.revoked_at IS NULL AND d.expires_at>now()))";
@@ -112,7 +112,7 @@ export async function handle(req,res){
    const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session'||op==='events-admin');
    if(op==='owner-session')return reply(res,200,{...publicSession(row),ownerRemembered:await rememberedOwner(req,sql)});
    if(op==='session')return reply(res,200,{...publicSession(row),...(!row?{...await deviceState(req,sql),ownerRemembered:await rememberedOwner(req,sql)}:{}),enrolling:await enrollmentState(req,sql)});
-   if(op==='events-admin'){if(!row)return error(res,401,'Bitte anmelden.');if(row.role!=='owner')return error(res,403,'Nur der Verwalter darf private Ausstellungstermine ansehen.');return reply(res,200,{events:await readExhibitions(sql,true)})}
+   if(op==='events-admin'){if(!row)return error(res,401,'Bitte anmelden.');if(!mayReadPrivateExhibitions(row))return error(res,403,'Nur der Verwalter darf private Ausstellungstermine ansehen.');return reply(res,200,{events:await readExhibitions(sql,true)})}
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
     const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
