@@ -11,6 +11,7 @@ Arbeitsbranch: `qa/v1-studio-entry-recovery`
 - [x] Instagram-Tafel im Spatial-World-Modul zeigt ein einzelnes Werk aus dem freigegebenen `/works.json`-Katalog über den vorhandenen Galerie-Bildresolver, dazu Handle und externen Profil-CTA. Kein Feed, kein Scraping und keine fingierten Posts.
 - [x] Eigenständiger Instagram-Bereich der normalen Seitenansicht mit Künstlerportrait, Handle und externem CTA.
 - [x] About-/Kontaktbereiche bleiben mit belegten Aussagen, vorhandenem Portrait und ehrlich beschriftetem `mailto`-Übergang bestehen.
+- [x] Räumliche Über-Tafel verwendet nur den belegten Leitsatz, Antideterminismus und den Ort Allensbach; der unbelegte Slogan wurde entfernt.
 - [x] Zoomsteuerung bleibt in der aktiven Bilderwelt bei `Werke`, `Ausstellungen`, `Über` und `Instagram` verfügbar; Kontakt und Simulation bleiben ausserhalb des Kamerakontexts.
 - [x] Instagram-Bildfehler entfernen das optionale Motiv sauber, statt ein defektes Bild stehen zu lassen.
 
