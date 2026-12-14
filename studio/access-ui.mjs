@@ -122,7 +122,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   const summary=document.createElement('summary');summary.className='owner-person-summary';
   const initial=document.createElement('span');initial.className='owner-avatar';initial.setAttribute('aria-hidden','true');initial.textContent=(invite.name||'?').trim().slice(0,1).toUpperCase()||'?';
   const copy=document.createElement('span');copy.className='owner-person-copy';const name=document.createElement('strong');name.textContent=invite.name;
-  const meta=document.createElement('small');meta.textContent=registered+' '+(registered===1?'registriertes Gerät':'registrierte Geräte');
+  const meta=document.createElement('small');meta.textContent=(invite.rank===5?'Künstler-Admin · Rang 5':'Künstler · Rang 6')+' · '+(invite.gallery_id||'eckhard-besuden')+' · '+registered+' '+(registered===1?'registriertes Gerät':'registrierte Geräte');
   copy.append(name,meta,stateChip(indicator));const chevron=document.createElement('span');chevron.className='owner-chevron';chevron.setAttribute('aria-hidden','true');
   summary.append(initial,copy,chevron);
   const body=document.createElement('div');body.className='owner-person-body';
