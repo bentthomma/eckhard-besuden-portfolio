@@ -61,4 +61,5 @@ Refinement: only image, title and category are required on the main path; year, 
 - [x] Preview accepts only the `demo-…` invitation-token format; production invitation-token validation remains the existing 64-hex server flow.
 - [x] Local preview transport validates invitation enabled state and invitation PIN, counts failed attempts, supports PIN reissue/reset, and records a local device only after matching device-PIN confirmation.
 - [x] Added regression coverage for wrong/correct invitation PIN, device-PIN mismatch, device registration, PIN rotation and the separate static artist route.
+- [x] Artist completion links remain inside the isolated preview Studio route; demo invitation fragments are cleared after successful invitation-PIN verification.
 - [ ] Run the complete repository test/build suite against the exact PR head and perform real-browser visual/functional checks. The preview transport is a design fixture only; it does not validate production invitation or server authorization behavior.
