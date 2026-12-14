@@ -4,6 +4,15 @@ const EXCLUDED = new Set([
   'assets/bilder/frauen/2025-sixtinische-madonna.jpg'
 ]);
 const TYPES = Object.freeze({'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'});
+// Explicit non-artwork profile image; never add it as a synthetic catalogue work.
+const PROFILE_ASSETS = Object.freeze({
+  'profile.eckhard.portrait': Object.freeze({
+    path: 'assets/bilder/portrait/Eckhard20201210.jpg',
+    contentType: 'image/jpeg',
+    sha256: null,
+    kind: 'profile'
+  })
+});
 const safePath = (value, prefix) => typeof value === 'string'
   && value.startsWith(prefix)
   && value.length <= 512
@@ -32,6 +41,7 @@ export function createImageIndex(catalog, derivatives = {}) {
       index.set(path, { path, contentType: TYPES[extension], sha256: variant.sha256.toLowerCase(), kind: variant.kind });
     }
   }
+  for (const [id, asset] of Object.entries(PROFILE_ASSETS)) index.set('id:' + id, asset);
   return index;
 }
 
