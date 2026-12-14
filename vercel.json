@@ -61,6 +61,13 @@
     "api/studio-access.js": {
       "maxDuration": 20,
       "includeFiles": "studio/index.html"
+    },
+    "api/image.js": {
+      "includeFiles": [
+        "bilder-metadaten.json",
+        "assets/bilder/**",
+        "assets/derived/**"
+      ]
     }
   },
   "rewrites": [
