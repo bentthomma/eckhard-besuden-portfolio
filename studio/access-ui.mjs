@@ -295,6 +295,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   closeInviteEditor();
   reissueId=invitation?.id||null;
   $('invite-name').value=invitation?.name||'';$('invite-name').readOnly=Boolean(reissueId);
+  $('invite-rank').value=String(invitation?.rank??6);$('invite-rank').disabled=Boolean(reissueId);
   $('invite-pin').value='';
   text('invite-form-title',reissueId?'Link neu erstellen':'Neue Person');
   text('invite-form-note',reissueId?'PIN erneut festlegen. Der alte Link wird ungültig; verbundene Geräte bleiben erhalten.':'Vier Ziffern für die Einladung vergeben.');
@@ -318,7 +319,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   $('cancel-invite-delete').onclick=()=>{$('invite-delete-confirmation').hidden=true;$('invite-edit-form').hidden=false;$('edit-invite-delete').focus({preventScroll:true})};
   $('confirm-invite-delete').onclick=()=>{if(editingInvite&&!busy)ownerRun('invite-delete',{id:editingInvite.id,confirm:true})};
   $('show-invite-form').onclick=()=>openInviteForm();
-  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true;reissueId=null;$('invite-name').readOnly=false};
+  $('cancel-invite-form').onclick=()=>{$('invite-form').hidden=true;reissueId=null;$('invite-name').readOnly=false;$('invite-rank').disabled=false;$('invite-rank').value='6'};
   $('invite-form').onsubmit=e=>{e.preventDefault();if(reissueId)ownerRun('invite-reissue',{id:reissueId,pin:$('invite-pin').value});else ownerRun('invite-create',{name:$('invite-name').value,pin:$('invite-pin').value,rank:Number($('invite-rank').value)})};
   $('existing-link-close').onclick=()=>{$('existing-link').value='';$('existing-link-box').hidden=true};
   $('copy-issued-link').onclick=()=>copy('issued-link');$('copy-issued-pin').onclick=()=>copy('issued-pin');
