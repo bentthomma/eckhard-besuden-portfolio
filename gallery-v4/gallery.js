@@ -352,7 +352,8 @@ async function setupInlineEditing(){
  },onImageReplaced:(work,replacement)=>{
   Object.assign(work,replacement);const key=workKey(work),src=replacement._studioUrl,tile=tileMap.get(key);
   if(tile){const image=tile.querySelector('img');image.src=src;image.width=work.width;image.height=work.height;}
-  const world=spatial.findTile(key);if(world){const image=world.querySelector('img');if(image){image.src=src;image.width=work.width;image.height=work.height;}}
+  for(const wall of [wallA,wallB])if(wall)layoutStates.delete(wall);layoutAll();
+  const world=spatial.findTile(key);if(world){const image=world.querySelector('img');if(image){world.classList.remove('failed');world.disabled=false;image.src=src;image.width=work.width;image.height=work.height;}}
   if(dialog.open&&view[active]===work){picture.src=src;zoom.style.setProperty('--ratio',String(work.width/work.height));panel.style.setProperty('--detail-ratio',String(work.width/work.height));picture.width=work.width;picture.height=work.height;resetZoom();}
  }});
  renderHidden();
