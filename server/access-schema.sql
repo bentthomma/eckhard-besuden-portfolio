@@ -154,3 +154,12 @@ END
 $migration$;
 GRANT SELECT ON studio_access.galleries TO besuden_access_runtime;
 GRANT SELECT,INSERT,UPDATE ON studio_access.gallery_memberships TO besuden_access_runtime;
+
+
+-- Issuer-selected, independently bounded invitation and device lifetimes.
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS invite_duration_days smallint NOT NULL DEFAULT 7
+  CHECK(invite_duration_days IN (1,3,7));
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS device_duration_days smallint NOT NULL DEFAULT 90
+  CHECK(device_duration_days IN (30,90,180,365));
