@@ -6,7 +6,7 @@ export async function readExhibitions(sql,privateView){
 }
 export async function writeExhibition(sql,hash,sessionCondition,raw){
  let a;try{a=eventInput(raw)}catch(e){return {status:400,error:e.message}}
- const actor="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND "+sessionCondition+" FOR UPDATE";
+ const actor="SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role='owner' AND "+sessionCondition+" FOR UPDATE";
  let statement,params,kind;
  if(a.type==='saveEvent'&&a.expectedRevision===0){
   const e=a.event;statement="INSERT INTO studio_access.exhibitions(id,title,venue,start_date,end_date,source_key,source_description) SELECT $2,$3,$4,$5::date,$6::date,$7,$8 FROM actor ON CONFLICT DO NOTHING";params=[hash,a.id,e.title,e.venue,e.startDate,e.endDate,e.sourceKey,e.sourceDescription];kind='exhibition_created'
