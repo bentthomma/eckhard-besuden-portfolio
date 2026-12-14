@@ -26,9 +26,8 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  }
  function controlIntent(){
   if(!introDone||!context)return;
-  const at=now();lastControlIntent=at;
+  lastControlIntent=now();
   if(state==='compact'||state==='collapsing')state='expanded-active';
-  if(!meaningful){meaningful=true;idleSince=at;if(state==='expanded-intro')state='expanded-active'}
   render();schedule();
  }
  function interaction(event){
