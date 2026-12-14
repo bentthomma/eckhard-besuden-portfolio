@@ -1,5 +1,5 @@
 import {CODE,PIN,UUID,digest,newCode,newToken,deriveInvitationKey,invitationPinHash,devicePinHash,hardenPin,pinCandidates,personName,DEVICE_COOKIE,ENROL_COOKIE,namedToken,namedCookie,cookie,appendCookies,publicSession} from './access-core.mjs';
-const DAY=86400,deviceAge=365*DAY,sessionAge=365*DAY;
+const DAY=86400,sessionAge=365*DAY;
 const activeDevice="revoked_at IS NULL AND expires_at>now()";
 const out=(res,status,data)=>res.status(status).json(data);
 const bad=(res,status,error)=>out(res,status,{error});
@@ -34,9 +34,10 @@ export async function deviceAction(req,res,sql,op,b,info){
   if(typeof b.pin!=='string'||!PIN.test(b.pin)||b.confirmPin!==b.pin)return bad(res,400,'Bitte vier Ziffern wählen und bestätigen.');
   const key=newToken(),token=newToken(),verifier=await hardenPin(devicePinHash(key,b.pin));
   // Lock the invitation and challenge so disabling an invitation prevents an unfinished enrolment.
-  const rows=await sql.query("WITH eligible AS MATERIALIZED (SELECT c.token_hash,c.invite_id FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND i.expires_at>now() AND i.consumed_at IS NULL AND c.invite_key_hash=i.key_hash AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=i.id AND d.revoked_at IS NULL AND d.expires_at>now()) FOR UPDATE OF c,i), used AS (UPDATE studio_access.enrollment_challenges c SET used_at=now() FROM eligible e WHERE c.token_hash=e.token_hash RETURNING c.invite_id), consumed AS (UPDATE studio_access.person_invites i SET consumed_at=now() FROM used u WHERE i.id=u.invite_id AND i.consumed_at IS NULL RETURNING i.id AS invite_id,i.gallery_id,i.rank), dev AS (INSERT INTO studio_access.connected_devices(invite_id,gallery_id,rank,key_hash,pin_hash,device,browser,network_prefix,network_seen_at,expires_at,pin_version) SELECT invite_id,gallery_id,rank,$2,$3,$4,$5,$6,now(),now()+($8::bigint*interval '1 second'),2 FROM consumed RETURNING id,gallery_id,rank,expires_at), issued AS (INSERT INTO studio_access.sessions(token_hash,role,gallery_id,rank,device,browser,network_prefix,network_seen_at,expires_at,device_id) SELECT $7,'artist',gallery_id,rank,$4,$5,$6,now(),LEAST(expires_at,now()+($9::bigint*interval '1 second')),id FROM dev RETURNING id,role,rank,gallery_id,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'device_enrolled',id FROM issued) SELECT * FROM issued",[digest(challenge),digest(key),verifier,info.device,info.browser,info.network,digest(token),deviceAge,sessionAge]);
+  const rows=await sql.query("WITH eligible AS MATERIALIZED (SELECT c.token_hash,c.invite_id,i.device_duration_days FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND i.expires_at>now() AND i.consumed_at IS NULL AND c.invite_key_hash=i.key_hash AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=i.id AND d.revoked_at IS NULL AND d.expires_at>now()) FOR UPDATE OF c,i), used AS (UPDATE studio_access.enrollment_challenges c SET used_at=now() FROM eligible e WHERE c.token_hash=e.token_hash RETURNING c.invite_id), consumed AS (UPDATE studio_access.person_invites i SET consumed_at=now() FROM used u WHERE i.id=u.invite_id AND i.consumed_at IS NULL RETURNING i.id AS invite_id,i.gallery_id,i.rank,i.device_duration_days), dev AS (INSERT INTO studio_access.connected_devices(invite_id,gallery_id,rank,key_hash,pin_hash,device,browser,network_prefix,network_seen_at,expires_at,pin_version) SELECT invite_id,gallery_id,rank,$2,$3,$4,$5,$6,now(),now()+(device_duration_days::bigint*interval '1 day'),2 FROM consumed RETURNING id,gallery_id,rank,expires_at), issued AS (INSERT INTO studio_access.sessions(token_hash,role,gallery_id,rank,device,browser,network_prefix,network_seen_at,expires_at,device_id) SELECT $7,'artist',gallery_id,rank,$4,$5,$6,now(),LEAST(expires_at,now()+($8::bigint*interval '1 second')),id FROM dev RETURNING id,role,rank,gallery_id,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'device_enrolled',id FROM issued) SELECT * FROM issued",[digest(challenge),digest(key),verifier,info.device,info.browser,info.network,digest(token),sessionAge]);
   if(!rows.length)return bad(res,409,'Einladung abgelaufen oder abgeschaltet. Bitte erneut öffnen.');
-  appendCookies(res,namedCookie(ENROL_COOKIE,'',0),namedCookie(DEVICE_COOKIE,key,deviceAge),cookie(token,sessionAge));
+  const deviceCookieAge=Math.max(0,Math.min(365*DAY,Math.floor((Date.parse(rows[0].expires_at)-Date.now())/1000)));
+  appendCookies(res,namedCookie(ENROL_COOKIE,'',0),namedCookie(DEVICE_COOKIE,key,deviceCookieAge),cookie(token,deviceCookieAge));
   return out(res,200,publicSession(rows[0]))
  }
  if(op==='device-unlock'){
@@ -50,7 +51,7 @@ export async function deviceAction(req,res,sql,op,b,info){
  return bad(res,404,'Unbekannte Aktion.');
 }
 export async function listDevices(sql){
- const invitations=await sql.query("SELECT id,name,enabled,attempts,created_at,expires_at,consumed_at,gallery_id,rank,link_seed IS NOT NULL AND consumed_at IS NULL AND expires_at>now() AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) AS link_available FROM studio_access.person_invites ORDER BY created_at DESC LIMIT 200");
+ const invitations=await sql.query("SELECT id,name,enabled,attempts,created_at,expires_at,invite_duration_days,device_duration_days,consumed_at,gallery_id,rank,link_seed IS NOT NULL AND consumed_at IS NULL AND expires_at>now() AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) AS link_available FROM studio_access.person_invites ORDER BY created_at DESC LIMIT 200");
  const devices=await sql.query("SELECT d.id,d.invite_id,d.gallery_id,d.rank,i.name AS person,d.device,d.browser,d.created_at,d.last_seen,d.expires_at,d.revoked_at,d.attempts,CASE WHEN d.network_seen_at>now()-interval '30 days' THEN d.network_prefix END AS network_prefix,d.revoked_at IS NULL AND d.expires_at>now() AS active FROM studio_access.connected_devices d JOIN studio_access.person_invites i ON i.id=d.invite_id ORDER BY d.created_at DESC LIMIT 200");
  return {invitations,connected_devices:devices}
 }
@@ -59,13 +60,14 @@ export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
  if(op==='invite-create'){
   let name;try{name=personName(b.name)}catch(e){return bad(res,400,e.message)}
   if(typeof b.pin!=='string'||!PIN.test(b.pin))return bad(res,400,'Bitte vier Ziffern vergeben.');
-  const rank=b.rank===undefined?6:b.rank;
+  const rank=b.rank===undefined?6:b.rank,inviteDays=b.inviteDurationDays===undefined?7:b.inviteDurationDays,deviceDays=b.deviceDurationDays===undefined?90:b.deviceDurationDays;
   if(rank!==5&&rank!==6)return bad(res,400,'Ungültiger Künstler-Rang.');
+  if(![1,3,7].includes(inviteDays)||![30,90,180,365].includes(deviceDays))return bad(res,400,'Ungültige Laufzeit. Bitte eine der vorgegebenen Optionen wählen.');
   const galleryId='eckhard-besuden';
   const seed=newCode(),key=deriveInvitationKey(seed),verifier=await hardenPin(invitationPinHash(key,b.pin));
-  const rows=await sql.query(actor+", created AS (INSERT INTO studio_access.person_invites(name,key_hash,pin_hash,link_seed,pin_version,gallery_id,rank) SELECT $2,$3,$4,$5,2,$6,$7 FROM actor RETURNING id,name,gallery_id,rank), member AS (INSERT INTO studio_access.gallery_memberships(invite_id,gallery_id,rank) SELECT id,gallery_id,rank FROM created RETURNING invite_id) SELECT created.* FROM created JOIN member ON member.invite_id=created.id",[hash,name,digest(key),verifier,seed,galleryId,rank]);
+  const rows=await sql.query(actor+", created AS (INSERT INTO studio_access.person_invites(name,key_hash,pin_hash,link_seed,pin_version,gallery_id,rank,expires_at,invite_duration_days,device_duration_days) SELECT $2,$3,$4,$5,2,$6,$7,now()+($8::int*interval '1 day'),$8,$9 FROM actor RETURNING id,name,gallery_id,rank,expires_at,invite_duration_days,device_duration_days), member AS (INSERT INTO studio_access.gallery_memberships(invite_id,gallery_id,rank) SELECT id,gallery_id,rank FROM created RETURNING invite_id) SELECT created.* FROM created JOIN member ON member.invite_id=created.id",[hash,name,digest(key),verifier,seed,galleryId,rank,inviteDays,deviceDays]);
   if(!rows.length)return bad(res,403,'Bitte erneut anmelden.');
-  return out(res,200,{id:rows[0].id,name:rows[0].name,rank:rows[0].rank,galleryId:rows[0].gallery_id,linkKey:key,pin:b.pin})
+  return out(res,200,{id:rows[0].id,name:rows[0].name,rank:rows[0].rank,galleryId:rows[0].gallery_id,expiresAt:rows[0].expires_at,inviteDurationDays:rows[0].invite_duration_days,deviceDurationDays:rows[0].device_duration_days,linkKey:key,pin:b.pin})
  }
  if(op==='invite-rename'){
   if(typeof b.id!=='string'||!UUID.test(b.id))return bad(res,400,'Ungültiger Zugang.');
@@ -90,10 +92,12 @@ export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
  }
  if(op==='invite-reissue'){
   if(typeof b.id!=='string'||!UUID.test(b.id)||typeof b.pin!=='string'||!PIN.test(b.pin))return bad(res,400,'Bitte vier Ziffern vergeben.');
+  const inviteDays=b.inviteDurationDays===undefined?7:b.inviteDurationDays,deviceDays=b.deviceDurationDays===undefined?90:b.deviceDurationDays;
+  if(![1,3,7].includes(inviteDays)||![30,90,180,365].includes(deviceDays))return bad(res,400,'Ungültige Laufzeit. Bitte eine der vorgegebenen Optionen wählen.');
   const seed=newCode(),key=deriveInvitationKey(seed),verifier=await hardenPin(invitationPinHash(key,b.pin));
-  const rows=await sql.query(actor+", changed AS (UPDATE studio_access.person_invites SET link_seed=$3,key_hash=$4,pin_hash=$5,pin_version=2,attempts=0,consumed_at=NULL,expires_at=now()+interval '7 days' WHERE id=$2 AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) AND EXISTS(SELECT 1 FROM actor) RETURNING id,name,enabled), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT 'invitation_reissued',id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.id,seed,digest(key),verifier]);
+  const rows=await sql.query(actor+", changed AS (UPDATE studio_access.person_invites SET link_seed=$3,key_hash=$4,pin_hash=$5,pin_version=2,attempts=0,consumed_at=NULL,expires_at=now()+($6::int*interval '1 day'),invite_duration_days=$6,device_duration_days=$7 WHERE id=$2 AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) AND EXISTS(SELECT 1 FROM actor) RETURNING id,name,enabled,expires_at,invite_duration_days,device_duration_days,rank,gallery_id), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT 'invitation_reissued',id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.id,seed,digest(key),verifier,inviteDays,deviceDays]);
   if(!rows.length)return bad(res,409,'Einladung nicht gefunden, abgelaufen oder das bisherige Gerät ist noch aktiv. Bitte zuerst das alte Gerät widerrufen.');
-  return out(res,200,{id:rows[0].id,name:rows[0].name,linkKey:key,pin:b.pin,enabled:rows[0].enabled})
+  return out(res,200,{id:rows[0].id,name:rows[0].name,rank:rows[0].rank,galleryId:rows[0].gallery_id,expiresAt:rows[0].expires_at,inviteDurationDays:rows[0].invite_duration_days,deviceDurationDays:rows[0].device_duration_days,linkKey:key,pin:b.pin,enabled:rows[0].enabled})
  }
  if(op==='invite-enable'||op==='invite-reset'){
   if(typeof b.id!=='string'||!UUID.test(b.id)||op==='invite-enable'&&typeof b.enabled!=='boolean')return bad(res,400,'Ungültige Einladung.');
