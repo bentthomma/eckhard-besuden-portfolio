@@ -68,6 +68,7 @@ test('static gallery output never publishes source or derivative image bytes', a
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
   const api = await readFile('api/image.js', 'utf8');
   const index = await readFile('gallery-v4/index.html', 'utf8');
+  const v1Index = await readFile('gallery-v2/index.html', 'utf8');
   assert.equal(build.includes("cp('assets/bilder'"), false);
   assert.equal(build.includes("cp('assets/derived'"), false);
   assert.ok(build.includes("cp('assets/fonts'"));
@@ -77,10 +78,12 @@ test('static gallery output never publishes source or derivative image bytes', a
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/bilder/**'));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/derived/**'));
   assert.ok(api.includes('fs.realpath'));
-  assert.ok(api.includes("'id:' + req.query.id"));
+  assert.ok(api.includes("'id:' + imageId"));
   assert.equal(api.includes("req.query?.path"), false);
-  assert.ok(api.includes("/^[a-f0-9]{32}$|^profile\\\\.eckhard\\\\.portrait$/"));
+  assert.ok(api.includes("imageId === 'profile.eckhard.portrait'"));
   assert.ok(api.includes('info.size > 4 * 1024 * 1024'));
   assert.equal(index.includes('/assets/bilder/'), false);
   assert.equal(index.split('/api/image?id=profile.eckhard.portrait').length - 1, 2);
+  assert.equal(v1Index.includes('/assets/bilder/'), false);
+  assert.equal(v1Index.split('/api/image?id=profile.eckhard.portrait').length - 1, 1);
 });
