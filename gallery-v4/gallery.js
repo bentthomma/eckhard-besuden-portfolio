@@ -319,7 +319,7 @@ function showAddedWork(work){
 }
 async function setupInlineEditing(){
  if(document.documentElement.dataset.accessPreview!=='true')return;
- const [{mountInlineEditor},{applyLocalMetadata,localIntakeWorks},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
+ const [{mountInlineEditor},{applyLocalMetadata,localIntakeWorks},{change},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/catalog-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
  const state=await storage.readState();applyLocalMetadata(all,state);
  hiddenIds=new Set(Object.entries(state.items||{}).filter(([id,record])=>record?.hidden&&record.published).map(([id])=>id));
  for(const work of all)if(work._previewImageReplacement&&work.imageBlob instanceof Blob)work._studioUrl=storage.imageUrl(work);
