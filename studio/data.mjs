@@ -26,6 +26,11 @@ export function imageUrl(w){
  if(w._studioUrl)return w._studioUrl;
  return "/"+String(w.path||"").split("/").map(encodeURIComponent).join("/");
 }
+export function replaceImageUrl(w){
+ if(!w||!(w.imageBlob instanceof Blob))throw Error("Lokales Bild fehlt.");
+ const key=w.imageKey||idOf(w),previous=urls.get(key);if(previous)URL.revokeObjectURL(previous);
+ const next=URL.createObjectURL(w.imageBlob);urls.set(key,next);return next;
+}
 export function projectImage(w){if(!w)return null;const {_studioUrl,imageBlob,...rest}=w;if(imageBlob instanceof Blob){const url=imageUrl(w);return {...rest,_studioUrl:url,variants:[]}}return rest}
 export async function publicWorks(){const [s,b]=await Promise.all([readState(),baseData()]);return publicCatalog(s,b.works).map(projectImage)}
 export async function publicRooms(){const [s,rooms]=await Promise.all([readState(),roomData()]);return roomProjection(s,rooms.flat().filter(Boolean),rooms).map(room=>room.map(projectImage))}
