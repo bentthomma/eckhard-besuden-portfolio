@@ -8,8 +8,8 @@ export function inlineMetadata(values){
  return fields;
 }
 export function applyLocalMetadata(works,state){
- for(const w of works){const record=state.items?.[w._studioId||w.path];if(!record?.inlineMetadata||!record.published)continue;
-  for(const key of inlineFields)if(Object.hasOwn(record.published,key))w[key]=record.published[key];
+ for(const w of works){const record=state.items?.[w._studioId||w.path];if(!record?.published)continue;
+  if(record.inlineMetadata)for(const key of inlineFields)if(Object.hasOwn(record.published,key))w[key]=record.published[key];
   if(record.previewImageReplacement&&record.published.imageBlob instanceof Blob){for(const key of ['imageBlob','imageKey','width','height','variants','_previewImageReplacement'])w[key]=record.published[key];}
  }
  return works;
