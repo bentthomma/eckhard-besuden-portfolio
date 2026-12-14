@@ -15,6 +15,7 @@ Snapshot: wird vom Integrator auf den aktuellen Branch-Head gepinnt.
 - [x] Reduced Motion schaltet die Übergangsanimation ab; das Compact/Expanded-Verhalten bleibt verfügbar.
 - [x] Gehaltener Maus-/Ein-Finger-Drag setzt die Zielkamera im nächsten zentralen RAF direkt um; die zusätzliche 22-ms-Zielglättung während des Haltens ist entfernt. Der optionale Nachlauf bleibt auf das Loslassen begrenzt.
 - [x] Stage-Ursprung wird im Resize-Pfad aktualisiert; `localPoint()` liest bei Pinch-/Zoom-Input kein neues `getBoundingClientRect()` mehr.
+- [x] Streaming-Render entfernt auslaufende FLIP-Knoten anhand berechneter Welt-/Viewport-Geometrie; keine `getBoundingClientRect()`-Leseoperationen mehr in dieser wiederholten Renderfenster-Prüfung.
 - [x] Modal-/Guide-Kontexte und die untere Menü-/Filterpille blockieren den Timer. Öffentliche Live-Daten, Studio-/Preview-Verwaltung und Hauptnavigation bleiben getrennt.
 
 ## Technische Integration
