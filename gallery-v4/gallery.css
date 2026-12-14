@@ -295,6 +295,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 .site-journey-veil[data-active=true]{pointer-events:auto;will-change:opacity}
 
 /* Gallery-specific controls; the default wheel action remains normal scrolling. */
+.gallery-controls[hidden]{display:none!important}
 .gallery-controls{position:fixed;top:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-top));left:max(clamp(12px,2.2vmin,22px),env(safe-area-inset-left));z-index:28;display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #dedbd4;border-radius:999px;background:#f9f8f5;box-shadow:0 2px 10px #29272414;font:13px var(--sans);color:var(--ink)}
 .gallery-controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;font:inherit;color:inherit;transition:background-color var(--motion-selector) var(--motion-ease),color var(--motion-selector) var(--motion-ease)}
 .gallery-controls svg,.guide-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
