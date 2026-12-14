@@ -319,13 +319,14 @@ function showAddedWork(work){
 }
 async function setupInlineEditing(){
  if(document.documentElement.dataset.accessPreview!=='true')return;
- const [{mountInlineEditor},{applyLocalMetadata,localIntakeWorks},{change},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/catalog-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
+ const [{mountInlineEditor},{mountPreviewExhibitions},{applyLocalMetadata,localIntakeWorks},{change},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('./components/preview-exhibitions.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/catalog-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
  const state=await storage.readState();applyLocalMetadata(all,state);
  hiddenIds=new Set(Object.entries(state.items||{}).filter(([id,record])=>record?.hidden&&record.published).map(([id])=>id));
  for(const work of all)if(work._previewImageReplacement&&work.imageBlob instanceof Blob)work._studioUrl=storage.imageUrl(work);
  all=[...all,...localIntakeWorks(state).map(storage.projectImage)];
  for(const [id,record] of Object.entries(state.items||{}))if(id.startsWith('local-')&&record?.hidden&&record.published?.imageBlob instanceof Blob&&!all.some(work=>(work._studioId||work.path)===id))all.push(storage.projectImage(record.published));
  const hiddenDialog=$('#hidden-works-dialog'),hiddenList=$('#hidden-works-list'),hiddenButton=$('#pilot-manage-hidden');
+ mountPreviewExhibitions({dialog:$('#preview-events-dialog'),trigger:$('#pilot-manage-exhibitions'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},onUpdated:()=>import('./components/exhibitions-live.mjs').then(module=>module.refreshPublicEvents()),getLanguage:()=>lang});
  function renderHidden(){
   hiddenList.replaceChildren();
   const hidden=all.filter(work=>hiddenIds.has(work._studioId||work.path));
