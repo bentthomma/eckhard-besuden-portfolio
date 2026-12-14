@@ -1,19 +1,24 @@
 # Paket 02 — Ausstellungen / Instagram / Über / Kontakt
-Status: geplant. Noch keine Worker-Implementierung oder Tests.
-Branch: qa/v1-02-editorial
-Foundation: qa/v1-foundation; SHA bei Start auflösen.
-Nächster Schritt: Baseline und Punkt 1.
 
-- [ ] 1. Belegte Termin-/Künstlerdaten und rechtegeklärte Foto-/Werkassets inventarisieren.
-- [ ] 2. Individuelle Ausstellungsplakate mit Datum und Ort dominant, starkes echtes Raum-/Fassadenbild oder gekennzeichnetes Keyvisual.
-- [ ] 3. Instagram als klar separates Besuden-Fenster, echte Werk-/Atelierabbildung, Handle und externer CTA; kein Fakefeed.
-- [ ] 4. Über: künstlerische Haltung, Kontakt: direkt offenes Formular und ehrlicher mailto.
-- [ ] 5. Zwei Entwürfe je Tafel prüfen, Pixelvertrag anwenden.
-- [ ] 6. Lokalisation, echte Links, lange/fehlende Termine, Fokus, Kontrast, Layout und Overlay-Safe-Zones für 04/05.
-- [ ] 7. Echte Captures und Nachiteration.
+Status: [~] Öffentliche redaktionelle Tafeln und Preview-Verwaltung in der Hauptgalerie integriert; Sicht-/Browserabnahme an separaten QA-Agenten übergeben.
 
-## Evidenz / Commits
-Noch keine.
+Arbeitsbranch: `qa/v1-studio-entry-recovery`
+Snapshot bei Statusaktualisierung: `10d6d646c84fc81de0c8dd7e2522ad7485313c3f`
 
-## Blocker / Integrationsanfragen
-Noch nicht untersucht.
+## Umsetzung
+- [x] Öffentliche Ausstellungs-Tafel liest den bestehenden öffentlichen Events-Endpunkt; aktuelle, kommende, vergangene und abgesagte Einträge werden getrennt dargestellt.
+- [x] Preview-Manager im selben Galeriekontext: Termine anlegen/bearbeiten, absagen/zurücknehmen, aus-/einblenden. Preview schreibt ausschliesslich in den lokalen IndexedDB-Katalog; Live-Galerie bleibt am bisherigen Server-Endpunkt.
+- [x] Instagram-Tafel im Spatial-World-Modul zeigt ein einzelnes Werk aus dem freigegebenen `/works.json`-Katalog über den vorhandenen Galerie-Bildresolver, dazu Handle und externen Profil-CTA. Kein Feed, kein Scraping und keine fingierten Posts.
+- [x] Eigenständiger Instagram-Bereich der normalen Seitenansicht mit Künstlerportrait, Handle und externem CTA.
+- [x] About-/Kontaktbereiche bleiben mit belegten Aussagen, vorhandenem Portrait und ehrlich beschriftetem `mailto`-Übergang bestehen.
+- [x] Zoomsteuerung bleibt in der aktiven Bilderwelt bei `Werke`, `Ausstellungen`, `Über` und `Instagram` verfügbar; Kontakt und Simulation bleiben ausserhalb des Kamerakontexts.
+- [x] Instagram-Bildfehler entfernen das optionale Motiv sauber, statt ein defektes Bild stehen zu lassen.
+
+## Grenzen / offen
+- [ ] Individuelle Veranstaltungs-Fotoplakate sind nicht ergänzt: im geprüften Stand liegt kein verifiziertes Foto eines konkreten Veranstaltungsortes/Anlasses vor. Der bestehende typografische Terminblock bleibt daher ehrlich und ohne erfundenes Keyvisual.
+- [ ] Responsives Layout, visuelle Qualität, Fokus, Kontrast und echte Datenfälle müssen durch den separaten Browser-QA-Agenten abgenommen werden.
+- [ ] Der separate Test-Agent deckt Event-CRUD, lokale/public Projektion, externe Links und Kamerasteuerung ab.
+- [ ] Paket 02 erst nach Sichtnachweis und QA-Evidenz auf `[x]` setzen.
+
+## Nächster Integrationsschritt
+Paket 03/08: Kamerakontext, Adaptive Zoomsteuerung und Pille anhand des Pixelvertrags gegen die genehmigte V1-Referenz abgleichen. Kein Mosaik-/Brush-Neudesign ohne bestätigte aktuelle Referenz.
