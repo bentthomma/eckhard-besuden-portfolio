@@ -18,7 +18,7 @@ test('preview event list reads the local catalogue and does not call the product
  assert.match(live,/if\(previewMode\).*publicEvents\(\)/s);
  assert.match(live,/else\{const r=await fetch\('\/api\/studio-access\?op=events'/);
  assert.match(manager,/type:'saveEvent'/);assert.match(manager,/type:event\.cancelled\?'restoreEvent':'cancelEvent'/);
- assert.match(manager,/preserveStatus:true/);assert.match(manager,/eventGroups|eventsFor/);
+ assert.match(manager,/preserveStatus:true/);assert.match(manager,/eventGroups|eventsFor/);\n assert.match(gallery,/mountPreviewExhibitions/);assert.match(gallery,/refreshPublicEvents/);
  assert.match(gallery,/startPublicEvents\(\{preview:document\.documentElement\.dataset\.accessPreview==='true'\}\)/);
 });
 test('exhibition management is offered only in preview edit mode',()=>{
