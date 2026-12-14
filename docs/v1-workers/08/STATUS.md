@@ -13,7 +13,9 @@ Arbeitsbranch: `qa/v1-studio-entry-recovery`
 - [x] Aktive Ziele sind No-op; Hauptdock und Menü bleiben vom Zoomregler getrennt.
 - [x] Sprache bleibt oben rechts ausserhalb des wachsenden Menüs und wird im Intro zuletzt eingeblendet.
 - [x] Zoom-Pille ist ein unabhängiger Controller mit expanded/compact Zuständen, 12s nach echter Erkundung, 2,5s Ruhe, Pointer-/Fokus-Schutz, Tap/Keyboard/Hover-Reopen und stabilem oberen linken Anker.
-- [x] Filterpanel-Breite auf 418px, Suchfeld auf 52px und erweiterte Zoom-Pille auf 56px Höhe abgestimmt.
+- [x] Filterpanel-Breite auf 418px, Suchfeld auf 52px und erweiterte Zoom-Pille auf 340×56px Desktop / 190×56px Mobile abgestimmt.
+- [x] Kompakte Zoom-Pille 90×52px (bei ≤370px 88px breit), mit aktuellem Prozentwert auch im zugänglichen Namen.
+- [x] Compact→Expanded nutzt 500ms, Expanded→Compact 780ms; Reduced Motion entfernt nur die Transition, nicht die Funktion.
 
 ## Offen / QA
 - [ ] Separater QA-Agent: 320–2560px, 200% Browserzoom, Touch/Maus/Tastatur, DE/EN, Reduced Motion, Fokusverlust, Scroll/Resize und wiederholte No-op-Navigation.
