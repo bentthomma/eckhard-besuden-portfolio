@@ -93,3 +93,27 @@ Refinement: only image, title and category are required on the main path; year, 
 - [x] After local website release, the main gallery refreshes from the public local catalogue projection, including newly released draft works.
 - [x] Publication success is kept separate from gallery-projection refresh warnings so a committed IndexedDB mutation is not misreported as a failed save.
 - [ ] Browser, full test suite and build verification remain assigned to the separate QA agent; this implementation has not been visually or functionally browser-accepted.
+
+## Current integration snapshot — 15 December 2026
+- Main V1 branch: `qa/v1-studio-entry-recovery`.
+- Snapshot: `371857efd03efa13f85f39553529561af8f97183`.
+- Main integration PR: [#1](https://github.com/bentthomma/eckhard-besuden-portfolio/pull/1), OPEN / DRAFT.
+- Two commits behind current `master`; no merge or deployment was performed.
+- Exact-head GitHub CI: 0 check runs and 0 commit statuses; no green CI claim.
+- Separate browser/test agent owns the real-browser and test-coverage acceptance. No test or browser pass is claimed here.
+
+### Additional functional corrections in this integration line
+- Adaptive zoom idle timer now pauses while a non-camera page/modal is active and while the dock menu/filter is open; those blocked intervals do not cause an immediate collapse on return.
+- The compact zoom control includes the live percentage in its accessible name; desktop/mobile dimensions and expanded/collapse transition targets follow the V1 motion contract.
+- The guide entry is available from all four spatial contexts: Works, Exhibitions, About and Instagram.
+- Spatial streaming render removes outgoing FLIP nodes using world/viewport geometry rather than repeated per-frame layout reads.
+- Exhibition feature explicitly labels the selected item Current / Upcoming / Most recent, and the About copy no longer uses an unsupported slogan.
+- The spatial Contact panel has a short, factual invitation and uses the existing email/telephone destinations.
+
+### Security/runtime work appearing on the shared branch
+- Other-agent commits add opaque ID-only image delivery and separate invitation/device expiry settings. These remain subject to the separate review and runtime acceptance; this integration snapshot does not claim them tested.
+
+### Isolated Brush package
+- Brush/material work is on a separate branch `qa/v1-07-brush` and draft [PR #9](https://github.com/bentthomma/eckhard-besuden-portfolio/pull/9), based on this integration line.
+- It is a synthetic, deterministic material prototype only; no artist recording, authentic hand, final transparent production asset, or active Intro integration is claimed.
+- PR #9 is deliberately separate and must remain isolated until provenance and visual quality are accepted.
