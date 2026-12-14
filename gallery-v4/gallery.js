@@ -324,6 +324,7 @@ async function setupInlineEditing(){
  hiddenIds=new Set(Object.entries(state.items||{}).filter(([id,record])=>record?.hidden&&record.published).map(([id])=>id));
  for(const work of all)if(work._previewImageReplacement&&work.imageBlob instanceof Blob)work._studioUrl=storage.imageUrl(work);
  all=[...all,...localIntakeWorks(state).map(storage.projectImage)];
+ for(const [id,record] of Object.entries(state.items||{}))if(id.startsWith('local-')&&record?.hidden&&record.published?.imageBlob instanceof Blob&&!all.some(work=>(work._studioId||work.path)===id))all.push(storage.projectImage(record.published));
  const hiddenDialog=$('#hidden-works-dialog'),hiddenList=$('#hidden-works-list'),hiddenButton=$('#pilot-manage-hidden');
  function renderHidden(){
   hiddenList.replaceChildren();
@@ -333,7 +334,7 @@ async function setupInlineEditing(){
    const row=document.createElement('div');row.className='hidden-work-row';
    const label=document.createElement('span');text(label,title(work));
    const button=document.createElement('button');button.type='button';button.className='inline-edit-button';text(button,t('Wiederherstellen','Restore'));
-   button.addEventListener('click',async()=>{button.disabled=true;try{const base=await storage.baseData();await storage.mutate(state=>change(state,base.works,base.rooms,{type:'restore',id:work._studioId||work.path}));hiddenIds.delete(work._studioId||work.path);filter();renderHidden();}catch(error){notify(error.message)}finally{button.disabled=false}});
+   button.addEventListener('click',async()=>{button.disabled=true;try{const base=await storage.baseData();await storage.mutate(state=>change(state,base.works,base.rooms,{type:'restore',id:work._studioId||work.path}));hiddenIds.delete(work._studioId||work.path);filter();renderHidden();}catch(error){console.warn('Could not restore hidden artwork',error);button.disabled=false;button.textContent=t('Fehler · erneut versuchen','Failed · retry')}finally{button.disabled=false}});
    row.append(label,button);hiddenList.append(row);
   }
  }
