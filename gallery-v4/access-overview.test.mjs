@@ -18,3 +18,14 @@ test('person disclosures preserve the native node on refresh; destructive action
  assert.match(ui,/actions.push\(\['Entfernen',\(\)=>confirmDevice/);assert.match(ui,/\$\('confirm-device-revoke'\).onclick/);
  assert.match(html,/id="owner-device-confirmation"[^>]*hidden/);assert.doesNotMatch(ui,/if\(confirm\(d.device/);
 });
+
+test('server invitation enrolment is single-use, expires, and rejects another active device',()=>{
+ const access=readFileSync('server/device-access.mjs','utf8'),schema=readFileSync('server/access-schema.sql','utf8');
+ assert.match(schema,/ADD COLUMN IF NOT EXISTS expires_at timestamptz NOT NULL DEFAULT \(now\(\)\+interval '7 days'\)/);
+ assert.match(schema,/ADD COLUMN IF NOT EXISTS consumed_at timestamptz/);
+ assert.match(access,/i\.expires_at>now\(\) AND i\.consumed_at IS NULL/);
+ assert.match(access,/NOT EXISTS \(SELECT 1 FROM studio_access\.connected_devices d WHERE d\.invite_id=i\.id AND d\.revoked_at IS NULL AND d\.expires_at>now\(\)\)/);
+ assert.match(access,/consumed AS \(UPDATE studio_access\.person_invites i SET consumed_at=now\(\)/);
+ assert.match(access,/FROM consumed RETURNING id,expires_at\), issued AS/);
+ assert.match(access,/LEAST\(expires_at,now\(/);
+});
