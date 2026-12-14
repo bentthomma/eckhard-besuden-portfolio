@@ -82,3 +82,14 @@ Refinement: only image, title and category are required on the main path; year, 
 - [x] Event groups distinguish current, upcoming, past and cancelled entries; the manager and form labels support DE/EN.
 - [x] Added regression cases for the local event lifecycle, stale-edit/date validation, public grouping, preview/live source separation and preview edit-mode gating.
 - [ ] Run the complete Node suite/build against the exact PR head and visually verify event creation/edit/cancel/hide/show at desktop/mobile sizes in DE/EN. The preview event manager is not a production server-backed calendar editor.
+
+### Integrated local publishing and Instagram workflow
+- [x] Authenticated preview edit mode exposes a publishing manager from the gallery menu and the selected artwork's detail view.
+- [x] Manager lists catalogue works and shows website/draft, hidden and Instagram simulation status.
+- [x] Per artwork, Website-preview update and Instagram simulation can be selected independently.
+- [x] A separate review step precedes the local catalogue mutation. Existing publication concurrency is checked against the selected record's `updated` value.
+- [x] Instagram caption is editable and capped at 2,200 characters. Repeating an already simulated Instagram post requires an explicit second confirmation.
+- [x] Instagram remains a local simulated state; there is no Instagram API request, credential handling or real upload.
+- [x] After local website release, the main gallery refreshes from the public local catalogue projection, including newly released draft works.
+- [x] Publication success is kept separate from gallery-projection refresh warnings so a committed IndexedDB mutation is not misreported as a failed save.
+- [ ] Browser, full test suite and build verification remain assigned to the separate QA agent; this implementation has not been visually or functionally browser-accepted.
