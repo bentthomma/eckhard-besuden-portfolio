@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {accessPreviewEnabled} from './access-preview-build.mjs';
 import {createPreviewAccess,PREVIEW_SESSION} from '../studio/access-preview-core.mjs';
+import {artistStage} from '../studio/access-ui.mjs';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 test('development PIN assets can only be emitted for the dedicated Vercel preview branch',()=>{
  for(const env of [{},{VERCEL_ENV:'production',VERCEL_GIT_COMMIT_REF:'qa/v1-studio-entry-recovery'},{VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'master'},{VERCEL_ENV:'development',VERCEL_GIT_COMMIT_REF:'qa/v1-studio-entry-recovery'}])assert.equal(accessPreviewEnabled(env),false);
@@ -71,6 +72,7 @@ test('preview invitation links use their own static artist entry and never the o
  const build=readFileSync('gallery-v4/studio-build.mjs','utf8');
  const owner=readFileSync('studio/access-preview-main.mjs','utf8');
  const artist=readFileSync('studio/access-preview-invite-main.mjs','utf8');
+ const ui=readFileSync('studio/access-ui.mjs','utf8');
  assert.match(owner,/\/preview\/invite\/#demo-invite=/);
  assert.match(build,/dist\/preview\/invite\/index\.html/);
  assert.match(build,/access-preview-invite-main\.mjs/);
