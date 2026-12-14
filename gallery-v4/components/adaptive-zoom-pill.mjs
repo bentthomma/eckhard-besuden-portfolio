@@ -18,7 +18,7 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  function schedule(){
   clear();if(!canCollapse())return;
   const deadline=Math.max(idleSince+IDLE_MS,lastControlIntent+CONTROL_QUIET_MS);
-  timer=setTimeout(()=>{timer=0;if(!canCollapse()){schedule();return}state='collapsing';render();const finish=()=>{if(state!=='collapsing')return;state='compact';render()};if(reduced.matches){finish();return}root.addEventListener('transitionend',e=>{if(e.target===root&&e.propertyName==='width')finish()},{once:true});setTimeout(finish,420)},Math.max(0,deadline-now()));
+  timer=setTimeout(()=>{timer=0;if(!canCollapse()){schedule();return}state='collapsing';render();const finish=()=>{if(state!=='collapsing')return;state='compact';render()};if(reduced.matches){finish();return}root.addEventListener('transitionend',e=>{if(e.target===root&&e.propertyName==='width')finish()},{once:true});setTimeout(finish,900)},Math.max(0,deadline-now()));
  }
  function markExplored(at=now()){
   if(!introDone||!context)return;
