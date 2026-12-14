@@ -46,14 +46,19 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  }
  function setBlocked(value){blocked=Boolean(value);if(blocked)clear();else schedule()}
  function setGestureActive(value){gestureActive=Boolean(value);if(gestureActive)clear();else schedule()}
- function introFinished(){introDone=true;state='expanded-intro';render()}
- function open(){
+ function introFinished(){if(introDone)return;introDone=true;state='expanded-intro';render()}
+ function open(event){
   if(!context||!introDone)return;
-  controlIntent();openButton.blur();
+  controlIntent();
+  if(event?.detail===0)root.querySelector('#gallery-scale-reset')?.focus({preventScroll:true});
+  else openButton.blur();
  }
  openButton.addEventListener('click',open);
  root.addEventListener('click',e=>{if(e.target.closest('button')&&e.target!==openButton)controlIntent()});
- root.addEventListener('focusin',controlIntent);
+ root.addEventListener('focusin',event=>{
+  if(event.target===openButton){if(openButton.matches(':focus-visible'))open({detail:0});return;}
+  controlIntent();
+ });
  root.addEventListener('focusout',()=>queueMicrotask(schedule));
  root.addEventListener('pointerenter',e=>{
   if(e.pointerType!=='mouse'||state!=='compact')return;
