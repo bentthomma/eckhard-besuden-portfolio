@@ -33,7 +33,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  if(root._besudenAccess)return root._besudenAccess;
  const $=id=>root.querySelector('#'+id),text=(id,v)=>{$(id).textContent=v??''};
  let busy=false,stage='',recovery=false,animation=null,state=null,owner=null,disposed=false,reissueId=null,editingInvite=null;
- let key=KEY.test(linkKey)?linkKey:'',ownerRemembered=false,devicePhase='choose',pendingTimer=0,phaseAnimation=null;
+ let key=validInvitationKey(linkKey,preview)?linkKey:'',ownerRemembered=false,devicePhase='choose',pendingTimer=0,phaseAnimation=null;
  let ownerTimer=0,ownerEpoch=0,ownerSignature='',ownerPolling=false,pendingDevice=null,deviceReturnFocus=null;
  if(embedded)root.dataset.embedded='true';
  const refreshInterval=5000;
@@ -321,7 +321,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  async function boot(){
   try{state=preview&&initialPreviewState?initialPreviewState:await request(role==='owner'?'owner-session':'session');if(disposed)return;
    if(role==='owner'){ownerRemembered=state.ownerRemembered===true;if(state.authenticated&&state.role==='owner'&&(!key||ownerRemembered))await loadOwner();else{show('access-login');recoveryMode()}return}
-   const next=artistStage(state,linkKey);
+   const next=artistStage(state,linkKey,preview);
    if(next==='access-connected'){connected();return}
    show(next);
    if(next==='device-unlock'&&state.locked)error('unlock-error',{message:'Dieser Browser ist gesperrt. Bitte bei Ben melden.'})
