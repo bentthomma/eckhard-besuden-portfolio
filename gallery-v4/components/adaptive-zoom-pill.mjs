@@ -1,7 +1,8 @@
 const IDLE_MS=12_000,CONTROL_QUIET_MS=2_500,HOVER_MS=180,PAN_THRESHOLD=48,ZOOM_THRESHOLD=.10;
 export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getLanguage=()=>document.documentElement.lang}){
  let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false;
- let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,hoverTimer=0,hovered=false;\n const gestureSources=new Set(),controlPointers=new Set();
+ let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,hoverTimer=0,hovered=false;
+ const gestureSources=new Set(),controlPointers=new Set();
  const now=()=>Date.now(),lang=()=>getLanguage()==='en'?'en':'de';
  function words(de,en){return lang()==='en'?en:de}
  function clear(){clearTimeout(timer);timer=0}
