@@ -14,7 +14,7 @@ export async function deviceState(req,sql){
 }
 export async function enrollmentState(req,sql){
  const key=credential(req,ENROL_COOKIE);if(!key)return false;
- const rows=await sql.query("SELECT 1 FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND c.invite_key_hash=i.key_hash",[digest(key)]);
+ const rows=await sql.query("SELECT 1 FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND i.expires_at>now() AND i.consumed_at IS NULL AND c.invite_key_hash=i.key_hash AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=i.id AND d.revoked_at IS NULL AND d.expires_at>now())",[digest(key)]);
  return rows.length>0
 }
 export async function deviceAction(req,res,sql,op,b,info){
@@ -24,7 +24,7 @@ export async function deviceAction(req,res,sql,op,b,info){
   const token=newToken(),p=await pinCandidates(invitationPinHash(b.linkKey,b.pin));
   // Row lock covers verification, failed-attempt budget, version upgrade and
   // challenge issuance. An unrelated authenticated session grants nothing here.
-  const rows=await sql.query("WITH candidate AS MATERIALIZED (SELECT id,key_hash,((pin_version=1 AND pin_hash=$2) OR (pin_version=2 AND pin_hash=$3)) AS matched FROM studio_access.person_invites WHERE key_hash=$1 AND enabled AND attempts<5 FOR UPDATE), attempt AS (UPDATE studio_access.person_invites i SET attempts=CASE WHEN c.matched THEN 0 ELSE i.attempts+1 END,pin_hash=CASE WHEN c.matched THEN $3 ELSE i.pin_hash END,pin_version=CASE WHEN c.matched THEN 2 ELSE i.pin_version END FROM candidate c WHERE i.id=c.id RETURNING i.id,i.key_hash,c.matched), challenge AS (INSERT INTO studio_access.enrollment_challenges(token_hash,invite_id,expires_at,invite_key_hash) SELECT $4,id,now()+interval '10 minutes',key_hash FROM attempt WHERE matched RETURNING invite_id) SELECT invite_id FROM challenge",[digest(b.linkKey),p.legacy,p.strong,digest(token)]);
+  const rows=await sql.query("WITH candidate AS MATERIALIZED (SELECT id,key_hash,((pin_version=1 AND pin_hash=$2) OR (pin_version=2 AND pin_hash=$3)) AS matched FROM studio_access.person_invites WHERE key_hash=$1 AND enabled AND attempts<5 AND expires_at>now() AND consumed_at IS NULL AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) FOR UPDATE), attempt AS (UPDATE studio_access.person_invites i SET attempts=CASE WHEN c.matched THEN 0 ELSE i.attempts+1 END,pin_hash=CASE WHEN c.matched THEN $3 ELSE i.pin_hash END,pin_version=CASE WHEN c.matched THEN 2 ELSE i.pin_version END FROM candidate c WHERE i.id=c.id RETURNING i.id,i.key_hash,c.matched), challenge AS (INSERT INTO studio_access.enrollment_challenges(token_hash,invite_id,expires_at,invite_key_hash) SELECT $4,id,now()+interval '10 minutes',key_hash FROM attempt WHERE matched RETURNING invite_id) SELECT invite_id FROM challenge",[digest(b.linkKey),p.legacy,p.strong,digest(token)]);
   if(!rows.length)return bad(res,401,'PIN falsch oder Einladung gesperrt. Bitte bei Ben melden, falls es nicht klappt.');
   appendCookies(res,namedCookie(ENROL_COOKIE,token,600));return out(res,200,{next:'device-pin'})
  }
@@ -34,7 +34,7 @@ export async function deviceAction(req,res,sql,op,b,info){
   if(typeof b.pin!=='string'||!PIN.test(b.pin)||b.confirmPin!==b.pin)return bad(res,400,'Bitte vier Ziffern wählen und bestätigen.');
   const key=newToken(),token=newToken(),verifier=await hardenPin(devicePinHash(key,b.pin));
   // Lock the invitation and challenge so disabling an invitation prevents an unfinished enrolment.
-  const rows=await sql.query("WITH eligible AS MATERIALIZED (SELECT c.token_hash,c.invite_id FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND c.invite_key_hash=i.key_hash FOR UPDATE OF c,i), used AS (UPDATE studio_access.enrollment_challenges c SET used_at=now() FROM eligible e WHERE c.token_hash=e.token_hash RETURNING c.invite_id), dev AS (INSERT INTO studio_access.connected_devices(invite_id,key_hash,pin_hash,device,browser,network_prefix,network_seen_at,expires_at,pin_version) SELECT invite_id,$2,$3,$4,$5,$6,now(),now()+($8::bigint*interval '1 second'),2 FROM used RETURNING id), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at,device_id) SELECT $7,'artist',$4,$5,$6,now(),now()+($9::bigint*interval '1 second'),id FROM dev RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'device_enrolled',id FROM issued) SELECT * FROM issued",[digest(challenge),digest(key),verifier,info.device,info.browser,info.network,digest(token),deviceAge,sessionAge]);
+  const rows=await sql.query("WITH eligible AS MATERIALIZED (SELECT c.token_hash,c.invite_id FROM studio_access.enrollment_challenges c JOIN studio_access.person_invites i ON i.id=c.invite_id WHERE c.token_hash=$1 AND c.used_at IS NULL AND c.expires_at>now() AND i.enabled AND i.attempts<5 AND i.expires_at>now() AND i.consumed_at IS NULL AND c.invite_key_hash=i.key_hash AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=i.id AND d.revoked_at IS NULL AND d.expires_at>now()) FOR UPDATE OF c,i), used AS (UPDATE studio_access.enrollment_challenges c SET used_at=now() FROM eligible e WHERE c.token_hash=e.token_hash RETURNING c.invite_id), consumed AS (UPDATE studio_access.person_invites i SET consumed_at=now() FROM used u WHERE i.id=u.invite_id AND i.consumed_at IS NULL RETURNING i.id AS invite_id), dev AS (INSERT INTO studio_access.connected_devices(invite_id,key_hash,pin_hash,device,browser,network_prefix,network_seen_at,expires_at,pin_version) SELECT invite_id,$2,$3,$4,$5,$6,now(),now()+($8::bigint*interval '1 second'),2 FROM consumed RETURNING id), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at,device_id) SELECT $7,'artist',$4,$5,$6,now(),now()+($9::bigint*interval '1 second'),id FROM dev RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'device_enrolled',id FROM issued) SELECT * FROM issued",[digest(challenge),digest(key),verifier,info.device,info.browser,info.network,digest(token),deviceAge,sessionAge]);
   if(!rows.length)return bad(res,409,'Einladung abgelaufen oder abgeschaltet. Bitte erneut öffnen.');
   appendCookies(res,namedCookie(ENROL_COOKIE,'',0),namedCookie(DEVICE_COOKIE,key,deviceAge),cookie(token,sessionAge));
   return out(res,200,publicSession(rows[0]))
@@ -50,7 +50,7 @@ export async function deviceAction(req,res,sql,op,b,info){
  return bad(res,404,'Unbekannte Aktion.');
 }
 export async function listDevices(sql){
- const invitations=await sql.query("SELECT id,name,enabled,attempts,created_at,link_seed IS NOT NULL AS link_available FROM studio_access.person_invites ORDER BY created_at DESC LIMIT 200");
+ const invitations=await sql.query("SELECT id,name,enabled,attempts,created_at,expires_at,consumed_at,link_seed IS NOT NULL AND consumed_at IS NULL AND expires_at>now() AS link_available FROM studio_access.person_invites ORDER BY created_at DESC LIMIT 200");
  const devices=await sql.query("SELECT d.id,d.invite_id,i.name AS person,d.device,d.browser,d.created_at,d.last_seen,d.expires_at,d.revoked_at,d.attempts,CASE WHEN d.network_seen_at>now()-interval '30 days' THEN d.network_prefix END AS network_prefix,d.revoked_at IS NULL AND d.expires_at>now() AS active FROM studio_access.connected_devices d JOIN studio_access.person_invites i ON i.id=d.invite_id ORDER BY d.created_at DESC LIMIT 200");
  return {invitations,connected_devices:devices}
 }
@@ -77,7 +77,7 @@ export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
  }
  if(op==='invite-link'){
   if(typeof b.id!=='string'||!UUID.test(b.id))return bad(res,400,'Ungültige Einladung.');
-  const rows=await sql.query(actor+" SELECT i.id,i.name,i.link_seed,i.key_hash FROM studio_access.person_invites i WHERE i.id=$2 AND i.enabled AND EXISTS(SELECT 1 FROM actor)",[hash,b.id]);
+  const rows=await sql.query(actor+" SELECT i.id,i.name,i.link_seed,i.key_hash FROM studio_access.person_invites i WHERE i.id=$2 AND i.enabled AND i.expires_at>now() AND i.consumed_at IS NULL AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=i.id AND d.revoked_at IS NULL AND d.expires_at>now()) AND EXISTS(SELECT 1 FROM actor)",[hash,b.id]);
   if(!rows.length)return bad(res,409,'Einladung nicht aktiv oder Zugang abgelaufen.');
   const i=rows[0];
   if(!i.link_seed)return bad(res,409,'Bitte den alten Link einmalig neu erstellen.');
@@ -88,7 +88,7 @@ export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
  if(op==='invite-reissue'){
   if(typeof b.id!=='string'||!UUID.test(b.id)||typeof b.pin!=='string'||!PIN.test(b.pin))return bad(res,400,'Bitte vier Ziffern vergeben.');
   const seed=newCode(),key=deriveInvitationKey(seed),verifier=await hardenPin(invitationPinHash(key,b.pin));
-  const rows=await sql.query(actor+", changed AS (UPDATE studio_access.person_invites SET link_seed=$3,key_hash=$4,pin_hash=$5,pin_version=2,attempts=0 WHERE id=$2 AND EXISTS(SELECT 1 FROM actor) RETURNING id,name,enabled), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT 'invitation_reissued',id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.id,seed,digest(key),verifier]);
+  const rows=await sql.query(actor+", changed AS (UPDATE studio_access.person_invites SET link_seed=$3,key_hash=$4,pin_hash=$5,pin_version=2,attempts=0,consumed_at=NULL,expires_at=now()+interval '7 days' WHERE id=$2 AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) AND EXISTS(SELECT 1 FROM actor) RETURNING id,name,enabled), audit AS (INSERT INTO studio_access.audit(event,actor_session) SELECT 'invitation_reissued',id FROM actor WHERE EXISTS(SELECT 1 FROM changed)) SELECT * FROM changed",[hash,b.id,seed,digest(key),verifier]);
   if(!rows.length)return bad(res,409,'Einladung nicht gefunden oder Zugang abgelaufen.');
   return out(res,200,{id:rows[0].id,name:rows[0].name,linkKey:key,pin:b.pin,enabled:rows[0].enabled})
  }
