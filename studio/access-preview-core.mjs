@@ -3,7 +3,7 @@ export const PREVIEW_SESSION='besuden-access-preview-session';
 const DATA_KEY='besuden-access-preview-fixtures';
 export function createPreviewAccess({storage,clock=()=>new Date()}={}){
  let loggedIn=false,serial=3;
- let invitations=[{id:'sample-1',name:'Beispiel Künstler',enabled:true,attempts:0,link_available:true},{id:'sample-2',name:'Beispiel Team',enabled:true,attempts:0,link_available:true}];
+ let invitations=[{id:'sample-1',name:'Beispiel Künstler',pin:'1234',enabled:true,attempts:0,link_available:true},{id:'sample-2',name:'Beispiel Team',pin:'2468',enabled:true,attempts:0,link_available:true}];\n let pendingInviteId=null;
  let devices=[{id:'sample-device-1',invite_id:'sample-1',person:'Beispiel Künstler',device:'Tablet',browser:'Safari',active:true,attempts:0,last_seen:clock().toISOString()},{id:'sample-device-2',invite_id:'sample-1',person:'Beispiel Künstler',device:'Desktop',browser:'Chrome',active:true,attempts:0,last_seen:clock().toISOString()}];
  function reload(){if(!storage)return;try{loggedIn=storage.getItem(PREVIEW_SESSION)==='demo';const saved=JSON.parse(storage.getItem(DATA_KEY)||'null');if(saved&&Array.isArray(saved.invitations)&&Array.isArray(saved.devices)&&Number.isInteger(saved.serial)){({invitations,devices,serial}=saved)}}catch{}}
  reload();
@@ -25,7 +25,7 @@ export function createPreviewAccess({storage,clock=()=>new Date()}={}){
   if(op==='manage')return structuredClone({invitations,connected_devices:devices,devices:[]});
   if(op==='invite-create'){
    if(!String(body.name||'').trim()||!/^\d{4}$/.test(body.pin||''))fail('Name und vierstellige PIN eingeben.');
-   const i={id:'sample-'+serial++,name:body.name.trim(),enabled:true,attempts:0,link_available:true};invitations.push(i);persist();
+   const i={id:'sample-'+serial++,name:body.name.trim(),pin:body.pin,enabled:true,attempts:0,link_available:true};invitations.push(i);persist();
    return {name:i.name,pin:body.pin,linkKey:key(i.id),enabled:true};
   }
   if(op==='invite-rename'){const i=find(body.id);if(!String(body.name||'').trim())fail('Name fehlt.');i.name=body.name.trim();devices=devices.map(d=>d.invite_id===i.id?{...d,person:i.name}:d);persist();return {ok:true}}
