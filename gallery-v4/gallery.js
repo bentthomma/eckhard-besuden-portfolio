@@ -338,9 +338,9 @@ async function setupInlineEditing(){
    row.append(label,button);hiddenList.append(row);
   }
  }
- hiddenButton.addEventListener('click',()=>{renderHidden();setDockPanel(null);if(!hiddenDialog.open)hiddenDialog.showModal()});
+ hiddenButton.addEventListener('click',()=>{renderHidden();setDockPanel(null);if(!hiddenDialog.open){spatial.freeze();hiddenDialog.showModal()}});
  $('#hidden-works-close').addEventListener('click',()=>hiddenDialog.close());
- hiddenDialog.addEventListener('close',()=>focusDockButton(dockMore));
+ hiddenDialog.addEventListener('close',()=>{spatial.resume();focusDockButton(dockMore)});
  mountWorkIntake({dialog:$('#intake-dialog'),trigger:$('#pilot-add-work'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}},onAdded:appendLocalWork,onView:showAddedWork});
  inlineEditor=mountInlineEditor({root:$('#inline-work-editor'),getLanguage:()=>lang,onSaved:(work,patch)=>{
   Object.assign(work,patch);const key=workKey(work),tile=tileMap.get(key);
@@ -348,7 +348,7 @@ async function setupInlineEditing(){
   spatial.refreshWorkMetadata(key,patch);
   if(dialog.open&&view[active]===work)fillMeta(work,active);
  },onHidden:work=>{
-  hiddenIds.add(work._studioId||work.path);closeDetail(true);filter();renderHidden();
+  hiddenIds.add(work._studioId||work.path);closeDetail(true);filter();renderHidden();document.getElementById('pilot-manage-hidden')?.focus({preventScroll:true});
  },onImageReplaced:(work,replacement)=>{
   Object.assign(work,replacement);const key=workKey(work),src=replacement._studioUrl,tile=tileMap.get(key);
   if(tile){const image=tile.querySelector('img');image.src=src;image.width=work.width;image.height=work.height;}
