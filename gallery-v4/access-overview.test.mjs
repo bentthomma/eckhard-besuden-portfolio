@@ -8,6 +8,9 @@ test('overview keeps each device with its person, including blocked and unregist
 test('registration status is not represented as online; blocked PIN is distinct from revoked registration',()=>{
  assert.equal(registeredDeviceStatus({active:true}).label,'Registriert');assert.equal(registeredDeviceStatus({active:true,attempts:5}).kind,'locked');assert.equal(registeredDeviceStatus({active:false,attempts:5}).kind,'inactive');
  assert.equal(invitationStatus({enabled:true,attempts:5}).kind,'locked');assert.equal(invitationStatus({enabled:false}).kind,'inactive');
+ assert.equal(invitationStatus({enabled:true,attempts:0,consumed_at:'2026-12-15T12:00:00Z'}).kind,'consumed');
+ assert.equal(invitationStatus({enabled:true,attempts:0,expires_at:'2026-12-14T12:00:00Z'},Date.parse('2026-12-15T12:00:00Z')).kind,'expired');
+ assert.equal(invitationStatus({enabled:true,attempts:0,expires_at:'2026-12-16T12:00:00Z'},Date.parse('2026-12-15T12:00:00Z')).kind,'active');
 });
 test('person disclosures preserve the native node on refresh; destructive actions require confirmation',()=>{
  const ui=readFileSync('studio/access-ui.mjs','utf8'),html=readFileSync('studio/access-owner.html','utf8');
