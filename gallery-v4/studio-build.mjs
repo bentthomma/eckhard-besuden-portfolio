@@ -49,17 +49,17 @@ await cp('node_modules/@fullcalendar/core/locales/de.global.min.js','dist/studio
 for(const [dir,file] of [['einladung','access-invite.html'],['zugang','access-owner.html']]){await mkdir('dist/'+dir,{recursive:true});await cp('studio/'+file,'dist/'+dir+'/index.html')}
 for(const p of ['index.html','works.json','rooms.json','studio/app.mjs','studio/design-motion.mjs','zugang/index.html','einladung/index.html','preview/v1/index.html'])await access('dist/'+p);
 if(preview){
- await mkdir('dist/preview/access',{recursive:true});await mkdir('dist/preview/studio',{recursive:true});
+ await mkdir('dist/preview/access',{recursive:true});await mkdir('dist/preview/invite',{recursive:true});await mkdir('dist/preview/studio',{recursive:true});
  let accessPage=replace(owner,'data-access-role="owner"','data-access-preview="true"','demo owner');
  accessPage=replace(accessPage,'src="/studio/access-ui.mjs"','src="/preview/access/main.mjs"','isolated transport');
  await write('dist/preview/access/index.html',accessPage);
  await write('dist/zugang/index.html',accessPage);
  await cp('studio/access-preview-core.mjs','dist/preview/access/core.mjs');
- await cp('studio/access-preview-main.mjs','dist/preview/access/main.mjs');
+ await cp('studio/access-preview-main.mjs','dist/preview/access/main.mjs');\n let invitePage=replace(artist,'src="/studio/access-ui.mjs"','src="/preview/invite/main.mjs"','isolated artist invitation');\n await write('dist/preview/invite/index.html',invitePage);\n await cp('studio/access-preview-invite-main.mjs','dist/preview/invite/main.mjs');
  let studioPage=replace(await read('studio/index.html'),'<html lang="de">','<html lang="de" data-studio-preview="true">','preview studio');
  studioPage=replace(studioPage,'<body>','<body><div class="studio-demo-notice" role="status">Design-Test · Änderungen bleiben auf diesem Browser</div>','demo notice');
  studioPage=replace(studioPage,'Ausstellungstermine werden auf der öffentlichen V1 angezeigt.','Ausstellungstermine bleiben in dieser Vorschau.','demo event note');
  await write('dist/preview/studio/index.html',studioPage);
- console.log('Isolated development PIN preview built: /preview/access/ and /preview/studio/');
+ console.log('Isolated development PIN preview built: /preview/access/, /preview/invite/ and /preview/studio/');
 }else console.log('Development PIN preview excluded from this build.');
 console.log('Active V1 Studio routes, protected menu and local work preview built.');
