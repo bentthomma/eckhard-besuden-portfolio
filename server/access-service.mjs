@@ -5,6 +5,7 @@ import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,getOwnerToken,getOwnerKey,ownerCo
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,pinCandidates,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole,approvedOrigin} from './access-core.mjs';
+import {mayWriteSharedExhibition} from './event-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
 const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
 const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END AND (device_id IS NULL OR EXISTS(SELECT 1 FROM studio_access.connected_devices d WHERE d.id=studio_access.sessions.device_id AND d.revoked_at IS NULL AND d.expires_at>now()))";
@@ -152,6 +153,7 @@ export async function handle(req,res){
   const {row,hash}=await browserSession(req,res,sql,info,op!=='event-write');
   if(op==='event-write'){
    if(!row)return error(res,401,'Bitte erneut anmelden.');
+   if(!mayWriteSharedExhibition(row))return error(res,403,'Nur der Verwalter darf gemeinsame Ausstellungstermine ändern.');
    const result=await writeExhibition(sql,hash,sessionCondition,b);return reply(res,result.status,result.error?{error:result.error}:{event:result.event});
   }
   if(row?.role!=='owner')return error(res,403,'Nur der Verwalter kann Zugänge ändern.');
