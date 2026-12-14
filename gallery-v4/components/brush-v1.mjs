@@ -102,10 +102,12 @@ export function mountBrush({host,wordmarkRect=null,viewport=null,reducedMotion=m
    const local=clamp((progress-stroke.start)/(stroke.end-stroke.start));if(local>0)drawStroke(stroke,local,index);
   });
  }
- function prepare(){if(disposed)return;prepared=true;canvas.hidden=false;resize(viewport,wordmarkRect);render(progress)}
+ function prepare(){if(disposed)return;prepared=true;canvas.hidden=false;resize(viewport,wordmarkRect);render(reducedMotion?.matches?1:progress)}
  function seek(value){if(disposed)return;prepared=true;if(canvas.hidden)canvas.hidden=false;render(reducedMotion?.matches?clamp(value):value)}
  function finish(){seek(1)}
- function dispose(){if(disposed)return;disposed=true;canvas.width=canvas.height=0;canvas.remove();rect=null;prepared=false}
+ function handleReducedChange(event){if(event.matches)finish()}
+ reducedMotion?.addEventListener?.('change',handleReducedChange);
+ function dispose(){if(disposed)return;reducedMotion?.removeEventListener?.('change',handleReducedChange);disposed=true;canvas.width=canvas.height=0;canvas.remove();rect=null;prepared=false}
  resize(viewport,wordmarkRect);canvas.hidden=true;
  return {prepare,seek,finish,resize,dispose,getState:()=>({progress,prepared,disposed,width,height,dpr}),canvas};
 }
