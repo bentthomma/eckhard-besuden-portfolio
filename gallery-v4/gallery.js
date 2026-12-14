@@ -304,7 +304,7 @@ if('ResizeObserver' in window){resize=new ResizeObserver(queueLayout);resize.obs
 document.fonts?.ready.then(markerPosition);
 document.addEventListener('besuden:access-opening',()=>{setDockPanel(null);if($('#access-enrol-dialog')?.open)spatial.freeze()});
 document.addEventListener('besuden:access-closed',()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}});
-let inlineEditor=null;
+let inlineEditor=null,publicationManager=null;
 function appendLocalWork(work){
  if(byKey.has(workKey(work)))return;
  all=[...all,work];byKey.set(workKey(work),work);guide.setWorks(all);updateCategories();
@@ -319,7 +319,7 @@ function showAddedWork(work){
 }
 async function setupInlineEditing(){
  if(document.documentElement.dataset.accessPreview!=='true')return;
- const [{mountInlineEditor},{mountPreviewExhibitions},{applyLocalMetadata,localIntakeWorks},{change},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('./components/preview-exhibitions.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/catalog-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
+ const [{mountInlineEditor},{mountPreviewExhibitions},{mountPreviewPublications},{applyLocalMetadata,localIntakeWorks},{change},storage,{mountWorkIntake}]=await Promise.all([import('./components/inline-work-editor.mjs'),import('./components/preview-exhibitions.mjs'),import('./components/preview-publications.mjs'),import('/studio/inline-work-core.mjs'),import('/studio/catalog-core.mjs'),import('/studio/data.mjs'),import('./components/work-intake.mjs')]);
  const state=await storage.readState();applyLocalMetadata(all,state);
  hiddenIds=new Set(Object.entries(state.items||{}).filter(([id,record])=>record?.hidden&&record.published).map(([id])=>id));
  for(const work of all)if(work._previewImageReplacement&&work.imageBlob instanceof Blob)work._studioUrl=storage.imageUrl(work);
@@ -327,6 +327,19 @@ async function setupInlineEditing(){
  for(const [id,record] of Object.entries(state.items||{}))if(id.startsWith('local-')&&record?.hidden&&record.published?.imageBlob instanceof Blob&&!all.some(work=>(work._studioId||work.path)===id))all.push(storage.projectImage(record.published));
  const hiddenDialog=$('#hidden-works-dialog'),hiddenList=$('#hidden-works-list'),hiddenButton=$('#pilot-manage-hidden');
  mountPreviewExhibitions({dialog:$('#preview-events-dialog'),trigger:$('#pilot-manage-exhibitions'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},onUpdated:()=>import('./components/exhibitions-live.mjs').then(module=>module.refreshPublicEvents()),getLanguage:()=>lang});
+ mountPreviewPublications({dialog:$('#preview-publications-dialog'),trigger:$('#pilot-manage-publications'),workTrigger:$('#inline-publication-open'),getCurrentWork:()=>active>=0?view[active]:null,onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},getLanguage:()=>lang,onUpdated:async()=>{
+  const state=await storage.readState(),currentId=dialog.open&&view[active]?workKey(view[active]):null;
+  for(const work of all){
+   const record=state.items?.[work._studioId||work.path];if(!record?.published)continue;
+   const published=record.published;
+   for(const key of ['title_de','title_en','category','category_de','category_en','year','technique_de','technique_en','dimensions','description_de','description_en','width','height','imageBlob','imageKey','variants','_previewImageReplacement'])if(Object.hasOwn(published,key))work[key]=published[key];
+   if(published.imageBlob instanceof Blob)work._studioUrl=storage.imageUrl(published);
+  }
+  hiddenIds=new Set(Object.entries(state.items||{}).filter(([id,record])=>record?.hidden&&record.published).map(([id])=>id));
+  for(const work of localIntakeWorks(state).map(storage.projectImage))if(!all.some(existing=>workKey(existing)===workKey(work)))all.push(work);
+  guide.setWorks(all);byKey=new Map(all.map(work=>[workKey(work),work]));filter();
+  if(currentId&&dialog.open){const index=view.findIndex(work=>workKey(work)===currentId);if(index>=0){active=index;fillMeta(view[index],index)}}
+ }});
  function renderHidden(){
   hiddenList.replaceChildren();
   const hidden=all.filter(work=>hiddenIds.has(work._studioId||work.path));
