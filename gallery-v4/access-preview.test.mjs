@@ -56,6 +56,17 @@ test('isolated preview invitation validates the invitation PIN and registers a l
  const invitation=overview.invitations.find(x=>x.id===created.linkKey.slice(5));
  assert.equal(overview.connected_devices.some(d=>d.invite_id===invitation.id&&d.active),true);
 });
+test('reissuing a preview invitation changes its PIN and resets failed attempts',async()=>{
+ const storage=store(),owner=createPreviewAccess({storage});
+ await owner.request('login',{role:'owner',code:'1234'});
+ const created=await owner.request('invite-create',{name:'Rotation',pin:'5831'});
+ await assert.rejects(owner.request('enrol-start',{linkKey:created.linkKey,pin:'0000'}),{status:401});
+ await owner.request('invite-reissue',{id:created.linkKey.slice(5),pin:'9021'});
+ const artist=createPreviewAccess({storage});
+ await assert.rejects(artist.request('enrol-start',{linkKey:created.linkKey,pin:'5831'}),{status:401});
+ await artist.request('enrol-start',{linkKey:created.linkKey,pin:'9021'});
+ await artist.request('enrol-finish',{pin:'7412',confirmPin:'7412'});
+});
 test('preview invitation links use their own static artist entry and never the owner page',()=>{
  const build=readFileSync('gallery-v4/studio-build.mjs','utf8');
  const owner=readFileSync('studio/access-preview-main.mjs','utf8');
