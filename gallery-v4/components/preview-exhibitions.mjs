@@ -13,7 +13,8 @@ export function mountPreviewExhibitions({dialog,trigger,onOpen=()=>{},onClose=()
    const row=document.createElement('article');row.className='preview-event-admin-row';
    const copy=document.createElement('div'),heading=document.createElement('strong'),meta=document.createElement('small'),status=document.createElement('small');
    text(heading,event.title);text(meta,event.venue+' · '+dateRange(event));
-   const rawStatus=eventStatus(event,localToday()),translatedStatus=rawStatus==='Aktuell'?words('Aktuell','Current'):rawStatus==='Demnächst'?words('Demnächst','Upcoming'):rawStatus==='Vergangen'?words('Vergangen','Past'):rawStatus;\n   const stateLabel=event.cancelled?words('Abgesagt','Cancelled'):!event.visible?words('Ausgeblendet','Hidden'):translatedStatus;
+   const rawStatus=eventStatus(event,localToday()),translatedStatus=rawStatus==='Aktuell'?words('Aktuell','Current'):rawStatus==='Demnächst'?words('Demnächst','Upcoming'):rawStatus==='Vergangen'?words('Vergangen','Past'):rawStatus;
+   const stateLabel=event.cancelled?words('Abgesagt','Cancelled'):!event.visible?words('Ausgeblendet','Hidden'):translatedStatus;
    text(status,stateLabel);status.className='preview-event-status';copy.append(heading,meta,status);
    const actions=document.createElement('div');actions.className='preview-event-actions';
    const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);actions.append(b)};
