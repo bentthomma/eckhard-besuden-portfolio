@@ -51,7 +51,7 @@ export async function deviceAction(req,res,sql,op,b,info){
 }
 export async function listDevices(sql){
  const invitations=await sql.query("SELECT id,name,enabled,attempts,created_at,expires_at,consumed_at,gallery_id,rank,link_seed IS NOT NULL AND consumed_at IS NULL AND expires_at>now() AND NOT EXISTS (SELECT 1 FROM studio_access.connected_devices d WHERE d.invite_id=studio_access.person_invites.id AND d.revoked_at IS NULL AND d.expires_at>now()) AS link_available FROM studio_access.person_invites ORDER BY created_at DESC LIMIT 200");
- const devices=await sql.query("SELECT d.id,d.invite_id,i.name AS person,d.device,d.browser,d.created_at,d.last_seen,d.expires_at,d.revoked_at,d.attempts,CASE WHEN d.network_seen_at>now()-interval '30 days' THEN d.network_prefix END AS network_prefix,d.revoked_at IS NULL AND d.expires_at>now() AS active FROM studio_access.connected_devices d JOIN studio_access.person_invites i ON i.id=d.invite_id ORDER BY d.created_at DESC LIMIT 200");
+ const devices=await sql.query("SELECT d.id,d.invite_id,d.gallery_id,d.rank,i.name AS person,d.device,d.browser,d.created_at,d.last_seen,d.expires_at,d.revoked_at,d.attempts,CASE WHEN d.network_seen_at>now()-interval '30 days' THEN d.network_prefix END AS network_prefix,d.revoked_at IS NULL AND d.expires_at>now() AS active FROM studio_access.connected_devices d JOIN studio_access.person_invites i ON i.id=d.invite_id ORDER BY d.created_at DESC LIMIT 200");
  return {invitations,connected_devices:devices}
 }
 export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
