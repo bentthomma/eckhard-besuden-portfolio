@@ -16,6 +16,7 @@ Arbeitsbranch: `qa/v1-studio-entry-recovery`
 - [x] Filterpanel-Breite auf 418px, Suchfeld auf 52px und erweiterte Zoom-Pille auf 340×56px Desktop / 190×56px Mobile abgestimmt.
 - [x] Kompakte Zoom-Pille 90×52px (bei ≤370px 88px breit), mit aktuellem Prozentwert auch im zugänglichen Namen.
 - [x] Idle-Zeit wird in ausgeblendeten Nicht-Kamerakontexten pausiert und beim Zurückkehren fortgesetzt; Modalzeit lässt die Pille nicht sofort nachträglich einklappen.
+- [x] Idle-Zeit wird auch bei geöffnetem Hauptmenü/Filter pausiert; beim Schliessen wird die Blockierdauer abgezogen, sodass die Pille nicht sofort nachträglich einklappt.
 - [x] Compact→Expanded nutzt 500ms, Expanded→Compact 780ms; Reduced Motion entfernt nur die Transition, nicht die Funktion.
 
 ## Offen / QA
