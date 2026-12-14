@@ -21,7 +21,7 @@ function bodyOf(req){
 }
 async function session(sql,hash,info){
  if(!hash)return null;
- const rows=await sql.query('SELECT id,role,expires_at,last_seen,device_id FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
+ const rows=await sql.query('SELECT id,role,rank,gallery_id,expires_at,last_seen,device_id FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
  const row=rows[0];if(!row)return null;
  if(Date.now()-new Date(row.last_seen).getTime()>600000){
   const touch=await sql.query('UPDATE studio_access.sessions SET last_seen=now(),network_prefix=$2,network_seen_at=now() WHERE token_hash=$1 AND '+sessionCondition+' RETURNING id',[hash,info.network]);
@@ -83,7 +83,7 @@ async function ownerState(sql,hash,origin){
  const valid=await sql.query('SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role=\'owner\' AND '+sessionCondition,[hash]);
  if(!valid.length)return null;
  const rows=await sql.query('SELECT enabled,(artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
- const devices=await sql.query("SELECT id,device_id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
+ const devices=await sql.query("SELECT id,device_id,gallery_id,rank,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
  return {...rows[0],devices:devices.filter(d=>!d.device_id),...await listDevices(sql),invite:'https://eckhard-besuden-v1.vercel.app/'};
 }
 async function ownerChange(sql,hash,op,b,res){
