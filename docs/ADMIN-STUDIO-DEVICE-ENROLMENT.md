@@ -8,3 +8,11 @@ Canonical site https://eckhard-besuden.vercel.app/. Ben opens /zugang/ on this s
 - Reissuing a link is rejected while an active device remains. Revoke the old device first; then issue a fresh link. Revocation also invalidates its sessions.
 - Device sessions cannot outlive their device expiry. Expired and consumed invitation states are shown separately in the owner access overview.
 - This is a source/schema change only until the migration and server release have been applied and tested. No production database mutation is implied by this commit.
+
+
+## Gallery assignment and explicit artist rank
+- New invitations are assigned to the current canonical gallery `eckhard-besuden` and must carry rank 5 (Künstler-Admin) or rank 6 (Künstler). The owner form defaults to the least-privileged rank 6; rank is retained when reissuing a link.
+- The invite, gallery membership, connected device and issued session persist the same gallery ID and rank. The authenticated session response exposes rank and gallery ID; the owner overview labels each person with their assigned rank/gallery.
+- Existing owner sessions are assigned platform rank 1 and remain outside gallery membership. Existing artist sessions without a device binding remain explicitly unscoped legacy sessions; they are not silently upgraded.
+- Rank 5 does **not** yet grant delegated administration. The current owner-only server checks remain in place until each artist operation has a server-side gallery-membership and capability check. Rank 6 must remain limited to own-work capabilities when those routes are implemented.
+- The schema migration and new invite flow are candidate source only. Do not treat the gallery schema as deployed until the additive SQL migration has been applied and verified in the authorized database.
