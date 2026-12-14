@@ -1,6 +1,6 @@
 const IDLE_MS=12_000,CONTROL_QUIET_MS=2_500,HOVER_MS=180,PAN_THRESHOLD=48,ZOOM_THRESHOLD=.10;
 export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getLanguage=()=>document.documentElement.lang}){
- let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false;
+ let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false,contextOffAt=0;
  let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,collapseTimer=0,hoverTimer=0,hovered=false;
  const gestureSources=new Set(),controlPointers=new Set();
  const now=()=>Date.now(),lang=()=>getLanguage()==='en'?'en':'de';
@@ -42,7 +42,16 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
   }
  }
  function setContext(value){
-  context=Boolean(value);if(!context){clear();clearTimeout(hoverTimer);hovered=false;if(state==='collapsing')state='compact'}
+  const next=Boolean(value),at=now();
+  if(context&&!next)contextOffAt=at;
+  else if(!context&&next&&contextOffAt){
+   const pausedFor=Math.max(0,at-contextOffAt);
+   if(meaningful)idleSince+=pausedFor;
+   if(lastControlIntent)lastControlIntent+=pausedFor;
+   contextOffAt=0;
+  }
+  context=next;
+  if(!context){clear();clearTimeout(hoverTimer);hovered=false;if(state==='collapsing')state='compact'}
   render();if(context)schedule();
  }
  function setBlocked(value){blocked=Boolean(value);if(blocked)clear();else schedule()}
