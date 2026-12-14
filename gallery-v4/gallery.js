@@ -31,7 +31,7 @@ const t=(de,en)=>lang==='en'?en:de;
 const guideDialog=$('#gallery-guide'),galleryControls=$('#gallery-controls');
 const guide=mountGalleryGuide({dialog:guideDialog,reduced,getLanguage:()=>lang,canOpen:()=>Boolean(all.length&&page==='works'&&currentDestination==='works'&&!pageJourney.pending()&&!dockPanel&&!document.querySelector('dialog[open]')),onOpen:()=>{spatial.freeze();guideDialog.append($('#language'));},onClose:()=>{document.body.append($('#language'));spatial.resume();$('#guide-help')?.focus({preventScroll:true});}});
 function updateGalleryScale(value=1){const percent=Math.round(value*100);$('#gallery-scale-reset').textContent=percent+'%';$('#gallery-minus').disabled=value<=GALLERY_ZOOM.min+.002;$('#gallery-plus').disabled=value>=GALLERY_ZOOM.max-.002;}
-function updateGalleryControls(){galleryControls.hidden=!(page==='works'&&mode==='space'&&currentDestination==='works');}
+function updateGalleryControls(){const cameraContext=page==='works'&&mode==='space'&&['works','exhibitions','about','partner'].includes(currentDestination);galleryControls.hidden=!cameraContext;}
 function setWheelMode(mode){const value=spatial.setWheelMode(mode);$('#wheel-scroll').setAttribute('aria-pressed',String(value==='scroll'));$('#wheel-zoom').setAttribute('aria-pressed',String(value==='zoom'));}
 $('#wheel-scroll').addEventListener('click',()=>setWheelMode('scroll'));$('#wheel-zoom').addEventListener('click',()=>setWheelMode('zoom'));
 $('#gallery-minus').addEventListener('click',()=>spatial.zoomBy(1/GALLERY_ZOOM.step));$('#gallery-plus').addEventListener('click',()=>spatial.zoomBy(GALLERY_ZOOM.step));$('#gallery-scale-reset').addEventListener('click',()=>spatial.setZoom(1));
