@@ -329,6 +329,11 @@ async function setupInlineEditing(){
  mountPreviewExhibitions({dialog:$('#preview-events-dialog'),trigger:$('#pilot-manage-exhibitions'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},onUpdated:()=>import('./components/exhibitions-live.mjs').then(module=>module.refreshPublicEvents()),getLanguage:()=>lang});
  mountPreviewPublications({dialog:$('#preview-publications-dialog'),trigger:$('#pilot-manage-publications'),workTrigger:$('#inline-publication-open'),getCurrentWork:()=>active>=0?view[active]:null,onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},getLanguage:()=>lang,onUpdated:async()=>{
   const state=await storage.readState(),currentId=dialog.open&&view[active]?workKey(view[active]):null;
+  const publicWorks=await storage.publicWorks();
+  for(const published of publicWorks){
+   const key=published._studioId||published.path,existing=all.find(work=>(work._studioId||work.path)===key);
+   if(existing)Object.assign(existing,published);else all.push(published);
+  }
   for(const work of all){
    const record=state.items?.[work._studioId||work.path];if(!record?.published)continue;
    const published=record.published;
@@ -336,7 +341,7 @@ async function setupInlineEditing(){
    if(published.imageBlob instanceof Blob)work._studioUrl=storage.imageUrl(published);
   }
   hiddenIds=new Set(Object.entries(state.items||{}).filter(([id,record])=>record?.hidden&&record.published).map(([id])=>id));
-  for(const work of localIntakeWorks(state).map(storage.projectImage))if(!all.some(existing=>workKey(existing)===workKey(work)))all.push(work);
+  for(const work of localIntakeWorks(state).map(storage.projectImage))if(!all.some(existing=>(existing._studioId||existing.path)===(work._studioId||work.path)))all.push(work);
   guide.setWorks(all);byKey=new Map(all.map(work=>[workKey(work),work]));filter();
   if(currentId&&dialog.open){const index=view.findIndex(work=>workKey(work)===currentId);if(index>=0){active=index;fillMeta(view[index],index)}}
  }});
