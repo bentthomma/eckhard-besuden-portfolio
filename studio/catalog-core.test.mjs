@@ -39,3 +39,26 @@ test("preview image replacement rejects unsupported image types and oversized fi
  assert.throws(()=>change(initial(),base,rooms,{type:"replacePreviewImage",id:a.path,imageBlob:svg,width:10,height:10}));
  assert.throws(()=>change(initial(),base,rooms,{type:"replacePreviewImage",id:a.path,imageBlob:large,width:10,height:10}));
 });
+
+test("preview exhibition manager can create, edit, cancel, restore and hide a local event",()=>{
+ const id="event-preview-1",event={title:"Atelierabend",venue:"Allensbach",startDate:"2027-02-10",endDate:"2027-02-11",visible:true,cancelled:false};
+ let state=change(initial(),base,rooms,{type:"saveEvent",id,event,now:10});
+ assert.equal(eventsFor(state).find(x=>x.id===id).title,"Atelierabend");
+ const saved=eventsFor(state).find(x=>x.id===id);
+ state=change(state,base,rooms,{type:"saveEvent",id,event:{...saved,title:"Offenes Atelier"},expectedEvent:saved,preserveStatus:true,now:11});
+ assert.equal(eventsFor(state).find(x=>x.id===id).title,"Offenes Atelier");
+ state=change(state,base,rooms,{type:"cancelEvent",id,now:12});
+ assert.equal(eventsFor(state).find(x=>x.id===id).cancelled,true);
+ state=change(state,base,rooms,{type:"restoreEvent",id,now:13});
+ assert.equal(eventsFor(state).find(x=>x.id===id).cancelled,false);
+ const current=eventsFor(state).find(x=>x.id===id);
+ state=change(state,base,rooms,{type:"saveEvent",id,event:{...current,visible:false},expectedEvent:current,preserveStatus:true,now:14});
+ assert.equal(visibleEvents(state).some(x=>x.id===id),false);
+});
+test("preview exhibition manager rejects stale edits and reversed date ranges",()=>{
+ const id="event-preview-stale",event={title:"Ausstellung",venue:"Konstanz",startDate:"2027-03-01",endDate:"2027-03-02",visible:true,cancelled:false};
+ const state=change(initial(),base,rooms,{type:"saveEvent",id,event,now:1});
+ const saved=eventsFor(state).find(x=>x.id===id);
+ assert.throws(()=>change(state,base,rooms,{type:"saveEvent",id,event:{...saved,title:"Parallel geändert"},expectedEvent:{...saved,title:"Veraltet"},preserveStatus:true}),/anderen Fenster/);
+ assert.throws(()=>change(state,base,rooms,{type:"saveEvent",id:"bad-event",event:{...event,startDate:"2027-03-03",endDate:"2027-03-02"}}),/gültigen Zeitraum/);
+});
