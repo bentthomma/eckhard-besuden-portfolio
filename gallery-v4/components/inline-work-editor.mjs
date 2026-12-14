@@ -1,5 +1,5 @@
 import {inlineMetadata,inlineFields,imageMime,MAX_UPLOAD_BYTES,validateImageBounds} from '/studio/inline-work-core.mjs';
-import {baseData,readState,mutate,imageUrl} from '/studio/data.mjs';
+import {baseData,readState,mutate,replaceImageUrl} from '/studio/data.mjs';
 import {change,idOf,entry} from '/studio/catalog-core.mjs';
 
 export function mountInlineEditor({root,getLanguage,onSaved,onHidden,onImageReplaced}){
@@ -35,7 +35,7 @@ export function mountInlineEditor({root,getLanguage,onSaved,onHidden,onImageRepl
    const [state,base]=await Promise.all([readState(),baseData()]);if(token!==version||!allowed()||current!==work)return;
    const record=entry(state,base.works,idOf(current));if(!record?.published)throw Error('Werk nicht verfügbar.');
    await mutate(state=>{if(!allowed()||token!==version)throw Error('Bearbeitung beendet.');return change(state,base.works,base.rooms,{type:'replacePreviewImage',id:idOf(current),imageBlob:blob,width:image.naturalWidth,height:image.naturalHeight,expectedUpdated:record.updated})});
-   const replacement={imageBlob:blob,imageKey:idOf(current),width:image.naturalWidth,height:image.naturalHeight,variants:[],_studioUrl:imageUrl({imageBlob:blob,imageKey:idOf(current)})};
+   const replacement={imageBlob:blob,imageKey:idOf(current),width:image.naturalWidth,height:image.naturalHeight,variants:[],_studioUrl:replaceImageUrl({imageBlob:blob,imageKey:idOf(current)})};
    onImageReplaced?.(current,replacement);status.textContent=getLanguage()==='en'?'Image replaced locally.':'Bild lokal ersetzt.';
   }catch(e){if(token===version)error.textContent=e.message||'Bild konnte nicht ersetzt werden.'}
   finally{if(objectUrl)URL.revokeObjectURL(objectUrl);busy=false;replace.disabled=hide.disabled=false}
