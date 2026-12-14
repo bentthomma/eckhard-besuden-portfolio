@@ -1,11 +1,11 @@
 const IDLE_MS=12_000,CONTROL_QUIET_MS=2_500,HOVER_MS=180,PAN_THRESHOLD=48,ZOOM_THRESHOLD=.10;
 export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getLanguage=()=>document.documentElement.lang}){
  let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false;
- let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,hoverTimer=0,hovered=false;
+ let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,collapseTimer=0,hoverTimer=0,hovered=false;
  const gestureSources=new Set(),controlPointers=new Set();
  const now=()=>Date.now(),lang=()=>getLanguage()==='en'?'en':'de';
  function words(de,en){return lang()==='en'?en:de}
- function clear(){clearTimeout(timer);timer=0}
+ function clear(){clearTimeout(timer);timer=0;clearTimeout(collapseTimer);collapseTimer=0}
  function render(){
   root.dataset.zoomState=state;
   root.hidden=!context||!introDone;
@@ -18,7 +18,7 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  function schedule(){
   clear();if(!canCollapse())return;
   const deadline=Math.max(idleSince+IDLE_MS,lastControlIntent+CONTROL_QUIET_MS);
-  timer=setTimeout(()=>{timer=0;if(!canCollapse()){schedule();return}state='collapsing';render();const finish=()=>{if(state!=='collapsing')return;state='compact';render()};if(reduced.matches){finish();return}root.addEventListener('transitionend',e=>{if(e.target===root&&e.propertyName==='width')finish()},{once:true});setTimeout(finish,900)},Math.max(0,deadline-now()));
+  timer=setTimeout(()=>{timer=0;if(!canCollapse()){schedule();return}state='collapsing';render();const finish=()=>{if(state!=='collapsing')return;clearTimeout(collapseTimer);collapseTimer=0;state='compact';render()};if(reduced.matches){finish();return}root.addEventListener('transitionend',e=>{if(e.target===root&&e.propertyName==='width')finish()},{once:true});collapseTimer=setTimeout(finish,900)},Math.max(0,deadline-now()));
  }
  function markExplored(at=now()){
   if(!introDone||!context)return;
@@ -27,8 +27,8 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  }
  function controlIntent(){
   if(!introDone||!context)return;
-  lastControlIntent=now();
-  if(state==='compact'||state==='collapsing')state='expanded-active';
+  const at=now();lastControlIntent=at;
+  if(state==='compact'||state==='collapsing'){state='expanded-active';idleSince=at;}
   render();schedule();
  }
  function interaction(event){
