@@ -63,3 +63,11 @@ Refinement: only image, title and category are required on the main path; year, 
 - [x] Added regression coverage for wrong/correct invitation PIN, device-PIN mismatch, device registration, PIN rotation and the separate static artist route.
 - [x] Artist completion links remain inside the isolated preview Studio route; demo invitation fragments are cleared after successful invitation-PIN verification.
 - [ ] Run the complete repository test/build suite against the exact PR head and perform real-browser visual/functional checks. The preview transport is a design fixture only; it does not validate production invitation or server authorization behavior.
+
+### Integrated local artwork management
+- [x] Detail view offers preview-only image replacement for existing works, restricted to JPEG/PNG/WebP, 15 MiB and 40 MP. The catalogue transaction retains the stable work ID, metadata, draft and placement, replacing only the local preview image and clearing obsolete image variants.
+- [x] Repeated image replacement rotates the cached Blob URL so a prior object URL cannot remain attached to the same work ID.
+- [x] Existing published works can be hidden from the preview gallery and restored from a dedicated hidden-works sheet. Hide/restore updates the same local catalogue state and gallery projection; it does not delete source files.
+- [x] Preview controls are gated by the authenticated local edit mode. No production API, database or public catalogue write path is used.
+- [x] Regression tests cover image replacement data integrity, MIME/size validation, image projection, hidden-work filtering and UI wiring.
+- [ ] Run Node test suites and build on the exact PR head, then visually verify image replacement, gallery reflow, hidden list and restore flow in a real browser at desktop and mobile viewports.
