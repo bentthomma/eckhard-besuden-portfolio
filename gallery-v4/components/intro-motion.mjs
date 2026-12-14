@@ -4,7 +4,7 @@ import {geometry} from './world-layout.mjs';
 import {identitySize} from './packed-world.mjs';
 import {mountSplashReveal} from './paint-splats.mjs';
 const root=document.documentElement;
-let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null;
+let started=null,timelineStart=null,finished=false,finishWorld=null,endTimer=null,languageTimer=0,languageAnimation=null;
 const wordmarkAnimations=new WeakMap();
 let frontAnimation=null,frontTarget=null,frontEffect=null;
 export const previewEnabled=()=>root.classList.contains('canvas-preview');
@@ -57,13 +57,13 @@ function dimensions(){
  root.style.setProperty('--preview-identity-w',Math.max(1,introWidth-pad*2)+'px');
  root.style.setProperty('--preview-identity-h',Math.max(1,introHeight-pad*2)+'px');
 }
-export function finishPreview({settle=false}={}){
+export function finishPreview({settle=false,skipGuide=false}={}){
  if(!previewEnabled()||finished)return;
  const parts=[...document.querySelectorAll('#initial-identity,.spatial-plane .world-intro')].flatMap(identityParts);
  const snapshots=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?parts.map(({node})=>{const style=getComputedStyle(node);return {node,opacity:Number(style.opacity),transform:style.transform==='none'?'translate3d(0,0,0)':style.transform};}):[];
  const animateSettle=settle&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fallback=animateSettle&&!frontEffect&&frontTarget?.isConnected&&frontAnimation?{el:frontTarget,opacity:Number(getComputedStyle(frontTarget).opacity)}:null;
- finished=true;clearTimeout(endTimer);root.classList.add('canvas-complete');
+ finished=true;clearTimeout(endTimer);clearTimeout(languageTimer);languageTimer=0;languageAnimation?.cancel();languageAnimation=null;const language=document.getElementById('language');root.classList.add('language-revealed');if(language)language.hidden=false;root.classList.add('canvas-complete');
  for(const {node} of parts)wordmarkAnimations.get(node)?.cancel();
  frontEffect?.dispose({settle:animateSettle});frontEffect=null;frontAnimation?.cancel();frontAnimation=null;
  if(fallback?.el.animate)fallback.el.animate([{opacity:fallback.opacity},{opacity:1}],{duration:MOTION.settle,easing:MOTION.ease});
@@ -71,10 +71,10 @@ export function finishPreview({settle=false}={}){
  // Interruptible text: finish from the current visual state, without an opacity snap.
  for(const {node,opacity,transform} of snapshots){if(opacity<.999&&node.animate)node.animate([{opacity,transform},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:MOTION.settle,easing:MOTION.ease});}
  document.getElementById('canvas-veil')?.remove();root.classList.remove('intro-boot');
- finishWorld?.();
+ finishWorld?.({skipGuide});
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(name,interrupt,true);
 }
-function interrupt(e){if(e?.target?.closest?.('#language'))return;if(e?.type==='keydown'&&['Shift','Alt','Control','Meta','CapsLock'].includes(e.key))return;finishPreview({settle:true});}
+function interrupt(e){if(e?.target?.closest?.('#language'))return;if(e?.type==='keydown'&&['Shift','Alt','Control','Meta','CapsLock'].includes(e.key))return;finishPreview({settle:true,skipGuide:true});}
 export function installMotionPreview({onFinish,reduced}){
  if(!previewEnabled())return;
  finishWorld=onFinish;dimensions();window.addEventListener('resize',dimensions,{passive:true});
@@ -83,11 +83,21 @@ export function installMotionPreview({onFinish,reduced}){
  preparePreviewIdentity(document.getElementById('initial-identity'));
  if(root.classList.contains('reference-wordmark')){const dark=document.querySelector('.dark-intro .preview-wordmark');if(dark)dark.replaceWith(previewWordmark());}
  if(reduced.matches||timelineStart===null||!Element.prototype.animate){finishPreview();return;}
+ const language=document.getElementById('language');
+ if(language){
+  language.hidden=true;
+  const revealLanguage=()=>{
+   languageTimer=0;if(finished||!language.isConnected)return;root.classList.add('language-revealed');language.hidden=false;
+   languageAnimation=language.animate([{opacity:0,transform:'translate3d(0,5px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{delay:INTRO.language.start,duration:INTRO.language.duration,easing:MOTION.ease,fill:'both'});
+   languageAnimation.startTime=timelineStart;
+  };
+  languageTimer=setTimeout(revealLanguage,Math.max(0,INTRO.language.start-(performance.now()-started)));
+ }
  root.classList.add('canvas-running');
  // Remove the full-screen black mask as soon as its own phase is over.
  document.getElementById('canvas-cutout')?.addEventListener('animationend',()=>{document.getElementById('canvas-veil')?.remove();root.classList.remove('intro-boot');},{once:true});
  for(const name of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(name,interrupt,{capture:true,passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPreview({skipGuide:true});});
  reduced.addEventListener?.('change',e=>{if(e.matches)finishPreview();});
  endTimer=setTimeout(finishPreview,INTRO.end);
 }

@@ -19,7 +19,7 @@
 /* V1: search is the primary interaction. Category above, spacious search and
    return-to-centre below. The view-mode switch is no longer part of the UI. */
 .gallery-dock #dock-filter{
- width:min(430px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+ width:min(418px,calc(100vw - 24px));max-width:calc(100vw - 24px);
  padding:14px;gap:10px;border-radius:25px;
 }
 .gallery-dock #dock-filter .tools{

@@ -6,7 +6,8 @@ export const INTRO=Object.freeze({
  caption:{start:6080,duration:1180},
  art:{start:7400,duration:6000},
  dock:{start:13600,duration:780},
- end:14380,stagger:200
+ language:{start:17700,duration:780},
+ end:18480,stagger:200
 });
 export function elapsedAt(start,now){return Math.max(0,Math.min(INTRO.end,now-start));}
 export function remainingDelay(phase,elapsed,offset=0){return phase.start+offset-elapsed;}

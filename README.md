@@ -27,4 +27,4 @@ Entwicklungsstand, keine abgeschlossene visuelle Abnahme.
 [Final Masterplan](docs/V1-FINAL-MASTERPLAN.md) · [Pixel/Motion](docs/V1-PIXEL-MOTION-SPEC.md) · [Parallelplan](docs/V1-PARALLEL-PLAN.md) · [Worker-Prompts](docs/V1-WORKER-PROMPTS.md) · [Abnahme](docs/V1-ACCEPTANCE.md). Die Dokumente ersetzen ältere widersprechende Designentscheidungen; keine neue Implementierung in diesem Planungscommit.
 
 ## Verbindliche Kostenkontrolle
-Vor Entwicklung, CI und Git-Push [COST-CONTROL.md](COST-CONTROL.md) und [AGENTS.md](AGENTS.md) lesen. Keine automatische Veröffentlichung oder kostenpflichtigen Builds. Bestehende Live-Version bleibt unverändert; lokale Entwicklung und vollständige Abnahme laufen weiter.
+[COST-CONTROL.md](COST-CONTROL.md) und [AGENTS.md](AGENTS.md) vor jeder Entwicklung und externen Aktion lesen. Kein automatischer Build oder Veröffentlichung; lokale Entwicklung und volle Qualitätssicherung fortführen.

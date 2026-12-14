@@ -34,7 +34,7 @@ export function routeHash(hash){
  if(hash.startsWith('#werk=')){try{return {page:'works',key:decodeURIComponent(hash.slice(6))}}catch{return {page:'works',key:null}}}
  const h=hash.slice(1);return {page:['works','exhibitions','about','partner','contact','simulation'].includes(h)?h:'works',key:null};
 }
-export const workKey=w=>w.category+'/'+w.file;
+export const workKey=w=>typeof w._studioId==='string'&&w._studioId.startsWith('local-')?w._studioId:w.category+'/'+w.file;
 export function workHash(w){return '#werk='+encodeURIComponent(workKey(w));}
 export function visibleRect(r,w,h){return Boolean(r&&r.width>0&&r.height>0&&r.left<w&&r.top<h&&r.left+r.width>0&&r.top+r.height>0);}
 

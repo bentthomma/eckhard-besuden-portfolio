@@ -6,7 +6,7 @@ import {packWorld,packedWindow,packedAnchor,rebasePacked,packedId} from './packe
 import {imageQueue,gallerySource,zoomGallerySource} from './image-loader.mjs';
 import {syncPreviewElement,preparePreviewIdentity,alignWordmark,alignArtworkFront,previewEnabled} from './intro-motion.mjs';
 import {GALLERY_ZOOM,clampGalleryZoom,zoomViewport,cameraAtZoom,zoomSearchBounds,zoomNodeBudget,scaleRect,touchPair} from './gallery-camera.mjs';
-export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,reduced,onScale=()=>{}}){
+export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,reduced,onScale=()=>{},onInteraction=()=>{}}){
  const low=Boolean((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||new URLSearchParams(location.search).get('effects')==='lite');
  const queue=imageQueue(low?LIMITS.lowPreload:LIMITS.preload),nodes=new Map();
  const artFront=document.createElement('div'),artOrigin=document.createElement('div');artFront.className='art-front';artOrigin.className='art-origin';artFront.append(artOrigin);plane.append(artFront);
@@ -16,7 +16,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  const journeyVeil=document.createElement('div');journeyVeil.className='gallery-journey-veil';journeyVeil.setAttribute('aria-hidden','true');stage.append(journeyVeil);
  let requestSerial=0,packed=null,finite=null,showModules=true;const leaving=new Map();
  const identity=new URLSearchParams(location.search).get('identity')!=='off';
- let works=[],cat=catalogue([],true),g=geometry(1,1),camera={x:0,y:0},target={x:0,y:0},active=false,paused=false,frame=0,last=0,drag=null,first=true,lastW=0,lastH=0,introDone=false;
+ let works=[],cat=catalogue([],true),g=geometry(1,1),camera={x:0,y:0},target={x:0,y:0},active=false,paused=false,frame=0,last=0,drag=null,first=true,lastW=0,lastH=0,introDone=false,stageOrigin={left:0,top:0};
  stage.classList.toggle('lite-effects',low||reduced.matches);
  function clear(){for(const n of [...nodes.values(),...leaving.values()]){queue.remove(n.request);n.el.getAnimations?.().forEach(a=>a.cancel());n.el.remove();}nodes.clear();leaving.clear();}
  function cancelJourney(){++journeyToken;journeyAnimation?.cancel();journeyAnimation=null;journeyVeil.style.opacity='0';stage.classList.remove('navigating');}
@@ -38,8 +38,16 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   lastRenderCamera={...camera};lastRenderScale=cameraZoom;
   let items=windowItems(margin,limit,velocity);
   if(!introDone&&previewEnabled())items=items.filter(i=>i.visible);
-  const keep=new Set(items.map(x=>x.id));for(const [id,n] of nodes)if(!keep.has(id)){if(n.moveAnimation?.playState==='running'){const b=n.el.getBoundingClientRect(),v=stage.getBoundingClientRect();if(b.right>v.left&&b.left<v.right&&b.bottom>v.top&&b.top<v.bottom)continue;}if(n.el.contains(document.activeElement))stage.focus({preventScroll:true});queue.remove(n.request);n.el.remove();nodes.delete(id);}
-  for(const item of items){const vg=viewGeometry(),visible=intersects(screenBox(item.box,camera,vg),vg.w,vg.h);let n=nodes.get(item.id);if(!n){n=make(item);nodes.set(item.id,n);}if(n.im){const tab=visible&&!n.el.disabled?0:-1;if(n.el.tabIndex!==tab)n.el.tabIndex=tab;if(!n.im.hasAttribute('src'))n.src=gallerySource(n.cell.work,n.box.width*cameraZoom);queue.add(n.request,n.im,n.src,visible?-1000+item.score*.01:item.score);}else n.el.querySelectorAll('a').forEach(a=>{a.tabIndex=visible?0:-1;});}
+  const vg=viewGeometry(),keep=new Set(items.map(x=>x.id));
+  for(const [id,n] of nodes)if(!keep.has(id)){
+   if(n.moveAnimation?.playState==='running'){
+    const visual=screenBox(n.box,camera,vg);
+    if(intersects(visual,vg.w,vg.h))continue;
+   }
+   if(n.el.contains(document.activeElement))stage.focus({preventScroll:true});
+   queue.remove(n.request);n.el.remove();nodes.delete(id);
+  }
+  for(const item of items){const visible=intersects(screenBox(item.box,camera,vg),vg.w,vg.h);let n=nodes.get(item.id);if(!n){n=make(item);nodes.set(item.id,n);}if(n.im){const tab=visible&&!n.el.disabled?0:-1;if(n.el.tabIndex!==tab)n.el.tabIndex=tab;if(!n.im.hasAttribute('src'))n.src=gallerySource(n.cell.work,n.box.width*cameraZoom);queue.add(n.request,n.im,n.src,visible?-1000+item.score*.01:item.score);}else n.el.querySelectorAll('a').forEach(a=>{a.tabIndex=visible?0:-1;});}
   queue.pump();
  }
  // Upgrade decoded visible tiles only when the camera has settled. Never
@@ -64,17 +72,18 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   else{
    cameraZoom=easeToward(cameraZoom,targetZoom,dt,drag?24:104);if(Math.abs(cameraZoom-targetZoom)<.001)cameraZoom=targetZoom;
    if(zoomAnchor)camera=constrain({x:zoomAnchor.world.x-zoomAnchor.offset.x/cameraZoom,y:zoomAnchor.world.y-zoomAnchor.offset.y/cameraZoom});
-   else{camera.x=easeToward(camera.x,target.x,dt,drag?22:108);camera.y=easeToward(camera.y,target.y,dt,drag?22:108);camera=constrain(camera);}
+   else if(drag?.moved){camera=constrain({...target});}
+    else{camera.x=easeToward(camera.x,target.x,dt,108);camera.y=easeToward(camera.y,target.y,dt,108);camera=constrain(camera);}
    if(cameraZoom===targetZoom){if(Math.abs(camera.x-target.x)<.4)camera.x=target.x;if(Math.abs(camera.y-target.y)<.4)camera.y=target.y;}
   }
   syncWorld();if(camera.x!==target.x||camera.y!==target.y||cameraZoom!==targetZoom)schedule();else{last=0;zoomAnchor=null;stage.classList.remove('moving');plane.style.willChange='';improveResolution();}
  }
  function schedule(){if(frame||!active||paused||document.hidden)return;stage.classList.add('moving');plane.style.willChange='transform';frame=requestAnimationFrame(tick);}
- function move(dx,dy){if(!active||paused||!works.length)return;if(journeyAnimation)cancelJourney();stage.classList.add('exploring-art');finishIntro();zoomAnchor=null;const next={x:target.x+dx/targetZoom,y:target.y+dy/targetZoom};target=constrain(next,targetZoom);if(reduced.matches){cameraZoom=targetZoom;camera={...target};syncWorld();}else schedule();}
- function localPoint(x,y){const r=stage.getBoundingClientRect();return {x:x-r.left-g.w/2,y:y-r.top-g.h/2};}
+ function move(dx,dy){if(!active||paused||!works.length)return;if(journeyAnimation)cancelJourney();stage.classList.add('exploring-art');finishIntro();zoomAnchor=null;const next={x:target.x+dx/targetZoom,y:target.y+dy/targetZoom};target=constrain(next,targetZoom);onInteraction({kind:'pan',dx,dy,zoom:targetZoom});if(reduced.matches){cameraZoom=targetZoom;camera={...target};syncWorld();}else schedule();}
+ function localPoint(x,y){return {x:x-stageOrigin.left-g.w/2,y:y-stageOrigin.top-g.h/2};}
  function setZoom(value,offset={x:0,y:0},{direct=false,to=offset}={}){
   if(!active||paused||!works.length)return false;
-  const next=clampGalleryZoom(value);if(Math.abs(next-targetZoom)<1e-6&&!direct)return false;
+  const next=clampGalleryZoom(value);if(Math.abs(next-targetZoom)<1e-6&&!direct)return false;const previous=targetZoom;if(Math.abs(next-previous)>1e-6)onInteraction({kind:'zoom',from:previous,to:next});
   finishIntro();if(journeyAnimation)cancelJourney();
   if(direct||reduced.matches){const dest=cameraAtZoom(camera,cameraZoom,next,offset,to);stop();cameraZoom=targetZoom=next;camera=constrain(dest,next);target={...camera};syncWorld();return true;}
   const world={x:camera.x+offset.x/cameraZoom,y:camera.y+offset.y/cameraZoom};zoomAnchor={world,offset};
@@ -84,7 +93,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  }
  function zoomBy(factor,offset){return setZoom(targetZoom*factor,offset);}
  function setWheelMode(value){wheelMode=value==='zoom'?'zoom':'scroll';return wheelMode;}
- function resize(){if(!active||paused||!stage.clientWidth||!stage.clientHeight)return;const w=stage.clientWidth,h=stage.clientHeight;if(w===lastW&&h===lastH&&!first)return;stop();const old=g,oldPacked=packed;g=geometry(w,h);Object.assign(artFront.style,{left:-w/2+'px',top:-h/2+'px',width:w+'px',height:h+'px'});alignArtworkFront(artFront,g);lastW=w;lastH=h;packed=showModules&&works.length?packWorld(works,g,{identity}):null;finite=!showModules?searchLayout(works,g):null;camera=oldPacked&&packed?{x:camera.x/oldPacked.periodX*packed.periodX,y:camera.y/oldPacked.periodY*packed.periodY}:{x:camera.x/old.cw*g.cw,y:camera.y/old.ch*g.ch};camera=constrain(camera);target={...camera};clear();apply();render();first=false;}
+ function resize(){if(!active||paused)return;const bounds=stage.getBoundingClientRect();stageOrigin={left:bounds.left,top:bounds.top};if(!stage.clientWidth||!stage.clientHeight)return;const w=stage.clientWidth,h=stage.clientHeight;if(w===lastW&&h===lastH&&!first)return;stop();const old=g,oldPacked=packed;g=geometry(w,h);Object.assign(artFront.style,{left:-w/2+'px',top:-h/2+'px',width:w+'px',height:h+'px'});alignArtworkFront(artFront,g);lastW=w;lastH=h;packed=showModules&&works.length?packWorld(works,g,{identity}):null;finite=!showModules?searchLayout(works,g):null;camera=oldPacked&&packed?{x:camera.x/oldPacked.periodX*packed.periodX,y:camera.y/oldPacked.periodY*packed.periodY}:{x:camera.x/old.cw*g.cw,y:camera.y/old.ch*g.ch};camera=constrain(camera);target={...camera};clear();apply();render();first=false;}
  // FLIP reconciliation: measure once, reuse matching artwork DOM nodes,
  // update their final layout, then translate without morphing artwork dimensions.
  function reflow(nextItems,stageRect){
@@ -118,13 +127,13 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   while(leaving.size>LIMITS.maxNodes){const [el,n]=leaving.entries().next().value;leaving.delete(el);n.exit?.cancel();el.remove();}
   render();
  }
- function setWorks(list,withModules=true){
+ function setWorks(list,withModules=true,{preserveCamera=false}={}){
   const same=showModules===withModules&&works.length===list.length&&works.every((w,i)=>workKey(w)===workKey(list[i]));if(same)return;
-  stop();const animate=active&&!paused&&!reduced.matches&&introDone&&nodes.size>0;
+  stop();const animate=active&&(!paused||preserveCamera)&&!reduced.matches&&introDone&&nodes.size>0;
   const stageRect=animate?stage.getBoundingClientRect():null;const sizes=new Map();if(animate&&!withModules){for(const n of nodes.values())if(n.im&&!sizes.has(workKey(n.cell.work)))sizes.set(workKey(n.cell.work),{width:n.box.width,height:n.box.height});}
   stage.classList.toggle('exploring-art',!withModules);works=list;showModules=withModules;cat=catalogue(works,withModules);
   packed=active&&showModules&&works.length?packWorld(works,g,{identity}):null;finite=active&&!showModules?searchLayout(works,g,{sizes}):null;
-  camera=constrain({x:0,y:0});target={...camera};empty.hidden=!!works.length;
+  camera=constrain(preserveCamera?camera:{x:0,y:0});target={...camera};empty.hidden=!!works.length;
   if(animate){const margin=low?LIMITS.lowMargin:LIMITS.margin,limit=low?LIMITS.lowMaxNodes:LIMITS.maxNodes;reflow(windowItems(margin,limit),stageRect);}
   else{clear();if(active){apply();render();}}
  }
@@ -151,6 +160,7 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  function cancelDrag(){const ids=new Set(touches.keys());if(drag)ids.add(drag.id);drag=null;touches.clear();pinchActive=false;for(const id of ids)try{stage.releasePointerCapture(id);}catch{}stage.classList.remove('is-dragging');}
  function freeze(){paused=true;finishIntro();cancelDrag();stop();}
  function resume(){paused=false;if(active){resize();render();}}
+ function refreshWorkMetadata(key,patch){for(const n of nodes.values()){if(!n.im||workKey(n.cell.work)!==key)continue;Object.assign(n.cell.work,patch);const t=getTitle(n.cell.work);n.el.setAttribute('aria-label',t);n.im.alt=t;}}
  function setLanguage(){for(const n of nodes.values()){if(n.cell.kind==='module'){const fresh=moduleNode(n.cell.id,getLanguage());n.el.replaceChildren(...fresh.childNodes);n.el.setAttribute('aria-label',fresh.getAttribute('aria-label'));if(n.cell.id==='intro'){syncPreviewElement(n.el);alignWordmark(n.el);}}else{const t=getTitle(n.cell.work);n.el.setAttribute('aria-label',t);n.im.alt=t;}}}
  function findTile(key){let best=null,d=Infinity;for(const n of nodes.values()){if(n.cell.kind!=='work'||n.el.dataset.key!==key||n.el.disabled)continue;const vg=viewGeometry(),b=screenBox(n.box,camera,vg);if(!intersects(b,vg.w,vg.h))continue;const score=Math.hypot(b.x+b.width/2-vg.w/2,b.y+b.height/2-vg.h/2);if(score<d){d=score;best=n.el;}}return best;}
  const startDrag=(id,x,y,tile=null,moved=false)=>({id,x,y,sx:x,sy:y,time:performance.now(),moved,tile,vx:0,vy:0});
@@ -196,5 +206,5 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
  if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>{queue.setPaused(document.hidden);if(document.hidden){cancelDrag();stop();}else if(active)render();});
  reduced.addEventListener?.('change',()=>{stage.classList.toggle('lite-effects',low||reduced.matches);if(reduced.matches){cameraZoom=targetZoom;camera={...target};stop();syncWorld();finishIntro();}});
- return {setWorks,setActive,freeze,resume,reset,setLanguage,findTile,goTo,finishIntro,setWheelMode,setZoom,zoomBy,stage,stats:()=>({nodes:nodes.size,...queue.stats(),idle:!frame,low,zoom:cameraZoom,wheelMode})};
+ return {setWorks,setActive,freeze,resume,reset,setLanguage,refreshWorkMetadata,findTile,goTo,finishIntro,setWheelMode,setZoom,zoomBy,stage,stats:()=>({nodes:nodes.size,...queue.stats(),idle:!frame,low,zoom:cameraZoom,wheelMode})};
 }

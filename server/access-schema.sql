@@ -72,3 +72,94 @@ GRANT EXECUTE ON FUNCTION studio_access.remove_person_access(text,uuid) TO besud
 ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
 ALTER TABLE studio_access.connected_devices ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
 ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_version smallint NOT NULL DEFAULT 1 CHECK(owner_pin_version IN (1,2));
+
+
+-- Invitation lifecycle: one successful device enrollment, with a bounded seven-day link.
+-- Existing invitations receive a seven-day migration window; existing active devices
+-- are still detected by the enrollment queries and cannot be duplicated.
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS expires_at timestamptz NOT NULL DEFAULT (now()+interval '7 days');
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS consumed_at timestamptz;
+CREATE INDEX IF NOT EXISTS person_invites_expiry_idx
+  ON studio_access.person_invites(expires_at) WHERE enabled AND consumed_at IS NULL;
+
+
+-- Initial gallery scope and explicit artist ranks.
+-- The current product has one known gallery; future galleries use their own stable IDs.
+CREATE TABLE IF NOT EXISTS studio_access.galleries(
+  id text PRIMARY KEY CHECK(id ~ '^[a-z][a-z0-9-]{2,63}$'),
+  name text NOT NULL CHECK(length(name) BETWEEN 1 AND 120),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO studio_access.galleries(id,name)
+VALUES('eckhard-besuden','Eckhard Besuden')
+ON CONFLICT(id) DO NOTHING;
+
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS gallery_id text REFERENCES studio_access.galleries(id);
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS rank smallint NOT NULL DEFAULT 6 CHECK(rank IN (5,6));
+UPDATE studio_access.person_invites
+SET gallery_id='eckhard-besuden'
+WHERE gallery_id IS NULL;
+ALTER TABLE studio_access.person_invites
+  ALTER COLUMN gallery_id SET NOT NULL;
+
+CREATE TABLE IF NOT EXISTS studio_access.gallery_memberships(
+  invite_id uuid NOT NULL REFERENCES studio_access.person_invites(id) ON DELETE CASCADE,
+  gallery_id text NOT NULL REFERENCES studio_access.galleries(id),
+  rank smallint NOT NULL CHECK(rank IN (5,6)),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(invite_id,gallery_id)
+);
+INSERT INTO studio_access.gallery_memberships(invite_id,gallery_id,rank)
+SELECT id,gallery_id,rank FROM studio_access.person_invites
+ON CONFLICT(invite_id,gallery_id) DO UPDATE SET rank=EXCLUDED.rank;
+
+ALTER TABLE studio_access.connected_devices
+  ADD COLUMN IF NOT EXISTS gallery_id text REFERENCES studio_access.galleries(id);
+ALTER TABLE studio_access.connected_devices
+  ADD COLUMN IF NOT EXISTS rank smallint CHECK(rank IN (5,6));
+UPDATE studio_access.connected_devices d
+SET gallery_id=i.gallery_id,rank=i.rank
+FROM studio_access.person_invites i
+WHERE d.invite_id=i.id AND d.gallery_id IS NULL;
+ALTER TABLE studio_access.connected_devices
+  ALTER COLUMN gallery_id SET NOT NULL;
+ALTER TABLE studio_access.connected_devices
+  ALTER COLUMN rank SET NOT NULL;
+
+ALTER TABLE studio_access.sessions
+  ADD COLUMN IF NOT EXISTS gallery_id text REFERENCES studio_access.galleries(id);
+ALTER TABLE studio_access.sessions
+  ADD COLUMN IF NOT EXISTS rank smallint;
+UPDATE studio_access.sessions s
+SET gallery_id=d.gallery_id,rank=d.rank
+FROM studio_access.connected_devices d
+WHERE s.device_id=d.id AND s.role='artist' AND s.gallery_id IS NULL;
+UPDATE studio_access.sessions SET rank=1 WHERE role='owner' AND rank IS NULL;
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname='sessions_rank_role_check'
+      AND conrelid='studio_access.sessions'::regclass
+  ) THEN
+    ALTER TABLE studio_access.sessions
+      ADD CONSTRAINT sessions_rank_role_check
+      CHECK((role='owner' AND rank=1 AND gallery_id IS NULL) OR (role='artist' AND ((rank IN (5,6) AND gallery_id IS NOT NULL) OR (rank IS NULL AND gallery_id IS NULL))));
+  END IF;
+END
+$migration$;
+GRANT SELECT ON studio_access.galleries TO besuden_access_runtime;
+GRANT SELECT,INSERT,UPDATE ON studio_access.gallery_memberships TO besuden_access_runtime;
+
+
+-- Issuer-selected, independently bounded invitation and device lifetimes.
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS invite_duration_days smallint NOT NULL DEFAULT 7
+  CHECK(invite_duration_days IN (1,3,7));
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS device_duration_days smallint NOT NULL DEFAULT 90
+  CHECK(device_duration_days IN (30,90,180,365));

@@ -1,19 +1,30 @@
 # Paket 08 — Adaptive Zoom-Pille / Hauptnavigation / Filter
-Status: geplant. Noch keine Worker-Implementierung oder Tests.
-Branch: qa/v1-08-controls
-Foundation: qa/v1-foundation; SHA bei Start auflösen.
-Nächster Schritt: Baseline und Punkt 1.
 
-- [ ] 1. Reproduziere Verschwinden links oben bei Ausstellungen und seitlichen Dock-Sprung.
-- [ ] 2. Zoom-Pille zunächst gross; nach erster echter Erkundung +12s und Ruhe kompakt, stabiler Anker, nie unter Pointer/Fokus einklappen.
-- [ ] 3. Öffnen via Tap/Keyboard/bewusstem Hover, Pinch unabhängig; in-world Ausstellungen/Über/Instagram weiterhin erreichbar.
-- [ ] 4. Hauptpille mit vier stabilen Einträgen, Menü A wächst, Sprache oben rechts zuletzt.
-- [ ] 5. Kategorie-Stagger und breite Suche, Mitte separat; key-basierte Filtertranslation ohne Scale-Morph, Offscreen-Entfernung.
-- [ ] 6. Zeitzustände, Unterbrechungen, 320–2560px, Touch/Keyboard, wiederholte aktive Navigation No-op prüfen.
-- [ ] 7. Optische Nachiteration; keine Easter-Egg-Labels.
+Status: [~] Hauptpille, reversibles Menu-/Filterpanel und adaptive Zoom-Pille sind in der V1-Hauptgalerie integriert; Sicht-/Browserabnahme bleibt beim separaten QA-Agenten.
+Arbeitsbranch: `qa/v1-studio-entry-recovery`
 
-## Evidenz / Commits
-Noch keine.
+## Implementiert
+- [x] Hauptdock mit vier dauerhaft verankerten Einträgen: Werke, Simulation, Entdecken, Menü.
+- [x] Eine gemeinsame kontinuierliche Oberfläche wächst vom 272×66px-Unterdock zum Menü bzw. Filterpanel; vier Zielpositionen und horizontale Anker bleiben erhalten.
+- [x] Menü A ist redaktionell und enthält die Hauptnavigation; kein Künstlername wird im Menü wiederholt.
+- [x] Das Menü wächst aus derselben Fläche, Inhalt wird gestaffelt eingeblendet; Escape/Aussenklick schliessen, Fokus kehrt zum passenden Dockbutton zurück.
+- [x] Filterpanel: Kategorie oben, breites Suchfeld darunter, Mitte/Reset separat; Custom-Listbox mit Pfeiltasten/Home/End/Escape, native Select-Quelle bleibt synchron.
+- [x] Kategorien und Suchresultate bleiben mit bestehenden Werk-IDs verbunden; kein Ersatz durch eine zweite Galerie-Navigation.
+- [x] Aktive Ziele sind No-op; Hauptdock und Menü bleiben vom Zoomregler getrennt.
+- [x] Sprache bleibt oben rechts ausserhalb des wachsenden Menüs und wird im Intro zuletzt eingeblendet.
+- [x] Zoom-Pille ist ein unabhängiger Controller mit expanded/compact Zuständen, 12s nach echter Erkundung, 2,5s Ruhe, Pointer-/Fokus-Schutz, Tap/Keyboard/Hover-Reopen und stabilem oberen linken Anker.
+- [x] Filterpanel-Breite auf 418px, Suchfeld auf 52px und erweiterte Zoom-Pille auf 340×56px Desktop / 190×56px Mobile abgestimmt.
+- [x] Kompakte Zoom-Pille 90×52px (bei ≤370px 88px breit), mit aktuellem Prozentwert auch im zugänglichen Namen.
+- [x] Idle-Zeit wird in ausgeblendeten Nicht-Kamerakontexten pausiert und beim Zurückkehren fortgesetzt; Modalzeit lässt die Pille nicht sofort nachträglich einklappen.
+- [x] Idle-Zeit wird auch bei geöffnetem Hauptmenü/Filter pausiert; beim Schliessen wird die Blockierdauer abgezogen, sodass die Pille nicht sofort nachträglich einklappt.
+- [x] Kontext-, Modal-, Menü-/Filter-, Pointer-, Fokus-, Hover- und Tab-Pausen werden über gemeinsame Pausenreferenzen verwaltet, ohne überlappende Pausenzeiten doppelt zu zählen.
+- [x] Wird eine Pause während `collapsing` ausgelöst, kehrt die Oberfläche reversibel in den erweiterten Zustand zurück; auch bewusster Hover kann während des Übergangs noch öffnen.
+- [x] `dispose()` entfernt Root-, Window- und Document-Listener per AbortController, bricht Timer/Transitionhandler ab und entfernt den aktiven UI-Zustand.
+- [x] Compact→Expanded nutzt 500ms, Expanded→Compact 780ms; Reduced Motion entfernt nur die Transition, nicht die Funktion.
 
-## Blocker / Integrationsanfragen
-Noch nicht untersucht.
+## Offen / QA
+- [ ] Separater QA-Agent: 320–2560px, 200% Browserzoom, Touch/Maus/Tastatur, DE/EN, Reduced Motion, Fokusverlust, Scroll/Resize und wiederholte No-op-Navigation.
+- [ ] Separater QA-Agent: 12s-Timer, 2,5s Ruhe, gehaltene Pointer, Hover 180ms, Compact-Reopen und Übergangsunterbrechung prüfen.
+- [ ] Visuelle Iteration anhand echter Browser-Captures; keine Freigabe allein aufgrund Quelltextprüfung.
+
+Keine Browser- oder Testabnahme durch diesen Integrationsschritt behauptet. Keine Live-Veröffentlichung.

@@ -1,19 +1,12 @@
-# Paket 04 — Offline-Fotomosaik Beppo / THOMMA
-Status: geplant. Noch keine Worker-Implementierung oder Tests.
-Branch: qa/v1-04-mosaic
-Foundation: qa/v1-foundation; SHA bei Start auflösen.
-Nächster Schritt: Baseline und Punkt 1.
+# Paket 04 — Offline-Mosaik Beppo / THOMMA
 
-- [ ] 1. 755 freigegebene Werke per aktueller Katalog-Exclusion-Liste erfassen; drei ausgeschlossene Quellen nicht veröffentlichen.
-- [ ] 2. Beppo intern als Farbvorlage, CIELAB/Struktur und Aspect analysieren.
-- [ ] 3. Drei deterministische echte Layoutvarianten berechnen, global zuordnen, Originalfarben erhalten, grobe Erkennbarkeit vor Pixelperfektion.
-- [ ] 4. THOMMA als hierarchisches Makromotiv aus tatsächlichen Kacheln, keine Text-/Zielbild-Überblendung.
-- [ ] 5. LOD-Pyramide, Manifest, inverse Work-IDs, Hash und Build-Validierung bereitstellen.
-- [ ] 6. Nachweis aus echten Tiles auf mehreren Distanzen, Rückzoom-Identität, reproduzierbarer Build; Offline-Referenzen nicht in dist.
-- [ ] 7. Falls Zieldesign nicht überzeugt, Varianten iterieren, nicht als fertig melden.
+Status: [!] AUFGEHOBEN für aktives V1 durch Nutzerentscheidung vom 07.12.2026, 16:21 Uhr.
 
-## Evidenz / Commits
-Noch keine.
+Beppo und THOMMA werden vollständig aus der aktiven Galerie, den Zoomstufen, Such-/Detailrouten und öffentlichen Builds entfernt. Die breite Zoomrange bleibt erhalten, zeigt aber ausschliesslich freigegebene Originalwerke.
 
-## Blocker / Integrationsanfragen
-Noch nicht untersucht.
+- Keine Offline-Mosaikpipeline erstellen.
+- Keine Beppo-/THOMMA-Zielkomposition erzeugen.
+- Das Beppo-Testbild bleibt Archivmaterial und wird nicht in öffentliche Katalog-/Einzelbilddateien kopiert.
+- Bestehende Ausschlussregeln in `gallery-v4/build.mjs` bleiben unverändert.
+
+Keine Implementierung, Tests oder Veröffentlichungen für dieses Paket durchführen.

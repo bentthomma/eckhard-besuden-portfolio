@@ -1,4 +1,5 @@
 // Deterministic, local-only catalog projection. Do not expose as a production API.
+import {inlineMetadata,previewWork,isLocalWorkId,MAX_UPLOAD_BYTES,validateImageBounds} from './inline-work-core.mjs';
 export const categories={abstrakt:"Abstrakt",blumen:"Blumen",frauen:"Frauen",seebilder:"Seebilder",sonstige:"Sonstige",tiere:"Tiere",schluesselwerke:"Schlüsselwerke"};
 
 // Stable category identities: display names and merge redirects are independent
@@ -87,20 +88,55 @@ export function change(state,base,rooms,action){
  if(action.type==="cancelEvent"||action.type==="restoreEvent"){
   const e=eventsFor(state).find(e=>e.id===id);if(!e)throw Error("Ausstellung nicht gefunden.");
   const cancelled=action.type==="cancelEvent";if(Boolean(e.cancelled)===cancelled)return state;
-  next.events[id]={...e,cancelled};log(cancelled?"Ausstellung abgesagt":"Absage zurückgenommen",e.title);return next;
+  next.events[id]={...e,cancelled,_revision:(e._revision||0)+1};log(cancelled?"Ausstellung abgesagt":"Absage zurückgenommen",e.title);return next;
  }
  if(action.type==="saveEvent"){
   const e=action.event;
   if(!e||!e.title?.trim()||!e.venue?.trim()||!validDate(e.startDate)||!validDate(e.endDate)||e.endDate<e.startDate)throw Error("Bitte Titel, Ort und einen gültigen Zeitraum eingeben.");
   const existing=eventsFor(state).find(x=>x.id===id);
-  if(action.expectedEvent){if(!existing)throw Error("Ausstellung nicht mehr vorhanden.");for(const key of ["title","venue","startDate","endDate"])if(existing[key]!==action.expectedEvent[key])throw Error("Der Termin wurde in einem anderen Fenster bearbeitet. Bitte erneut öffnen.");}
-  next.events[id]={...existing,...e,id,...(action.preserveStatus&&existing?{visible:existing.visible,cancelled:existing.cancelled}:{})};log("Ausstellung gespeichert",e.title);return next;
+  if(action.expectedEvent){if(!existing)throw Error("Ausstellung nicht mehr vorhanden.");for(const key of ["title","venue","startDate","endDate","visible","cancelled","_revision"])if((existing[key]??(key==="_revision"?0:undefined))!==(action.expectedEvent[key]??(key==="_revision"?0:undefined)))throw Error("Der Termin wurde in einem anderen Fenster bearbeitet. Bitte erneut öffnen.");}
+  next.events[id]={...existing,...e,id,_revision:(existing?._revision||0)+1,...(action.preserveStatus&&existing?{visible:existing.visible,cancelled:existing.cancelled}:{})};log("Ausstellung gespeichert",e.title);return next;
+ }
+ if(action.type==="setEventVisibility"){
+  const existing=eventsFor(state).find(e=>e.id===id);if(!existing)throw Error("Ausstellung nicht gefunden.");
+  const expected=action.expectedEvent;
+  if(!expected||["title","venue","startDate","endDate","visible","cancelled"].some(key=>existing[key]!==expected[key])||(existing._revision||0)!==(expected._revision||0))throw Error("Der Termin wurde in einem anderen Fenster geändert. Bitte erneut prüfen.");
+  if(typeof action.visible!=="boolean")throw Error("Ungültiger Sichtbarkeitsstatus.");
+  if(existing.visible===action.visible)return state;
+  next.events[id]={...existing,visible:action.visible,_revision:(existing._revision||0)+1};
+  log(action.visible?"Ausstellung wieder angezeigt":"Ausstellung ausgeblendet",existing.title);return next;
  }
  if(action.type==="hideEvent"){
   if(!next.events[id])throw Error("Ausstellung nicht gefunden.");
   next.events[id]={...next.events[id],visible:false};log("Ausstellung ausgeblendet",next.events[id].title);return next;
  }
  const old=entry(state,base,id);
+ if(action.type==="createPreviewWork"){
+  if(old||!isLocalWorkId(id))throw Error("Diese Werk-ID ist bereits vergeben oder ungültig.");
+  const d=action.data||{},category=resolveCategory(state,d.category);
+  if(!category)throw Error("Bitte eine Kategorie auswählen.");
+  const published=categoryWork(state,previewWork({id,imageBlob:d.imageBlob,width:d.width,height:d.height,category,fields:d}));
+  next.items[id]={published,draft:null,hidden:false,ig:null,updated:now,created:now,inlineIntake:true};
+  log("Werk zur lokalen Vorschau hinzugefügt",published.title_de);return next;
+ }
+ if(action.type==="editPublishedMetadata"){
+  if(!old?.published)throw Error("Werk nicht gefunden.");
+  if(action.expectedUpdated!==undefined&&action.expectedUpdated!==old.updated)throw Error("Dieses Werk wurde zwischenzeitlich geändert. Bitte erneut öffnen.");
+  const patch=inlineMetadata(action.data||{});
+  next.items[id]={...old,published:{...old.published,...patch},inlineMetadata:true,updated:now};
+  log("Werkangaben lokal bearbeitet",patch.title_de);return next;
+ }
+ if(action.type==="replacePreviewImage"){
+  if(!old?.published)throw Error("Werk nicht gefunden.");
+  if(action.expectedUpdated!==undefined&&action.expectedUpdated!==old.updated)throw Error("Dieses Werk wurde zwischenzeitlich geändert. Bitte erneut öffnen.");
+  const image=action.imageBlob,width=action.width,height=action.height;
+  if(!(image instanceof Blob)||!["image/jpeg","image/png","image/webp"].includes(image.type)||!image.size||image.size>MAX_UPLOAD_BYTES)throw Error("Bitte ein JPG-, PNG- oder WebP-Bild bis 15 MB wählen.");
+  validateImageBounds(width,height);
+  const published={...old.published,imageBlob:image,imageKey:id,width,height,variants:[],_previewImageReplacement:true};
+  delete published._studioUrl;
+  next.items[id]={...old,published,previewImageReplacement:true,updated:now};
+  log("Bild in lokaler Vorschau ersetzt",published.title_de);return next;
+ }
  if(action.type==="draft"){
   const d=action.data;
   if(!d||idOf(d)!==id)throw Error("Ungültiges Werk.");

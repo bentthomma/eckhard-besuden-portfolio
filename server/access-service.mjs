@@ -5,6 +5,7 @@ import {DEVICE_COOKIE,ENROL_COOKIE,namedCookie,getOwnerToken,getOwnerKey,ownerCo
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {COOKIE,CODE,PIN,UUID,digest,newCode,newPin,pinDigest,pinCandidates,newToken,cookie,getToken,originOK,clientInfo,publicSession,allowedRole,approvedOrigin} from './access-core.mjs';
+import {mayReadPrivateExhibitions,mayWriteSharedExhibition} from './event-core.mjs';
 const DAY=86400,ORIGIN=process.env.STUDIO_ACCESS_ORIGIN;
 const origins=new Set([ORIGIN,...String(process.env.STUDIO_ACCESS_ALIASES||'').split(',').map(x=>x.trim()).filter(Boolean)]);
 const sessionCondition="revoked_at IS NULL AND expires_at>now() AND last_seen>now()-CASE WHEN role='owner' THEN interval '2 hours' ELSE interval '90 days' END AND (device_id IS NULL OR EXISTS(SELECT 1 FROM studio_access.connected_devices d WHERE d.id=studio_access.sessions.device_id AND d.revoked_at IS NULL AND d.expires_at>now()))";
@@ -20,7 +21,7 @@ function bodyOf(req){
 }
 async function session(sql,hash,info){
  if(!hash)return null;
- const rows=await sql.query('SELECT id,role,expires_at,last_seen,device_id FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
+ const rows=await sql.query('SELECT id,role,rank,gallery_id,expires_at,last_seen,device_id FROM studio_access.sessions WHERE token_hash=$1 AND '+sessionCondition,[hash]);
  const row=rows[0];if(!row)return null;
  if(Date.now()-new Date(row.last_seen).getTime()>600000){
   const touch=await sql.query('UPDATE studio_access.sessions SET last_seen=now(),network_prefix=$2,network_seen_at=now() WHERE token_hash=$1 AND '+sessionCondition+' RETURNING id',[hash,info.network]);
@@ -59,7 +60,7 @@ async function login(req,res,sql,b,info){
  const token=newToken(),maxAge=8*3600;
  let row,remembered=false;
  if(recovery){
-  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $2,'owner',$3,$4,$5,now(),now()+($6::bigint * interval '1 second') FROM cfg WHERE owner_hash=$1 RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);
+  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT * FROM studio_access.config WHERE singleton FOR UPDATE), issued AS (INSERT INTO studio_access.sessions(token_hash,role,rank,gallery_id,device,browser,network_prefix,network_seen_at,expires_at) SELECT $2,'owner',1,NULL,$3,$4,$5,now(),now()+($6::bigint * interval '1 second') FROM cfg WHERE owner_hash=$1 RETURNING id,role,rank,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT * FROM issued",[digest(b.code),digest(token),info.device,info.browser,info.network,maxAge]);
   row=rows[0];
   if(!row)return error(res,401,'Wiederherstellungscode ungültig. Verwende den ursprünglichen persönlichen Verwaltungslink mit deiner PIN.');
   remembered=await rememberedOwner(req,sql)
@@ -67,7 +68,7 @@ async function login(req,res,sql,b,info){
   // A correct login must not consume one of the five daily PIN failure slots.
   // The config lock serializes checks and upgrades across V1 and Studio.
   const p=await pinCandidates(pinDigest('owner',link,b.code));
-  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT owner_link_hash,owner_pin_hash,owner_pin_version FROM studio_access.config WHERE singleton FOR UPDATE), candidate AS MATERIALIZED (SELECT ((owner_pin_version=1 AND owner_pin_hash=$2) OR (owner_pin_version=2 AND owner_pin_hash=$3)) AS matched FROM cfg WHERE owner_link_hash=$1 AND owner_pin_hash IS NOT NULL), admitted AS MATERIALIZED (SELECT matched FROM candidate WHERE COALESCE((SELECT attempts FROM studio_access.rate_limits WHERE scope='pin-owner-fail-v2' AND subject=$1 AND window_no=floor(extract(epoch from now())/86400)::bigint),0)<5), failed AS (INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) SELECT 'pin-owner-fail-v2',$1,floor(extract(epoch from now())/86400)::bigint,1 FROM admitted WHERE NOT matched ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<5 RETURNING attempts), upgraded AS (UPDATE studio_access.config SET owner_pin_hash=$3,owner_pin_version=2 WHERE singleton AND EXISTS(SELECT 1 FROM admitted WHERE matched) RETURNING singleton), issued AS (INSERT INTO studio_access.sessions(token_hash,role,device,browser,network_prefix,network_seen_at,expires_at) SELECT $4,'owner',$5,$6,$7,now(),now()+($8::bigint * interval '1 second') FROM upgraded RETURNING id,role,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT (SELECT jsonb_build_object('role',role,'expires_at',expires_at) FROM issued) AS session,EXISTS(SELECT 1 FROM candidate) AS valid_link,EXISTS(SELECT 1 FROM admitted) AS allowed",[digest(link),p.legacy,p.strong,digest(token),info.device,info.browser,info.network,maxAge]);
+  const rows=await sql.query("WITH cfg AS MATERIALIZED (SELECT owner_link_hash,owner_pin_hash,owner_pin_version FROM studio_access.config WHERE singleton FOR UPDATE), candidate AS MATERIALIZED (SELECT ((owner_pin_version=1 AND owner_pin_hash=$2) OR (owner_pin_version=2 AND owner_pin_hash=$3)) AS matched FROM cfg WHERE owner_link_hash=$1 AND owner_pin_hash IS NOT NULL), admitted AS MATERIALIZED (SELECT matched FROM candidate WHERE COALESCE((SELECT attempts FROM studio_access.rate_limits WHERE scope='pin-owner-fail-v2' AND subject=$1 AND window_no=floor(extract(epoch from now())/86400)::bigint),0)<5), failed AS (INSERT INTO studio_access.rate_limits(scope,subject,window_no,attempts) SELECT 'pin-owner-fail-v2',$1,floor(extract(epoch from now())/86400)::bigint,1 FROM admitted WHERE NOT matched ON CONFLICT(scope,subject,window_no) DO UPDATE SET attempts=studio_access.rate_limits.attempts+1 WHERE studio_access.rate_limits.attempts<5 RETURNING attempts), upgraded AS (UPDATE studio_access.config SET owner_pin_hash=$3,owner_pin_version=2 WHERE singleton AND EXISTS(SELECT 1 FROM admitted WHERE matched) RETURNING singleton), issued AS (INSERT INTO studio_access.sessions(token_hash,role,rank,gallery_id,device,browser,network_prefix,network_seen_at,expires_at) SELECT $4,'owner',1,NULL,$5,$6,$7,now(),now()+($8::bigint * interval '1 second') FROM upgraded RETURNING id,role,rank,expires_at), audit AS (INSERT INTO studio_access.audit(event,target_session) SELECT 'session_created',id FROM issued) SELECT (SELECT jsonb_build_object('role',role,'expires_at',expires_at) FROM issued) AS session,EXISTS(SELECT 1 FROM candidate) AS valid_link,EXISTS(SELECT 1 FROM admitted) AS allowed",[digest(link),p.legacy,p.strong,digest(token),info.device,info.browser,info.network,maxAge]);
   const result=rows[0];
   if(result?.valid_link&&!result.allowed)return error(res,429,'Zu viele falsche PINs. Verwende deinen Wiederherstellungscode oder versuche es morgen erneut.');
   row=result?.session;
@@ -82,7 +83,7 @@ async function ownerState(sql,hash,origin){
  const valid=await sql.query('SELECT id FROM studio_access.sessions WHERE token_hash=$1 AND role=\'owner\' AND '+sessionCondition,[hash]);
  if(!valid.length)return null;
  const rows=await sql.query('SELECT enabled,(artist_hash IS NOT NULL AND artist_pin_hash IS NOT NULL) AS has_code,revision::text,updated_at FROM studio_access.config WHERE singleton');
- const devices=await sql.query("SELECT id,device_id,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
+ const devices=await sql.query("SELECT id,device_id,gallery_id,rank,device,browser,created_at,last_seen,expires_at,revoked_at,CASE WHEN network_seen_at>now()-interval '30 days' THEN network_prefix ELSE NULL END AS network_prefix,revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days' AS active FROM studio_access.sessions WHERE role='artist' ORDER BY (revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '90 days') DESC,last_seen DESC LIMIT 100");
  return {...rows[0],devices:devices.filter(d=>!d.device_id),...await listDevices(sql),invite:'https://eckhard-besuden-v1.vercel.app/'};
 }
 async function ownerChange(sql,hash,op,b,res){
@@ -108,10 +109,10 @@ export async function handle(req,res){
   if(req.method==='GET'){
    if(!['session','owner-session','manage','atelier','events','events-admin'].includes(op))return error(res,404,'Unbekannte Aktion.');
    if(op==='events')return reply(res,200,{events:await readExhibitions(sql,false)});
-   const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session');
+   const {row,hash}=await browserSession(req,res,sql,info,op==='manage'||op==='owner-session'||op==='events-admin');
    if(op==='owner-session')return reply(res,200,{...publicSession(row),ownerRemembered:await rememberedOwner(req,sql)});
    if(op==='session')return reply(res,200,{...publicSession(row),...(!row?{...await deviceState(req,sql),ownerRemembered:await rememberedOwner(req,sql)}:{}),enrolling:await enrollmentState(req,sql)});
-   if(op==='events-admin')return row?reply(res,200,{events:await readExhibitions(sql,true)}):error(res,401,'Bitte anmelden.');
+   if(op==='events-admin'){if(!row)return error(res,401,'Bitte anmelden.');if(!mayReadPrivateExhibitions(row))return error(res,403,'Nur der Verwalter darf private Ausstellungstermine ansehen.');return reply(res,200,{events:await readExhibitions(sql,true)})}
    if(op==='manage'){
     if(row?.role!=='owner')return error(res,401,'Bitte als Verwalter anmelden.');
     const state=await ownerState(sql,hash,origin);return state?reply(res,200,state):error(res,401,'Bitte erneut anmelden.');
@@ -152,6 +153,7 @@ export async function handle(req,res){
   const {row,hash}=await browserSession(req,res,sql,info,op!=='event-write');
   if(op==='event-write'){
    if(!row)return error(res,401,'Bitte erneut anmelden.');
+   if(!mayWriteSharedExhibition(row))return error(res,403,'Nur der Verwalter darf gemeinsame Ausstellungstermine ändern.');
    const result=await writeExhibition(sql,hash,sessionCondition,b);return reply(res,result.status,result.error?{error:result.error}:{event:result.event});
   }
   if(row?.role!=='owner')return error(res,403,'Nur der Verwalter kann Zugänge ändern.');

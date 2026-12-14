@@ -1,5 +1,5 @@
 import {emptyState,unionCatalog,publicCatalog,roomProjection,eventsFor,visibleEvents,idOf} from './catalog-core.mjs';
-const DB="besuden-studio-design-202612", STORE="catalog", KEY="state";
+const DB=(document.documentElement.dataset.studioPreview==="true"||document.documentElement.dataset.accessPreview==="true")?"besuden-studio-preview-202612":"besuden-studio-design-202612", STORE="catalog", KEY="state";
 let opening,basePromise,roomPromise;
 const urls=new Map();
 function database(){
@@ -24,7 +24,12 @@ export function baseData(){if(!basePromise)basePromise=Promise.all([json("/works
 export function imageUrl(w){
  if(!w)return "";if(w.imageBlob instanceof Blob){const key=w.imageKey||idOf(w);if(!urls.has(key))urls.set(key,URL.createObjectURL(w.imageBlob));return urls.get(key)}
  if(w._studioUrl)return w._studioUrl;
- return "/"+String(w.path||"").split("/").map(encodeURIComponent).join("/");
+ return w.assetId?"/api/image?id="+encodeURIComponent(w.assetId):"";
+}
+export function replaceImageUrl(w){
+ if(!w||!(w.imageBlob instanceof Blob))throw Error("Lokales Bild fehlt.");
+ const key=w.imageKey||idOf(w),previous=urls.get(key);if(previous)URL.revokeObjectURL(previous);
+ const next=URL.createObjectURL(w.imageBlob);urls.set(key,next);return next;
 }
 export function projectImage(w){if(!w)return null;const {_studioUrl,imageBlob,...rest}=w;if(imageBlob instanceof Blob){const url=imageUrl(w);return {...rest,_studioUrl:url,variants:[]}}return rest}
 export async function publicWorks(){const [s,b]=await Promise.all([readState(),baseData()]);return publicCatalog(s,b.works).map(projectImage)}

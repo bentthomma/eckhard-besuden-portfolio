@@ -43,7 +43,7 @@ export function clientInfo(headers,name){
  const device=typeof name==='string'?name.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim().slice(0,60):'';
  return {device:device?device+' · '+os:os,browser,network:networkPrefix(headers['x-vercel-forwarded-for'])};
 }
-export function publicSession(row){return row?{authenticated:true,role:row.role,expiresAt:row.expires_at}:{authenticated:false}}
+export function publicSession(row){return row?{authenticated:true,role:row.role,rank:row.rank??(row.role==='owner'?1:null),galleryId:row.gallery_id??null,expiresAt:row.expires_at}:{authenticated:false}}
 export const allowedRole=x=>x==='owner'||x==='artist';
 
 export const DEVICE_COOKIE='__Host-besuden-device';

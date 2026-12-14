@@ -1,5 +1,5 @@
 // One same-origin public projection feeds the gallery and its calendar.
-let snapshot=null,failed=false,pending=null;
+let snapshot=null,failed=false,pending=null,previewMode=false,previewStore=null;
 const words=(lang,de,en)=>lang==='en'?en:de;
 const valid=e=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.venue==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.startDate)&&/^\d{4}-\d{2}-\d{2}$/.test(e.endDate)&&e.startDate<=e.endDate&&Number.isFinite(Date.parse(e.startDate))&&Number.isFinite(Date.parse(e.endDate));
 export function eventGroups(events,today){
@@ -13,11 +13,16 @@ function n(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.t
 function empty(lang){return failed?words(lang,'Termine derzeit nicht verfügbar.','Dates temporarily unavailable.'):words(lang,'Termine werden geladen …','Loading dates …')}
 export function updateWorldCalendar(el,lang='de'){
  if(!snapshot){el.textContent=empty(lang);return}
- const groups=eventGroups(snapshot,today()),active=[...groups.current,...groups.future],next=active[0]||groups.past[0];
- const frag=document.createDocumentFragment();
- if(!active.length)frag.append(n('p',words(lang,'Keine bevorstehende Ausstellung.','No upcoming exhibitions.'),'module-line'));
- if(next){frag.append(n('p',range(next,lang),'module-line'),n('p',next.title+' · '+next.venue,'module-line'))}
- const a=n('a',words(lang,'Alle Termine ↗','All dates ↗'));a.href='#termine';frag.append(a);
+ const groups=eventGroups(snapshot,today()),active=[...groups.current,...groups.future];
+ const next=active[0]||groups.past[0],frag=document.createDocumentFragment();
+ if(!active.length)frag.append(n('p',words(lang,'Keine bevorstehende Ausstellung.','No upcoming exhibitions.'),'world-event-empty'));
+ if(next){
+  const status=groups.current.includes(next)?words(lang,'Aktuell','Current'):groups.future.includes(next)?words(lang,'Demnächst','Upcoming'):words(lang,'Zuletzt','Most recent');
+  const feature=n('article',null,'world-event-feature');
+  feature.append(n('p',status,'world-event-status'),n('p',range(next,lang),'world-event-date'),n('h3',next.title,'world-event-title'),n('p',next.venue,'world-event-venue'));
+  feature.dataset.eventId=next.id;frag.append(feature);
+ }
+ const a=n('a',words(lang,'Alle Termine ↗','All dates ↗'),'world-event-all');a.href='#termine';frag.append(a);
  el.replaceChildren(frag)
 }
 function row(e,lang){
@@ -43,13 +48,18 @@ function render(){
 export async function refreshPublicEvents(){
  if(pending)return pending;
  pending=(async()=>{try{
-  const r=await fetch('/api/studio-access?op=events',{credentials:'omit',cache:'no-store'});if(!r.ok)throw Error('unavailable');
-  const data=await r.json();if(!Array.isArray(data.events)||!data.events.every(valid))throw Error('invalid');
-  const changed=JSON.stringify(snapshot)!==JSON.stringify(data.events)||failed;snapshot=data.events;failed=false;if(changed)render()
+  let events;
+  if(previewMode){const store=previewStore||await import('/studio/data.mjs');previewStore=store;events=await store.publicEvents()}
+  else{const r=await fetch('/api/studio-access?op=events',{credentials:'omit',cache:'no-store'});if(!r.ok)throw Error('unavailable');const data=await r.json();events=data.events}
+  if(!Array.isArray(events)||!events.every(valid))throw Error('invalid');
+  const changed=JSON.stringify(snapshot)!==JSON.stringify(events)||failed;snapshot=events;failed=false;if(changed)render()
  }catch{if(!snapshot&&!failed){failed=true;render()}}finally{pending=null}})();return pending
 }
-export function startPublicEvents(){
+export function startPublicEvents({preview=false}={}){
+ previewMode=Boolean(preview);
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  window.addEventListener('pageshow',refreshPublicEvents);window.addEventListener('focus',refreshPublicEvents);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublicEvents()});refreshPublicEvents()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublicEvents()});
+ if(previewMode){import('/studio/data.mjs').then(store=>{previewStore=store;store.onChange(refreshPublicEvents);return refreshPublicEvents()}).catch(()=>refreshPublicEvents())}
+ else refreshPublicEvents()
 }
