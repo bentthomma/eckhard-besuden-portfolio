@@ -72,3 +72,14 @@ GRANT EXECUTE ON FUNCTION studio_access.remove_person_access(text,uuid) TO besud
 ALTER TABLE studio_access.person_invites ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
 ALTER TABLE studio_access.connected_devices ADD COLUMN IF NOT EXISTS pin_version smallint NOT NULL DEFAULT 1 CHECK(pin_version IN (1,2));
 ALTER TABLE studio_access.config ADD COLUMN IF NOT EXISTS owner_pin_version smallint NOT NULL DEFAULT 1 CHECK(owner_pin_version IN (1,2));
+
+
+-- Invitation lifecycle: one successful device enrollment, with a bounded seven-day link.
+-- Existing invitations receive a seven-day migration window; existing active devices
+-- are still detected by the enrollment queries and cannot be duplicated.
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS expires_at timestamptz NOT NULL DEFAULT (now()+interval '7 days');
+ALTER TABLE studio_access.person_invites
+  ADD COLUMN IF NOT EXISTS consumed_at timestamptz;
+CREATE INDEX IF NOT EXISTS person_invites_expiry_idx
+  ON studio_access.person_invites(expires_at) WHERE enabled AND consumed_at IS NULL;
