@@ -69,9 +69,12 @@ export function mountPreviewPublications({dialog,trigger,workTrigger=null,getCur
     return change(latest,base.works,base.rooms,action);
    });
    const completed={web:confirmed.web,ig:confirmed.ig};
-   confirmed=null;await onUpdated({id:selectedId,...completed});await renderList();await openWork(selectedId);
-   set(stateText,completed.ig?words('Instagram-Beitrag lokal simuliert. Es wurde nichts hochgeladen.','Instagram post simulated locally. Nothing was uploaded.'):words('Website-Vorschau lokal aktualisiert.','Website preview updated locally.'));
-   stage('edit');
+   confirmed=null;
+   let projectionWarning='';
+   try{await onUpdated({id:selectedId,...completed})}catch(projectionError){console.warn('Local publication saved; gallery projection refresh failed',projectionError);projectionWarning=words(' Die Freigabe ist gespeichert; bitte die Galerie neu laden.',' The release is saved; reload the gallery to refresh the view.')}
+   await renderList();await openWork(selectedId);
+   const receipt=completed.ig?words('Instagram-Beitrag lokal simuliert. Es wurde nichts hochgeladen.','Instagram post simulated locally. Nothing was uploaded.'):words('Website-Vorschau lokal aktualisiert.','Website preview updated locally.');
+   set(stateText,receipt+projectionWarning);stage('edit');
   }catch(e){reviewError.textContent=e.message||words('Freigabe fehlgeschlagen.','Release failed.')}
   finally{busy=false;busyLabel.disabled=false}
  }
