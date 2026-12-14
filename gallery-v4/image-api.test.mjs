@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createImageIndex, resolveImageAsset } from '../server/image-api-core.mjs';
+import { createImageIndex, resolveImageAsset, imageAssetId } from '../server/image-api-core.mjs';
 
 const catalog = [
   { path: 'assets/bilder/abstrakt/a.jpg' },
@@ -24,10 +24,11 @@ const derivatives = {
 
 test('only catalogued public source images are addressable', () => {
   const index = createImageIndex(catalog, derivatives);
-  assert.deepEqual(resolveImageAsset(index, 'assets/bilder/abstrakt/a.jpg'), {
+  assert.deepEqual(resolveImageAsset(index, 'id:' + imageAssetId('assets/bilder/abstrakt/a.jpg')), {
     path: 'assets/bilder/abstrakt/a.jpg', contentType: 'image/jpeg', sha256: null, kind: 'source'
   });
-  assert.equal(resolveImageAsset(index, 'assets/bilder/tiere/2025-beppo-testbild.jpg'), null);
+  assert.equal(resolveImageAsset(index, 'id:' + imageAssetId('assets/bilder/tiere/2025-beppo-testbild.jpg')), null);
+  assert.equal(resolveImageAsset(index, 'assets/bilder/abstrakt/a.jpg'), null);
   assert.equal(resolveImageAsset(index, '../secret.jpg'), null);
   assert.equal(resolveImageAsset(index, 'assets/bilder/../secret.jpg'), null);
   assert.equal(resolveImageAsset(index, 'assets/bilder/abstrakt/a.svg'), null);
@@ -47,11 +48,11 @@ test('profile portrait is available only through its opaque allowlist ID', () =>
 
 test('only gallery and fully reviewed detail derivatives are addressable', () => {
   const index = createImageIndex(catalog, derivatives);
-  assert.equal(resolveImageAsset(index, 'assets/derived/a-320.webp')?.kind, 'gallery');
-  assert.equal(resolveImageAsset(index, 'assets/derived/a-detail.webp')?.kind, 'approved-detail');
-  assert.equal(resolveImageAsset(index, 'assets/derived/unreviewed.webp'), null);
-  assert.equal(resolveImageAsset(index, 'assets/derived/unreviewed-detail.webp'), null);
-  assert.equal(resolveImageAsset(index, 'assets/derived/../../private.webp'), null);
+  assert.equal(resolveImageAsset(index, 'id:' + imageAssetId('assets/derived/a-320.webp'))?.kind, 'gallery');
+  assert.equal(resolveImageAsset(index, 'id:' + imageAssetId('assets/derived/a-detail.webp'))?.kind, 'approved-detail');
+  assert.equal(resolveImageAsset(index, 'id:' + imageAssetId('assets/derived/unreviewed.webp')), null);
+  assert.equal(resolveImageAsset(index, 'id:' + imageAssetId('assets/derived/unreviewed-detail.webp')), null);
+  assert.equal(resolveImageAsset(index, 'id:' + imageAssetId('assets/derived/../../private.webp')), null);
 });
 
 test('invalid query values never resolve to files', () => {
@@ -70,11 +71,15 @@ test('static gallery output never publishes source or derivative image bytes', a
   assert.equal(build.includes("cp('assets/bilder'"), false);
   assert.equal(build.includes("cp('assets/derived'"), false);
   assert.ok(build.includes("cp('assets/fonts'"));
+  assert.ok(build.includes("w.assetId=imageAssetId(w.path)"));
+  assert.ok(build.includes("v.assetId=imageAssetId(v.path)"));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('bilder-metadaten.json'));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/bilder/**'));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/derived/**'));
   assert.ok(api.includes('fs.realpath'));
   assert.ok(api.includes("'id:' + req.query.id"));
+  assert.equal(api.includes("req.query?.path"), false);
+  assert.ok(api.includes("/^[a-f0-9]{32}$|^profile\\\\.eckhard\\\\.portrait$/"));
   assert.ok(api.includes('info.size > 4 * 1024 * 1024'));
   assert.equal(index.includes('/assets/bilder/'), false);
   assert.equal(index.split('/api/image?id=profile.eckhard.portrait').length - 1, 2);
