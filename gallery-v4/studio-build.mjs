@@ -55,7 +55,10 @@ if(preview){
  await write('dist/preview/access/index.html',accessPage);
  await write('dist/zugang/index.html',accessPage);
  await cp('studio/access-preview-core.mjs','dist/preview/access/core.mjs');
- await cp('studio/access-preview-main.mjs','dist/preview/access/main.mjs');\n let invitePage=replace(artist,'src="/studio/access-ui.mjs"','src="/preview/invite/main.mjs"','isolated artist invitation');\n await write('dist/preview/invite/index.html',invitePage);\n await cp('studio/access-preview-invite-main.mjs','dist/preview/invite/main.mjs');
+ await cp('studio/access-preview-main.mjs','dist/preview/access/main.mjs');
+ let invitePage=replace(artist,'src="/studio/access-ui.mjs"','src="/preview/invite/main.mjs"','isolated artist invitation');
+ await write('dist/preview/invite/index.html',invitePage);
+ await cp('studio/access-preview-invite-main.mjs','dist/preview/invite/main.mjs');
  let studioPage=replace(await read('studio/index.html'),'<html lang="de">','<html lang="de" data-studio-preview="true">','preview studio');
  studioPage=replace(studioPage,'<body>','<body><div class="studio-demo-notice" role="status">Design-Test · Änderungen bleiben auf diesem Browser</div>','demo notice');
  studioPage=replace(studioPage,'Ausstellungstermine werden auf der öffentlichen V1 angezeigt.','Ausstellungstermine bleiben in dieser Vorschau.','demo event note');
