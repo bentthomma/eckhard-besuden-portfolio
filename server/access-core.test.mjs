@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {cookie,getToken,digest,newToken,newCode,CODE,TOKEN,originOK,networkPrefix,clientInfo,publicSession} from './access-core.mjs';
 test('high entropy independent codes and opaque session tokens',()=>{const a=newCode(),b=newCode(),t=newToken();assert.match(a,CODE);assert.notEqual(a,b);assert.match(t,TOKEN);assert.equal(digest(a).length,64)});
 test('host-only session cookies and strict parsing',()=>{const t=newToken(),c=cookie(t,600);assert.match(c,/Path=\/; HttpOnly; Secure; SameSite=Lax/);assert.doesNotMatch(c,/Domain=/);assert.equal(getToken(c),t);assert.equal(getToken(c+'; '+c),'');assert.equal(getToken('__Host-besuden-session=bad'),'')});
@@ -114,10 +114,10 @@ test('owner invitation creation validates rank and independent invite/device dur
 });
 
 test('device enrolment derives device expiry from the stored grant and bounds the session',()=>{
- const access=require('node:fs').readFileSync('server/device-access.mjs','utf8');
- assert.match(access,/now\(\)\+\(device_duration_days::bigint\*interval '1 day'\)/);
- assert.match(access,/LEAST\(expires_at,now\(\)\+\(\$8::bigint\*interval '1 second'\)\)/);
- assert.match(access,/inviteDurationDays===undefined\?7/);
- assert.match(access,/deviceDurationDays===undefined\?90/);
- assert.doesNotMatch(access,/deviceAge=365\*DAY/);
+ const access=readFileSync('server/device-access.mjs','utf8');
+ assert.ok(access.includes("now()+(device_duration_days::bigint*interval '1 day')"));
+ assert.ok(access.includes("LEAST(expires_at,now()+($8::bigint*interval '1 second'))"));
+ assert.ok(access.includes("inviteDurationDays===undefined?7"));
+ assert.ok(access.includes("deviceDurationDays===undefined?90"));
+ assert.equal(access.includes("deviceAge=365*DAY"),false);
 });
