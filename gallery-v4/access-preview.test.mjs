@@ -41,3 +41,27 @@ test('returning from Studio or a cached gallery rechecks the isolated preview se
  assert.equal((await gallery.request('manage')).invitations.length,3);
  await access.request('logout');assert.equal(gallery.session().authenticated,false);await assert.rejects(gallery.request('manage'),{status:401});
 });
+
+test('isolated preview invitation validates the invitation PIN and registers a local device',async()=>{
+ const storage=store(),owner=createPreviewAccess({storage});
+ await owner.request('login',{role:'owner',code:'1234'});
+ const created=await owner.request('invite-create',{name:'Neue Künstlerin',pin:'5831'});
+ assert.match(created.linkKey,/^demo-sample-/);
+ const artist=createPreviewAccess({storage});
+ await assert.rejects(artist.request('enrol-start',{linkKey:created.linkKey,pin:'0000'}),{status:401});
+ await artist.request('enrol-start',{linkKey:created.linkKey,pin:'5831'});
+ await assert.rejects(artist.request('enrol-finish',{pin:'1111',confirmPin:'2222'}),/PINs stimmen/);
+ await artist.request('enrol-finish',{pin:'7412',confirmPin:'7412'});
+ const overview=await owner.request('manage');
+ const invitation=overview.invitations.find(x=>x.id===created.linkKey.slice(5));
+ assert.equal(overview.connected_devices.some(d=>d.invite_id===invitation.id&&d.active),true);
+});
+test('preview invitation links use their own static artist entry and never the owner page',()=>{
+ const build=readFileSync('gallery-v4/studio-build.mjs','utf8');
+ const owner=readFileSync('studio/access-preview-main.mjs','utf8');
+ const artist=readFileSync('studio/access-preview-invite-main.mjs','utf8');
+ assert.match(owner,/\/preview\/invite\/#demo-invite=/);
+ assert.match(build,/dist\/preview\/invite\/index\.html/);
+ assert.match(build,/access-preview-invite-main\.mjs/);
+ assert.match(artist,/role:'artist',linkKey,request:transport\.request,preview:true/);
+});
