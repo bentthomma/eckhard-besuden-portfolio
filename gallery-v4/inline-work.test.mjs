@@ -42,3 +42,9 @@ test('gallery UI exposes preview-only hide, restore and image replacement action
  assert.match(gallery,/type:'restore'/);assert.match(gallery,/hiddenIds=new Set/);assert.match(gallery,/onImageReplaced/);
  assert.match(css,/#hidden-works-dialog/);
 });
+
+test('per-artwork change history is scoped to the selected work and preview editor',()=>{
+ const editor=readFileSync('gallery-v4/components/inline-work-editor.mjs','utf8'),html=readFileSync('gallery-v4/index.html','utf8');
+ assert.match(editor,/state\.history\|\|\[\]/);assert.match(editor,/item\.id===id/);assert.match(editor,/inline-work-history-list/);
+ assert.match(html,/id="inline-history-open"/);assert.match(html,/data-en="Artwork history"/);
+});
