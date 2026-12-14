@@ -48,3 +48,16 @@ test('invalid query values never resolve to files', () => {
     assert.equal(resolveImageAsset(index, value), null);
   }
 });
+
+test('static gallery output never publishes source or derivative image bytes', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const build = await readFile('gallery-v4/build.mjs', 'utf8');
+  const config = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const api = await readFile('api/image.js', 'utf8');
+  assert.doesNotMatch(build, /cp\(['"]assets\\/(?:bilder|derived)['"]/);
+  assert.match(config.functions['api/image.js'].includeFiles, /bilder-metadaten\.json/);
+  assert.match(config.functions['api/image.js'].includeFiles, /assets\\/bilder/);
+  assert.match(config.functions['api/image.js'].includeFiles, /assets\\/derived/);
+  assert.match(api, /fs\.realpath/);
+  assert.match(api, /info\.size > 4 \* 1024 \* 1024/);
+ });
