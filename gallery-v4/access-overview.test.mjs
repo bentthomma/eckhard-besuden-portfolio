@@ -38,8 +38,17 @@ test('owner invite form offers only rank 5 and rank 6 and retains rank on reissu
  assert.match(ui,/rank:Number\(\$\('invite-rank'\)\.value\)/);
  assert.match(ui,/invite\?\.rank\?\?6/);
  assert.match(schema,/CREATE TABLE IF NOT EXISTS studio_access\.gallery_memberships/);
- assert.match(device,/gallery_id,rank/);
+ assert.match(schema,/invite_duration_days smallint NOT NULL DEFAULT 7/);
+ assert.match(schema,/device_duration_days smallint NOT NULL DEFAULT 90/);
+ assert.match(device,/inviteDurationDays===undefined\?7/);
+ assert.match(device,/deviceDurationDays===undefined\?90/);
  assert.match(device,/SELECT \$7,'artist',gallery_id,rank/);
+ assert.match(device,/device_duration_days::bigint\*interval '1 day'/);
+ assert.match(device,/inviteDurationDays/);
+ assert.match(ui,/id="invite-lifetime"/);
+ assert.match(ui,/id="device-lifetime"/);
+ assert.match(ui,/inviteDurationDays:Number/);
+ assert.match(ui,/deviceDurationDays:Number/);
  assert.match(access,/SELECT id,role,rank,gallery_id,expires_at/);
 });
 
