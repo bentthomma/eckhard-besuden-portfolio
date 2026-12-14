@@ -375,7 +375,7 @@ async function setupInlineEditing(){
  hiddenButton.addEventListener('click',()=>{renderHidden();setDockPanel(null);if(!hiddenDialog.open){spatial.freeze();hiddenDialog.showModal();updateGalleryControls()}});
  $('#hidden-works-close').addEventListener('click',()=>hiddenDialog.close());
  hiddenDialog.addEventListener('close',()=>{spatial.resume();updateGalleryControls();focusDockButton(dockMore)});
- mountWorkIntake({dialog:$('#intake-dialog'),trigger:$('#pilot-add-work'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}},onAdded:appendLocalWork,onView:showAddedWork});
+ mountWorkIntake({dialog:$('#intake-dialog'),trigger:$('#pilot-add-work'),onOpen:()=>{setDockPanel(null);spatial.freeze();updateGalleryControls()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();updateGalleryControls();focusDockButton(dockMore)},onAdded:appendLocalWork,onView:showAddedWork});
  inlineEditor=mountInlineEditor({root:$('#inline-work-editor'),getLanguage:()=>lang,onSaved:(work,patch)=>{
   Object.assign(work,patch);const key=workKey(work),tile=tileMap.get(key);
   if(tile){tile.setAttribute('aria-label',title(work));tile.querySelector('img').alt=title(work);text(tile.querySelector('.art-label'),title(work))}
