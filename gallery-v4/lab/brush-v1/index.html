@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Besuden V1 — Brush Lab (synthetischer Prototyp)</title>
+<link rel="stylesheet" href="../../components/brush-v1.css">
+</head>
+<body>
+<main class="brush-lab">
+ <header class="brush-lab-head">
+  <div><p class="brush-lab-label">Eckhard Besuden · V1 · isoliertes Lab</p><h1>Brush / Material</h1><p class="brush-lab-note">Synthetischer Canvas-Prototyp zur Prüfung von Druckaufbau, überlappenden Strichen, Borstenrillen, Rückstrich und Abheben. Keine echte Künstleraufnahme und kein Produktionsasset.</p></div>
+  <p class="brush-lab-label">4 Striche · deterministisch · kein Dauer-RAF</p>
+ </header>
+ <section id="brush-stage" class="brush-lab-stage" aria-label="Synthetische Pinselstrich-Demonstration">
+  <h2 id="brush-wordmark" class="brush-lab-wordmark"><span>Eckhard</span><span>Besuden</span></h2>
+ </section>
+ <footer class="brush-lab-controls">
+  <label for="brush-progress" class="brush-lab-label">Sequenz</label>
+  <input id="brush-progress" type="range" min="0" max="100" step="1" value="0">
+  <output id="brush-output" class="brush-lab-output" for="brush-progress">0%</output>
+  <div class="brush-lab-buttons">
+   <button type="button" data-progress="0" aria-pressed="true">0%</button>
+   <button type="button" data-progress="25" aria-pressed="false">25%</button>
+   <button type="button" data-progress="50" aria-pressed="false">50%</button>
+   <button type="button" data-progress="75" aria-pressed="false">75%</button>
+   <button type="button" data-progress="100" aria-pressed="false">100%</button>
+   <button type="button" id="brush-reset">Zurücksetzen</button>
+  </div>
+ </footer>
+</main>
+<script type="module" src="./demo.mjs"></script>
+</body>
+</html>

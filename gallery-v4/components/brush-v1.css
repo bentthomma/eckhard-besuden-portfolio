@@ -1,0 +1,18 @@
+.brush-v1-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.brush-lab{min-height:100dvh;background:#252421;color:#f5f2eb;display:grid;grid-template-rows:auto minmax(360px,1fr) auto;gap:22px;padding:clamp(18px,4vw,52px);box-sizing:border-box;font-family:Arial,sans-serif}
+.brush-lab-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.brush-lab-label{font:11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c5c0b5}
+.brush-lab-head h1{font:400 clamp(28px,5vw,58px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:10px 0}
+.brush-lab-note{max-width:40ch;color:#c5c0b5;font:13px/1.6 Arial,sans-serif}
+.brush-lab-stage{position:relative;display:grid;place-items:center;min-height:360px;border:1px solid #56524a;background:radial-gradient(ellipse at 50% 48%,#34312c,#242320 68%);overflow:hidden}
+.brush-lab-wordmark{position:relative;z-index:0;margin:0;text-align:center;color:#eeeae1;font:400 clamp(42px,10vw,132px)/.88 Georgia,serif;letter-spacing:-.06em}
+.brush-lab-wordmark span{display:block}
+.brush-lab-stage .brush-v1-canvas{z-index:1}
+.brush-lab-controls{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:16px}
+.brush-lab-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.brush-lab button{min-width:48px;min-height:44px;padding:0 12px;border:1px solid #777166;border-radius:999px;background:transparent;color:inherit;font:13px Arial,sans-serif;cursor:pointer}
+.brush-lab button[aria-pressed=true]{background:#eeeae1;color:#242320;border-color:#eeeae1}
+.brush-lab input[type=range]{width:100%;accent-color:#eeeae1}
+.brush-lab-output{min-width:4ch;text-align:right;font:12px/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.brush-lab{grid-template-rows:auto minmax(300px,1fr) auto}.brush-lab-head{display:block}.brush-lab-controls{grid-template-columns:1fr auto;gap:10px}.brush-lab-buttons{grid-column:1/-1;grid-row:2}.brush-lab-stage{min-height:300px}.brush-lab-wordmark{font-size:clamp(42px,11vw,78px)}}
+@media(prefers-reduced-motion:reduce){.brush-lab *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
