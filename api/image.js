@@ -39,8 +39,9 @@ module.exports = async function imageApi(req, res) {
   }
 
   try {
-    const requested = typeof req.query?.id === 'string' && /^[a-f0-9]{32}$|^profile\\.eckhard\\.portrait$/.test(req.query.id)
-      ? 'id:' + req.query.id
+    const imageId = req.query?.id;
+    const requested = typeof imageId === 'string' && (/^[a-f0-9]{32}$/.test(imageId) || imageId === 'profile.eckhard.portrait')
+      ? 'id:' + imageId
       : null;
     const { resolveImageAsset } = await import('../server/image-api-core.mjs');
     const asset = resolveImageAsset(await imageIndex(), requested);
