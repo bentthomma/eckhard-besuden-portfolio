@@ -373,7 +373,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 .gallery-controls[data-zoom-state="compact"] .wheel-mode,
 .gallery-controls[data-zoom-state="compact"] .gallery-scale,
 .gallery-controls[data-zoom-state="compact"] .guide-help{width:0;min-width:0;flex-basis:0;max-width:0;padding-left:0;padding-right:0;margin:0;border-width:0;gap:0;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none}
-.gallery-controls[data-zoom-state="compact"] .gallery-controls-open{display:inline-flex;width:100%;min-width:0;min-height:44px;flex:1 0 100%;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:transparent;color:inherit;padding:0 10px;font:13px var(--sans);font-variant-numeric:tabular-nums}
+.gallery-controls[data-zoom-state="collapsing"] .gallery-controls-open,.gallery-controls[data-zoom-state="compact"] .gallery-controls-open{display:inline-flex;width:100%;min-width:0;min-height:44px;flex:1 0 100%;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:transparent;color:inherit;padding:0 10px;font:13px var(--sans);font-variant-numeric:tabular-nums}
 .gallery-controls[data-zoom-state="compact"] .gallery-controls-open svg{width:19px;height:19px;flex:none}
 .gallery-controls[data-zoom-state="compact"] .gallery-controls-open:focus-visible{outline:2px solid #504a43;outline-offset:-2px}
 @media(max-width:560px){.gallery-controls{width:min(190px,calc(100vw - 24px))}.gallery-controls[data-zoom-state="collapsing"],.gallery-controls[data-zoom-state="compact"]{width:86px}}
