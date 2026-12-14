@@ -1,7 +1,7 @@
 const IDLE_MS=12_000,CONTROL_QUIET_MS=2_500,HOVER_MS=180,PAN_THRESHOLD=48,ZOOM_THRESHOLD=.10;
 export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getLanguage=()=>document.documentElement.lang}){
  let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false;
- let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,hoverTimer=0,hovered=false;
+ let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,hoverTimer=0,hovered=false;\n const gestureSources=new Set(),controlPointers=new Set();
  const now=()=>Date.now(),lang=()=>getLanguage()==='en'?'en':'de';
  function words(de,en){return lang()==='en'?en:de}
  function clear(){clearTimeout(timer);timer=0}
@@ -45,7 +45,7 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
   render();if(context)schedule();
  }
  function setBlocked(value){blocked=Boolean(value);if(blocked)clear();else schedule()}
- function setGestureActive(value){gestureActive=Boolean(value);if(gestureActive)clear();else schedule()}
+ function setGestureActive(value,source='spatial'){if(value)gestureSources.add(source);else gestureSources.delete(source);gestureActive=gestureSources.size>0;if(gestureActive)clear();else schedule()}
  function introFinished(){if(introDone)return;introDone=true;state='expanded-intro';render()}
  function open(event){
   if(!context||!introDone)return;
@@ -55,6 +55,11 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  }
  openButton.addEventListener('click',open);
  root.addEventListener('click',e=>{if(e.target.closest('button')&&e.target!==openButton)controlIntent()});
+ root.addEventListener('pointerdown',event=>{controlPointers.add(event.pointerId);setGestureActive(true,'controls')});
+ window.addEventListener('pointerup',event=>{controlPointers.delete(event.pointerId);setGestureActive(controlPointers.size>0,'controls')});
+ window.addEventListener('pointercancel',event=>{controlPointers.delete(event.pointerId);setGestureActive(controlPointers.size>0,'controls')});
+ window.addEventListener('blur',()=>{controlPointers.clear();setGestureActive(false,'controls')});
+
  root.addEventListener('focusin',event=>{
   if(event.target===openButton){if(openButton.matches(':focus-visible'))open({detail:0});return;}
   controlIntent();
