@@ -365,6 +365,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 .gallery-controls{box-sizing:border-box;width:min(350px,calc(100vw - 24px));min-height:50px;overflow:hidden;justify-content:flex-start;transition:width 340ms var(--motion-ease),background-color var(--motion-selector) var(--motion-ease),border-color var(--motion-selector) var(--motion-ease),box-shadow var(--motion-selector) var(--motion-ease)}
 .gallery-controls .wheel-mode,.gallery-controls .gallery-scale,.gallery-controls .guide-help{flex:0 0 auto;opacity:1;visibility:visible;transition:opacity 180ms var(--motion-ease),width 280ms var(--motion-ease),flex-basis 280ms var(--motion-ease),padding 280ms var(--motion-ease),margin 280ms var(--motion-ease)}
 .gallery-controls .gallery-controls-open{display:none}
+.gallery-controls button[hidden]{display:none!important}
 .gallery-controls[data-zoom-state="collapsing"],.gallery-controls[data-zoom-state="compact"]{width:86px;gap:0;padding:3px}
 .gallery-controls[data-zoom-state="collapsing"] .wheel-mode,
 .gallery-controls[data-zoom-state="collapsing"] .gallery-scale,
