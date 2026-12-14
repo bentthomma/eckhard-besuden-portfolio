@@ -8,7 +8,7 @@ const safePath = (value, prefix) => typeof value === 'string'
   && value.startsWith(prefix)
   && value.length <= 512
   && !value.includes('\\')
-  && !/[\\\u0000-\\u001f?#]/.test(value)
+  && !/[\\\x00-\x1f?#]/.test(value)
   && !value.split('/').some(part => !part || part === '.' || part === '..');
 
 export function createImageIndex(catalog, derivatives = {}) {
