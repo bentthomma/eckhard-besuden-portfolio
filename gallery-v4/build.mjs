@@ -1,5 +1,6 @@
 import {readFile,writeFile,mkdir,cp,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
+import { imageAssetId } from '../server/image-api-core.mjs';
 import {createHash} from 'node:crypto';
 import {geometry,catalogue,cellAt,tileBox,screenBox,intersects,windowCells,LIMITS} from './components/world-layout.mjs';
 import {packWorld,packedWindow,visibleArtArea,openingEdgeDistances,editorialClearance} from './components/packed-world.mjs';
@@ -68,10 +69,10 @@ await writeFile(path.join(out,'index.html'),html.replace('<!-- INITIAL_GALLERY -
 const digest=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
 let variants={};
 try{variants=JSON.parse(await readFile('assets/derived/manifest.json','utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
-for(const w of ordered){const entry=variants[w.path];if(!entry)continue;if(entry.source_sha256!==await digest(w.path))throw Error('Derivative source checksum mismatch '+w.path);const approved=[];
+for(const w of ordered){w.assetId=imageAssetId(w.path);const entry=variants[w.path];if(!entry)continue;if(entry.source_sha256!==await digest(w.path))throw Error('Derivative source checksum mismatch '+w.path);const approved=[];
  for(const v of entry.variants||[]){if(!['gallery','approved-detail'].includes(v.kind)||typeof v.path!=='string'||!v.path.startsWith('assets/derived/')||v.path.split('/').includes('..')||!Number.isFinite(v.width)||!Number.isFinite(v.height)||v.width<=0||v.height<=0||!v.sha256)throw Error('Invalid derivative manifest '+w.path);
  if(v.kind==='approved-detail'&&(!v.reviewer||!v.candidate_sha256||!v.model))throw Error('Unreviewed AI detail '+w.path);
- if(v.sha256!==await digest(v.path))throw Error('Derivative checksum mismatch '+v.path);approved.push(v);}
+ if(v.sha256!==await digest(v.path))throw Error('Derivative checksum mismatch '+v.path);v.assetId=imageAssetId(v.path);approved.push(v);}
  w.variants=approved;
 }
 // Original and derivative image bytes are deliberately not copied to dist.
