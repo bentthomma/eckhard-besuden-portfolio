@@ -63,11 +63,7 @@
       "includeFiles": "studio/index.html"
     },
     "api/image.js": {
-      "includeFiles": [
-        "bilder-metadaten.json",
-        "assets/bilder/**",
-        "assets/derived/**"
-      ]
+      "includeFiles": "{bilder-metadaten.json,assets/bilder/**,assets/derived/**}"
     }
   },
   "rewrites": [
