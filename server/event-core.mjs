@@ -16,3 +16,6 @@ export function toEvent(r,privateView=false){
  if(privateView){e.visible=r.visible===true;e.revision=r.revision;if(r.source_key){e.sourceKey=r.source_key;e.sourceDescription=r.source_description||''}}
  return e
 }
+
+// Shared exhibition writes remain owner-only until explicit gallery capabilities exist.
+export function mayWriteSharedExhibition(session){return session?.role==='owner'}
