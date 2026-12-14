@@ -77,5 +77,5 @@ test('static gallery output never publishes source or derivative image bytes', a
   assert.ok(api.includes("'id:' + req.query.id"));
   assert.ok(api.includes('info.size > 4 * 1024 * 1024'));
   assert.equal(index.includes('/assets/bilder/'), false);
-  assert.equal((index.match(/api\\/image\\?id=profile\\.eckhard\\.portrait/g) || []).length, 2);
+  assert.equal(index.split('/api/image?id=profile.eckhard.portrait').length - 1, 2);
 });
