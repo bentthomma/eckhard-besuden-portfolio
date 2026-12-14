@@ -4,12 +4,13 @@ import {change,idOf,entry} from '/studio/catalog-core.mjs';
 
 export function mountInlineEditor({root,getLanguage,onSaved,onHidden,onImageReplaced}){
  const form=root.querySelector('form'),open=root.querySelector('#inline-edit-open'),cancel=root.querySelector('#inline-edit-cancel'),status=root.querySelector('#inline-edit-status'),error=root.querySelector('#inline-edit-error'),save=root.querySelector('#inline-edit-save');
- const replace=root.querySelector('#inline-replace-image'),file=root.querySelector('#inline-image-file'),hide=root.querySelector('#inline-hide-work');
+ const replace=root.querySelector('#inline-replace-image'),file=root.querySelector('#inline-image-file'),hide=root.querySelector('#inline-hide-work'),historyButton=root.querySelector('#inline-history-open'),historyPanel=root.querySelector('#inline-work-history'),historyList=root.querySelector('#inline-work-history-list');
  let work=null,editingWork=null,version=0,busy=false;
  const allowed=()=>document.documentElement.dataset.editMode==='true'&&document.documentElement.dataset.accessPreview==='true';
- function reset(){version++;editingWork=null;form.hidden=true;open.hidden=false;error.textContent='';status.textContent='';root.hidden=!allowed()||!work;replace.hidden=hide.hidden=!allowed()||!work}
+ function reset(){version++;editingWork=null;form.hidden=true;open.hidden=false;error.textContent='';status.textContent='';root.hidden=!allowed()||!work;replace.hidden=hide.hidden=historyButton.hidden=!allowed()||!work;historyPanel.hidden=true;historyButton.setAttribute('aria-expanded','false')}
  function setWork(next){if(work!==next){work=next;reset()}else root.hidden=!allowed()||!work}
  function setMode(){reset()}
+ historyButton.addEventListener('click',async()=>{if(!allowed()||!work||busy)return;if(!historyPanel.hidden){historyPanel.hidden=true;historyButton.setAttribute('aria-expanded','false');return}historyButton.disabled=true;historyList.replaceChildren();try{const state=await readState(),id=idOf(work),events=(state.history||[]).filter(item=>item.id===id);if(!events.length){const empty=document.createElement('li');empty.textContent=getLanguage()==='en'?'No local history yet.':'Noch keine lokalen Änderungen.';historyList.append(empty)}for(const item of events){const li=document.createElement('li'),heading=document.createElement('strong'),detail=document.createElement('span'),time=document.createElement('time');heading.textContent=item.label||'Änderung';detail.textContent=item.detail||'';time.textContent=item.at?new Date(item.at).toLocaleString(getLanguage()==='en'?'en-GB':'de-CH'):'';li.append(heading,detail,time);historyList.append(li)}historyPanel.hidden=false;historyButton.setAttribute('aria-expanded','true')}catch(e){error.textContent=e.message||'Verlauf konnte nicht geladen werden.'}finally{historyButton.disabled=false}});
  document.addEventListener('besuden:edit-mode',setMode);
  open.addEventListener('click',async()=>{
   if(!allowed()||!work||busy)return;const token=++version,current=work;open.disabled=true;error.textContent='';status.textContent='';
@@ -57,6 +58,6 @@ export function mountInlineEditor({root,getLanguage,onSaved,onHidden,onImageRepl
   }catch(e){if(token===version)error.textContent=e.message}finally{busy=false;save.disabled=cancel.disabled=false}
  });
  syncControls();
- function syncControls(){replace.hidden=hide.hidden=!allowed()||!work}
+ function syncControls(){replace.hidden=hide.hidden=historyButton.hidden=!allowed()||!work}
  reset();return {setWork,reset};
 }
