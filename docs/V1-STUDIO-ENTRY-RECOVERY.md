@@ -73,3 +73,12 @@ Refinement: only image, title and category are required on the main path; year, 
 - [x] Regression tests cover image replacement data integrity, MIME/size validation, image projection, hidden-work filtering and UI wiring.
 - [x] The gallery detail view exposes a per-work local change history, scoped by stable work ID and rendered as text (no HTML injection).
 - [ ] Run Node test suites and build on the exact PR head, then visually verify image replacement, gallery reflow, hidden list and restore flow in a real browser at desktop and mobile viewports.
+
+### Integrated exhibition management in the gallery preview
+- [x] The existing gallery exhibition section remains the public display surface; no second Studio app or competing calendar was added.
+- [x] Authenticated preview edit mode exposes an in-gallery exhibition manager.
+- [x] Preview-only local actions: create/edit an event, cancel/restore cancellation, hide/show an event. Date ranges are validated and edits use expected event fields to reject stale concurrent changes.
+- [x] Public preview exhibition list reads the same local IndexedDB catalogue and refreshes after manager mutations/reload. Production/live gallery continues using the existing same-origin public events endpoint.
+- [x] Event groups distinguish current, upcoming, past and cancelled entries; the manager and form labels support DE/EN.
+- [x] Added regression cases for the local event lifecycle, stale-edit/date validation, public grouping, preview/live source separation and preview edit-mode gating.
+- [ ] Run the complete Node suite/build against the exact PR head and visually verify event creation/edit/cancel/hide/show at desktop/mobile sizes in DE/EN. The preview event manager is not a production server-backed calendar editor.
