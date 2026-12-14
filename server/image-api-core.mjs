@@ -34,7 +34,7 @@ export function createImageIndex(catalog, derivatives = {}) {
     index.set('id:' + imageAssetId(path), { path, contentType: TYPES[extension], sha256: null, kind: 'source' });
   }
   for (const [source, record] of Object.entries(derivatives || {})) {
-    if (!index.has(source) || !Array.isArray(record?.variants)) continue;
+    if (!index.has('id:' + imageAssetId(source)) || !Array.isArray(record?.variants)) continue;
     for (const variant of record.variants) {
       if (!variant || !['gallery', 'approved-detail'].includes(variant.kind)) continue;
       const path = variant.path;
