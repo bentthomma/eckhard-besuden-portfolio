@@ -121,3 +121,18 @@ test('device enrolment derives device expiry from the stored grant and bounds th
  assert.ok(access.includes("deviceDurationDays===undefined?90"));
  assert.equal(access.includes("deviceAge=365*DAY"),false);
 });
+
+test('invitation reissue independently validates and persists both lifetimes',async()=>{
+ const {ownerDeviceAction}=await import('./device-access.mjs');
+ const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
+ const queries=[],sql={query:async(q,params)=>{queries.push({q,params});return [{id:'00000000-0000-4000-8000-000000000001',name:'Artist',enabled:true,rank:6,gallery_id:'eckhard-besuden',invite_duration_days:1,device_duration_days:30}] }};
+ const actor="SELECT id FROM studio_access.sessions WHERE role='owner'";
+ const invalid=await ownerDeviceAction(sql,'a'.repeat(64),actor,'invite-reissue',{id:'00000000-0000-4000-8000-000000000001',pin:'1234',inviteDurationDays:1,deviceDurationDays:20},res);
+ assert.equal(invalid.code,400);assert.equal(queries.length,0);
+ const valid=await ownerDeviceAction(sql,'a'.repeat(64),actor,'invite-reissue',{id:'00000000-0000-4000-8000-000000000001',pin:'1234',inviteDurationDays:1,deviceDurationDays:30},res);
+ assert.equal(valid.code,200);
+ assert.ok(queries[0].q.includes("now()+($6::int*interval '1 day')"));
+ assert.ok(queries[0].q.includes("invite_duration_days=$6,device_duration_days=$7"));
+ assert.deepEqual(queries[0].params.slice(-2),[1,30]);
+ assert.equal(valid.body.inviteDurationDays,1);assert.equal(valid.body.deviceDurationDays,30);
+});
