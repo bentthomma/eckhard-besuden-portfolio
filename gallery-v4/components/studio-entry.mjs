@@ -7,7 +7,7 @@ const preview=document.documentElement.dataset.accessPreview==='true';
 let demoPromise=null,accessModule=null,closing=false,editing=false;
 function prepareAccess(){if(!accessModule)accessModule=import('/studio/access-ui.mjs').catch(error=>{accessModule=null;throw error});return accessModule}
 link?.addEventListener('pointerenter',()=>{prepareAccess().catch(()=>{})},{once:true});link?.addEventListener('focus',()=>{prepareAccess().catch(()=>{})},{once:true});
-const editToggle=document.getElementById('pilot-edit-toggle'),signOut=document.getElementById('pilot-sign-out');
+const editToggle=document.getElementById('pilot-edit-toggle'),signOut=document.getElementById('pilot-sign-out'),manageHidden=document.getElementById('pilot-manage-hidden');
 function verified(s){return s?.authenticated===true&&['owner','artist'].includes(s.role)}
 function setEditing(value){editing=Boolean(preview&&verified(session)&&value);document.documentElement.dataset.editMode=String(editing);renderEntry();document.dispatchEvent(new CustomEvent('besuden:edit-mode',{detail:{editing}}))}
 function getDemo(){
@@ -27,7 +27,7 @@ function renderEntry(){
  const state=studioEntryState(session);link.dataset.accessState=state.kind;
  link.dataset.de=state.de;link.dataset.en=state.en;
  link.textContent=document.documentElement.lang==='en'?state.en:state.de;link.href=state.href;
- if(preview){const en=document.documentElement.lang==='en',authenticated=verified(session);link.hidden=authenticated&&session.role!=='owner';link.href='/preview/access/';if(authenticated&&session.role==='owner'){link.dataset.de='Zugänge';link.dataset.en='Access';link.textContent=en?'Access':'Zugänge'}if(editToggle){editToggle.hidden=!authenticated;editToggle.textContent=editing?(en?'Finish editing':'Bearbeiten beenden'):(en?'Edit gallery':'Galerie bearbeiten');editToggle.setAttribute('aria-pressed',String(editing))}if(signOut){signOut.hidden=!authenticated;signOut.textContent=en?'Sign out':'Abmelden'}}
+ if(preview){const en=document.documentElement.lang==='en',authenticated=verified(session);link.hidden=authenticated&&session.role!=='owner';link.href='/preview/access/';if(authenticated&&session.role==='owner'){link.dataset.de='Zugänge';link.dataset.en='Access';link.textContent=en?'Access':'Zugänge'}if(editToggle){editToggle.hidden=!authenticated;editToggle.textContent=editing?(en?'Finish editing':'Bearbeiten beenden'):(en?'Edit gallery':'Galerie bearbeiten');editToggle.setAttribute('aria-pressed',String(editing))}if(signOut){signOut.hidden=!authenticated;signOut.textContent=en?'Sign out':'Abmelden'}if(manageHidden){manageHidden.hidden=!authenticated||!editing;manageHidden.textContent=en?'Hidden artworks':'Ausgeblendete Werke'}}
 }
 const {refresh,afterChange}=createSessionRefresh(async()=>{
  if(preview)return (await getDemo()).session();
