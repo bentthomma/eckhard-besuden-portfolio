@@ -41,7 +41,7 @@ export function mountPreviewExhibitions({dialog,trigger,onOpen=()=>{},onClose=()
   event.preventDefault();if(busy)return;busy=true;submit.disabled=true;error.textContent='';
   const value={title:title.value.trim(),venue:venue.value.trim(),startDate:start.value,endDate:end.value,visible:original?.visible??true,cancelled:original?.cancelled??false,...(original?.source?{source:original.source}:{})};
   try{
-   const base=await baseData(),expected=original?{title:original.title,venue:original.venue,startDate:original.startDate,endDate:original.endDate}:undefined;
+   const base=await baseData(),expected=original?{title:original.title,venue:original.venue,startDate:original.startDate,endDate:original.endDate,visible:original.visible,cancelled:original.cancelled,_revision:original._revision||0}:undefined;
    await mutate(state=>change(state,base.works,base.rooms,{type:'saveEvent',id:editing,event:value,expectedEvent:expected,preserveStatus:Boolean(original)}));
    closeForm();await render();onUpdated()
   }catch(e){error.textContent=e.message||words('Termin konnte nicht gespeichert werden.','Could not save exhibition.')}

@@ -67,7 +67,20 @@ test("built-in base exhibition supports versioned hide/show and rejects stale st
  assert.equal(current.cancelled,false);
  state=change(state,base,rooms,{type:"setEventVisibility",id:current.id,expectedEvent:current,visible:true,now:21});
  assert.equal(visibleEvents(state).some(x=>x.id===current.id),true);
+ assert.ok(current._revision>stale._revision);
  assert.throws(()=>change(state,base,rooms,{type:"setEventVisibility",id:current.id,expectedEvent:stale,visible:false}),/anderen Fenster/);
+});
+test("event revision fences status changes even after hide/show returns to the same value",()=>{
+ const id="event-revision",event={title:"Revision",venue:"Bern",startDate:"2027-04-01",endDate:"2027-04-02",visible:true,cancelled:false};
+ let state=change(initial(),base,rooms,{type:"saveEvent",id,event,now:30});
+ const stale=eventsFor(state).find(x=>x.id===id);
+ state=change(state,base,rooms,{type:"setEventVisibility",id,expectedEvent:stale,visible:false,now:31});
+ const hidden=eventsFor(state).find(x=>x.id===id);
+ state=change(state,base,rooms,{type:"setEventVisibility",id,expectedEvent:hidden,visible:true,now:32});
+ const shown=eventsFor(state).find(x=>x.id===id);
+ assert.equal(shown.visible,true);
+ assert.ok(shown._revision>stale._revision);
+ assert.throws(()=>change(state,base,rooms,{type:"setEventVisibility",id,expectedEvent:stale,visible:false}),/anderen Fenster/);
 });
 test("preview exhibition manager rejects stale edits and reversed date ranges",()=>{
  const id="event-preview-stale",event={title:"Ausstellung",venue:"Konstanz",startDate:"2027-03-01",endDate:"2027-03-02",visible:true,cancelled:false};
