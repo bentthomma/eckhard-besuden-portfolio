@@ -71,4 +71,5 @@ Refinement: only image, title and category are required on the main path; year, 
 - [x] Existing published works can be hidden from the preview gallery and restored from a dedicated hidden-works sheet. Hide/restore updates the same local catalogue state and gallery projection; it does not delete source files.
 - [x] Preview controls are gated by the authenticated local edit mode. No production API, database or public catalogue write path is used.
 - [x] Regression tests cover image replacement data integrity, MIME/size validation, image projection, hidden-work filtering and UI wiring.
+- [x] The gallery detail view exposes a per-work local change history, scoped by stable work ID and rendered as text (no HTML injection).
 - [ ] Run Node test suites and build on the exact PR head, then visually verify image replacement, gallery reflow, hidden list and restore flow in a real browser at desktop and mobile viewports.
