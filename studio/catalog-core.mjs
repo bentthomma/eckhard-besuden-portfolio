@@ -97,6 +97,15 @@ export function change(state,base,rooms,action){
   if(action.expectedEvent){if(!existing)throw Error("Ausstellung nicht mehr vorhanden.");for(const key of ["title","venue","startDate","endDate"])if(existing[key]!==action.expectedEvent[key])throw Error("Der Termin wurde in einem anderen Fenster bearbeitet. Bitte erneut öffnen.");}
   next.events[id]={...existing,...e,id,...(action.preserveStatus&&existing?{visible:existing.visible,cancelled:existing.cancelled}:{})};log("Ausstellung gespeichert",e.title);return next;
  }
+ if(action.type==="setEventVisibility"){
+  const existing=eventsFor(state).find(e=>e.id===id);if(!existing)throw Error("Ausstellung nicht gefunden.");
+  const expected=action.expectedEvent;
+  if(!expected||["title","venue","startDate","endDate","visible","cancelled"].some(key=>existing[key]!==expected[key]))throw Error("Der Termin wurde in einem anderen Fenster geändert. Bitte erneut prüfen.");
+  if(typeof action.visible!=="boolean")throw Error("Ungültiger Sichtbarkeitsstatus.");
+  if(existing.visible===action.visible)return state;
+  next.events[id]={...existing,visible:action.visible};
+  log(action.visible?"Ausstellung wieder angezeigt":"Ausstellung ausgeblendet",existing.title);return next;
+ }
  if(action.type==="hideEvent"){
   if(!next.events[id])throw Error("Ausstellung nicht gefunden.");
   next.events[id]={...next.events[id],visible:false};log("Ausstellung ausgeblendet",next.events[id].title);return next;

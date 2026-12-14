@@ -20,7 +20,7 @@ export function mountPreviewExhibitions({dialog,trigger,onOpen=()=>{},onClose=()
    const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);actions.append(b)};
    button(words('Bearbeiten','Edit'),()=>openForm(event));
    button(event.cancelled?words('Absage zurücknehmen','Restore cancellation'):words('Absagen','Cancel'),()=>mutateEvent({type:event.cancelled?'restoreEvent':'cancelEvent',id:event.id}));
-   button(event.visible?words('Ausblenden','Hide'):words('Wieder anzeigen','Show'),()=>mutateEvent({type:'saveEvent',id:event.id,expectedEvent:event,event:{...event,visible:!event.visible},preserveStatus:true}));
+   button(event.visible?words('Ausblenden','Hide'):words('Wieder anzeigen','Show'),()=>mutateEvent({type:'setEventVisibility',id:event.id,expectedEvent:event,visible:!event.visible}));
    row.append(copy,actions);list.append(row);
   }
  }

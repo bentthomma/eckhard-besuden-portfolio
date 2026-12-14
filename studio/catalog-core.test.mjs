@@ -51,9 +51,23 @@ test("preview exhibition manager can create, edit, cancel, restore and hide a lo
  assert.equal(eventsFor(state).find(x=>x.id===id).cancelled,true);
  state=change(state,base,rooms,{type:"restoreEvent",id,now:13});
  assert.equal(eventsFor(state).find(x=>x.id===id).cancelled,false);
- const current=eventsFor(state).find(x=>x.id===id);
- state=change(state,base,rooms,{type:"saveEvent",id,event:{...current,visible:false},expectedEvent:current,preserveStatus:true,now:14});
+ let current=eventsFor(state).find(x=>x.id===id);
+ state=change(state,base,rooms,{type:"setEventVisibility",id,expectedEvent:current,visible:false,now:14});
  assert.equal(visibleEvents(state).some(x=>x.id===id),false);
+ current=eventsFor(state).find(x=>x.id===id);
+ state=change(state,base,rooms,{type:"setEventVisibility",id,expectedEvent:current,visible:true,now:15});
+ assert.equal(visibleEvents(state).some(x=>x.id===id),true);
+});
+test("built-in base exhibition supports versioned hide/show and rejects stale status",()=>{
+ let state=initial(),current=eventsFor(state).find(x=>x.id===initialEvent.id);
+ const stale={...current};
+ state=change(state,base,rooms,{type:"setEventVisibility",id:current.id,expectedEvent:current,visible:false,now:20});
+ assert.equal(visibleEvents(state).some(x=>x.id===current.id),false);
+ current=eventsFor(state).find(x=>x.id===initialEvent.id);
+ assert.equal(current.cancelled,false);
+ state=change(state,base,rooms,{type:"setEventVisibility",id:current.id,expectedEvent:current,visible:true,now:21});
+ assert.equal(visibleEvents(state).some(x=>x.id===current.id),true);
+ assert.throws(()=>change(state,base,rooms,{type:"setEventVisibility",id:current.id,expectedEvent:stale,visible:false}),/anderen Fenster/);
 });
 test("preview exhibition manager rejects stale edits and reversed date ranges",()=>{
  const id="event-preview-stale",event={title:"Ausstellung",venue:"Konstanz",startDate:"2027-03-01",endDate:"2027-03-02",visible:true,cancelled:false};
