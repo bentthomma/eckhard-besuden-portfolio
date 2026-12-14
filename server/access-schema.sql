@@ -139,8 +139,18 @@ SET gallery_id=d.gallery_id,rank=d.rank
 FROM studio_access.connected_devices d
 WHERE s.device_id=d.id AND s.role='artist' AND s.gallery_id IS NULL;
 UPDATE studio_access.sessions SET rank=1 WHERE role='owner' AND rank IS NULL;
-ALTER TABLE studio_access.sessions
-  ADD CONSTRAINT sessions_rank_role_check
-  CHECK((role='owner' AND rank=1 AND gallery_id IS NULL) OR (role='artist' AND ((rank IN (5,6) AND gallery_id IS NOT NULL) OR (rank IS NULL AND gallery_id IS NULL))));
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname='sessions_rank_role_check'
+      AND conrelid='studio_access.sessions'::regclass
+  ) THEN
+    ALTER TABLE studio_access.sessions
+      ADD CONSTRAINT sessions_rank_role_check
+      CHECK((role='owner' AND rank=1 AND gallery_id IS NULL) OR (role='artist' AND ((rank IN (5,6) AND gallery_id IS NOT NULL) OR (rank IS NULL AND gallery_id IS NULL))));
+  END IF;
+END
+$migration$;
 GRANT SELECT ON studio_access.galleries TO besuden_access_runtime;
 GRANT SELECT,INSERT,UPDATE ON studio_access.gallery_memberships TO besuden_access_runtime;
