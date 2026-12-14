@@ -33,6 +33,18 @@ test('only catalogued public source images are addressable', () => {
   assert.equal(resolveImageAsset(index, 'assets/bilder/abstrakt/a.svg'), null);
 });
 
+test('profile portrait is available only through its opaque allowlist ID', () => {
+  const index = createImageIndex([]);
+  assert.deepEqual(resolveImageAsset(index, 'id:profile.eckhard.portrait'), {
+    path: 'assets/bilder/portrait/Eckhard20201210.jpg',
+    contentType: 'image/jpeg',
+    sha256: null,
+    kind: 'profile'
+  });
+  assert.equal(resolveImageAsset(index, 'assets/bilder/portrait/Eckhard20201210.jpg'), null);
+  assert.equal(resolveImageAsset(index, 'id:profile.other.portrait'), null);
+});
+
 test('only gallery and fully reviewed detail derivatives are addressable', () => {
   const index = createImageIndex(catalog, derivatives);
   assert.equal(resolveImageAsset(index, 'assets/derived/a-320.webp')?.kind, 'gallery');
@@ -54,6 +66,7 @@ test('static gallery output never publishes source or derivative image bytes', a
   const build = await readFile('gallery-v4/build.mjs', 'utf8');
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
   const api = await readFile('api/image.js', 'utf8');
+  const index = await readFile('gallery-v4/index.html', 'utf8');
   assert.equal(build.includes("cp('assets/bilder'"), false);
   assert.equal(build.includes("cp('assets/derived'"), false);
   assert.ok(build.includes("cp('assets/fonts'"));
@@ -61,5 +74,8 @@ test('static gallery output never publishes source or derivative image bytes', a
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/bilder/**'));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/derived/**'));
   assert.ok(api.includes('fs.realpath'));
+  assert.ok(api.includes("'id:' + req.query.id"));
   assert.ok(api.includes('info.size > 4 * 1024 * 1024'));
+  assert.equal(index.includes('/assets/bilder/'), false);
+  assert.equal((index.match(/api\\/image\\?id=profile\\.eckhard\\.portrait/g) || []).length, 2);
 });
