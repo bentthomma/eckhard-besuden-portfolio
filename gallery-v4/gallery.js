@@ -339,7 +339,7 @@ async function setupInlineEditing(){
  all=[...all,...localIntakeWorks(state).map(storage.projectImage)];
  for(const [id,record] of Object.entries(state.items||{}))if(id.startsWith('local-')&&record?.hidden&&record.published?.imageBlob instanceof Blob&&!all.some(work=>(work._studioId||work.path)===id))all.push(storage.projectImage(record.published));
  const hiddenDialog=$('#hidden-works-dialog'),hiddenList=$('#hidden-works-list'),hiddenButton=$('#pilot-manage-hidden');
- mountPreviewExhibitions({dialog:$('#preview-events-dialog'),trigger:$('#pilot-manage-exhibitions'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},onUpdated:()=>import('./components/exhibitions-live.mjs').then(module=>module.refreshPublicEvents()),getLanguage:()=>lang});
+ mountPreviewExhibitions({dialog:$('#preview-events-dialog'),trigger:$('#pilot-manage-exhibitions'),onOpen:()=>{setDockPanel(null);spatial.freeze();updateGalleryControls()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();updateGalleryControls();focusDockButton(dockMore)},onUpdated:()=>import('./components/exhibitions-live.mjs').then(module=>module.refreshPublicEvents()),getLanguage:()=>lang});
  mountPreviewPublications({dialog:$('#preview-publications-dialog'),trigger:$('#pilot-manage-publications'),workTrigger:$('#inline-publication-open'),getCurrentWork:()=>active>=0?view[active]:null,onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]'))spatial.resume();focusDockButton(dockMore)},getLanguage:()=>lang,onUpdated:async()=>{
   const state=await storage.readState(),currentId=dialog.open&&view[active]?workKey(view[active]):null;
   const publicWorks=await storage.publicWorks();
@@ -370,9 +370,9 @@ async function setupInlineEditing(){
    row.append(label,button);hiddenList.append(row);
   }
  }
- hiddenButton.addEventListener('click',()=>{renderHidden();setDockPanel(null);if(!hiddenDialog.open){spatial.freeze();hiddenDialog.showModal()}});
+ hiddenButton.addEventListener('click',()=>{renderHidden();setDockPanel(null);if(!hiddenDialog.open){spatial.freeze();hiddenDialog.showModal();updateGalleryControls()}});
  $('#hidden-works-close').addEventListener('click',()=>hiddenDialog.close());
- hiddenDialog.addEventListener('close',()=>{spatial.resume();focusDockButton(dockMore)});
+ hiddenDialog.addEventListener('close',()=>{spatial.resume();updateGalleryControls();focusDockButton(dockMore)});
  mountWorkIntake({dialog:$('#intake-dialog'),trigger:$('#pilot-add-work'),onOpen:()=>{setDockPanel(null);spatial.freeze()},onClose:()=>{if(!document.querySelector('dialog[open]')){spatial.resume();focusDockButton(dockMore)}},onAdded:appendLocalWork,onView:showAddedWork});
  inlineEditor=mountInlineEditor({root:$('#inline-work-editor'),getLanguage:()=>lang,onSaved:(work,patch)=>{
   Object.assign(work,patch);const key=workKey(work),tile=tileMap.get(key);
