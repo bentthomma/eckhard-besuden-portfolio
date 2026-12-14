@@ -50,6 +50,7 @@ module.exports = async function imageApi(req, res) {
     if (!real.startsWith(ROOT + path.sep)) return reply(res, 404, 'Image not found');
     const info = await fs.stat(real);
     if (!info.isFile() || info.size <= 0) return reply(res, 404, 'Image not found');
+    if (info.size > 4 * 1024 * 1024) return reply(res, 413, 'Image exceeds the delivery limit');
 
     const bytes = await fs.readFile(real);
     const hash = crypto.createHash('sha256').update(bytes).digest('hex');
@@ -60,7 +61,7 @@ module.exports = async function imageApi(req, res) {
     res.setHeader('Content-Length', String(bytes.length));
     res.setHeader('Content-Disposition', 'inline');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
     res.setHeader('ETag', etag);
     res.setHeader('Last-Modified', info.mtime.toUTCString());
     if (req.headers['if-none-match'] === etag) {
