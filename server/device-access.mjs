@@ -65,7 +65,7 @@ export async function ownerDeviceAction(sql,hash,activeOwner,op,b,res){
   const seed=newCode(),key=deriveInvitationKey(seed),verifier=await hardenPin(invitationPinHash(key,b.pin));
   const rows=await sql.query(actor+", created AS (INSERT INTO studio_access.person_invites(name,key_hash,pin_hash,link_seed,pin_version,gallery_id,rank) SELECT $2,$3,$4,$5,2,$6,$7 FROM actor RETURNING id,name,gallery_id,rank), member AS (INSERT INTO studio_access.gallery_memberships(invite_id,gallery_id,rank) SELECT id,gallery_id,rank FROM created RETURNING invite_id) SELECT created.* FROM created JOIN member ON member.invite_id=created.id",[hash,name,digest(key),verifier,seed,galleryId,rank]);
   if(!rows.length)return bad(res,403,'Bitte erneut anmelden.');
-  return out(res,200,{id:rows[0].id,name:rows[0].name,linkKey:key,pin:b.pin})
+  return out(res,200,{id:rows[0].id,name:rows[0].name,rank:rows[0].rank,galleryId:rows[0].gallery_id,linkKey:key,pin:b.pin})
  }
  if(op==='invite-rename'){
   if(typeof b.id!=='string'||!UUID.test(b.id))return bad(res,400,'Ungültiger Zugang.');
