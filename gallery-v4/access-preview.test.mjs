@@ -77,4 +77,7 @@ test('preview invitation links use their own static artist entry and never the o
  assert.match(build,/dist\/preview\/invite\/index\.html/);
  assert.match(build,/access-preview-invite-main\.mjs/);
  assert.match(artist,/role:'artist',linkKey,request:transport\.request,preview:true/);
+ assert.equal(artistStage({},'demo-sample-1',true),'access-login');
+ assert.equal(artistStage({},'demo-sample-1',false),'access-missing');
+ assert.match(ui,/link\.href='\/preview\/studio\//);
 });
