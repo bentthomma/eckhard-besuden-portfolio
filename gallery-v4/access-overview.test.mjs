@@ -29,3 +29,16 @@ test('server invitation enrolment is single-use, expires, and rejects another ac
  assert.match(access,/FROM consumed RETURNING id,expires_at\), issued AS/);
  assert.match(access,/LEAST\(expires_at,now\(/);
 });
+
+test('owner invite form offers only rank 5 and rank 6 and retains rank on reissue',()=>{
+ const html=readFileSync('studio/access-owner.html','utf8'),ui=readFileSync('studio/access-ui.mjs','utf8'),schema=readFileSync('server/access-schema.sql','utf8'),device=readFileSync('server/device-access.mjs','utf8'),access=readFileSync('server/access-service.mjs','utf8');
+ assert.match(html,/id="invite-rank"/);
+ assert.match(html,/value="6">Künstler · Rang 6/);
+ assert.match(html,/value="5">Künstler-Admin · Rang 5/);
+ assert.match(ui,/rank:Number\(\$\('invite-rank'\)\.value\)/);
+ assert.match(ui,/invite\?\.rank\?\?6/);
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS studio_access\.gallery_memberships/);
+ assert.match(device,/gallery_id,rank/);
+ assert.match(device,/SELECT \$7,'artist',gallery_id,rank/);
+ assert.match(access,/SELECT id,role,rank,gallery_id,expires_at/);
+});
