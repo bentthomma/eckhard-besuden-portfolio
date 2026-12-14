@@ -25,7 +25,8 @@ Decision: test PIN is a design fixture, not a production credential. Example mut
 The old "switch to Studio" concept is superseded. Preserve one gallery shell, one identity, one dock, current artwork, camera position, filter, language and scroll. Administration is a contextual authenticated mode of this site, not a second app, iframe or proxy. Existing /atelier and preview/studio routes remain legacy compatibility while capabilities migrate; they are not linked from the new preview navigation.
 - [x] Preview authentication activates editing in place; owner access opens in the same dialog; sign out and editing toggle live in the gallery menu. No jump to Studio.
 - [x] Existing artwork metadata can be edited directly from its detail panel. Same local catalogue transaction model, stable artwork ID and geometry, preserved drafts/placements; local preview only.
-- [ ] Migrate new work intake, image replacement, category changes, hide/restore, publication history and bulk workflows into contextual gallery tools.
+- [x] Preview-lokale Werkaufnahme, Bildersetzung und Hide/Restore sind in die bestehende Galerie integriert; Details und QA-Status stehen unter „Integrated work intake“ und „Integrated local artwork management“.
+- [ ] Kategorien bestehender Werke, Veröffentlichungshistorie und Sammelaktionen in die Galerie übernehmen.
 - [ ] Integrate the exhibition calendar and editing actions into the public exhibition section.
 - [ ] Integrate Instagram and publication controls directly into work detail; no duplicate surface.
 - [ ] Refine access management: grouped people/devices, clear status, compact sheets, live updates, consistent confirmations.
