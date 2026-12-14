@@ -99,7 +99,7 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
  });
  root.addEventListener('focusout',()=>queueMicrotask(()=>{if(!root.matches(':focus-within'))resume('focus')}));
  root.addEventListener('pointerenter',event=>{
-  if(event.pointerType!=='mouse'||state!=='compact')return;
+  if(event.pointerType!=='mouse'||!['compact','collapsing'].includes(state))return;
   clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{hovered=true;pause('hover');controlIntent();},HOVER_MS);
  });
  root.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);hoverTimer=0;if(hovered){hovered=false;resume('hover')}else schedule()});
