@@ -93,3 +93,14 @@ test('direct Studio host validation is exact and never trusts forwarded origin',
 test('owner sessions expose platform rank without gallery membership',()=>{
  assert.deepEqual(publicSession({role:'owner',rank:1,gallery_id:null,expires_at:'later'}),{authenticated:true,role:'owner',rank:1,galleryId:null,expiresAt:'later'});
 });
+
+test('owner invitation creation persists only explicit artist ranks in the fixed gallery',async()=>{
+ const {ownerDeviceAction}=await import('./device-access.mjs');
+ const res={status(code){this.code=code;return this},json(body){return {code:this.code,body}}};
+ const queries=[],sql={query:async(q,params)=>{queries.push({q,params});return [{id:'00000000-0000-4000-8000-000000000001',name:'Artist',gallery_id:'eckhard-besuden',rank:5}]}};
+ const invalid=await ownerDeviceAction(sql,'a'.repeat(64),"SELECT id FROM studio_access.sessions WHERE role='owner'",'invite-create',{name:'Artist',pin:'1234',rank:4},res);
+ assert.equal(invalid.code,400);assert.equal(queries.length,0);
+ const valid=await ownerDeviceAction(sql,'a'.repeat(64),"SELECT id FROM studio_access.sessions WHERE role='owner'",'invite-create',{name:'Artist',pin:'1234',rank:5},res);
+ assert.equal(valid.code,200);assert.match(queries[0].q,/gallery_id,rank/);assert.match(queries[0].q,/studio_access\.gallery_memberships/);
+ assert.deepEqual(queries[0].params.slice(-2),['eckhard-besuden',5]);
+});
