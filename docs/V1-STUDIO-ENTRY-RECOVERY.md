@@ -117,3 +117,10 @@ Refinement: only image, title and category are required on the main path; year, 
 - Brush/material work is on a separate branch `qa/v1-07-brush` and draft [PR #9](https://github.com/bentthomma/eckhard-besuden-portfolio/pull/9), based on this integration line.
 - It is a synthetic, deterministic material prototype only; no artist recording, authentic hand, final transparent production asset, or active Intro integration is claimed.
 - PR #9 is deliberately separate and must remain isolated until provenance and visual quality are accepted.
+
+### Zoom-pill lifecycle follow-up — current as of `0c4ed69fd9fe5a455880216bab6f9750e14140c8`
+- Context, modal, dock/filter, pointer, focus, hover and hidden-tab pauses now use a shared pause-reason set; overlapping pauses are not double-counted.
+- If a pause begins during the compact transition, the CSS transition is reversed to expanded. The 12s idle window resumes only after all pause reasons clear.
+- Hover reopen is also accepted during the compact transition.
+- `dispose()` aborts root/window/document listeners and cancels timers/transition handlers.
+- These are source-level integration changes only; the separate QA agent still owns test coverage and browser acceptance.
