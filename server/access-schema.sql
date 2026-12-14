@@ -141,5 +141,5 @@ WHERE s.device_id=d.id AND s.role='artist' AND s.gallery_id IS NULL;
 UPDATE studio_access.sessions SET rank=1 WHERE role='owner' AND rank IS NULL;
 ALTER TABLE studio_access.sessions
   ADD CONSTRAINT sessions_rank_role_check
-  CHECK((role='owner' AND rank=1 AND gallery_id IS NULL) OR (role='artist' AND rank IN (5,6) AND gallery_id IS NOT NULL));
+  CHECK((role='owner' AND rank=1 AND gallery_id IS NULL) OR (role='artist' AND ((rank IN (5,6) AND gallery_id IS NOT NULL) OR (rank IS NULL AND gallery_id IS NULL))));
 GRANT SELECT ON studio_access.galleries,studio_access.gallery_memberships TO besuden_access_runtime;
