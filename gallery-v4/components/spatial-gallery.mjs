@@ -38,8 +38,16 @@ export function createSpatial({stage,plane,empty,onOpen,getTitle,getLanguage,red
   lastRenderCamera={...camera};lastRenderScale=cameraZoom;
   let items=windowItems(margin,limit,velocity);
   if(!introDone&&previewEnabled())items=items.filter(i=>i.visible);
-  const keep=new Set(items.map(x=>x.id));for(const [id,n] of nodes)if(!keep.has(id)){if(n.moveAnimation?.playState==='running'){const b=n.el.getBoundingClientRect(),v=stage.getBoundingClientRect();if(b.right>v.left&&b.left<v.right&&b.bottom>v.top&&b.top<v.bottom)continue;}if(n.el.contains(document.activeElement))stage.focus({preventScroll:true});queue.remove(n.request);n.el.remove();nodes.delete(id);}
-  for(const item of items){const vg=viewGeometry(),visible=intersects(screenBox(item.box,camera,vg),vg.w,vg.h);let n=nodes.get(item.id);if(!n){n=make(item);nodes.set(item.id,n);}if(n.im){const tab=visible&&!n.el.disabled?0:-1;if(n.el.tabIndex!==tab)n.el.tabIndex=tab;if(!n.im.hasAttribute('src'))n.src=gallerySource(n.cell.work,n.box.width*cameraZoom);queue.add(n.request,n.im,n.src,visible?-1000+item.score*.01:item.score);}else n.el.querySelectorAll('a').forEach(a=>{a.tabIndex=visible?0:-1;});}
+  const vg=viewGeometry(),keep=new Set(items.map(x=>x.id));
+  for(const [id,n] of nodes)if(!keep.has(id)){
+   if(n.moveAnimation?.playState==='running'){
+    const visual=screenBox(n.box,camera,vg);
+    if(intersects(visual,vg.w,vg.h))continue;
+   }
+   if(n.el.contains(document.activeElement))stage.focus({preventScroll:true});
+   queue.remove(n.request);n.el.remove();nodes.delete(id);
+  }
+  for(const item of items){const visible=intersects(screenBox(item.box,camera,vg),vg.w,vg.h);let n=nodes.get(item.id);if(!n){n=make(item);nodes.set(item.id,n);}if(n.im){const tab=visible&&!n.el.disabled?0:-1;if(n.el.tabIndex!==tab)n.el.tabIndex=tab;if(!n.im.hasAttribute('src'))n.src=gallerySource(n.cell.work,n.box.width*cameraZoom);queue.add(n.request,n.im,n.src,visible?-1000+item.score*.01:item.score);}else n.el.querySelectorAll('a').forEach(a=>{a.tabIndex=visible?0:-1;});}
   queue.pump();
  }
  // Upgrade decoded visible tiles only when the camera has settled. Never
