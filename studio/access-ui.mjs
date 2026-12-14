@@ -70,7 +70,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
   try{await fn()}catch(e){if(!disposed){error(id,e);if(['access-error','unlock-error','device-error'].includes(id)){const field=$(stage)?.querySelector('input:not([hidden]):not([readonly])');if(field&&e.status===401){field.setAttribute('aria-invalid','true');field.value='';paint(field.closest('[data-pin-control]'));if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true})}}}}
   finally{clearTimeout(pendingTimer);active?.classList.remove('access-pending');active?.removeAttribute('aria-busy');busy=false;if(!disposed){updateButtons();updateOwnerButtons();scheduleOwnerRefresh()}}
  }
- function clearLink(){key='';if(location.hash.startsWith('#einladung=')||new URLSearchParams(location.hash.slice(1)).has('key'))history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
+ function clearLink(){const hash=location.hash,demoInvite=preview&&hash.startsWith('#demo-invite=');key='';if(hash.startsWith('#einladung=')||new URLSearchParams(hash.slice(1)).has('key')||demoInvite)history.replaceState(history.state,'',location.pathname+location.search+(embedded?'#works':''))}
  function connected(){if(disposed)return;clearLink();show('access-connected',{focus:false});if(onConnected)onConnected()}
  function setDevicePhase(next,{motion=true}={}){
   phaseAnimation?.cancel();devicePhase=next;const repeat=next==='repeat';
