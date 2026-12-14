@@ -5,7 +5,7 @@ test('host-only session cookies and strict parsing',()=>{const t=newToken(),c=co
 test('mutations require exact origin and JSON',()=>{const o='https://example.test';assert.equal(originOK({origin:o,'content-type':'application/json','sec-fetch-site':'same-origin'},o),true);assert.equal(originOK({origin:'https://evil.test','content-type':'application/json'},o),false);assert.equal(originOK({origin:o,'content-type':'text/plain'},o),false);assert.equal(originOK({origin:o,'content-type':'application/json','sec-fetch-site':'cross-site'},o),false)});
 test('network prefixes omit exact address and do not identify wifi',()=>{assert.equal(networkPrefix('192.0.2.135'),'192.0.2.0/24');assert.equal(networkPrefix('2001:db8:abcd:1234::7'),'2001:db8:abcd:1234::/64');assert.equal(networkPrefix('::ffff:192.0.2.5'),'192.0.2.0/24');assert.equal(networkPrefix('garbage'),null)});
 test('client details are coarse and untrusted strings normalized',()=>{const x=clientInfo({'user-agent':'Mozilla Windows Chrome/123','x-vercel-forwarded-for':'192.0.2.5'},'Laptop\u0000');assert.equal(x.device,'Laptop · Windows');assert.equal(x.browser,'Chrome');assert.equal(x.network,'192.0.2.0/24')});
-test('public session response contains no private device metadata or token',()=>{assert.deepEqual(publicSession(null),{authenticated:false});assert.deepEqual(publicSession({role:'artist',expires_at:'tomorrow',token_hash:'secret',device:'private'}),{authenticated:true,role:'artist',expiresAt:'tomorrow'})});
+test('public session response contains no private device metadata or token',()=>{assert.deepEqual(publicSession(null),{authenticated:false});assert.deepEqual(publicSession({role:'artist',rank:5,gallery_id:'eckhard-besuden',expires_at:'tomorrow',token_hash:'secret',device:'private'}),{authenticated:true,role:'artist',rank:5,galleryId:'eckhard-besuden',expiresAt:'tomorrow'})});
 
 test('PIN credentials bind four decimal digits to a private role-specific key',async()=>{const {PIN,newPin,pinDigest}=await import('./access-core.mjs');const key=newCode();assert.match(newPin(),PIN);assert.ok(PIN.test('0007'));assert.equal(PIN.test('12345'),false);assert.notEqual(pinDigest('owner',key,'0007'),pinDigest('artist',key,'0007'));assert.notEqual(pinDigest('owner',key,'0007'),pinDigest('owner',key,'0008'));assert.throws(()=>pinDigest('owner','abcd','1234'))});
 
@@ -88,4 +88,9 @@ test('direct Studio host validation is exact and never trusts forwarded origin',
  assert.equal(approvedOrigin('example.test',allowed),undefined);
  assert.equal(approvedOrigin('eckhard-besuden-v1.vercel.app.evil.test',allowed),undefined);
  assert.equal(originOK({origin:legacy,'content-type':'application/json','sec-fetch-site':'cross-site'},canonical),false);
+});
+
+test('owner sessions expose platform rank without gallery membership',()=>{
+ const {publicSession}=await import('./access-core.mjs');
+ assert.deepEqual(publicSession({role:'owner',rank:1,gallery_id:null,expires_at:'later'}),{authenticated:true,role:'owner',rank:1,galleryId:null,expiresAt:'later'});
 });
