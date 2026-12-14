@@ -1,6 +1,6 @@
 const IDLE_MS=12_000,CONTROL_QUIET_MS=2_500,HOVER_MS=180,PAN_THRESHOLD=48,ZOOM_THRESHOLD=.10;
 export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getLanguage=()=>document.documentElement.lang}){
- let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false,contextOffAt=0;
+ let state='intro-hidden',context=false,blocked=false,introDone=false,meaningful=false,gestureActive=false,contextOffAt=0,blockedOffAt=0;
  let totalPan=0,idleSince=0,lastControlIntent=0,timer=0,collapseTimer=0,hoverTimer=0,hovered=false;
  const gestureSources=new Set(),controlPointers=new Set();
  const now=()=>Date.now(),lang=()=>getLanguage()==='en'?'en':'de';
@@ -54,7 +54,19 @@ export function mountAdaptiveZoomPill({root,openButton,compactValue,reduced,getL
   if(!context){clear();clearTimeout(hoverTimer);hovered=false;if(state==='collapsing')state='compact'}
   render();if(context)schedule();
  }
- function setBlocked(value){blocked=Boolean(value);if(blocked)clear();else schedule()}
+ function setBlocked(value){
+  const next=Boolean(value),at=now();
+  if(context&&blocked!==next){
+   if(next)blockedOffAt=at;
+   else if(blockedOffAt){
+    const pausedFor=Math.max(0,at-blockedOffAt);
+    if(meaningful)idleSince+=pausedFor;
+    if(lastControlIntent)lastControlIntent+=pausedFor;
+    blockedOffAt=0;
+   }
+  }else if(!context&&!next)blockedOffAt=0;
+  blocked=next;if(blocked)clear();else schedule();
+ }
  function setGestureActive(value,source='spatial'){if(value)gestureSources.add(source);else gestureSources.delete(source);gestureActive=gestureSources.size>0;if(gestureActive)clear();else schedule()}
  function introFinished(){if(introDone)return;introDone=true;state='expanded-intro';render()}
  function open(event){
