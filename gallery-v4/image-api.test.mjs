@@ -65,6 +65,7 @@ test('invalid query values never resolve to files', () => {
 test('static gallery output never publishes source or derivative image bytes', async () => {
   const { readFile } = await import('node:fs/promises');
   const build = await readFile('gallery-v4/build.mjs', 'utf8');
+  const rooms = await readFile('studio/v1-rooms.mjs', 'utf8');
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
   const api = await readFile('api/image.js', 'utf8');
   const index = await readFile('gallery-v4/index.html', 'utf8');
@@ -74,6 +75,7 @@ test('static gallery output never publishes source or derivative image bytes', a
   assert.ok(build.includes("cp('assets/fonts'"));
   assert.ok(build.includes("w.assetId=imageAssetId(w.path)"));
   assert.ok(build.includes("v.assetId=imageAssetId(v.path)"));
+  assert.ok(rooms.includes("w.assetId=w.assetId||imageAssetId(w.path)"));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('bilder-metadaten.json'));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/bilder/**'));
   assert.ok(config.functions['api/image.js'].includeFiles.includes('assets/derived/**'));
