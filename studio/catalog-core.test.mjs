@@ -24,3 +24,18 @@ test("cancellation overrides calendar date",()=>assert.equal(eventStatus({...ini
 test("hidden exhibition not in public projection",()=>{const s=change(initial(),base,rooms,{type:"saveEvent",id:initialEvent.id,event:{...initialEvent,visible:false}});assert.equal(eventsFor(s).length,1);assert.equal(visibleEvents(s).length,0)});
 test("invalid exhibition date rejected",()=>assert.throws(()=>change(initial(),base,rooms,{type:"saveEvent",id:"x",event:{title:"T",venue:"G",startDate:"2026-02-30",endDate:"2026-03-01"}})));
 test("optional fields not invented in caption",()=>assert.equal(captionFor({title_de:"A",year:null}),"A"));
+
+test("preview image replacement preserves the artwork identity and metadata while clearing old variants",()=>{
+ const blob=new Blob([new Uint8Array([255,216,255,1])],{type:"image/jpeg"});
+ const rooms=[[k]],state=change(initial(),base,rooms,{type:"replacePreviewImage",id:k.path,imageBlob:blob,width:900,height:700,expectedUpdated:0,now:4});
+ const saved=entry(state,base,k.path).published;
+ assert.equal(saved.path,k.path);assert.equal(saved.title_de,"K");assert.equal(saved.imageBlob,blob);
+ assert.equal(saved.imageKey,k.path);assert.equal(saved.width,900);assert.equal(saved.height,700);assert.deepEqual(saved.variants,[]);
+ assert.equal(publicCatalog(state,base).find(w=>idOf(w)===k.path).imageBlob,blob);
+ assert.throws(()=>change(state,base,rooms,{type:"replacePreviewImage",id:k.path,imageBlob:blob,width:900,height:700,expectedUpdated:0}),/zwischenzeitlich/);
+});
+test("preview image replacement rejects unsupported image types and oversized files",()=>{
+ const svg=new Blob(["<svg/>"],{type:"image/svg+xml"}),large=new Blob([new Uint8Array(15*1024*1024+1)],{type:"image/jpeg"});
+ assert.throws(()=>change(initial(),base,rooms,{type:"replacePreviewImage",id:a.path,imageBlob:svg,width:10,height:10}));
+ assert.throws(()=>change(initial(),base,rooms,{type:"replacePreviewImage",id:a.path,imageBlob:large,width:10,height:10}));
+});
