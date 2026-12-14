@@ -13,11 +13,16 @@ function n(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.t
 function empty(lang){return failed?words(lang,'Termine derzeit nicht verfügbar.','Dates temporarily unavailable.'):words(lang,'Termine werden geladen …','Loading dates …')}
 export function updateWorldCalendar(el,lang='de'){
  if(!snapshot){el.textContent=empty(lang);return}
- const groups=eventGroups(snapshot,today()),active=[...groups.current,...groups.future],next=active[0]||groups.past[0];
- const frag=document.createDocumentFragment();
- if(!active.length)frag.append(n('p',words(lang,'Keine bevorstehende Ausstellung.','No upcoming exhibitions.'),'module-line'));
- if(next){frag.append(n('p',range(next,lang),'module-line'),n('p',next.title+' · '+next.venue,'module-line'))}
- const a=n('a',words(lang,'Alle Termine ↗','All dates ↗'));a.href='#termine';frag.append(a);
+ const groups=eventGroups(snapshot,today()),active=[...groups.current,...groups.future];
+ const next=active[0]||groups.past[0],frag=document.createDocumentFragment();
+ if(!active.length)frag.append(n('p',words(lang,'Keine bevorstehende Ausstellung.','No upcoming exhibitions.'),'world-event-empty'));
+ if(next){
+  const status=groups.current.includes(next)?words(lang,'Aktuell','Current'):groups.future.includes(next)?words(lang,'Demnächst','Upcoming'):words(lang,'Zuletzt','Most recent');
+  const feature=n('article',null,'world-event-feature');
+  feature.append(n('p',status,'world-event-status'),n('p',range(next,lang),'world-event-date'),n('h3',next.title,'world-event-title'),n('p',next.venue,'world-event-venue'));
+  feature.dataset.eventId=next.id;frag.append(feature);
+ }
+ const a=n('a',words(lang,'Alle Termine ↗','All dates ↗'),'world-event-all');a.href='#termine';frag.append(a);
  el.replaceChildren(frag)
 }
 function row(e,lang){
