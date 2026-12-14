@@ -123,7 +123,7 @@ export function change(state,base,rooms,action){
   const image=action.imageBlob,width=action.width,height=action.height;
   if(!(image instanceof Blob)||!["image/jpeg","image/png","image/webp"].includes(image.type)||!image.size||image.size>MAX_UPLOAD_BYTES)throw Error("Bitte ein JPG-, PNG- oder WebP-Bild bis 15 MB wählen.");
   validateImageBounds(width,height);
-  const published={...old.published,imageBlob:image,imageKey:id,width,height,variants:[],_studioUrl:undefined};
+  const published={...old.published,imageBlob:image,imageKey:id,width,height,variants:[],_previewImageReplacement:true};
   delete published._studioUrl;
   next.items[id]={...old,published,previewImageReplacement:true,updated:now};
   log("Bild in lokaler Vorschau ersetzt",published.title_de);return next;
