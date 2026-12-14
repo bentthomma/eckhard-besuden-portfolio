@@ -16,7 +16,7 @@ intro:{de:['Malerei','Eckhard Besuden',['Abstrakte und konkrete Malerei.','Allen
 about:{de:['Über','Antideterminismus',['Das Wichtige an der Arbeit ist nur noch das Bild.','Maler aus Allensbach am Bodensee.']],en:['About','Antideterminism',['What matters in the work is the painting itself.','Painter from Allensbach on Lake Constance.']]},
 exhibitions:{de:['Termine','Ausstellungen',[],[['Alle Termine ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]],en:['Dates','Exhibitions',[],[['All dates ↗','https://www.eckhard-besuden.de/deutsch/termin.php?lang=deutsch']]]},
 partner:{de:['Instagram','@eckhardbesuden',['Ein Werk aus der Galerie.'],[['Auf Instagram ansehen ↗','https://www.instagram.com/eckhardbesuden/']]],en:['Instagram','@eckhardbesuden',['One artwork from the gallery.'],[['View on Instagram ↗','https://www.instagram.com/eckhardbesuden/']]]},
-contact:{de:['','Kontakt',[],[['Nachricht schreiben','#contact'],['Telefon','tel:+49753398779']]],en:['','Contact',[],[['Write a message','#contact'],['Phone','tel:+49753398779']]]}
+contact:{de:['Kontakt','Schreiben Sie bei Fragen zu den Werken oder Ausstellungen.',['Allensbach am Bodensee'],[['Nachricht schreiben','#contact'],['Telefon','tel:+49753398779']]],en:['Contact','Get in touch with questions about the artworks or exhibitions.',['Allensbach on Lake Constance'],[['Write a message','#contact'],['Phone','tel:+49753398779']]]}
 };
 export function moduleNode(id,lang='de'){
  const [eyebrow,heading,lines,links=[]]=DATA[id]?.[lang]||DATA[id].de;
