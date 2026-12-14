@@ -42,7 +42,7 @@ export function mountPreviewPublications({dialog,trigger,workTrigger=null,getCur
   const flags=[record.draft?words('Entwurf vorhanden','Draft available'):words('Website-Fassung vorhanden','Website version exists'),record.hidden?words('Derzeit ausgeblendet','Currently hidden'):'',record.ig?.state==='simulated'?words('Instagram wurde bereits simuliert','Instagram was already simulated'):''].filter(Boolean);
   set(status,flags.join(' · '));
   web.checked=true;ig.checked=false;caption.value=record.ig?.caption||selectedWork._igCaption||captionFor(selectedWork);
-  repost.checked=false;error.textContent='';updateCaption();resetReview();stage('edit');
+  repost.checked=false;repostLine.hidden=true;error.textContent='';updateCaption();resetReview();stage('edit');
  }
  function prepareReview(){
   error.textContent='';reviewError.textContent='';
