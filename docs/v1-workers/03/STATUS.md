@@ -13,6 +13,8 @@ Snapshot: wird vom Integrator auf den aktuellen Branch-Head gepinnt.
 - [x] Kontinuierlicher Drag/Pinch, Pointer-Hold auf den Controls, Hover und Tastaturfokus verhindern das Zusammenziehen. Nach Release wird der verbleibende Timer fortgesetzt.
 - [x] Kompakte Pille zeigt Lupensymbol und aktuellen Zoomwert; Tap, Tastaturfokus oder 180-ms-Mausannäherung öffnen sie ohne Zoom-Nebenwirkung.
 - [x] Reduced Motion schaltet die Übergangsanimation ab; das Compact/Expanded-Verhalten bleibt verfügbar.
+- [x] Gehaltener Maus-/Ein-Finger-Drag setzt die Zielkamera im nächsten zentralen RAF direkt um; die zusätzliche 22-ms-Zielglättung während des Haltens ist entfernt. Der optionale Nachlauf bleibt auf das Loslassen begrenzt.
+- [x] Stage-Ursprung wird im Resize-Pfad aktualisiert; `localPoint()` liest bei Pinch-/Zoom-Input kein neues `getBoundingClientRect()` mehr.
 - [x] Modal-/Guide-Kontexte und die untere Menü-/Filterpille blockieren den Timer. Öffentliche Live-Daten, Studio-/Preview-Verwaltung und Hauptnavigation bleiben getrennt.
 
 ## Technische Integration
@@ -26,6 +28,6 @@ Snapshot: wird vom Integrator auf den aktuellen Branch-Head gepinnt.
 - [ ] Separater QA-Agent: Browser-Sichtprüfung an 320/390/768/1440 px, DE/EN, Desktop-/Touch-Interaktion.
 - [ ] Separater QA-Agent: Timerablauf, Pause bei gehaltenem Pointer, Context-Wechsel und Rückkehr aus Detail/Guide/Studio prüfen.
 - [ ] Integrator: nach QA-Ergebnissen Fixes übernehmen; erst danach Paket 03 als abgeschlossen markieren.
-- [ ] Drag-/RAF-/Decode-Performancebaseline, p95-Framezeiten, Layoutread-/Memory-Traces und weitere Kameraoptimierung bleiben ausserhalb dieses Zoom-Pill-Slices offen.
+- [ ] Reale Drag-/RAF-/Decode-Performancebaseline, p95-Framezeiten, dropped frames, Layoutread-/Memory-Traces und die vollständige Streaming-/Hystereseoptimierung bleiben offen; hier wurde keine Messung behauptet.
 
 Keine Tests oder Browserabnahme durch diesen Implementierungsschritt behauptet. Keine Deployment-/Live-Änderung.
