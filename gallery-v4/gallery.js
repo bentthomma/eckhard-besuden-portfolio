@@ -39,6 +39,8 @@ function updateGalleryControls(){
  if(adaptiveZoomPill){adaptiveZoomPill.setContext(cameraContext&&!overlayOpen);adaptiveZoomPill.setBlocked(Boolean(dockPanel||pageJourney.pending()||overlayOpen));}
  else galleryControls.hidden=!cameraContext;
 }
+const galleryDialogObserver=new MutationObserver(updateGalleryControls);
+galleryDialogObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 function setWheelMode(mode){const value=spatial.setWheelMode(mode);$('#wheel-scroll').setAttribute('aria-pressed',String(value==='scroll'));$('#wheel-zoom').setAttribute('aria-pressed',String(value==='zoom'));}
 const adaptivePointers=new Set();
 spatial.stage.addEventListener('pointerdown',event=>{adaptivePointers.add(event.pointerId);adaptiveZoomPill?.setGestureActive(true)},{capture:true});
@@ -267,7 +269,7 @@ function openDetail(i,button=null,writeHistory=true){
  spatial.freeze();const reversing=phase==='closing';const prior=stopFlight();const from=prior||(button?rect(button.querySelector('img')):null);const token=++generation;clearSource();activeSource=button;if(button)button.classList.add('art-in-flight');
  if(!reversing){opener=button||document.activeElement;savedScroll=window.scrollY;}
  invalidateWorkSwap();selectWork(i,button?.querySelector('img')?.currentSrc||null);phase='opening';
- if(!dialog.open){panel.style.opacity='0';scrim.style.opacity='0';dialog.append($('#language'));dialog.showModal();document.documentElement.style.overflow='hidden';panel.scrollTop=0;}
+ if(!dialog.open){panel.style.opacity='0';scrim.style.opacity='0';dialog.append($('#language'));dialog.showModal();updateGalleryControls();document.documentElement.style.overflow='hidden';panel.scrollTop=0;}
  if(writeHistory){const h=workHash(view[i]);if(history.state?.galleryEntry)history.replaceState(history.state,'',h);else history.pushState({galleryEntry:true},'',h);}
  $('#close').focus({preventScroll:true});updateGalleryControls();panelAnim=animateOpacity(panel,panelAnim,1,MOTION.cross);scrimAnim=animateOpacity(scrim,scrimAnim,1,MOTION.cross);
  updateZoom();const to=rect(picture);const done=()=>{if(token!==generation)return;picture.style.visibility='';phase='open';};
