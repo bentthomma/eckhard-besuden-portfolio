@@ -1,5 +1,5 @@
 // Deterministic, local-only catalog projection. Do not expose as a production API.
-import {inlineMetadata,previewWork,isLocalWorkId} from './inline-work-core.mjs';
+import {inlineMetadata,previewWork,isLocalWorkId,MAX_UPLOAD_BYTES,validateImageBounds} from './inline-work-core.mjs';
 export const categories={abstrakt:"Abstrakt",blumen:"Blumen",frauen:"Frauen",seebilder:"Seebilder",sonstige:"Sonstige",tiere:"Tiere",schluesselwerke:"Schlüsselwerke"};
 
 // Stable category identities: display names and merge redirects are independent
@@ -116,6 +116,17 @@ export function change(state,base,rooms,action){
   const patch=inlineMetadata(action.data||{});
   next.items[id]={...old,published:{...old.published,...patch},inlineMetadata:true,updated:now};
   log("Werkangaben lokal bearbeitet",patch.title_de);return next;
+ }
+ if(action.type==="replacePreviewImage"){
+  if(!old?.published)throw Error("Werk nicht gefunden.");
+  if(action.expectedUpdated!==undefined&&action.expectedUpdated!==old.updated)throw Error("Dieses Werk wurde zwischenzeitlich geändert. Bitte erneut öffnen.");
+  const image=action.imageBlob,width=action.width,height=action.height;
+  if(!(image instanceof Blob)||!["image/jpeg","image/png","image/webp"].includes(image.type)||!image.size||image.size>MAX_UPLOAD_BYTES)throw Error("Bitte ein JPG-, PNG- oder WebP-Bild bis 15 MB wählen.");
+  validateImageBounds(width,height);
+  const published={...old.published,imageBlob:image,imageKey:id,width,height,variants:[],_studioUrl:undefined};
+  delete published._studioUrl;
+  next.items[id]={...old,published,previewImageReplacement:true,updated:now};
+  log("Bild in lokaler Vorschau ersetzt",published.title_de);return next;
  }
  if(action.type==="draft"){
   const d=action.data;
