@@ -38,7 +38,7 @@ export function mountAccess(root,{role='artist',linkKey=parseKey(),embedded=fals
  let ownerTimer=0,ownerEpoch=0,ownerSignature='',ownerPolling=false,pendingDevice=null,deviceReturnFocus=null;
  if(embedded)root.dataset.embedded='true';
  const refreshInterval=5000;
- if(preview){root.dataset.accessPreview='true';const notice=document.createElement('p');notice.className='access-demo-notice';notice.textContent='Design-Test · keine echten Zugänge';root.prepend(notice);if($('recovery-toggle'))$('recovery-toggle').hidden=true;const studio=root.querySelector('.owner-links a[href="/atelier/"]');if(studio)studio.remove();const back=root.querySelector('.owner-links a[href="/"]');if(back)back.textContent='Fertig';}
+ if(preview){root.dataset.accessPreview='true';const notice=document.createElement('p');notice.className='access-demo-notice';notice.textContent='Design-Test · keine echten Zugänge';root.prepend(notice);if($('recovery-toggle'))$('recovery-toggle').hidden=true;const studio=root.querySelector('.owner-links a[href="/atelier/"]');if(studio)studio.remove();for(const link of root.querySelectorAll('a[href="/atelier/"]'))link.href='/preview/studio/';const back=root.querySelector('.owner-links a[href="/"]');if(back)back.textContent='Fertig';}
  const controls=[...root.querySelectorAll('[data-pin-control]')];
  const fields=controls.map(n=>n.querySelector('input'));
  function paint(n){const input=n.querySelector('input'),slots=[...n.querySelectorAll('.pin-slots span')],visual=pinSlots(input.value);slots.forEach((s,i)=>{s.dataset.filled=String(visual[i].filled);s.dataset.active=String(visual[i].active)})}
