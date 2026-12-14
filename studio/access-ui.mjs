@@ -6,8 +6,9 @@ export function normalizePin(value){return String(value??'').replace(/[^0-9]/g,'
 export function pinSlots(value){const n=normalizePin(value).length;return Array.from({length:4},(_,i)=>({filled:i<n,active:i===n&&n<4}))}
 
 // An explicit invitation is never satisfied by an unrelated existing session.
-export function artistStage(state,invitation=''){
- if(invitation)return KEY.test(invitation)?'access-login':'access-missing';
+const validInvitationKey=(value,preview=false)=>KEY.test(value)||Boolean(preview&&/^demo-[a-z0-9-]+$/.test(value));
+export function artistStage(state,invitation='',preview=false){
+ if(invitation)return validInvitationKey(invitation,preview)?'access-login':'access-missing';
  if(state?.enrolling)return 'device-setup';
  if(state?.authenticated)return 'access-connected';
  if(state?.registered)return 'device-unlock';
