@@ -11,3 +11,11 @@ test('only owner sessions can write shared exhibitions',async()=>{
  assert.equal(mayWriteSharedExhibition(null),false);
  assert.equal(mayWriteSharedExhibition({role:'system_admin'}),false);
 });
+
+test('only owner sessions can read private exhibitions',async()=>{
+ const {mayReadPrivateExhibitions}=await import('./event-core.mjs');
+ assert.equal(mayReadPrivateExhibitions({role:'owner'}),true);
+ assert.equal(mayReadPrivateExhibitions({role:'artist'}),false);
+ assert.equal(mayReadPrivateExhibitions(null),false);
+ assert.equal(mayReadPrivateExhibitions({role:'system_admin'}),false);
+});
