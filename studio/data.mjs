@@ -24,7 +24,7 @@ export function baseData(){if(!basePromise)basePromise=Promise.all([json("/works
 export function imageUrl(w){
  if(!w)return "";if(w.imageBlob instanceof Blob){const key=w.imageKey||idOf(w);if(!urls.has(key))urls.set(key,URL.createObjectURL(w.imageBlob));return urls.get(key)}
  if(w._studioUrl)return w._studioUrl;
- return "/api/image?path="+encodeURIComponent(String(w.path||""));
+ return w.assetId?"/api/image?id="+encodeURIComponent(w.assetId):"";
 }
 export function replaceImageUrl(w){
  if(!w||!(w.imageBlob instanceof Blob))throw Error("Lokales Bild fehlt.");
