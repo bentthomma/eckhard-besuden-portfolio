@@ -17,7 +17,7 @@ test('a short tap is applied once; release, cancellation and repeated opposing a
 test('editable contexts and complete runtime lifecycle guard keyboard movement',async()=>{
  assert.equal(isEditableTarget({isContentEditable:true}),true);assert.equal(isEditableTarget({closest:()=>({})}),true);assert.equal(isEditableTarget(null),false);
  const [s,js,html,guide,css]=await Promise.all(['components/spatial-gallery.mjs','gallery.js','index.html','components/gallery-guide.mjs','gallery.css'].map(p=>readFile(new URL('./'+p,import.meta.url),'utf8')));
- assert.match(s,/function stop\(\)\{keyboard.clear\(\)/);
+ assert.match(s,/function stop\(\{settleJourney=false,preserveJourney=false\}=\{\}\)\{keyboard\.clear\(\)/);
  assert.match(s,/keyboard.step\(g,dt\)/);assert.match(s,/e.repeat\|\|keyboard.has\(id\)/);assert.match(s,/window.addEventListener\('keyup'/);
  assert.match(js,/canKeyboardPan:.*!dialog.open&&!guideDialog.open&&!dockPanel&&!pageJourney.pending\(\)/);
  assert.match(html,/aria-keyshortcuts="W A S D ArrowUp ArrowLeft ArrowDown ArrowRight"/);
